@@ -1,14 +1,19 @@
+---
+title: Concept
+description: "Research concept: local regulation under finite resources, from single units to cognition."
+---
+
 # Adaptive regulatory systems
 
 A research concept for investigating whether local regulation under finite resources can support learning, self-organization and cognition across scales.
 
 ## Documentation
 
-1. [Research hypothesis](01-research-hypothesis.md) — local optimization and scale invariance.
-2. [Temporal coordination](02-temporal-coordination.md) — feedback, oscillations and spatial structure.
-3. [Integration and cognition](03-integration-and-cognition.md) — differentiated processing, unified reference frames and awareness.
-4. [Resource-mediated plasticity](04-resource-mediated-plasticity.md) — minimal regulatory unit and memory mechanisms.
-5. [Experimental roadmap](05-experimental-roadmap.md) — single-unit tests, population experiments and coarse-graining.
+1. [Research hypothesis](/concept/hypothesis) — local optimization and scale invariance.
+2. [Temporal coordination](/concept/temporal-coordination) — feedback, oscillations and spatial structure.
+3. [Integration and cognition](/concept/integration-and-cognition) — differentiated processing, unified reference frames and awareness.
+4. [Resource-mediated plasticity](/concept/resource-plasticity) — minimal regulatory unit and memory mechanisms.
+5. [Experimental roadmap](/concept/roadmap) — single-unit tests, population experiments and coarse-graining.
 
 ## Provenance and scope
 

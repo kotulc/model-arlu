@@ -74,8 +74,8 @@ def rates(state, x, params):
     dz = P.eta_z * R * x * y - P.lambda_z * state.z
     dw = P.eta_w * R ** P.p * state.z - P.lambda_w * state.w
 
-    # Aggregate plasticity magnitude and resource consumption
-    C = float(np.abs(dh).sum() + np.abs(dz).sum() + np.abs(dw).sum())
+    # Mean plasticity magnitude per synapse, so cost is independent of input count
+    C = float((np.abs(dh) + np.abs(dz) + np.abs(dw)).mean())
     use = R * (P.c_a * y + P.c_p * C)
     dR = P.rho * (1 - R) - use
 

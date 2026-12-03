@@ -1,3 +1,8 @@
+---
+title: Temporal Coordination
+description: "Feedback, oscillations, and spatial structure as coordination mechanisms."
+---
+
 # Temporal coordination, feedback and spatial structure
 
 ## Origin of the hypothesis

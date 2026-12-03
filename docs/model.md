@@ -11,7 +11,7 @@ the resource level rather than scheduled.
 ## Equations [#equations]
 
 ```text
-dR/dt   = ρ(1 − R) − R(cₐ y + cₚ C)          C = Σᵢ |dhᵢ/dt| + |dzᵢ/dt| + |dwᵢ/dt|
+dR/dt   = ρ(1 − R) − R(cₐ y + cₚ C)          C = meanᵢ(|dhᵢ/dt| + |dzᵢ/dt| + |dwᵢ/dt|)
 dhᵢ/dt  = ηₕ (1 − R) xᵢ − λₕ hᵢ               suppression, grows when depleted
 dzᵢ/dt  = η_z R xᵢ y − λ_z zᵢ                 association, grows when resourced
 dwᵢ/dt  = η_w Rᵖ zᵢ − λ_w wᵢ                  consolidation, most resource-sensitive
@@ -25,7 +25,7 @@ w_effᵢ  = (wᵢ + zᵢ) exp(−hᵢ)
 |---|---|---|---|
 | ρ | 0.05 | ηₕ, λₕ | 1.0, 0.02 |
 | cₐ | 0.5 | η_z, λ_z | 0.005, 0.1 |
-| cₚ | 0.001 | η_w, λ_w, p | 0.05, 1e-4, 2 |
+| cₚ | 0.1 | η_w, λ_w, p | 0.05, 1e-4, 2 |
 | τ_y, θ, g | 0.1, 0.1, 1.0 | w₀ | 0.01 |
 
 Time is in seconds; the dashboard integrates with forward Euler at `dt = 0.01 s`.
@@ -34,5 +34,6 @@ Time is in seconds; the dashboard integrates with forward Euler at `dt = 0.01 s`
 
 - Inputs are nonnegative pixels in `[0, 1]`; all synapses are excitatory.
 - `θ` is a fixed parameter; no threshold adaptation yet.
-- `C` sums over synapses, so plasticity cost scales with input count (100 here).
+- `C` averages over synapses, so plasticity cost does not depend on input count.
+- Drive `Σᵢ w_effᵢ xᵢ` is still a sum, so the effective `θ` does depend on input count.
 - Decay terms count toward `C`, so forgetting also costs resources.

@@ -6,14 +6,20 @@ content: ./docs
 output: ./dist
 
 nav_order:
-  "": [neuron, model]
+  "": [neuron, guide, model, findings, concept]
+  concept: [hypothesis, resource-plasticity, roadmap, temporal-coordination, integration-and-cognition]
 landing_page: /neuron/
+
+# Dated pages under findings/ form a feed; findings/index.md introduces it.
+feed:
+  path: /findings/
+  include: [findings/]
 
 display:
   crumbs: false
-  header: []
+  header: [date]
   toc: [description, sections]
-  navbar: [theme]
+  navbar: [feed, theme]
 
 theme:
   default: dark

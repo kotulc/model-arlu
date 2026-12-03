@@ -1,3 +1,8 @@
+---
+title: Resource-Mediated Plasticity
+description: "The minimal regulatory unit and its three plasticity processes."
+---
+
 # Resource-mediated plasticity
 
 ## Motivation
@@ -21,7 +26,7 @@ tau_y dy/dt = -y + f(sum_i(w_eff_i x_i) - theta)
 
 Here f is a bounded nonnegative activation function, theta is a threshold, rho is the recovery rate, C is the aggregate plasticity-update magnitude, and p defaults to 2. The eta parameters set maximum plasticity rates; lambda parameters set decay rates. Persistent weights should decay more slowly than transient associations. Start with small positive persistent weights that permit initial activation.
 
-One initial convention is C = sum_i(|dh_i/dt| + |dz_i/dt| + |dw_i/dt|). This charges passive decay as well as active plasticity and should be compared with active-update-only costs. Track actual integrated consumption separately from resource availability.
+The current convention is the per-synapse mean, C = mean_i(|dh_i/dt| + |dz_i/dt| + |dw_i/dt|), so plasticity cost does not scale with input count. This charges passive decay as well as active plasticity and should be compared with active-update-only costs. Track actual integrated consumption separately from resource availability.
 
 ## Three regulatory processes
 

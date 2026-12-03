@@ -1,3 +1,8 @@
+---
+title: Experimental Roadmap
+description: "Single-unit tests, population experiments, and coarse-graining."
+---
+
 # Experimental roadmap
 
 ## Phase 1: single-unit dynamics

@@ -1,3 +1,8 @@
+---
+title: Integration and Cognition
+description: "Differentiated processing, unified reference frames, and awareness."
+---
+
 # Integration, differentiation and cognition
 
 ## Conceptual motivation

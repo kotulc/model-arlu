@@ -98,7 +98,7 @@ def exp_specificity(P):
 def exp_cost(P):
     """Plasticity cost sweep: does suppression's own cost lock resources low?"""
     out = {}
-    for c_p in (0.0, 0.001, 0.002, 0.003, 0.005, 0.01):
+    for c_p in (0.0, 0.1, 0.2, 0.3, 0.5, 1.0):
         A, B = chain(Params.load(**{**P.to_dict(), "c_p": c_p}), flash(300), rest(300))
         out[f"c_p={c_p}: last y / R end stim / h end / R end rest"] = (
             round(peaks(A, 10)[-1], 3), round(A["R"][-1], 3), round(A["h"][-1].mean(), 2),

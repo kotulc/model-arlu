@@ -1,3 +1,8 @@
+---
+title: Research Hypothesis
+description: "Local regulation across scales and three kinds of scale invariance."
+---
+
 # Research hypothesis: local regulation across scales
 
 ## Motivation
