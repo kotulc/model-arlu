@@ -1,0 +1,37 @@
+---
+title: Neuron
+description: Live single-neuron simulation. Pick a stimulus, adjust parameters, and watch resources, suppression, and learning interact.
+---
+
+import NeuronDashboard from '../components/custom/NeuronDashboard'
+
+# Neuron
+
+A single adaptive unit driven by a 10×10 visual stimulus, one synapse per pixel.
+Stimuli are simplified larval zebrafish assays: whole-field **flash**, expanding **loom**,
+sweeping **bar**, orbiting prey-like **dot**, and sparse **noise**.
+
+<NeuronDashboard />
+
+## Reading the display [#reading]
+
+| Location | Variable | Meaning |
+|---|---|---|
+| Dendrites | `x` | Current stimulus frame; each pixel is one synaptic input |
+| Soma | `R` | Available resources, last 120 s |
+| Axon | `y` | Activation, last 120 s |
+| Cards | `h`, `z`, `w` | Per-synapse maps (left) and synapse means over time (right) |
+| Cards | resource use | Consumption rate `R(cₐy + cₚC)` and its running total |
+
+## Things to try [#try]
+
+Use **+60 s** to skip ahead. Each row matches an experiment in `arlu/experiments.py`.
+
+| Experiment | How | Default-parameter result |
+|---|---|---|
+| Habituation | Default flash | `y` falls ~90% within 5 flashes, then settles at a partial response |
+| Spontaneous recovery | Habituate, **off** for 200 s, then **flash** | Full recovery, slightly above naive (consolidated `w`) |
+| Spacing | Set period to 4 s vs 30 s | Spaced flashes build ~25× more `w` and ~3.5× more per unit resource |
+| Suppression runaway | Raise `cₚ` to 0.005 | Suppression's own cost keeps `R` low, so `h` grows and `y` stays at 0 |
+| Unbounded growth | Period 30 s, skip ahead ~20 min | `w` keeps rising and `y` saturates: no weight bound yet |
+| Input specificity | Lower `θ` to 0.02, run **dot** | `h` builds only on the dot's pixels, but weakly: weak stimuli barely deplete `R` |

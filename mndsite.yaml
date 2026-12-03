@@ -1,0 +1,24 @@
+# MndSite config for the ARLU dashboard. Build from a mndsite checkout:
+#   node scripts/cli.js build --config <path-to>/model-arlu/mndsite.yaml
+title: ARLU
+description: Adaptive Regulatory Learning Unit — single-neuron prototype
+content: ./docs
+output: ./dist
+
+nav_order:
+  "": [neuron, model]
+landing_page: /neuron/
+
+display:
+  crumbs: false
+  header: []
+  toc: [description, sections]
+  navbar: [theme]
+
+theme:
+  default: dark
+  navbar: background
+  footer: background
+footer: ARLU prototype · MIT Licensed
+
+components: ./site/components
