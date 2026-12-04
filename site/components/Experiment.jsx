@@ -1,0 +1,443 @@
+/**
+ * ARLU single-neuron experiment. Any parameter or protocol change reruns the whole protocol
+ * from rest; playback then animates the stored run on a vertical neuron illustration, with
+ * state readouts and parameter sliders in tabs beside it.
+ */
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { DEFAULTS, SIDE, pattern_at, simulate } from './arlu'
+import { Grid, Trace, fmt, peak } from './charts'
+import { IconButton, ParamGroup, ProtocolEditor, STIMULI, Timeline, from_pos, to_pos }
+  from './controls'
+import { LAYOUT, NeuronArt } from './neuron'
+import { PRESETS } from './presets'
+
+
+const N = SIDE * SIDE
+
+// Slider specs: [key, [symbol, subscript], description, min, max, scale]
+const GROUPS = [
+  ['Resources', [
+    ['rho', ['ρ'], 'replenishment', 0.001, 1, 'log'],
+    ['c_a', ['c', 'a'], 'activation cost', 0, 2],
+    ['c_p', ['c', 'p'], 'plasticity cost', 0, 1]]],
+  ['Suppression h', [
+    ['eta_h', ['η', 'h'], 'rate', 0, 5],
+    ['lambda_h', ['λ', 'h'], 'decay', 0.001, 1, 'log']]],
+  ['Association z', [
+    ['eta_z', ['η', 'z'], 'rate', 0, 0.05],
+    ['lambda_z', ['λ', 'z'], 'decay', 0.01, 1, 'log']]],
+  ['Consolidation w', [
+    ['eta_w', ['η', 'w'], 'rate', 0, 0.5],
+    ['lambda_w', ['λ', 'w'], 'decay', 1e-5, 0.01, 'log'],
+    ['p', ['p'], 'resource exponent', 0, 4]]],
+  ['Activation y', [
+    ['tau_y', ['τ', 'y'], 'time constant', 0.01, 1, 'log'],
+    ['theta', ['θ'], 'threshold', 0, 1],
+    ['gain', ['g'], 'gain', 0.1, 5, 'log'],
+    ['w0', ['w', '0'], 'initial weight', 0, 0.05]]],
+]
+
+const PANELS = [
+  { name: 'h', title: 'suppression', maps: 'h', mean: 'hm' },
+  { name: 'z', title: 'association', maps: 'z', mean: 'zm' },
+  { name: 'w', title: 'persistent weight', maps: 'w', mean: 'wm' },
+  { name: 'use', title: 'resource use', mean: 'use' },
+]
+
+
+export default function Experiment() {
+  const [params, setParams] = useState(DEFAULTS)
+  const [blocks, setBlocks] = useState(PRESETS[0].blocks)
+  const [active, setActive] = useState(PRESETS[0].name)
+  const [tab, setTab] = useState('state')
+  const clock = useRef({ t: 0, on: true, speed: 10 })
+  const [, redraw] = useReducer(n => n + 1, 0)
+
+  // Rerun the whole protocol whenever parameters or blocks change
+  const { run, ms } = useMemo(() => {
+    const start = performance.now()
+    const run = simulate(params, blocks)
+    return { run, ms: performance.now() - start }
+  }, [params, blocks])
+  const latest = useRef(run)
+  latest.current = run
+
+  // Playback: advance by wall time × speed, stopping at the end of the run
+  useEffect(() => {
+    let raf, last = performance.now()
+    const tick = now => {
+      const c = clock.current, T = latest.current.T
+      if (c.on) {
+        // Frame timestamps can precede the effect's start, so clamp elapsed time at 0
+        c.t = Math.min(c.t + Math.min(Math.max(now - last, 0), 50) / 1000 * c.speed, T)
+        if (c.t >= T) c.on = false
+        redraw()
+      }
+      last = now
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+
+  const c = clock.current
+  const sample = run.dt * run.stride
+  const time = Math.min(c.t, run.T)
+  const i = Math.max(0, Math.min(run.n - 1, Math.floor(time / sample)))
+
+  const seek = t => { c.t = t; redraw() }
+  const toggle = () => { if (c.t >= run.T) c.t = 0; c.on = !c.on; redraw() }
+  const edit = fn => { fn(); setActive(null) }
+  const load = preset => {
+    setParams({ ...DEFAULTS, ...preset.params })
+    setBlocks(preset.blocks)
+    setActive(preset.name)
+    Object.assign(c, { t: 0, on: true })
+  }
+
+  return (
+    <div className="arlu">
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+
+      <section>
+        <header className="arlu-head">
+          <h3>Stimulus protocol</h3>
+          <span suppressHydrationWarning>
+            {run.T.toFixed(0)} s simulated in {ms.toFixed(0)} ms; reruns on every change
+          </span>
+        </header>
+        <ProtocolEditor blocks={blocks} onChange={b => edit(() => setBlocks(b))} />
+      </section>
+
+      <div className="arlu-transport">
+        <IconButton icon={c.on ? 'pause' : 'play'} label={c.on ? 'Pause' : 'Play'}
+          onClick={toggle} />
+        <IconButton icon="restart" label="Restart" onClick={() => seek(0)} />
+        <span className="arlu-time">{time.toFixed(1)} / {run.T.toFixed(0)} s</span>
+        <label className="arlu-speed">speed
+          <input type="range" min="0" max="1000" value={to_pos(c.speed, 1, 300, 'log')}
+            onChange={e => { c.speed = from_pos(+e.target.value, 1, 300, 'log'); redraw() }} />
+          <span>{fmt(c.speed, 2)}×</span>
+        </label>
+        <Timeline blocks={blocks} T={run.T} time={time} onSeek={seek} />
+      </div>
+
+      <div className="arlu-main">
+        <Figure run={run} i={i} params={params} blocks={blocks}
+          onSeek={k => seek(k * sample)} />
+
+        <div className="arlu-side">
+          <div className="arlu-tabs" role="tablist">
+            {[['state', 'State'], ['params', 'Parameters']].map(([key, label]) => (
+              <button key={key} role="tab" aria-selected={tab === key}
+                onClick={() => setTab(key)}>{label}</button>
+            ))}
+          </div>
+
+          {tab === 'state' ? (
+            <div role="tabpanel" className="arlu-stack">
+              {PANELS.map(p => (
+                <Panel key={p.name} {...p} run={run} i={i} onSeek={k => seek(k * sample)} />
+              ))}
+            </div>
+          ) : (
+            <div role="tabpanel" className="arlu-stack">
+              {GROUPS.map(([title, specs]) => (
+                <ParamGroup key={title} title={title} specs={specs} values={params}
+                  onChange={(k, v) => edit(() => setParams(p => ({ ...p, [k]: v })))} />
+              ))}
+              <button onClick={() => load(PRESETS[0])}>Reset to defaults</button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <section className="arlu-cards">
+        <article className="arlu-card">
+          <h4>Reading the figure</h4>
+          <ul>
+            <li><b>Top</b>: stimulus <code>x</code>, one synapse per pixel</li>
+            <li><b>Dendrites</b>: effective weights <code>(w + z)e^−h</code> per synapse</li>
+            <li><b>Soma</b>: available resources <code>R</code></li>
+            <li><b>Axon end</b>: activation <code>y</code>, the output</li>
+            <li><b>State</b>: per-synapse maps at the playhead and means over the run</li>
+            <li>Click any trace or the timeline to jump to that time</li>
+          </ul>
+        </article>
+        {PRESETS.map(p => (
+          <article key={p.name} className="arlu-card" data-active={active === p.name}>
+            <h4>{p.name}</h4>
+            <p>{p.about}</p>
+            <p className="arlu-result">{p.result}</p>
+            <button onClick={() => load(p)}>{active === p.name ? 'Loaded' : 'Load'}</button>
+          </article>
+        ))}
+      </section>
+    </div>
+  )
+}
+
+
+/** The neuron illustration with live overlays: input, effective weights, R, and y. */
+function Figure({ run, i, params, blocks, onSeek }) {
+  const { input, weights, soma, R, out } = LAYOUT
+  const at = i * N, dt = run.dt * run.stride
+  const eff = useMemo(() => effective(run), [run])
+
+  return (
+    <svg viewBox={`0 0 ${LAYOUT.width} ${LAYOUT.height}`} className="arlu-figure" role="img"
+      aria-label={`Neuron at ${(i * dt).toFixed(1)} s: resources ${fmt(run.R[i])}, `
+        + `activation ${fmt(run.y[i])}`}>
+      <defs>
+        <clipPath id="arlu-soma-clip">
+          <ellipse cx={soma.cx} cy={soma.cy} rx={soma.rx - 4} ry={soma.ry - 4} />
+        </clipPath>
+      </defs>
+
+      <NeuronArt />
+
+      {/* Effective weights laid over the dendritic arbor they belong to */}
+      <Grid x={weights.x} y={weights.y} size={weights.size} side={SIDE} base={false}
+        values={eff.values.subarray(at, at + N)} max={eff.max} color="var(--arlu-weff)" />
+      <rect x={weights.x - 3} y={weights.y - 3} width={weights.size + 6}
+        height={weights.size + 6} rx="5" className="arlu-frame" />
+      <text x={soma.cx} y={weights.y - 10} textAnchor="middle" className="arlu-label arlu-halo">
+        w<tspan className="arlu-sub" dy="3">eff</tspan><tspan dy="-3"> · effective weight </tspan>
+        <tspan className="arlu-value">{fmt(mean(eff.values.subarray(at, at + N)))}</tspan>
+      </text>
+
+      {/* Input: the stimulus screen above the dendrites */}
+      <g className="arlu-screen">
+        <rect x={input.x - 4} y={input.y - 4} width={input.size + 8} height={input.size + 8}
+          rx="6" />
+        <Grid x={input.x} y={input.y} size={input.size} side={SIDE}
+          values={run.x.subarray(at, at + N)} color="#fff" gap={1.5} />
+      </g>
+      <text x={soma.cx} y={input.y - 10} textAnchor="middle" className="arlu-label">
+        x · <tspan className="arlu-value">{stimulus_label(blocks, i * dt)}</tspan>
+      </text>
+
+      {/* Soma: available resources */}
+      <Trace x={R.x} y={R.y} w={R.w} h={R.h} data={run.R} color="var(--arlu-R)" cursor={i}
+        dt={dt} onSeek={onSeek} clip="url(#arlu-soma-clip)" />
+      <text x={soma.cx} y={R.y - 7} textAnchor="middle" className="arlu-label arlu-halo">
+        R <tspan className="arlu-value">{fmt(run.R[i])}</tspan>
+      </text>
+
+      {/* Output: activation at the axon terminals */}
+      <rect x={out.x - 6} y={out.y - 6} width={out.w + 12} height={out.h + 12} rx="6"
+        className="arlu-plot" />
+      <Trace x={out.x} y={out.y} w={out.w} h={out.h} data={run.y} color="var(--arlu-y)"
+        cursor={i} dt={dt} onSeek={onSeek} />
+      <text x={out.x + 4} y={out.y + 12} className="arlu-label arlu-halo">
+        y · activation <tspan className="arlu-value">{fmt(run.y[i])}</tspan>
+      </text>
+      <text x={out.x - 6} y={out.y + out.h + 22} className="arlu-axis">0 s</text>
+      <text x={out.x + out.w + 6} y={out.y + out.h + 22} textAnchor="end" className="arlu-axis">
+        {run.T.toFixed(0)} s
+      </text>
+      <text x={out.x + out.w / 2} y={out.y + out.h + 22} textAnchor="middle" className="arlu-axis">
+        drive u {fmt(run.u[i])} · θ {fmt(params.theta)}
+      </text>
+    </svg>
+  )
+}
+
+
+/** One synapse variable: its map at the playhead beside its whole-run trace. */
+function Panel({ name, title, maps, mean: key, run, i, onSeek }) {
+  const color = `var(--arlu-${name})`, data = run[key], dt = run.dt * run.stride
+  const top = useMemo(() => Math.max(peak(data), 1e-9) * 1.1, [data])
+  const max = useMemo(() => maps && peak(run[maps]), [run, maps])
+  const total = useMemo(() => !maps && cumulative(data, dt), [data, maps, dt])
+  const W = 340, map = 76, left = maps ? map + 12 : 0
+
+  return (
+    <figure className="arlu-panel">
+      <figcaption>
+        <span className="arlu-swatch" style={{ background: color }} />
+        <b>{name}</b> {title}
+        <span className="arlu-now">{fmt(data[i])}</span>
+      </figcaption>
+      <svg viewBox={`0 0 ${W} ${map}`}>
+        {maps && <Grid x={0} y={0} size={map} side={SIDE} gap={1.5} color={color} max={max}
+          values={run[maps].subarray(i * N, (i + 1) * N)} />}
+        <Trace x={left} y={2} w={W - left} h={map - 2} data={data} max={top} color={color}
+          cursor={i} dt={dt} onSeek={onSeek} />
+      </svg>
+      <p>
+        {maps ? `mean 0–${fmt(top, 2)} · map 0–${fmt(max, 2)}`
+          : `rate 0–${fmt(top, 2)} · total ${fmt(total[i])}`}
+      </p>
+    </figure>
+  )
+}
+
+
+/** Effective weights (w + z)·e^−h for every sample, with their run-wide maximum. */
+function effective(run) {
+  const values = new Float32Array(run.w.length)
+  let max = 0
+  for (let k = 0; k < values.length; k++) {
+    values[k] = (run.w[k] + run.z[k]) * Math.exp(-run.h[k])
+    if (values[k] > max) max = values[k]
+  }
+  return { values, max }
+}
+
+
+function mean(a) { let m = 0; for (const v of a) m += v; return m / a.length }
+
+
+/** Stimulus shown at time t, e.g. "Flash (whole field)" or "Cycle: loom". */
+function stimulus_label(blocks, t) {
+  let start = 0
+  for (const b of blocks) {
+    if (t < start + b.length || b === blocks.at(-1)) {
+      if (b.pattern !== 'cycle') return STIMULI[b.pattern]
+      return `Cycle: ${pattern_at('cycle', t - start, b.period)}`
+    }
+    start += b.length
+  }
+  return ''
+}
+
+
+/** Running integral of a rate sampled every dt. */
+function cumulative(rate, dt) {
+  const out = new Float64Array(rate.length)
+  for (let k = 1; k < rate.length; k++) out[k] = out[k - 1] + rate[k - 1] * dt
+  return out
+}
+
+
+const CSS = `
+.arlu {
+  --arlu-y: #257de0; --arlu-h: #f47230; --arlu-R: #00b894;
+  --arlu-z: #f2a600; --arlu-w: #6a4ce2; --arlu-use: #ee7fac; --arlu-weff: #008a17;
+  --arlu-ink: var(--site-gray-500);
+  --arlu-body: color-mix(in srgb, var(--site-gray-900) 5%, var(--site-chrome-bg));
+  margin-top: 1.25rem; font-variant-numeric: tabular-nums;
+}
+.dark .arlu {
+  --arlu-y: #338ced; --arlu-h: #e76624; --arlu-R: #00a888;
+  --arlu-z: #d28e05; --arlu-w: #9887ef; --arlu-use: #e24d8b; --arlu-weff: #0aac23;
+}
+.arlu button {
+  padding: .3rem .65rem; border: 1px solid var(--site-gray-200); border-radius: .35rem;
+  color: var(--site-gray-900); font-size: .8125rem;
+}
+.arlu button:hover { background: var(--site-gray-100); }
+.arlu .arlu-icon { display: inline-grid; place-items: center; width: 2rem; height: 2rem;
+  padding: 0; }
+.arlu-icon svg { width: 1rem; height: 1rem; }
+.arlu input[type="range"] { accent-color: var(--site-primary-600); min-width: 0; }
+.arlu :is(select, input[type="number"]) {
+  width: 100%; padding: .2rem .35rem; border: 1px solid var(--site-gray-200);
+  border-radius: .3rem; background: transparent; color: var(--site-gray-900); font: inherit;
+}
+.arlu select option { background: var(--site-chrome-bg); }
+.arlu-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.arlu-head h3 { margin: 0; font-size: 1.125rem; font-weight: 650; }
+.arlu-head span { flex: 1; color: var(--site-gray-500); font-size: .75rem; }
+.arlu-group {
+  margin: 0; padding: .5rem .75rem .65rem; border: 1px solid var(--site-gray-200);
+  border-radius: .5rem;
+}
+.arlu-group legend { padding-inline: .25rem; color: var(--site-gray-900);
+  font-size: .8125rem; font-weight: 600; }
+.arlu-slider {
+  display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) 3.2rem; align-items: center;
+  column-gap: .5rem; margin-top: .3rem; font-size: .75rem; color: var(--site-gray-600);
+}
+.arlu-slider span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.arlu-slider b, .arlu-slider output { color: var(--site-gray-900); }
+.arlu-slider output { text-align: end; }
+.arlu-protocol { margin-top: .75rem; font-size: .8125rem; overflow-x: auto; }
+.arlu-protocol table { width: 100%; margin: 0; border-collapse: collapse; display: table; }
+.arlu-protocol :is(th, td) { padding: .2rem .3rem; border: 0; background: none; }
+.arlu-protocol th { color: var(--site-gray-500); font-weight: 500; text-align: start; }
+.arlu-protocol tr { border: 0; background: none !important; }
+.arlu-protocol td:first-child { min-width: 11rem; }
+.arlu-protocol-foot { display: flex; align-items: center; gap: .6rem; margin-top: .35rem;
+  color: var(--site-gray-500); font-size: .75rem; }
+.arlu-transport {
+  position: sticky; top: var(--nextra-navbar-height, 4rem); z-index: 5;
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+  margin-top: 1.25rem; padding: .5rem 0; border-block: 1px solid var(--site-gray-200);
+  background: var(--site-chrome-bg);
+}
+.arlu-time { min-width: 7rem; color: var(--site-gray-600); font-size: .8125rem; }
+.arlu-speed { display: flex; align-items: center; gap: .4rem; margin-inline-start: auto;
+  color: var(--site-gray-600); font-size: .8125rem; }
+.arlu-speed input { width: 7rem; }
+.arlu-speed span { min-width: 2.5rem; }
+.arlu-timeline { display: block; flex-basis: 100%; width: 100%; height: auto;
+  cursor: pointer; touch-action: none; }
+.arlu-timeline .arlu-axis { font-size: 14px; }
+.arlu-segment { fill: var(--site-gray-100); stroke: var(--site-gray-200); }
+.arlu-ticks rect { fill: var(--site-gray-500); }
+.arlu-main {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.25rem;
+  align-items: start; margin-top: 1rem;
+}
+@media (width < 760px) { .arlu-main { grid-template-columns: minmax(0, 1fr); } }
+.arlu-figure { display: block; width: 100%; height: auto; }
+.arlu-figure text { font-family: inherit; }
+.arlu-art-outline path { fill: var(--arlu-ink); stroke: var(--arlu-ink); stroke-width: 3.2;
+  stroke-linejoin: round; }
+.arlu-art-fill path { fill: var(--arlu-body); }
+.arlu-art-detail path { fill: none; stroke: var(--arlu-ink); stroke-width: 1.4;
+  stroke-linecap: round; }
+.arlu-art-weave path { fill: none; stroke: var(--arlu-ink); stroke-width: 1; opacity: .6; }
+.arlu-screen > rect { fill: #050505; stroke: var(--arlu-ink); stroke-width: 1.5; }
+.arlu-screen .arlu-cell { fill: #171717; }
+.arlu-cell { fill: var(--site-gray-100); }
+.arlu-plot { fill: var(--arlu-body); stroke: var(--site-gray-200); }
+.arlu-frame { fill: none; stroke: var(--arlu-ink); stroke-width: 1.25; stroke-dasharray: 4 3; }
+.arlu-sub { font-size: 10px; }
+.arlu-tabs { display: flex; gap: .25rem; margin-bottom: .6rem;
+  border-bottom: 1px solid var(--site-gray-200); }
+.arlu .arlu-tabs button { margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent;
+  border-radius: 0; color: var(--site-gray-500); font-weight: 600; }
+.arlu .arlu-tabs button[aria-selected="true"] { border-bottom-color: var(--site-primary-600);
+  color: var(--site-gray-900); }
+.arlu-stack { display: flex; flex-direction: column; gap: .6rem; }
+.arlu-stack > button { align-self: flex-start; }
+.arlu-panel { margin: 0; padding: .5rem .65rem; border: 1px solid var(--site-gray-200);
+  border-radius: .5rem; background: var(--arlu-body); }
+.arlu-panel figcaption { display: flex; align-items: center; gap: .4rem; margin-bottom: .4rem;
+  color: var(--site-gray-600); font-size: .8125rem; }
+.arlu-panel b { color: var(--site-gray-900); }
+.arlu-now { margin-inline-start: auto; color: var(--site-gray-900); font-weight: 600; }
+.arlu-swatch { width: .6rem; height: .6rem; border-radius: 2px; }
+.arlu-panel svg { display: block; width: 100%; height: auto; }
+.arlu-panel p { margin: .3rem 0 0; color: var(--site-gray-500); font-size: .7rem; }
+.arlu-label { fill: var(--site-gray-600); font-size: 14px; }
+.arlu-value { fill: var(--site-gray-900); font-weight: 600; }
+.arlu-halo { paint-order: stroke; stroke: var(--arlu-body); stroke-width: 4px;
+  stroke-linejoin: round; }
+.arlu-axis { fill: var(--site-gray-500); font-size: 12px; }
+.arlu-baseline { stroke: var(--site-gray-400); stroke-width: 1; }
+.arlu-playhead { stroke: var(--site-gray-900); stroke-width: 1.25; opacity: .7; }
+.arlu-crosshair { stroke: var(--site-gray-500); stroke-width: 1; stroke-dasharray: 3 3; }
+.arlu-ring { stroke: var(--site-chrome-bg); stroke-width: 2; }
+.arlu-tip { fill: var(--site-gray-900); font-size: 12px; font-weight: 600;
+  paint-order: stroke; stroke: var(--arlu-body); stroke-width: 4px; }
+.arlu-cards {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: .75rem; margin-top: 1.5rem;
+}
+.arlu-card {
+  display: flex; flex-direction: column; gap: .4rem; padding: .75rem .85rem;
+  border: 1px solid var(--site-gray-200); border-radius: .5rem; font-size: .8125rem;
+  color: var(--site-gray-600);
+}
+.arlu-card[data-active="true"] { border-color: var(--site-primary-600);
+  background: var(--site-primary-100); }
+.arlu-card h4 { margin: 0; color: var(--site-gray-900); font-size: .9rem; font-weight: 650; }
+.arlu-card p, .arlu-card ul { margin: 0; }
+.arlu-card ul { padding-inline-start: 1rem; list-style: disc; }
+.arlu-card .arlu-result { flex: 1; color: var(--site-gray-900); }
+.arlu-card button { align-self: flex-start; }
+`

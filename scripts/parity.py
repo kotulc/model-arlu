@@ -19,36 +19,41 @@ from arlu.simulate import run  # noqa: E402
 
 JS = (ROOT / "site" / "components" / "arlu.js").as_uri()
 NODE = """
-import { DEFAULTS, rest, step, stimulus } from '%s'
-const [pattern, T, dt] = process.argv.slice(1)
-const input = stimulus({ pattern, duration: 2, period: 10, amplitude: 1 })
-const s = rest(100, DEFAULTS), R = [], y = []
-for (let k = 0; k < Math.round(T / dt); k++) {
-  R.push(s.R); y.push(s.y); step(s, input(k * dt), DEFAULTS, +dt)
-}
-console.log(JSON.stringify({ DEFAULTS, R, y, w: Array.from(s.w) }))
+import { DEFAULTS, simulate } from '%s'
+const r = simulate(DEFAULTS, JSON.parse(process.argv[1]))
+const last = Array.from(r.w.subarray((r.n - 1) * 100))
+console.log(JSON.stringify({ DEFAULTS, stride: r.stride, R: Array.from(r.R),
+  y: Array.from(r.y), w: last }))
 """ % JS
 
+# Deterministic protocols; noise uses different random generators on each side
+BLOCK = {"duration": 2.0, "period": 10.0, "amplitude": 1.0}
+PROTOCOLS = {p: [{"pattern": p, "length": 120, **BLOCK}]
+    for p in ("off", "flash", "loom", "bar", "dot")}
+PROTOCOLS["cycle"] = [{"pattern": "cycle", "length": 40, **BLOCK}]  # stops before noise
+PROTOCOLS["recovery"] = [{"pattern": "flash", "length": 200, **BLOCK},
+    {"pattern": "off", "length": 200, **BLOCK}, {"pattern": "flash", "length": 100, **BLOCK}]
 
-def js_run(pattern, T, dt):
-    """Run the browser model under Node and return its JSON output."""
-    out = subprocess.run(["node", "--input-type=module", "-e", NODE, pattern, str(T), str(dt)],
+
+def js_run(blocks):
+    """Run the browser protocol runner under Node and return its JSON output."""
+    out = subprocess.run(["node", "--input-type=module", "-e", NODE, json.dumps(blocks)],
         capture_output=True, text=True, check=True)
     return json.loads(out.stdout)
 
 
 def main():
-    """Compare defaults and trajectories for each deterministic pattern."""
-    P, T, dt, ok = Params.load(), 120, 0.01, True
+    """Compare defaults and sampled trajectories for each protocol."""
+    P, dt, ok = Params.load(), 0.01, True
 
-    for pattern in ("off", "flash", "loom", "bar", "dot"):
-        js = js_run(pattern, T, dt)
-        py = run(P, stimuli.train(pattern, T, dt), dt)
+    for name, blocks in PROTOCOLS.items():
+        js = js_run(blocks)
+        py = run(P, stimuli.protocol(blocks, dt), dt, every=js["stride"])
 
         err = max(np.abs(py["R"] - js["R"]).max(), np.abs(py["y"] - js["y"]).max(),
-            np.abs(py["final"].w - js["w"]).max())
-        ok &= err < 1e-9
-        print(f"{pattern:6s} max |py - js| = {err:.2e}")
+            np.abs(py["w"][-1] - js["w"]).max())
+        ok &= err < 1e-6  # browser stores per-synapse state as float32
+        print(f"{name:9s} max |py - js| = {err:.2e}")
 
     same = js["DEFAULTS"] == P.to_dict()
     ok &= same

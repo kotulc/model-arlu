@@ -21,15 +21,20 @@ model live on a static site; `scripts/parity.py` checks that the two agree.
 |---|---|
 | `configs/default.json` | Default parameters, read by Python and checked against the browser copy |
 | `arlu/model.py` | `Params`, `State`, `rates`, `step`: the equations |
-| `arlu/stimuli.py` | Pixel-grid stimuli: `frame`, `phase_at`, `train`, `concat` |
+| `arlu/stimuli.py` | Pixel-grid stimuli: `frame`, `train`, `protocol`, `concat`; `cycle` rotates patterns |
 | `arlu/simulate.py` | `run` (records histories), `convergence`, `Unstable` |
 | `arlu/experiments.py` | One `exp_*` function per protocol experiment |
+| `scripts/dashboard.py` | Builds the site if sources changed, serves it, opens the dashboard |
 | `scripts/parity.py` | Runs both copies under Node and Python and compares them |
-| `site/components/arlu.js` | Browser port of `model.py` and `stimuli.py` |
-| `site/components/NeuronDashboard.jsx` | Animation loop, neuron figure, cards, sliders |
-| `site/components/charts.jsx` | `Trace` (line plus hover) and `Grid` (pixel map) |
-| `docs/` | Site pages: dashboard, guide, model, findings, concept |
-| `mndsite.yaml` | Site config: navigation, theme, findings feed, component folder |
+| `site/components/arlu.js` | Browser port of the model, stimuli, and `simulate(params, blocks)` |
+| `site/components/Experiment.jsx` | Experiment page: rerun on change, playback, figure, cards |
+| `site/components/neuron.jsx` | Neuron illustration and the figure `LAYOUT` overlays align to |
+| `site/components/controls.jsx` | Icon buttons, slider groups, protocol editor, timeline |
+| `site/components/charts.jsx` | `Trace` (whole run, playhead, hover, seek) and `Grid` (pixel map) |
+| `site/components/presets.js` | Preset protocols and parameters with their recorded results |
+| `site/assets/neuron.svg` | Site icon |
+| `docs/` | Site pages: introduction, experiment, guide, model, findings, concept |
+| `mndsite.yaml` | Site config: navigation, theme, findings feed, components, assets |
 
 ## Data flow [#data-flow]
 
@@ -39,7 +44,7 @@ stimuli.train(pattern) ──> X ────┼──> simulate.run ──> his
                                  │        └─ step() per dt, from the previous state
 State.rest(n, params) ───────────┘
 
-Browser: DEFAULTS + stimulus(cfg) ──> step() in requestAnimationFrame ──> trace buffers ──> SVG
+Browser: params + blocks ──> simulate() on every change ──> stored run ──> playback ──> SVG
 ```
 
 ## Python core [#python]
@@ -116,25 +121,30 @@ Useful checks while iterating:
 | Which synapses learned? | `H["final"].w.reshape(10, 10)` |
 | Is `dt` small enough? | `convergence(P, make_X, [0.02, 0.01, 0.005])` |
 
-## Dashboard internals [#dashboard]
+## Experiment page internals [#experiment-page]
 
 | Piece | Behavior |
 |---|---|
-| `DT`, `SAMPLE`, `WINDOW` | 0.01 s steps; a trace sample every 10 steps; 1,200 samples (120 s) kept |
-| `init` | Fresh state, stimulus source, empty trace buffers |
-| `advance(sim, P, seconds)` | Runs whole `DT` steps, carrying the remainder to the next frame |
-| Animation loop | Each frame advances by wall time × speed (capped at 50 ms) and redraws |
-| Refs, not state | Simulation, parameters, and stimulus live in `useRef`; sliders mutate them in place and the loop reads them live |
-| `Neuron` | SVG outline; input `Grid` on the dendrites, `R` trace clipped to the soma, `y` trace on the axon |
-| `Card` | Per-synapse map (scaled to its current max) beside the synapse-mean trace |
+| Protocol | A list of blocks `{pattern, length, duration, period, amplitude}` run back to back from rest |
+| Rerun | `useMemo` calls `simulate(params, blocks)` whenever either changes (~50 ms for 300 s) |
+| Stored run | Scalars and per-synapse arrays sampled every ≥ 0.1 s, at most 4,000 samples |
+| Playback | A wall-clock playhead (seconds × speed) indexes the stored run; seeking just moves it |
+| `Figure` | `NeuronArt`, then overlays at `LAYOUT` positions: input `x` on top, effective weights over the dendrites, `R` in the soma, `y` at the terminals |
+| Side tabs | **State**: `h`, `z`, `w`, resource-use panels at the playhead; **Parameters**: model sliders |
+| Scales | Maps use the run-wide maximum, so brightness is comparable across time |
+| Presets | Replace both the protocol and parameters (defaults plus overrides) and restart playback |
+| Noise | Seeded per block, so a protocol reruns identically |
+
+The neuron art draws every shape twice, a thick outline pass then a fill pass, so
+overlapping branches merge into one outline. Its geometry comes from fixed seeds and
+fixed tip positions in `neuron.jsx`.
 
 The site build copies `site/components/*.js(x)` into MndSite's `components/custom/`,
-and `docs/neuron.mdx` imports the dashboard from there.
+and `docs/experiment.mdx` imports the component from there.
 
 ```bash
-cd ../mndsite
-node scripts/cli.js build --config ../model-arlu/mndsite.yaml
-python -m http.server 8765 --directory ../model-arlu/dist   # open /neuron/
+python scripts/dashboard.py           # rebuilds only when docs/, site/, or configs/ changed
+python scripts/dashboard.py --build   # force a rebuild
 ```
 
 ## Common changes [#changes]
@@ -142,9 +152,10 @@ python -m http.server 8765 --directory ../model-arlu/dist   # open /neuron/
 | Change | Steps |
 |---|---|
 | New default value | Edit `configs/default.json` and `DEFAULTS` in `arlu.js`; run `scripts/parity.py` |
-| New parameter | Add to `Params`, the JSON, and `DEFAULTS`; use it in both `rates` and `step`; add a slider spec in `GROUPS` |
+| New parameter | Add to `Params`, the JSON, and `DEFAULTS`; use it in both `rates` and `step`; add a slider spec to `GROUPS` in `Experiment.jsx` |
 | Equation change | Edit `model.rates` and `arlu.js` `step` together; run parity, then the experiments |
-| New stimulus | Add a branch to `stimuli.frame` and `arlu.js` `pixel`; add the name to both `PATTERNS` |
+| New stimulus | Add a branch to `stimuli.frame` and `arlu.js` `pixel`; add it to both `PATTERNS` and to `STIMULI` labels |
+| New preset | Add an entry to `presets.js`; record its result from a Python run |
 | New experiment | Add an `exp_name(P)` function returning a metrics dict |
 | New finding | Add a dated page under `docs/findings/` |
 
@@ -154,4 +165,4 @@ python -m http.server 8765 --directory ../model-arlu/dist   # open /neuron/
 |---|---|---|
 | Ports agree | `python scripts/parity.py` | Errors near 1e-16, defaults match |
 | Behavior | `python -m arlu.experiments` | Compare against the latest finding |
-| Site | MndSite build, then open `/neuron/` | Traces move, no console errors |
+| Site | `python scripts/dashboard.py` | Traces move, no console errors |

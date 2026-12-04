@@ -6,7 +6,8 @@ seconds once every `period` seconds, scaled by `amplitude`, on a dark background
 import numpy as np
 
 
-PATTERNS = ("off", "flash", "loom", "bar", "dot", "noise")
+PATTERNS = ("off", "flash", "loom", "bar", "dot", "noise", "cycle")
+CYCLE = ("flash", "loom", "bar", "dot", "noise")  # order used by "cycle"
 SIDE = 10          # grid side length in pixels
 NOISE_FRAME = 0.1  # seconds between noise refreshes
 
@@ -46,6 +47,13 @@ def phase_at(t, duration, period, onset=0.0):
     return (s % period) / duration
 
 
+def pattern_at(pattern, t, period, onset=0.0):
+    """Pattern shown at time t: fixed, or for "cycle" the next pattern each presentation."""
+    if pattern != "cycle":
+        return pattern
+    return CYCLE[int((t - onset) // period) % len(CYCLE)]
+
+
 def train(pattern, T, dt, side=SIDE, duration=2.0, period=10.0, amplitude=1.0, onset=0.0,
         seed=0):
     """Return a (steps, side*side) input array for a repeated stimulus."""
@@ -61,14 +69,22 @@ def train(pattern, T, dt, side=SIDE, duration=2.0, period=10.0, amplitude=1.0, o
             continue
 
         # Noise refreshes on its own clock so it is independent of dt
-        if pattern == "noise":
+        shown = pattern_at(pattern, t, period, onset)
+        if shown == "noise":
             if t - last >= NOISE_FRAME - 1e-9:
                 noise, last = frame("noise", phase, side, rng), t
             X[k] = amplitude * noise.ravel()
         else:
-            X[k] = amplitude * frame(pattern, phase, side).ravel()
+            X[k] = amplitude * frame(shown, phase, side).ravel()
 
     return X
+
+
+def protocol(blocks, dt, side=SIDE):
+    """Inputs for blocks run back to back; each block is a dict of train() arguments
+    with `length` in place of T, e.g. {"pattern": "flash", "length": 200, "period": 10}."""
+    return concat(*(train(b["pattern"], b["length"], dt, side=side,
+        **{k: b[k] for k in ("duration", "period", "amplitude") if k in b}) for b in blocks))
 
 
 def concat(*blocks):
