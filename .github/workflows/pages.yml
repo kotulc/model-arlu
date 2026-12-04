@@ -1,0 +1,8 @@
+# Publish the docs and dashboard to GitHub Pages with mndsite's reusable workflow.
+name: Publish site
+on: { push: { branches: [main] }, workflow_dispatch: {} }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  publish:
+    uses: kotulc/mndsite/.github/workflows/pages.yml@v0.4.0
+    permissions: { contents: read, pages: write, id-token: write }
