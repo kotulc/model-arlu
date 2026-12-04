@@ -9,11 +9,11 @@ A research concept for investigating whether local regulation under finite resou
 
 ## Documentation
 
-1. [Research hypothesis](/concept/hypothesis) — local optimization and scale invariance.
-2. [Temporal coordination](/concept/temporal-coordination) — feedback, oscillations and spatial structure.
-3. [Integration and cognition](/concept/integration-and-cognition) — differentiated processing, unified reference frames and awareness.
-4. [Resource-mediated plasticity](/concept/resource-plasticity) — minimal regulatory unit and memory mechanisms.
-5. [Experimental roadmap](/concept/roadmap) — single-unit tests, population experiments and coarse-graining.
+1. [Research hypothesis](/background/hypothesis) — local optimization and scale invariance.
+2. [Temporal coordination](/background/temporal-coordination) — feedback, oscillations and spatial structure.
+3. [Integration and cognition](/background/integration-and-cognition) — differentiated processing, unified reference frames and awareness.
+4. [Resource-mediated plasticity](/background/resource-plasticity) — minimal regulatory unit and memory mechanisms.
+5. [Experimental roadmap](/background/roadmap) — single-unit tests, population experiments and coarse-graining.
 
 ## Provenance and scope
 

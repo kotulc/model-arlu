@@ -1,5 +1,6 @@
 /** Experiment controls: icon buttons, parameter sliders, protocol editor, and timeline. */
 import { useEffect, useState } from 'react'
+import { CYCLE, pattern_at } from './arlu'
 import { block } from './presets'
 import { fmt } from './charts'
 
@@ -67,7 +68,7 @@ export function ProtocolEditor({ blocks, onChange }) {
 
   return (
     <fieldset className="arlu-group arlu-protocol">
-      <legend>Protocol</legend>
+      <legend>Stimulus protocol</legend>
       <table>
         <thead>
           <tr><th>Stimulus</th><th>Length (s)</th><th>On (s)</th><th>Every (s)</th>
@@ -127,44 +128,66 @@ function NumberField({ value, min, max, step, onCommit }) {
 }
 
 
-/** Protocol timeline: block segments with presentation ticks; click or drag to seek. */
+/**
+ * Protocol timeline: block labels over a lane of blocks with one mark per stimulus presentation
+ * (tinted by pattern in a cycle), a time
+ * ruler beneath, and a playhead. Click or drag anywhere to seek.
+ */
 export function Timeline({ blocks, T, time, onSeek }) {
-  const W = 1000, H = 34
-  const sx = t => W * t / T
+  const pct = t => `${(100 * t / T).toFixed(3)}%`
   const seek = e => {
     const r = e.currentTarget.getBoundingClientRect()
     onSeek(Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1) * T)
   }
 
+  // Block labels above the lane, block bands, and one mark per presentation tinted by pattern
   let start = 0
-  const parts = blocks.map((b, i) => {
-    const x0 = sx(start), x1 = sx(start + b.length), ticks = []
-    if (b.pattern !== 'off') {
-      for (let t = 0; t < b.length; t += b.period) {
-        ticks.push(<rect key={t} x={sx(start + t)} y={20} height={8}
-          width={Math.max(sx(Math.min(b.duration, b.length - t)), 1)} />)
-      }
+  const labels = [], bands = [], marks = []
+  blocks.forEach((b, i) => {
+    const off = b.pattern === 'off', at = { left: pct(start), width: pct(b.length) }
+    labels.push(
+      <span key={i} style={at}>
+        {off ? 'off' : `${b.pattern} · every ${b.period} s`}
+        {b.pattern === 'cycle' && CYCLE.map(p => <em key={p}><i data-p={p} />{p}</em>)}
+      </span>
+    )
+    bands.push(<div key={i} className="arlu-tl-block" data-off={off || undefined} style={at} />)
+    for (let t = 0; !off && t < b.length; t += b.period) {
+      marks.push(<i key={`${i}-${t}`} data-p={pattern_at(b.pattern, t, b.period)}
+        style={{ left: pct(start + t), width: pct(Math.min(b.duration, b.length - t)) }} />)
     }
     start += b.length
-    return (
-      <g key={i}>
-        <rect x={x0 + 1} y={2} width={Math.max(x1 - x0 - 2, 1)} height={30} rx="4"
-          className="arlu-segment" />
-        <text x={x0 + 8} y={15} className="arlu-axis">{b.pattern}</text>
-        <g className="arlu-ticks">{ticks}</g>
-      </g>
-    )
   })
 
+  // Ruler ticks at a round step, about eight across
+  const step = nice_step(T / 8), ticks = []
+  for (let t = 0; t <= T + 1e-9; t += step) {
+    const last = t + step > T + 1e-9
+    ticks.push(<span key={t} style={{ left: pct(t) }}>{+t.toPrecision(4)}{last && ' s'}</span>)
+  }
+
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="arlu-timeline"
+    <div className="arlu-timeline" role="slider" aria-label="Playback time" tabIndex={0}
+      aria-valuemin={0} aria-valuemax={T} aria-valuenow={Math.round(time)}
       onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); seek(e) }}
-      onPointerMove={e => e.buttons && seek(e)} role="slider" aria-label="Playback time"
-      aria-valuemin={0} aria-valuemax={T} aria-valuenow={time}>
-      {parts}
-      <line x1={sx(time)} x2={sx(time)} y1={0} y2={H} className="arlu-playhead" />
-    </svg>
+      onPointerMove={e => e.buttons && seek(e)}>
+      <div className="arlu-tl-labels">{labels}</div>
+      <div className="arlu-tl-lane">
+        {bands}
+        <div className="arlu-tl-marks">{marks}</div>
+        <div className="arlu-tl-fill" style={{ width: pct(time) }} />
+      </div>
+      <div className="arlu-tl-ruler">{ticks}</div>
+      <div className="arlu-tl-head" style={{ left: pct(time) }} />
+    </div>
   )
+}
+
+
+/** Smallest 1, 2, or 5 × 10^k at or above x. */
+function nice_step(x) {
+  const k = 10 ** Math.floor(Math.log10(x)), f = x / k
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * k
 }
 
 

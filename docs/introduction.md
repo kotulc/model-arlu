@@ -17,11 +17,11 @@ programmed; the goal is to see whether they emerge, and where they fail.
 
 | Start here | To |
 |---|---|
-| [Experiment](/experiment) | Run stimulus protocols on the neuron and watch it adapt |
-| [Guide](/guide) | See how the code is organized and inspect a run |
-| [Model](/model) | Read the equations and default parameters |
-| [Findings](/findings) | Review dated results and failure modes |
-| [Concept](/concept) | Read the research motivation and roadmap |
+| [Dashboard](/dashboard) | Run stimulus protocols on the neuron and watch it adapt |
+| [Guide](/framework/guide) | See how the code is organized and inspect a run |
+| [Model](/framework/model) | Read the equations and default parameters |
+| [Findings](/studies) | Review dated results and failure modes |
+| [Concept](/background) | Read the research motivation and roadmap |
 
 ## Key concepts [#concepts]
 

@@ -8,22 +8,17 @@ import { memo } from 'react'
 
 // Figure layout shared with the data overlays (viewBox units)
 export const LAYOUT = {
-  width: 400, height: 792,
+  width: 400, height: 812,
   input: { x: 135, y: 24, size: 130 },
   weights: { x: 135, y: 182, size: 130 },
-  soma: { cx: 200, cy: 398, rx: 80, ry: 52 },
-  R: { x: 146, y: 382, w: 108, h: 38 },
+  soma: { cx: 200, cy: 398, rx: 62, ry: 56 },
+  R: { x: 34, y: 372, w: 332, h: 68 },
   axon: { x: 200, top: 446, bottom: 652 },
-  out: { x: 40, y: 704, w: 320, h: 60 },
+  out: { x: 34, y: 718, w: 332, h: 68 },
 }
 
-// Dendrite tips spread under and around the weights grid, so the grid overlays the arbor
-const APICAL_TIPS = [[60, 206], [74, 258], [98, 300], [130, 306], [156, 284], [180, 302],
-  [200, 250], [220, 302], [244, 284], [270, 306], [302, 300], [326, 258], [340, 206]]
-const BASAL = [
-  { root: [142, 432], tips: [[80, 446], [86, 484], [116, 508]] },
-  { root: [258, 432], tips: [[320, 446], [314, 484], [284, 508]] },
-]
+// Apical crown: a dome of tips around the input screen, filled densely like a tree canopy
+const CROWN = { cx: 200, cy: 236, rx: 180, ry: 150, floor: 296, spacing: 30 }
 const TERMINAL_TIPS = [[126, 680], [156, 688], [186, 692], [214, 692], [244, 688], [274, 680]]
 const SHEATHS = 3, NODE_GAP = 9, SHEATH_W = 26
 
@@ -33,9 +28,8 @@ function build() {
   const rand = seeded(7), shapes = [], details = []
   const { soma, axon } = LAYOUT
 
-  // Dendrites: apical tree to the grid, two basal tufts below the soma
-  tree([soma.cx, soma.cy - soma.ry + 6], APICAL_TIPS, shapes, details, rand, 2.2)
-  for (const b of BASAL) tree(b.root, b.tips, shapes, details, rand, 1.6)
+  // Dendrites: a branching crown rising to the grid
+  tree([soma.cx, soma.cy - soma.ry + 6], crown_tips(rand), shapes, details, rand, 1.5, true, 3)
 
   // Soma and axon hillock tapering into the axon core
   shapes.push(ellipse(soma.cx, soma.cy, soma.rx, soma.ry))
@@ -62,8 +56,11 @@ function build() {
 }
 
 
-/** Recursive branching from root to tips: split tips left/right, bifurcate toward each half. */
-function tree(root, tips, shapes, details, rand, scale, spines = true) {
+/**
+ * Recursive branching from root to tips: group tips by direction from a branch point partway
+ * toward their centroid, then branch toward each group (`ways` groups at this level, then 2).
+ */
+function tree(root, tips, shapes, details, rand, scale, spines = true, ways = 2) {
   const width = n => scale * (1.4 + 1.5 * Math.sqrt(n))
 
   if (tips.length === 1) {
@@ -74,9 +71,8 @@ function tree(root, tips, shapes, details, rand, scale, spines = true) {
   }
 
   // Branch point partway toward the centroid of this subtree's tips
-  const sorted = [...tips].sort((a, b) => a[0] - b[0])
-  const cx = sorted.reduce((s, t) => s + t[0], 0) / tips.length
-  const cy = sorted.reduce((s, t) => s + t[1], 0) / tips.length
+  const cx = tips.reduce((s, t) => s + t[0], 0) / tips.length
+  const cy = tips.reduce((s, t) => s + t[1], 0) / tips.length
   const f = 0.34 + 0.14 * rand()
   const node = [root[0] + (cx - root[0]) * f + (rand() - 0.5) * 8, root[1] + (cy - root[1]) * f]
   const w = width(tips.length)
@@ -84,9 +80,29 @@ function tree(root, tips, shapes, details, rand, scale, spines = true) {
   shapes.push(tube(root, bend(root, node, rand), node, w, w * 0.88))
   shapes.push(ellipse(node[0], node[1], w * 0.46, w * 0.46))
 
-  const half = Math.ceil(sorted.length / 2)
-  tree(node, sorted.slice(0, half), shapes, details, rand, scale, spines)
-  tree(node, sorted.slice(half), shapes, details, rand, scale, spines)
+  // Sort by angle around the branch point and split into contiguous groups
+  const angle = t => Math.atan2(t[1] - node[1], t[0] - node[0])
+  const sorted = [...tips].sort((a, b) => angle(a) - angle(b))
+  const k = Math.min(ways, sorted.length)
+  for (let g = 0; g < k; g++) {
+    const part = sorted.slice(Math.round(g * sorted.length / k), Math.round((g + 1) * sorted.length / k))
+    tree(node, part, shapes, details, rand, scale, spines)
+  }
+}
+
+
+/** Scatter crown tips inside the dome, at least `spacing` apart, clear of the input screen. */
+function crown_tips(rand) {
+  const { cx, cy, rx, ry, floor, spacing } = CROWN, { input } = LAYOUT, tips = []
+
+  for (let i = 0; i < 4000; i++) {
+    const x = cx + (rand() * 2 - 1) * rx, y = cy + (rand() * 2 - 1) * ry
+    const inside = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1 && y < floor
+    const screen = x > input.x - 14 && x < input.x + input.size + 14 && y < input.y + input.size + 16
+    const crowded = tips.some(t => Math.hypot(t[0] - x, t[1] - y) < spacing)
+    if (inside && !screen && !crowded) tips.push([x, y])
+  }
+  return tips
 }
 
 

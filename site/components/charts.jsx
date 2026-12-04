@@ -4,9 +4,9 @@ import { useMemo, useState } from 'react'
 
 /**
  * Whole-run line trace scaled to [0, max] inside a box, with a playhead at `cursor`.
- * Hover shows the value and time; clicking calls onSeek(index).
+ * Hover shows the value and time; clicking calls onSeek(index). `area` shades under the line.
  */
-export function Trace({ x, y, w, h, data, max = 1, color, cursor, dt = 1, onSeek, clip }) {
+export function Trace({ x, y, w, h, data, max = 1, color, cursor, dt = 1, onSeek, clip, area }) {
   const [hover, setHover] = useState(null)
   const n = data.length
   const px = i => x + w * i / Math.max(n - 1, 1)
@@ -24,6 +24,8 @@ export function Trace({ x, y, w, h, data, max = 1, color, cursor, dt = 1, onSeek
     <g className="arlu-trace">
       <line x1={x} x2={x + w} y1={y + h} y2={y + h} className="arlu-baseline" />
       <g clipPath={clip}>
+        {area && <polygon points={`${x},${y + h} ${points} ${x + w},${y + h}`} fill={color}
+          fillOpacity="0.14" />}
         <polyline points={points} fill="none" stroke={color} strokeWidth="1.75"
           strokeLinejoin="round" />
       </g>
@@ -67,7 +69,8 @@ function envelope(data, w, px, py) {
 
 /**
  * Square grid of side * side cells; each cell's opacity encodes value / max in one hue.
- * With base=false empty cells are not drawn, so the grid can overlay an illustration.
+ * With base=false empty cells are not drawn and filled cells get an opacity floor, so the grid
+ * can overlay an illustration and stay legible.
  */
 export function Grid({ x, y, size, side, values, max = 1, color, gap = 2, base = true }) {
   const cell = size / side, cells = []
@@ -81,7 +84,7 @@ export function Grid({ x, y, size, side, values, max = 1, color, gap = 2, base =
         <g key={r * side + c}>
           {base && <rect {...box} className="arlu-cell" />}
           {v > 0 && <rect {...box} fill={color}
-            fillOpacity={Math.min(v, 1) * (base ? 1 : 0.8)} />}
+            fillOpacity={base ? Math.min(v, 1) : 0.35 + 0.65 * Math.min(v, 1)} />}
         </g>
       )
     }

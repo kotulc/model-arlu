@@ -17,7 +17,7 @@ First run of the single-unit protocol with default parameters. Reproduce with
 | Inputs | 10×10 pixels, one excitatory synapse each, values in `[0, 1]` |
 | Default stimulus | Whole-field flash, 2 s on, 10 s period |
 | Integration | Forward Euler, `dt = 0.01 s` |
-| Parameters | [Model defaults](/model#defaults) |
+| Parameters | [Model defaults](/framework/model#defaults) |
 | Plasticity cost | `C` is the per-synapse mean (changed from the sum; `cₚ` rescaled ×100, dynamics unchanged) |
 
 ## Results [#results]

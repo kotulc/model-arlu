@@ -27,13 +27,13 @@ model live on a static site; `scripts/parity.py` checks that the two agree.
 | `scripts/dashboard.py` | Builds the site if sources changed, serves it, opens the dashboard |
 | `scripts/parity.py` | Runs both copies under Node and Python and compares them |
 | `site/components/arlu.js` | Browser port of the model, stimuli, and `simulate(params, blocks)` |
-| `site/components/Experiment.jsx` | Experiment page: rerun on change, playback, figure, cards |
+| `site/components/Dashboard.jsx` | Dashboard page: rerun on change, playback, figure, cards |
 | `site/components/neuron.jsx` | Neuron illustration and the figure `LAYOUT` overlays align to |
 | `site/components/controls.jsx` | Icon buttons, slider groups, protocol editor, timeline |
 | `site/components/charts.jsx` | `Trace` (whole run, playhead, hover, seek) and `Grid` (pixel map) |
 | `site/components/presets.js` | Preset protocols and parameters with their recorded results |
 | `site/assets/neuron.svg` | Site icon |
-| `docs/` | Site pages: introduction, experiment, guide, model, findings, concept |
+| `docs/` | Site pages: introduction, dashboard, framework, studies, background |
 | `mndsite.yaml` | Site config: navigation, theme, findings feed, components, assets |
 
 ## Data flow [#data-flow]
@@ -121,7 +121,7 @@ Useful checks while iterating:
 | Which synapses learned? | `H["final"].w.reshape(10, 10)` |
 | Is `dt` small enough? | `convergence(P, make_X, [0.02, 0.01, 0.005])` |
 
-## Experiment page internals [#experiment-page]
+## Dashboard internals [#dashboard]
 
 | Piece | Behavior |
 |---|---|
@@ -129,18 +129,23 @@ Useful checks while iterating:
 | Rerun | `useMemo` calls `simulate(params, blocks)` whenever either changes (~50 ms for 300 s) |
 | Stored run | Scalars and per-synapse arrays sampled every ≥ 0.1 s, at most 4,000 samples |
 | Playback | A wall-clock playhead (seconds × speed) indexes the stored run; seeking just moves it |
-| `Figure` | `NeuronArt`, then overlays at `LAYOUT` positions: input `x` on top, effective weights over the dendrites, `R` in the soma, `y` at the terminals |
+| Timeline | Labeled protocol blocks; one bar per stimulus presentation, tinted by pattern in a cycle; click or drag to seek |
+| `Figure` | `NeuronArt`, then overlays at `LAYOUT` positions: input `x` on top, weights `w_eff` over the dendrites, framed whole-run `R` and `y` traces over the soma and below the terminals |
 | Side tabs | **State**: `h`, `z`, `w`, resource-use panels at the playhead; **Parameters**: model sliders |
 | Scales | Maps use the run-wide maximum, so brightness is comparable across time |
 | Presets | Replace both the protocol and parameters (defaults plus overrides) and restart playback |
 | Noise | Seeded per block, so a protocol reruns identically |
 
 The neuron art draws every shape twice, a thick outline pass then a fill pass, so
-overlapping branches merge into one outline. Its geometry comes from fixed seeds and
-fixed tip positions in `neuron.jsx`.
+overlapping branches merge into one outline. Its geometry is fixed by seeds in `neuron.jsx`:
+
+| Part | Source |
+|---|---|
+| Dendritic crown | Tips scattered in the `CROWN` dome around the input screen, then branched by direction |
+| Soma, axon, terminals | `LAYOUT.soma`, `LAYOUT.axon`, and `TERMINAL_TIPS` |
 
 The site build copies `site/components/*.js(x)` into MndSite's `components/custom/`,
-and `docs/experiment.mdx` imports the component from there.
+and `docs/dashboard.mdx` imports the component from there.
 
 ```bash
 python scripts/dashboard.py           # rebuilds only when docs/, site/, or configs/ changed
@@ -152,12 +157,12 @@ python scripts/dashboard.py --build   # force a rebuild
 | Change | Steps |
 |---|---|
 | New default value | Edit `configs/default.json` and `DEFAULTS` in `arlu.js`; run `scripts/parity.py` |
-| New parameter | Add to `Params`, the JSON, and `DEFAULTS`; use it in both `rates` and `step`; add a slider spec to `GROUPS` in `Experiment.jsx` |
+| New parameter | Add to `Params`, the JSON, and `DEFAULTS`; use it in both `rates` and `step`; add a slider spec to `GROUPS` in `Dashboard.jsx` |
 | Equation change | Edit `model.rates` and `arlu.js` `step` together; run parity, then the experiments |
 | New stimulus | Add a branch to `stimuli.frame` and `arlu.js` `pixel`; add it to both `PATTERNS` and to `STIMULI` labels |
 | New preset | Add an entry to `presets.js`; record its result from a Python run |
 | New experiment | Add an `exp_name(P)` function returning a metrics dict |
-| New finding | Add a dated page under `docs/findings/` |
+| New finding | Add a dated page under `docs/studies/` |
 
 ## Verification [#verification]
 

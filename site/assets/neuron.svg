@@ -1,16 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- One mid-gray ink: readable on light and dark navbars (contrast ~4.7 and ~3.9) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Square frame and solid glyph, matching the mndsite and trendly marks: a multipolar
+       neuron with forked dendrites radiating from a round soma and a myelinated axon. -->
   <style>
-    .s { fill: none; stroke: #737373; stroke-linecap: round; stroke-linejoin: round; }
-    .f { fill: #737373; }
+    path, circle, rect { fill: #171717; }
+    .s { fill: none; stroke: #171717; stroke-linecap: round; stroke-linejoin: round; }
+    @media (prefers-color-scheme: dark) {
+      path, circle, rect { fill: #ededed; }
+      .s { fill: none; stroke: #ededed; }
+    }
   </style>
-  <path class="s" stroke-width="5" d="M32 30 V20"/>
-  <path class="s" stroke-width="3.8" d="M32 21 L22 13 M32 21 L42 13"/>
-  <path class="s" stroke-width="2.6" d="M22 13 L15 9 M22 13 L22 4 M42 13 L49 9 M42 13 L42 4"/>
-  <path class="s" stroke-width="1.8" d="M15 9 L9 10 M15 9 L13 3 M49 9 L55 10 M49 9 L51 3"/>
-  <path class="s" stroke-width="2.6" d="M26 36 L15 35 L8 30 M15 35 L9 41 M38 36 L49 35 L56 30 M49 35 L55 41"/>
-  <path class="s" stroke-width="2.4" d="M32 42 V56 M32 56 L25 61 M32 56 L39 61"/>
-  <path class="f" d="M32 22 L42 35 Q32 42 22 35 Z"/>
-  <rect class="f" x="28.5" y="43" width="7" height="5.5" rx="2"/>
-  <rect class="f" x="28.5" y="50" width="7" height="5.5" rx="2"/>
+  <path fill-rule="evenodd" d="M7 7h86v86H7z M11.8 11.8h76.4v76.4H11.8z"/>
+  <!-- Soma and five dendrites, each forking once -->
+  <circle cx="50" cy="42" r="9"/>
+  <path class="s" stroke-width="4"
+    d="M44 36 L32 25 M50 33 V20 M56 36 L68 25 M42 44 L28 46 M58 44 L72 46"/>
+  <path class="s" stroke-width="3"
+    d="M32 25 L24 26 M32 25 L29 17 M50 20 L45 14 M50 20 L55 14 M68 25 L71 17 M68 25 L76 26
+       M28 46 L21 41 M28 46 L22 52 M72 46 L79 41 M72 46 L78 52"/>
+  <!-- Axon with two myelin sheaths and forked terminals -->
+  <path class="s" stroke-width="3.6" d="M50 51 V80 M50 80 L44.5 85 M50 80 L55.5 85"/>
+  <rect x="46" y="57" width="8" height="8" rx="1.5"/>
+  <rect x="46" y="68" width="8" height="8" rx="1.5"/>
 </svg>
