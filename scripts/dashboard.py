@@ -1,12 +1,13 @@
 """Build the site if needed, then serve it and open the dashboard in a browser.
 
 Usage: python scripts/dashboard.py [--build] [--port 8765]
-The MndSite checkout defaults to ../mndsite; set MNDSITE to use another path.
+Builds with the pinned MndSite release via npx; set MNDSITE to a local checkout to use it instead.
 """
 import argparse
 import functools
 import http.server
 import os
+import shutil
 import subprocess
 import sys
 import webbrowser
@@ -14,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
+MNDSITE = "github:kotulc/mndsite#v0.4.0"  # pinned release, matching the Pages workflow
 SOURCES = [ROOT / "docs", ROOT / "site", ROOT / "configs", ROOT / "mndsite.yaml"]
 
 
@@ -30,15 +32,18 @@ def stale():
 
 
 def build():
-    """Build the site with the MndSite CLI."""
-    mndsite = Path(os.environ.get("MNDSITE", ROOT.parent / "mndsite")).resolve()
-    cli = mndsite / "scripts" / "cli.js"
-    if not cli.exists():
-        sys.exit(f"MndSite not found at {mndsite}; clone it there or set MNDSITE")
+    """Build the site with the MndSite CLI: a local checkout if MNDSITE is set, else npx."""
+    if local := os.environ.get("MNDSITE"):
+        cli = Path(local).resolve() / "scripts" / "cli.js"
+        if not cli.exists():
+            sys.exit(f"MndSite CLI not found at {cli}")
+        command = ["node", str(cli), "build"]
+    else:
+        command = [shutil.which("npx") or "npx", "--yes", MNDSITE, "build"]
 
-    print(f"Building site with {mndsite} (about a minute)...")
-    config = str(ROOT / "mndsite.yaml")
-    subprocess.run(["node", str(cli), "build", "--config", config], cwd=mndsite, check=True)
+    # Builds in this project's .mndsite/ workspace, using ./mndsite.yaml
+    print(f"Building site with {command[-2]} (a minute or more on first run)...")
+    subprocess.run(command, cwd=ROOT, check=True)
 
 
 def serve(port):

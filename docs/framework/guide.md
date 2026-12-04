@@ -144,12 +144,13 @@ overlapping branches merge into one outline. Its geometry is fixed by seeds in `
 | Dendritic crown | Tips scattered in the `CROWN` dome around the input screen, then branched by direction |
 | Soma, axon, terminals | `LAYOUT.soma`, `LAYOUT.axon`, and `TERMINAL_TIPS` |
 
-The site build copies `site/components/*.js(x)` into MndSite's `components/custom/`,
-and `docs/dashboard.mdx` imports the component from there.
+MndSite builds in this project's generated `.mndsite/` workspace (gitignored), copying
+`site/components/` into it; `docs/dashboard.mdx` imports the component as `@site/Dashboard`.
 
 ```bash
-python scripts/dashboard.py           # rebuilds only when docs/, site/, or configs/ changed
-python scripts/dashboard.py --build   # force a rebuild
+python scripts/dashboard.py              # rebuilds only when docs/, site/, or configs/ changed
+python scripts/dashboard.py --build      # force a rebuild
+npx github:kotulc/mndsite#v0.4.0 dev    # live dev server: rebuilds on edits
 ```
 
 ## Common changes [#changes]

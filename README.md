@@ -11,8 +11,9 @@ python -m arlu.experiments      # run the single-unit protocol (NumPy only, ~1 m
 python scripts/parity.py        # check the browser port matches the Python model
 ```
 
-The dashboard is a page of the static site, rendered by a sibling
-[mndsite](https://github.com/kotulc/mndsite) checkout (set `MNDSITE` if it lives elsewhere).
+The dashboard is a page of the static site, built with the pinned
+[mndsite](https://github.com/kotulc/mndsite) release via `npx` (Node required); set `MNDSITE`
+to a local checkout to build with that instead.
 The first launch, and any launch after editing `docs/`, `site/`, or `configs/`, rebuilds
 in about a minute; otherwise it opens immediately. Use `--build` to force a rebuild.
 
