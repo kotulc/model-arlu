@@ -3,15 +3,17 @@ import { useMemo, useState } from 'react'
 
 
 /**
- * Whole-run line trace scaled to [0, max] inside a box, with a playhead at `cursor`.
- * Hover shows the value and time; clicking calls onSeek(index). `area` shades under the line.
+ * Whole-run line trace scaled to [min, max] inside a box, with a playhead at `cursor`.
+ * Hover shows the value and time; clicking calls onSeek(index). `area` shades down to zero.
  */
-export function Trace({ x, y, w, h, data, max = 1, color, cursor, dt = 1, onSeek, clip, area }) {
+export function Trace({ x, y, w, h, data, min = 0, max = 1, color, cursor, dt = 1, t0 = 0, onSeek,
+    clip, area }) {
   const [hover, setHover] = useState(null)
   const n = data.length
   const px = i => x + w * i / Math.max(n - 1, 1)
-  const py = v => y + h * (1 - Math.min(Math.max(v / max, 0), 1))
-  const points = useMemo(() => envelope(data, w, px, py), [data, w, max, x, y, h])
+  const py = v => y + h * (1 - Math.min(Math.max((v - min) / (max - min), 0), 1))
+  const points = useMemo(() => envelope(data, w, px, py), [data, w, min, max, x, y, h])
+  const zero = py(0)
 
   // Map the pointer to the nearest sample index
   const index = e => {
@@ -22,9 +24,9 @@ export function Trace({ x, y, w, h, data, max = 1, color, cursor, dt = 1, onSeek
 
   return (
     <g className="arlu-trace">
-      <line x1={x} x2={x + w} y1={y + h} y2={y + h} className="arlu-baseline" />
+      <line x1={x} x2={x + w} y1={zero} y2={zero} className="arlu-baseline" />
       <g clipPath={clip}>
-        {area && <polygon points={`${x},${y + h} ${points} ${x + w},${y + h}`} fill={color}
+        {area && <polygon points={`${x},${zero} ${points} ${x + w},${zero}`} fill={color}
           fillOpacity="0.14" />}
         <polyline points={points} fill="none" stroke={color} strokeWidth="1.75"
           strokeLinejoin="round" />
@@ -38,7 +40,7 @@ export function Trace({ x, y, w, h, data, max = 1, color, cursor, dt = 1, onSeek
           <circle cx={px(hover)} cy={py(data[hover])} r="3.5" fill={color} className="arlu-ring" />
           <text x={px(hover) + (hover > n / 2 ? -5 : 5)} y={y + 11}
             textAnchor={hover > n / 2 ? 'end' : 'start'} className="arlu-tip">
-            {fmt(data[hover])} · {(hover * dt).toFixed(1)} s
+            {fmt(data[hover])} · {(t0 + hover * dt).toFixed(1)} s
           </text>
         </g>
       )}
@@ -68,22 +70,24 @@ function envelope(data, w, px, py) {
 
 
 /**
- * Square grid of side * side cells; each cell's opacity encodes value / max in one hue.
+ * Square grid of side * side cells; each cell's opacity encodes |value| / max, in `color` for
+ * positive values and `neg` for negative ones (diverging maps).
  * With base=false empty cells are not drawn and filled cells get an opacity floor, so the grid
  * can overlay an illustration and stay legible.
  */
-export function Grid({ x, y, size, side, values, max = 1, color, gap = 2, base = true }) {
+export function Grid({ x, y, size, side, values, max = 1, color, neg, gap = 2, base = true }) {
   const cell = size / side, cells = []
 
   for (let r = 0; r < side; r++) {
     for (let c = 0; c < side; c++) {
-      const v = values[r * side + c] / (max || 1)
+      const raw = values[r * side + c] / (max || 1)
+      const v = neg ? Math.abs(raw) : raw
       const box = { x: x + c * cell + gap / 2, y: y + r * cell + gap / 2,
         width: cell - gap, height: cell - gap, rx: Math.min(2, cell / 6) }
       cells.push(
         <g key={r * side + c}>
           {base && <rect {...box} className="arlu-cell" />}
-          {v > 0 && <rect {...box} fill={color}
+          {v > 0 && <rect {...box} fill={raw < 0 ? neg : color}
             fillOpacity={base ? Math.min(v, 1) : 0.35 + 0.65 * Math.min(v, 1)} />}
         </g>
       )
@@ -93,10 +97,10 @@ export function Grid({ x, y, size, side, values, max = 1, color, gap = 2, base =
 }
 
 
-/** Largest value in an array (0 if empty). */
-export function peak(a) {
+/** Largest value, or largest magnitude when `signed`, in an array (0 if empty). */
+export function peak(a, signed = false) {
   let m = 0
-  for (const v of a) if (v > m) m = v
+  for (const v of a) if ((signed ? Math.abs(v) : v) > m) m = signed ? Math.abs(v) : v
   return m
 }
 

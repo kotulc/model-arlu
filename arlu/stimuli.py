@@ -84,7 +84,8 @@ def protocol(blocks, dt, side=SIDE):
     """Inputs for blocks run back to back; each block is a dict of train() arguments
     with `length` in place of T, e.g. {"pattern": "flash", "length": 200, "period": 10}."""
     return concat(*(train(b["pattern"], b["length"], dt, side=side,
-        **{k: b[k] for k in ("duration", "period", "amplitude") if k in b}) for b in blocks))
+        **{k: b[k] for k in ("duration", "period", "amplitude", "onset") if k in b})
+        for b in blocks))
 
 
 def concat(*blocks):

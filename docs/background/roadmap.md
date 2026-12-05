@@ -40,6 +40,8 @@ Connect identical units with spatially constrained recurrent connectivity. Intro
 
 Measure branching ratios, avalanche statistics, Lyapunov exponents or perturbation responses, effective dimensionality, transfer entropy and temporal memory/readout performance. Use finite-size and null-model controls. Criticality is a candidate emergent regime, not a universal requirement or proof of learning. High synchrony can reduce differentiation; high information content need not imply useful representations.
 
+![Subcritical activity decays, near-critical activity propagates richly, supercritical activity runs away](/_assets/diagrams/criticality.svg "inline")
+
 ## Phase 3: scale invariance
 
 Define observable population-level activation, resource availability and effective plasticity. Fit the same class of regulatory equations to aggregated dynamics and test out-of-sample predictions under changed stimuli, topology and population size. Compare against alternative coarse-grained models and quantify residuals, memory effects and any additional required state variables.

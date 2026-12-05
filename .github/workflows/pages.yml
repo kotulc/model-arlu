@@ -4,5 +4,5 @@ on: { push: { branches: [main] }, workflow_dispatch: {} }
 concurrency: { group: pages, cancel-in-progress: true }
 jobs:
   publish:
-    uses: kotulc/mndsite/.github/workflows/pages.yml@v0.4.0
+    uses: kotulc/mndsite/.github/workflows/pages.yml@v0.5.0
     permissions: { contents: read, pages: write, id-token: write }

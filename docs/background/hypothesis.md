@@ -15,6 +15,8 @@ Rather than abstracting neurons exclusively as activation functions or oscillato
 
 Local dynamics arise from local constraints and spatial and temporal interactions. Learning changes future resource demand; available resources regulate learning. Repeated recursively across scales, this relationship may support self-organization, differentiation and increasingly complex information processing.
 
+![Self-organization loop: spatial connectivity shapes temporal differentiation, which supports functional integration; activity-dependent plasticity feeds back into connectivity](/_assets/diagrams/self-organization.svg "inline")
+
 Error correction is one candidate driver, alongside homeostasis, associative plasticity, resource competition and temporal coordination. No single mechanism is assumed sufficient.
 
 The aim is to find a useful abstraction at the unit level, rather than reproduce every chemical and structural interaction. This is an empirical modeling strategy, not a claim that omitted biological detail is irrelevant.

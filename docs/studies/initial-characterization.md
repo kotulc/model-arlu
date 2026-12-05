@@ -2,13 +2,14 @@
 title: Initial Characterization
 description: First pass over the single-unit protocol with default parameters.
 date: 2026-12-02
+model: v0
 tags: [single-unit, habituation, failure-modes]
 ---
 
 # Initial characterization
 
-First run of the single-unit protocol with default parameters. Reproduce with
-`python -m arlu.experiments`.
+First run of the single-unit protocol with default parameters, on [model v0](/models/v0).
+Reproduce with `git checkout model-v0`, then `python -m arlu.experiments`.
 
 ## Setup [#setup]
 
@@ -17,7 +18,7 @@ First run of the single-unit protocol with default parameters. Reproduce with
 | Inputs | 10×10 pixels, one excitatory synapse each, values in `[0, 1]` |
 | Default stimulus | Whole-field flash, 2 s on, 10 s period |
 | Integration | Forward Euler, `dt = 0.01 s` |
-| Parameters | [Model defaults](/framework/model#defaults) |
+| Parameters | [Model defaults](/models/v0#defaults) |
 | Plasticity cost | `C` is the per-synapse mean (changed from the sum; `cₚ` rescaled ×100, dynamics unchanged) |
 
 ## Results [#results]

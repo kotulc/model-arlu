@@ -1,13 +1,15 @@
 # model-arlu
 
-A minimal Adaptive Regulatory Learning Unit (ARLU): one rate neuron whose suppression,
-association, and consolidation rates are gated by a single finite resource pool.
+A minimal Adaptive Regulatory Learning Unit (ARLU): one neuron whose synapses collect signed
+evidence on an internal rhythm and consolidate it competitively, drawing on a single finite
+resource pool. Current model: [v1](docs/models/v1/index.md).
 
 ## Quick start
 
 ```bash
 python scripts/dashboard.py     # open the dashboard (builds the site when sources change)
-python -m arlu.experiments      # run the single-unit protocol (NumPy only, ~1 min)
+python -m arlu.checks           # property checks of the model (pass or fail)
+python -m arlu.experiments      # run the single-unit experiments (NumPy and SciPy, ~2 min)
 python scripts/parity.py        # check the browser port matches the Python model
 ```
 
@@ -21,7 +23,9 @@ in about a minute; otherwise it opens immediately. Use `--build` to force a rebu
 
 | Path | Purpose |
 |---|---|
-| [arlu/](arlu/) | Python reference model, stimuli, simulation, experiments |
+| [arlu/](arlu/) | Python reference model, stimuli, simulation, checks, experiments |
+| [results/](results/) | Saved check and experiment records behind each study |
+| [notes/](notes/) | Source notes behind each model version (not published) |
 | [configs/default.json](configs/default.json) | Default parameters shared by Python and the dashboard |
 | [site/components/](site/components/) | Browser port of the model and the dashboard |
 | [scripts/dashboard.py](scripts/dashboard.py) | Build if needed, serve, and open the dashboard |
@@ -34,13 +38,14 @@ in about a minute; otherwise it opens immediately. Use `--build` to force a rebu
 |---|---|
 | [Introduction](docs/introduction.md) | Overview, key concepts, definitions |
 | [Dashboard](docs/dashboard.mdx) | Run protocols on the neuron; experiment cards reproduce findings |
-| [Guide](docs/framework/guide.md) | How the framework fits together, inspecting runs, making changes |
-| [Model](docs/framework/model.md) | Equations, defaults, assumptions |
+| [Overview](docs/framework/overview.md) | Components of the framework and how they connect |
+| [User guide](docs/framework/user-guide.md) | How the framework fits together, inspecting runs, making changes |
+| [Models](docs/models/index.md) | Every model version: equations, rationale, design log, code tag |
 | [Studies](docs/studies/) | Dated experiment results, failure modes, open questions |
 | [Background](docs/background/index.md) | Research hypothesis, plasticity model, roadmap |
 
 ## Status
 
-Phase 1 (single unit), first iteration. Habituation, recovery, and spacing effects
-emerge; weight growth is unbounded and suppression can run away at high plasticity cost.
-See the [initial characterization](docs/studies/initial-characterization.md).
+Phase 1 (single unit), model v1. Learning is bounded and reversible, and its sign follows
+stimulus timing; the hard threshold chatters under sustained input. See the
+[v1 baseline](docs/studies/v1-baseline.md). Model v0 is preserved at git tag `model-v0`.

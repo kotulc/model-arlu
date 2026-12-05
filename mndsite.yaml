@@ -1,5 +1,5 @@
-# MndSite config for the ARLU dashboard. Build from a mndsite checkout:
-#   node scripts/cli.js build --config <path-to>/model-arlu/mndsite.yaml
+# MndSite config for the ARLU site. Build with python scripts/dashboard.py, or from this folder:
+#   npx github:kotulc/mndsite#v0.5.0 build
 title: Model-ARLU
 description: Adaptive Regulatory Learning Unit — single-neuron prototype
 icon: /assets/neuron.svg
@@ -9,8 +9,10 @@ content: ./docs
 output: ./dist
 
 nav_order:
-  "": [introduction, dashboard, framework, studies, background]
-  framework: [guide, model]
+  "": [introduction, dashboard, framework, models, studies, background]
+  framework: [overview, user-guide]
+  models: [v1, v0]
+  models/v1: [approach, design-log]
   background: [hypothesis, resource-plasticity, roadmap, temporal-coordination, integration-and-cognition]
 landing_page: /introduction/
 
@@ -19,11 +21,16 @@ feed:
   path: /studies/
   include: [studies/]
 
+# Studies and model pages name their model version; it shows as a label and a Browse filter.
+frontmatter:
+  facets:
+    model: { key: model, label: Model, color: teal }
+
 display:
   crumbs: false
-  header: [date]
+  header: [date, facets]
   toc: [description, sections]
-  navbar: [feed, github, theme]
+  navbar: [browse, feed, github, theme]
 
 theme:
   default: dark

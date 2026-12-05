@@ -1,0 +1,92 @@
+{
+  "model": "v1",
+  "commit": "bdff8ae",
+  "dirty": true,
+  "date": "2026-12-04",
+  "python": "3.13.5",
+  "numpy": "2.4.2",
+  "params": {
+    "eta": 0.5,
+    "rho": 0.05,
+    "c_a": 0.2,
+    "c_w": 0.1,
+    "f": 0.1,
+    "phi": 0.0,
+    "b": 0.0,
+    "s": 0.1
+  },
+  "checks": [
+    {
+      "check": "consistent",
+      "pass": true,
+      "about": "Step matches the continuous right-hand side: (step - state) / h -> rates as h -> 0.",
+      "detail": "slope error 2.9e-05 -> 2.9e-07"
+    },
+    {
+      "check": "bounds",
+      "pass": true,
+      "about": "Random and extreme parameters, inputs, sizes, and steps never leave the state box.",
+      "detail": "160 runs of 50 steps, n up to 2000, h up to 10"
+    },
+    {
+      "check": "zero_eta",
+      "pass": true,
+      "about": "With eta = 0, tags and weights never change and nothing is spent on consolidation.",
+      "detail": "Q max 0.0"
+    },
+    {
+      "check": "quiescence",
+      "pass": true,
+      "about": "Without input, tags decay to zero, resources recover, and weights settle.",
+      "detail": "|z| 9.9e-323, R 1.000000, later drift 0.0e+00"
+    },
+    {
+      "check": "no_drift",
+      "pass": true,
+      "about": "Zero tags and no input: weights and tags are exactly unchanged.",
+      "detail": "R 0.4 -> 0.636"
+    },
+    {
+      "check": "saturation",
+      "pass": true,
+      "about": "Saturated weights hold, while their tags are still consumed and charged for.",
+      "detail": "z 0.8 -> 0.602, -0.8 -> -0.602, R -> 0.826"
+    },
+    {
+      "check": "competition",
+      "pass": true,
+      "about": "Total allocation stays below eta R; one tag's share falls as other tags grow.",
+      "detail": "q of one tag: 0.1667, 0.0117, 0.0049, 0.0025"
+    },
+    {
+      "check": "phase",
+      "pass": true,
+      "about": "Pulses at the positive and negative peaks move weights in opposite directions;",
+      "detail": "dw at +peak +0.095, -peak -0.092, 30 deg +0.050"
+    },
+    {
+      "check": "threshold",
+      "pass": true,
+      "about": "theta = s N; the same input fires at full resources but not at half.",
+      "detail": "theta 10.0, y at R=1: 1, at R=0.5: 0"
+    },
+    {
+      "check": "resources",
+      "pass": true,
+      "about": "dR = rho(1 - R) - c_a R y - c_w sum|q|, and sum|q| = eta R L.",
+      "detail": "dR -0.131898 vs -0.131898"
+    },
+    {
+      "check": "window_one",
+      "pass": true,
+      "about": "A one-step commit window equals plain stepping exactly.",
+      "detail": "difference 0.0"
+    },
+    {
+      "check": "order",
+      "pass": true,
+      "about": "Errors against a fine step fall about in half as h halves (first order), away from",
+      "detail": "ratios 1.99, 2.05"
+    }
+  ]
+}

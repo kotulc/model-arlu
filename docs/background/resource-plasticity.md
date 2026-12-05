@@ -5,6 +5,9 @@ description: "The minimal regulatory unit and its three plasticity processes."
 
 # Resource-mediated plasticity
 
+> This page describes the concept behind [model v0](/models/v0). [Model v1](/models/v1) replaces
+> suppression and association with signed tags and competitive consolidation.
+
 ## Motivation
 
 A recurring modeling difficulty is balancing short-term adaptation, persistent memory, resource consumption and learning rates. A single learning rate conflates processes that may respond differently to internal conditions.
@@ -37,6 +40,8 @@ The current convention is the per-synapse mean, C = mean_i(|dh_i/dt| + |dz_i/dt|
 | Consolidation | eta_w R^p | Stabilize selected transient associations |
 
 The asymmetry is intentional: depletion accelerates suppression while reducing constructive plasticity. Suppression modulates effective weights rather than erasing persistent memory.
+
+![Model v0 feedback: stimulation drives activation and resource depletion; depletion increases suppression, which inhibits activation, and reduces plasticity, which reduces depletion](/_assets/diagrams/feedback-loop.svg "inline")
 
 ## Emergent regimes
 

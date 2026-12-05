@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-MNDSITE = "github:kotulc/mndsite#v0.4.0"  # pinned release, matching the Pages workflow
+MNDSITE = "github:kotulc/mndsite#v0.5.0"  # pinned release, matching the Pages workflow
 SOURCES = [ROOT / "docs", ROOT / "site", ROOT / "configs", ROOT / "mndsite.yaml"]
 
 

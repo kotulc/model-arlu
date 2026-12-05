@@ -1,0 +1,78 @@
+{
+  "experiment": "timestep",
+  "about": "Steps h vs the RK45 reference: a flash train, then continuous input at the threshold.",
+  "model": "v1",
+  "commit": "bdff8ae",
+  "dirty": true,
+  "date": "2026-12-04",
+  "python": "3.13.5",
+  "numpy": "2.4.2",
+  "params": {
+    "eta": 0.5,
+    "rho": 0.05,
+    "c_a": 0.2,
+    "c_w": 0.1,
+    "f": 0.1,
+    "phi": 0.0,
+    "b": 0.0,
+    "s": 0.1
+  },
+  "settings": {
+    "h": 0.01,
+    "w0": 0.5,
+    "window": 1
+  },
+  "runtime_s": 98.682,
+  "metrics": {
+    "flashes: reference runtime (s)": 0.18523059994913638,
+    "flashes h=0.04: error / runtime (s) / y on-time (s) / y switches": [
+      0.009158005329265584,
+      0.05915290000848472,
+      24.0,
+      23.0
+    ],
+    "flashes h=0.02: error / runtime (s) / y on-time (s) / y switches": [
+      0.00457114361878902,
+      0.1314779999665916,
+      24.0,
+      23.0
+    ],
+    "flashes h=0.01: error / runtime (s) / y on-time (s) / y switches": [
+      0.0022836079450633817,
+      0.31952020002063364,
+      24.0,
+      23.0
+    ],
+    "flashes h=0.005: error / runtime (s) / y on-time (s) / y switches": [
+      0.001141313120621601,
+      0.6262318000080995,
+      24.0,
+      23.0
+    ],
+    "steady: reference runtime (s)": 96.70526469999459,
+    "steady h=0.04: error / runtime (s) / y on-time (s) / y switches": [
+      0.0011818549023301372,
+      0.027684099972248077,
+      26.48,
+      175.0
+    ],
+    "steady h=0.02: error / runtime (s) / y on-time (s) / y switches": [
+      0.0003458323117206674,
+      0.04557840002235025,
+      26.54,
+      346.0
+    ],
+    "steady h=0.01: error / runtime (s) / y on-time (s) / y switches": [
+      0.00017812544519293927,
+      0.05534240003908053,
+      26.55,
+      690.0
+    ],
+    "steady h=0.005: error / runtime (s) / y on-time (s) / y switches": [
+      8.900599393729669e-05,
+      0.11417329998221248,
+      26.555,
+      1378.0
+    ]
+  }
+}

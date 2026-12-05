@@ -1,12 +1,25 @@
 ---
-title: Model
-description: Equations, defaults, and assumptions of the single-neuron ARLU prototype.
+title: Model v0
+folder_title: v0 · Transient suppression
+description: "Superseded. Transient suppression and association, resource-gated consolidation, Euler integration."
+status: deprecated
+model: v0
 ---
 
-# Model
+# Model v0: transient suppression and association
 
 A rate neuron with one shared, finite resource pool. Learning rates are gated by
-the resource level rather than scheduled.
+the resource level rather than scheduled. Frozen record; [model v1](/models/v1) replaces it.
+
+| Record | Value |
+|---|---|
+| Status | Superseded by [v1](/models/v1) on 2026-12-04 |
+| Code | Git tag [`model-v0`](https://github.com/kotulc/model-arlu/tree/model-v0) (`arlu/`, `configs/default.json`) |
+| Studies | [Initial characterization](/studies/initial-characterization) |
+| Concept | [Resource-mediated plasticity](/background/resource-plasticity) |
+| Replaced because | Unbounded weight growth, suppression runaway above `cₚ ≈ 0.3`, 14 parameters |
+
+Run it again with `git checkout model-v0`, then `python -m arlu.experiments`.
 
 ## Equations [#equations]
 

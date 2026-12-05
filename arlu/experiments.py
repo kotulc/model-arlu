@@ -1,160 +1,257 @@
-"""Single-neuron experiments from the concept's protocol, reported as plain-text metrics.
+"""Single-neuron experiments for model v1, each returning a dict of metrics.
 
-Usage: python -m arlu.experiments [name ...]   (no names runs all)
+Usage: python -m arlu.experiments [name ...] [--save NAME]
+No names runs all. --save writes one JSON record per experiment to results/NAME/.
 """
-import sys
+import argparse
+import json
+import platform
+import subprocess
+import time
+from datetime import date
+from pathlib import Path
 
 import numpy as np
 
 from arlu import stimuli
-from arlu.model import Params
-from arlu.simulate import convergence, run
+from arlu.model import MODEL, Params, preference, threshold
+from arlu.simulate import distance, reference, run
 
 
 DT = 0.01
 EVERY = 10  # record every 0.1 s
+N = stimuli.SIDE ** 2
+GROUP_A = np.arange(N) < 10                 # top row of pixels
+GROUP_B = (np.arange(N) >= 10) & (np.arange(N) < 20)  # second row
+RESULTS = Path(__file__).parent.parent / "results"
 
 
-def peaks(H, period, start=0.0):
-    """Peak activation in each stimulus period of a history."""
-    t, y = H["t"] - start, H["y"]
-    k = (t // period).astype(int)
-    return np.array([y[k == i].max() for i in range(k.max() + 1)])
+def blank(T):
+    """No input for T seconds."""
+    return np.zeros((int(round(T / DT)), N))
 
 
-def rest(T):
-    """Blank input for T seconds."""
-    return np.zeros((int(round(T / DT)), stimuli.SIDE ** 2))
+def pulses(T, center, mask=None, width=0.5, period=10.0):
+    """Pulses of `width` s every `period` s centered at `center` s, on the masked pixels."""
+    X = stimuli.train("flash", T, DT, duration=width, period=period, onset=center - width / 2)
+    return X if mask is None else X * mask
 
 
-def flash(T, **kw):
-    """Repeated whole-field flash (2 s on, 10 s period unless overridden)."""
-    return stimuli.train("flash", T, DT, **kw)
-
-
-def chain(P, *blocks):
+def chain(P, *blocks, state=None, w0=0.5):
     """Run input blocks back to back, carrying state; returns one history per block."""
-    out, state = [], None
+    out, t0 = [], 0.0
     for X in blocks:
-        H = run(P, X, DT, state=state, every=EVERY)
+        H = run(P, X, DT, state=state, t0=t0, every=EVERY, w0=w0)
         out.append(H)
-        state = H["final"]
+        state, t0 = H["final"], t0 + len(X) * DT
     return out
 
 
-def exp_resting(P):
-    """No stimulation: activation stays silent, resources stay full."""
-    (H,) = chain(P, rest(300))
-    return {"y max": H["y"].max(), "R min": H["R"].min()}
+def peak_time(P, sign=1):
+    """First time the preference reaches its positive (sign 1) or negative (-1) extreme."""
+    return ((0.25 if sign > 0 else 0.75) - P.phi / (2 * np.pi)) % 1 / P.f
 
 
-def exp_impulse(P):
-    """One 2 s flash: bounded response, then resource recovery."""
-    (H,) = chain(P, stimuli.train("flash", 200, DT, duration=2, period=1000))
-    recovered = H["t"][(H["t"] > 2) & (H["R"] > 0.99)]
-    return {"y peak": H["y"].max(), "R min": H["R"].min(),
-        "R > 0.99 after (s)": recovered[0] if len(recovered) else np.nan}
+def exp_quiescence(P):
+    """No input from rest, then rest after a brief tagging flash: nothing drifts, tags clear."""
+    (A,) = chain(P, blank(600))
+    B, C = chain(P, pulses(5, 2.5, width=5), blank(600))
+    late = C["w"][-1000:]
+    return {"y max at rest": A["y"].max(), "w change at rest": np.abs(A["final"].w - 0.5).max(),
+        "R min at rest": A["R"].min(), "|z| max after tagging": np.abs(B["final"].z).max(),
+        "|z| max after 600 s": np.abs(C["final"].z).max(), "R after 600 s": C["final"].R,
+        "w drift, last 100 s": np.abs(late[-1] - late[0]).max()}
 
 
-def exp_habituation(P):
-    """Repeated flashes: response falls, then settles at a partial equilibrium."""
-    (H,) = chain(P, flash(300))
-    y = peaks(H, 10)
-    return {"first": y[0], "5th": y[4], "last": y[-1], "last / first": y[-1] / y[0]}
+def exp_fatigue(P):
+    """Continuous whole-field input for 120 s, then rest: fatigue, silencing, recovery."""
+    A, B = chain(P, pulses(120, 60, width=120, period=1000), blank(300))
+    silent = A["t"][(A["t"] > 0) & (A["y"] == 0)]
+    recovered = B["t"][B["R"] > 0.99]
+    return {"y fraction during input": A["y"].mean(), "first silence (s)": first(silent),
+        "y switches (0.1 s samples)": np.abs(np.diff(A["y"])).sum(),
+        "R min": A["R"].min(), "R end of input": A["final"].R,
+        "R > 0.99 after rest (s)": first(recovered - 120),
+        "w mean end": A["final"].w.mean()}
 
 
-def exp_recovery(P):
-    """Habituate, rest, re-test: spontaneous recovery and savings."""
-    A, _, B = chain(P, flash(200), rest(200), flash(100))
-    a, b = peaks(A, 10), peaks(B, 10, start=B["t"][0])
-    return {"naive": a[0], "habituated": a[-1], "after rest": b[0],
-        "re-habituated (5th)": b[4], "naive 5th": a[4]}
-
-
-def exp_intensity(P):
-    """Stronger stimulation drives deeper depletion and more suppression."""
+def exp_phase(P):
+    """Pulses on group A at eight phases of the preference: weight change follows p."""
     out = {}
-    for a in (0.25, 0.5, 1.0, 2.0):
-        (H,) = chain(P, flash(200, amplitude=a))
-        out[f"a={a}: R min / h mean / last y"] = (round(H["R"].min(), 3),
-            round(H["h"][-1].mean(), 3), round(peaks(H, 10)[-1], 3))
+    for k in range(8):
+        center = k / 8 / P.f + 0.5 / 8 / P.f
+        _, H = chain(P, pulses(100, center, GROUP_A), blank(200))
+        p = preference(center, P)
+        out[f"phase {k}/8 (p = {p:+.2f}): dw A"] = H["final"].w[GROUP_A].mean() - 0.5
     return out
 
 
-def exp_specificity(P):
-    """Habituate to the dot, then test the loom; compare against a naive loom."""
-    P = Params.load(**{**P.to_dict(), "theta": 0.02})
-    dot = stimuli.train("dot", 200, DT)
-    loom = stimuli.train("loom", 30, DT)
-    trained = chain(P, dot, loom)
-    (naive,) = chain(P, loom)
-    d = peaks(trained[0], 10)
-    h = trained[0]["final"].h.reshape(stimuli.SIDE, stimuli.SIDE)
-    return {"dot first": d[0], "dot last": d[-1], "loom after dot": trained[1]["y"].max(),
-        "loom naive": naive["y"].max(), "h max in dot quadrant": h[:5, :5].max(),
-        "h max elsewhere": h[5:, 5:].max()}
-
-
-def exp_cost(P):
-    """Plasticity cost sweep: does suppression's own cost lock resources low?"""
+def exp_bias(P):
+    """Continuous input to group A at bias -1, 0, 1: one-sided, balanced, one-sided."""
     out = {}
-    for c_p in (0.0, 0.1, 0.2, 0.3, 0.5, 1.0):
-        A, B = chain(Params.load(**{**P.to_dict(), "c_p": c_p}), flash(300), rest(300))
-        out[f"c_p={c_p}: last y / R end stim / h end / R end rest"] = (
-            round(peaks(A, 10)[-1], 3), round(A["R"][-1], 3), round(A["h"][-1].mean(), 2),
-            round(B["R"][-1], 3))
+    for b in (-1.0, 0.0, 1.0):
+        Pb = Params.load(**{**P.to_dict(), "b": b})
+        (H,) = chain(Pb, pulses(200, 100, GROUP_A, width=200, period=1000))
+        out[f"b = {b:+.0f}: w A end"] = H["final"].w[GROUP_A].mean()
     return out
 
 
-def exp_retention(P):
-    """Train, rest for an hour, recall: persistent weights outlast transient ones."""
-    A, B, C = chain(P, flash(300), rest(3600), flash(10))
-    (naive,) = chain(P, flash(10))
-    return {"w gain after training": A["final"].w.mean() - P.w0,
-        "w gain after 1 h rest": B["final"].w.mean() - P.w0,
-        "z after 1 h rest": B["final"].z.mean(), "recall y": C["y"].max(),
-        "naive y": naive["y"].max()}
+def exp_competition(P):
+    """Group A pulsed alone vs alongside 0, 10, 40, 90 other pixels at the same phase."""
+    out, center = {}, peak_time(P)
+    for extra in (0, 10, 40, 90):
+        mask = (np.arange(N) < 10 + extra).astype(float)
+        (H,) = chain(P, pulses(50, center, mask))
+        out[f"{10 + extra:3d} tagged px: dw A / max Q / eta R"] = (
+            H["final"].w[GROUP_A].mean() - 0.5, (H["Q"] / (P.eta * H["R"])).max())
+    return out
 
 
-def exp_spacing(P):
-    """Massed vs spaced: 30 presentations at 4 s vs 30 s periods."""
+def exp_contradiction(P):
+    """Group A pulsed at the positive peak, then at the negative peak, then rest."""
+    # Blocks start on whole preference periods, so peak times are block-relative
+    plus, minus = peak_time(P), peak_time(P, -1)
+    A, B, C = chain(P, pulses(200, plus, GROUP_A), pulses(200, minus, GROUP_A), blank(300))
+    return {"w A after positive": A["final"].w[GROUP_A].mean(),
+        "w A after negative": B["final"].w[GROUP_A].mean(),
+        "w A after rest": C["final"].w[GROUP_A].mean(),
+        "w others change": np.abs(C["final"].w[~GROUP_A] - 0.5).max()}
+
+
+def exp_saturation(P):
+    """Saturated weights (w = 1) pulsed at the positive peak: tags consumed, resources charged."""
+    A, B = chain(P, pulses(50, peak_time(P), GROUP_A), blank(300), w0=1.0)
+    (E,) = chain(Params.load(**{**P.to_dict(), "eta": 0.0}), pulses(50, peak_time(P), GROUP_A),
+        w0=1.0)
+    used, base = A["use"].sum() * DT * EVERY, E["use"].sum() * DT * EVERY
+    return {"w A min": min(A["w"][:, GROUP_A].min(), B["final"].w[GROUP_A].min()),
+        "|z| A max during": np.abs(A["z"][:, GROUP_A]).max(),
+        "|z| A after rest": np.abs(B["final"].z).max(),
+        "resource used": used, "resource used, eta = 0": base}
+
+
+def exp_threshold(P):
+    """Fixed threshold s N against each 10x10 pattern's largest lit area."""
+    out = {"threshold (N = 100)": threshold(N, P)}
+    for pattern in ("flash", "loom", "bar", "dot", "noise"):
+        lit = stimuli.train(pattern, 10, DT).sum(axis=1).max()
+        out[f"{pattern}: max lit px / fires at w = 1, R = 1"] = (lit, lit >= threshold(N, P))
+    return out
+
+
+def exp_patterns(P):
+    """Each 10x10 pattern for 300 s (2 s every 10 s) at s = 0.1 and 0.03."""
     out = {}
-    for name, period in (("massed", 4.0), ("spaced", 30.0)):
-        (H,) = chain(P, flash(30 * period, period=period))
-        gain = H["final"].w.mean() - P.w0
-        used = H["use"].sum() * DT * EVERY
-        out[name + ": w gain / resource used / gain per use"] = (f"{gain:.2e}",
-            round(used, 2), f"{gain / used:.2e}")
+    for s in (0.1, 0.03):
+        Ps = Params.load(**{**P.to_dict(), "s": s})
+        for pattern in ("flash", "loom", "bar", "dot", "noise"):
+            (H,) = chain(Ps, stimuli.train(pattern, 300, DT))
+            w = H["final"].w
+            out[f"s={s} {pattern}: y frac / R min / w mean / w max"] = (
+                H["y"].mean(), H["R"].min(), w.mean(), w.max())
     return out
 
 
-def exp_stability(P):
-    """Spaced flashes for an hour: is Hebbian weight growth bounded?"""
-    (H,) = chain(P, flash(3600, period=30))
-    y = peaks(H, 30)
-    return {"first y": y[0], "last y": y[-1], "w final / w0": H["final"].w.mean() / P.w0}
+def exp_timestep(P):
+    """Steps h vs the RK45 reference: a flash train, then continuous input at the threshold."""
+    def flashes(h):
+        return stimuli.train("flash", 120, h)
+
+    def steady(h):
+        return stimuli.train("flash", 30, h, duration=30, period=1000)
+
+    out = {}
+    for name, make in (("flashes", flashes), ("steady", steady)):
+        ref = reference(P, make(0.005), 0.005)
+        out[f"{name}: reference runtime (s)"] = ref["seconds"]
+        for h in (0.04, 0.02, 0.01, 0.005):
+            H = run(P, make(h), h)
+            out[f"{name} h={h}: error / runtime (s) / y on-time (s) / y switches"] = (
+                distance(H["final"], ref["final"]), H["seconds"], H["y"].sum() * h,
+                np.abs(np.diff(H["y"])).sum())
+    return out
 
 
-def exp_convergence(P):
-    """Final-state error against dt = 0.0025 for a 100 s flash train."""
-    errs = convergence(P, lambda dt: stimuli.train("flash", 100, dt), [0.04, 0.02, 0.01, 0.0025])
-    return {f"dt={dt}": f"{e:.2e}" for dt, e in errs.items()}
+def exp_window(P):
+    """Weight commits every 1-512 steps, bar train at s = 0.05: error vs window 1, runtime."""
+    Ps = Params.load(**{**P.to_dict(), "s": 0.05})
+    X = stimuli.train("bar", 120, DT)
+    base = run(Ps, X, DT)
+    out = {}
+    for window in (1, 4, 16, 64, 512):
+        H = run(Ps, X, DT, window=window)
+        out[f"window={window:3d}: error / runtime (s) / steps where y differs"] = (
+            distance(H["final"], base["final"]), H["seconds"], np.abs(H["y"] - base["y"]).sum())
+    return out
+
+
+def first(values):
+    """First element of an array, or NaN when it is empty."""
+    return values[0] if len(values) else np.nan
 
 
 EXPERIMENTS = {name[4:]: fn for name, fn in globals().items() if name.startswith("exp_")}
 
 
-def main(names):
+def clean(value):
+    """Convert numpy scalars and tuples to plain JSON values."""
+    if isinstance(value, tuple):
+        return [clean(v) for v in value]
+    if isinstance(value, (bool, np.bool_)):
+        return bool(value)
+    value = float(value)
+    return None if np.isnan(value) else value
+
+
+def provenance():
+    """Model version, code commit, and environment for a results record."""
+    def git(*args):
+        return subprocess.run(["git", *args], capture_output=True, text=True,
+            cwd=RESULTS.parent).stdout.strip()
+
+    return {"model": MODEL, "commit": git("rev-parse", "--short", "HEAD"),
+        "dirty": bool(git("status", "--porcelain", "arlu", "configs")),
+        "date": date.today().isoformat(), "python": platform.python_version(),
+        "numpy": np.__version__}
+
+
+def show(name, metrics, seconds):
+    """Print one experiment's metrics as aligned rows."""
+    print(f"\n{name}: {EXPERIMENTS[name].__doc__}  [{seconds:.1f} s]")
+    for key, value in metrics.items():
+        if isinstance(value, list):
+            value = " / ".join("—" if v is None else f"{v:.4g}" for v in value)
+        elif isinstance(value, float):
+            value = f"{value:.4g}"
+        print(f"  {key:56s} {value}")
+
+
+def main():
     """Run the named experiments (all by default) with default parameters."""
+    args = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    args.add_argument("names", nargs="*", help=f"any of: {', '.join(EXPERIMENTS)}")
+    args.add_argument("--save", metavar="NAME", help="write JSON records to results/NAME/")
+    opts = args.parse_args()
+    unknown = set(opts.names) - set(EXPERIMENTS)
+    if unknown:
+        args.error(f"unknown experiments: {', '.join(sorted(unknown))}")
     P = Params.load()
-    for name in names or EXPERIMENTS:
-        fn = EXPERIMENTS[name]
-        print(f"\n{name}: {fn.__doc__}")
-        for key, value in fn(P).items():
-            value = tuple(map(float, value)) if isinstance(value, tuple) else value
-            value = f"{value:.4g}" if isinstance(value, float) else value
-            print(f"  {key:52s} {value}")
+
+    for name in opts.names or EXPERIMENTS:
+        start = time.perf_counter()
+        metrics = {k: clean(v) for k, v in EXPERIMENTS[name](P).items()}
+        seconds = time.perf_counter() - start
+        show(name, metrics, seconds)
+
+        # One self-describing record per experiment
+        if opts.save:
+            folder = RESULTS / opts.save
+            folder.mkdir(parents=True, exist_ok=True)
+            record = {"experiment": name, "about": EXPERIMENTS[name].__doc__, **provenance(),
+                "params": P.to_dict(), "settings": {"h": DT, "w0": 0.5, "window": 1},
+                "runtime_s": round(seconds, 3), "metrics": metrics}
+            (folder / f"{name}.json").write_text(json.dumps(record, indent=2) + "\n")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main()

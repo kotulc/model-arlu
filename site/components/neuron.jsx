@@ -6,21 +6,23 @@
 import { memo } from 'react'
 
 
-// Figure layout shared with the data overlays (viewBox units)
+// Figure layout shared with the data overlays (viewBox units). The four overlays sit on the
+// rows of the State panels beside the figure: x by h, weights by z, R by w, y by resource use.
+// The input fills its whole row: label level with the panel caption, grid down to the plot base.
 export const LAYOUT = {
-  width: 400, height: 812,
-  input: { x: 135, y: 24, size: 130 },
-  weights: { x: 135, y: 182, size: 130 },
-  soma: { cx: 200, cy: 398, rx: 62, ry: 56 },
-  R: { x: 34, y: 372, w: 332, h: 68 },
-  axon: { x: 200, top: 446, bottom: 652 },
-  out: { x: 34, y: 718, w: 332, h: 68 },
+  width: 400, height: 792,
+  input: { x: 142, y: 72, size: 116 },
+  weights: { x: 149, y: 272, size: 102 },
+  soma: { cx: 200, cy: 480, rx: 60, ry: 44 },
+  R: { x: 34, y: 458, w: 332, h: 101 },
+  axon: { x: 200, top: 516, myelin: 568, bottom: 612 },
+  out: { x: 34, y: 644, w: 332, h: 102 },
 }
 
 // Apical crown: a dome of tips around the input screen, filled densely like a tree canopy
-const CROWN = { cx: 200, cy: 236, rx: 180, ry: 150, floor: 296, spacing: 30 }
-const TERMINAL_TIPS = [[126, 680], [156, 688], [186, 692], [214, 692], [244, 688], [274, 680]]
-const SHEATHS = 3, NODE_GAP = 9, SHEATH_W = 26
+const CROWN = { cx: 200, cy: 296, rx: 182, ry: 140, floor: 392, spacing: 28 }
+const TERMINAL_TIPS = [[152, 618], [172, 624], [192, 627], [208, 627], [228, 624], [248, 618]]
+const SHEATHS = 1, NODE_GAP = 7, SHEATH_W = 26
 
 
 /** Build every outline shape and detail stroke once. */
@@ -38,14 +40,14 @@ function build() {
   shapes.push(tube([axon.x, axon.top], [axon.x, (axon.top + axon.bottom) / 2], [axon.x,
     axon.bottom], 8, 7))
 
-  // Myelin sheaths separated by nodes of Ranvier
-  const top = axon.top + 36, span = axon.bottom - 6 - top
+  // Myelin sheaths separated by nodes of Ranvier, below the resource plot
+  const top = axon.myelin, span = axon.bottom - 6 - top
   const len = (span - (SHEATHS - 1) * NODE_GAP) / SHEATHS
   const sheaths = []
   for (let i = 0; i < SHEATHS; i++) {
     const y = top + i * (len + NODE_GAP)
     sheaths.push({ x: axon.x - SHEATH_W / 2, y, w: SHEATH_W, h: len })
-    shapes.push(rounded(axon.x - SHEATH_W / 2, y, SHEATH_W, len, 10))
+    shapes.push(rounded(axon.x - SHEATH_W / 2, y, SHEATH_W, len, 7))
   }
 
   // Axon terminals ending in boutons
@@ -203,7 +205,7 @@ function Sheath({ x, y, w, h, id }) {
   }
   return (
     <g>
-      <clipPath id={id}><path d={rounded(x, y, w, h, 10)} /></clipPath>
+      <clipPath id={id}><path d={rounded(x, y, w, h, 7)} /></clipPath>
       <g clipPath={`url(#${id})`} className="arlu-art-weave">
         {strokes.map((d, i) => <path key={i} d={d} />)}
       </g>

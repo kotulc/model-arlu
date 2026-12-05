@@ -1,0 +1,35 @@
+{
+  "experiment": "fatigue",
+  "about": "Continuous whole-field input for 120 s, then rest: fatigue, silencing, recovery.",
+  "model": "v1",
+  "commit": "bdff8ae",
+  "dirty": true,
+  "date": "2026-12-04",
+  "python": "3.13.5",
+  "numpy": "2.4.2",
+  "params": {
+    "eta": 0.5,
+    "rho": 0.05,
+    "c_a": 0.2,
+    "c_w": 0.1,
+    "f": 0.1,
+    "phi": 0.0,
+    "b": 0.0,
+    "s": 0.1
+  },
+  "settings": {
+    "h": 0.01,
+    "w0": 0.5,
+    "window": 1
+  },
+  "runtime_s": 0.945,
+  "metrics": {
+    "y fraction during input": 0.8216666666666667,
+    "first silence (s)": 13.1,
+    "y switches (0.1 s samples)": 178.0,
+    "R min": 0.19560737292307429,
+    "R end of input": 0.19643948321197408,
+    "R > 0.99 after rest (s)": 149.70000000000005,
+    "w mean end": 0.5096259075864095
+  }
+}

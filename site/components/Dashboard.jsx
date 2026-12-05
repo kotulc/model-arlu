@@ -4,7 +4,7 @@
  * state readouts and parameter sliders in tabs beside it.
  */
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
-import { DEFAULTS, SIDE, pattern_at, simulate } from './arlu'
+import { DEFAULTS, SETTINGS, SIDE, pattern_at, simulate } from './arlu'
 import { Grid, Trace, fmt, peak } from './charts'
 import { IconButton, ParamGroup, ProtocolEditor, STIMULI, Timeline, from_pos, to_pos }
   from './controls'
@@ -16,37 +16,34 @@ const N = SIDE * SIDE
 
 // Slider specs: [key, [symbol, subscript], description, min, max, scale]
 const GROUPS = [
-  ['Resources', [
-    ['rho', ['ρ'], 'replenishment', 0.001, 1, 'log'],
-    ['c_a', ['c', 'a'], 'activation cost', 0, 2],
-    ['c_p', ['c', 'p'], 'plasticity cost', 0, 1]]],
-  ['Suppression h', [
-    ['eta_h', ['η', 'h'], 'rate', 0, 5],
-    ['lambda_h', ['λ', 'h'], 'decay', 0.001, 1, 'log']]],
-  ['Association z', [
-    ['eta_z', ['η', 'z'], 'rate', 0, 0.05],
-    ['lambda_z', ['λ', 'z'], 'decay', 0.01, 1, 'log']]],
-  ['Consolidation w', [
-    ['eta_w', ['η', 'w'], 'rate', 0, 0.5],
-    ['lambda_w', ['λ', 'w'], 'decay', 1e-5, 0.01, 'log'],
-    ['p', ['p'], 'resource exponent', 0, 4]]],
+  ['Plasticity', [
+    ['eta', ['η'], 'plasticity rate', 0, 5]]],
+  ['Resources R', [
+    ['rho', ['ρ'], 'recovery rate', 0.001, 1, 'log'],
+    ['c_a', ['c', 'a'], 'activation drain', 0, 2],
+    ['c_w', ['c', 'w'], 'consolidation cost', 0, 2]]],
+  ['Temporal preference p', [
+    ['f', ['f'], 'frequency (Hz)', 0.005, 1, 'log'],
+    ['phi', ['φ'], 'phase (rad)', 0, 6.28],
+    ['b', ['b'], 'bias', -1, 1]]],
   ['Activation y', [
-    ['tau_y', ['τ', 'y'], 'time constant', 0.01, 1, 'log'],
-    ['theta', ['θ'], 'threshold', 0, 1],
-    ['gain', ['g'], 'gain', 0.1, 5, 'log'],
-    ['w0', ['w', '0'], 'initial weight', 0, 0.05]]],
+    ['s', ['s'], 'threshold fraction', 0.005, 1, 'log']]],
+  ['Initial state (run setting)', [
+    ['w0', ['w', '0'], 'initial weight', 0, 1]]],
 ]
+const INITIAL = { ...DEFAULTS, w0: SETTINGS.w0 }
 
+// State panels, one per figure row: [-max, max] when signed, else [0, max]
 const PANELS = [
-  { name: 'h', title: 'suppression', maps: 'h', mean: 'hm' },
-  { name: 'z', title: 'association', maps: 'z', mean: 'zm' },
-  { name: 'w', title: 'persistent weight', maps: 'w', mean: 'wm' },
+  { name: 'p', title: 'temporal preference', mean: 'p', fixed: 1, signed: true, span: 60 },
+  { name: 'z', title: 'signed tags', maps: 'z', mean: 'zm', signed: true },
+  { name: 'w', title: 'weights', maps: 'w', mean: 'wm', fixed: 1 },
   { name: 'use', title: 'resource use', mean: 'use' },
 ]
 
 
 export default function Dashboard() {
-  const [params, setParams] = useState(DEFAULTS)
+  const [params, setParams] = useState(INITIAL)
   const [blocks, setBlocks] = useState(PRESETS[0].blocks)
   const [active, setActive] = useState(PRESETS[0].name)
   const [tab, setTab] = useState('state')
@@ -56,7 +53,7 @@ export default function Dashboard() {
   // Rerun the whole protocol whenever parameters or blocks change
   const { run, ms } = useMemo(() => {
     const start = performance.now()
-    const run = simulate(params, blocks)
+    const run = simulate(params, blocks, { w0: params.w0 })
     return { run, ms: performance.now() - start }
   }, [params, blocks])
   const latest = useRef(run)
@@ -89,7 +86,7 @@ export default function Dashboard() {
   const toggle = () => { if (c.t >= run.T) c.t = 0; c.on = !c.on; redraw() }
   const edit = fn => { fn(); setActive(null) }
   const load = preset => {
-    setParams({ ...DEFAULTS, ...preset.params })
+    setParams({ ...INITIAL, ...preset.params })
     setBlocks(preset.blocks)
     setActive(preset.name)
     Object.assign(c, { t: 0, on: true })
@@ -153,11 +150,13 @@ export default function Dashboard() {
           <h4>Reading the figure</h4>
           <ul>
             <li><b>Top</b>: stimulus <code>x</code>, one synapse per pixel</li>
-            <li><b>Dendrites</b>: weights <code>w_eff = (w + z)e^−h</code> per synapse</li>
+            <li><b>Dendrites</b>: weights <code>w</code> per synapse</li>
             <li><b>Soma</b>: resources <code>R</code> over the whole run</li>
-            <li><b>Axon end</b>: activation <code>y</code>, the output, over the whole run</li>
+            <li><b>Axon end</b>: activation <code>y</code> (0 or 1) over the whole run</li>
+            <li><b>Preference</b>: <code>p(t)</code> sets the sign and size of new tags</li>
             <li><b>Timeline</b>: protocol blocks; each bar is one stimulus presentation</li>
-            <li><b>State</b>: per-synapse maps at the playhead and means over the run</li>
+            <li><b>State</b>: per-synapse maps at the playhead and means over the run;
+              tags are green when positive, orange when negative</li>
             <li>Click any trace or the timeline to jump to that time</li>
           </ul>
         </article>
@@ -176,11 +175,10 @@ export default function Dashboard() {
 }
 
 
-/** The neuron illustration with live overlays: input, effective weights, R, and y. */
+/** The neuron illustration with live overlays: input, weights, R, and y. */
 function Figure({ run, i, params, blocks, onSeek }) {
   const { input, weights, soma, R, out } = LAYOUT
-  const at = i * N, dt = run.dt * run.stride
-  const eff = useMemo(() => effective(run), [run])
+  const at = i * N, dt = run.dt * run.stride, weights_now = run.w.subarray(at, at + N)
 
   return (
     <svg viewBox={`0 0 ${LAYOUT.width} ${LAYOUT.height}`} className="arlu-figure" role="img"
@@ -188,14 +186,13 @@ function Figure({ run, i, params, blocks, onSeek }) {
         + `activation ${fmt(run.y[i])}`}>
       <NeuronArt />
 
-      {/* Effective weights laid over the dendritic arbor they belong to */}
+      {/* Weights laid over the dendritic arbor they belong to */}
       <Grid x={weights.x} y={weights.y} size={weights.size} side={SIDE} base={false}
-        values={eff.values.subarray(at, at + N)} max={eff.max} color="var(--arlu-weff)" />
+        values={weights_now} color="var(--arlu-w)" />
       <rect x={weights.x - 3} y={weights.y - 3} width={weights.size + 6}
         height={weights.size + 6} rx="5" className="arlu-frame" />
       <text x={soma.cx} y={weights.y - 10} textAnchor="middle" className="arlu-label arlu-halo">
-        w<tspan className="arlu-sub" dy="3">eff</tspan><tspan dy="-3"> · weights </tspan>
-        <tspan className="arlu-value">{fmt(mean(eff.values.subarray(at, at + N)))}</tspan>
+        w · weights <tspan className="arlu-value">{fmt(mean(weights_now))}</tspan>
       </text>
 
       {/* Input: the stimulus screen above the dendrites */}
@@ -221,7 +218,7 @@ function Figure({ run, i, params, blocks, onSeek }) {
         {run.T.toFixed(0)} s
       </text>
       <text x={out.x + out.w / 2} y={out.y + out.h + 22} textAnchor="middle" className="arlu-axis">
-        drive u {fmt(run.u[i])} · θ {fmt(params.theta)}
+        drive R·Σwx {fmt(run.R[i] * run.drive[i])} · θ {fmt(params.s * N)}
       </text>
     </svg>
   )
@@ -245,45 +242,43 @@ function Readout({ box, data, color, i, dt, onSeek, label }) {
 }
 
 
-/** One synapse variable: its map at the playhead beside its whole-run trace. */
-function Panel({ name, title, maps, mean: key, run, i, onSeek }) {
-  const color = `var(--arlu-${name})`, data = run[key], dt = run.dt * run.stride
-  const top = useMemo(() => Math.max(peak(data), 1e-9) * 1.1, [data])
-  const max = useMemo(() => maps && peak(run[maps]), [run, maps])
-  const total = useMemo(() => !maps && cumulative(data, dt), [data, maps, dt])
+/** One state variable: its map at the playhead (if any) beside its whole-run trace. */
+function Panel({ name, title, maps, mean: key, fixed, signed, span, run, i, onSeek }) {
+  const color = `var(--arlu-${name})`, dt = run.dt * run.stride
+
+  // A fast rhythm is unreadable over a long run: show `span` seconds around the playhead
+  const width = span ? Math.min(Math.round(span / dt), run.n) : run.n
+  const from = Math.max(0, Math.min(i - Math.floor(width / 2), run.n - width))
+  const data = span ? run[key].subarray(from, from + width) : run[key]
+  const neg = signed && maps ? 'var(--arlu-zneg)' : undefined
+  const top = useMemo(() => fixed ?? Math.max(peak(data, signed), 1e-9) * 1.1,
+    [data, fixed, signed])
+  const max = useMemo(() => maps && peak(run[maps], signed), [run, maps, signed])
+  const total = useMemo(() => !maps && !signed && cumulative(data, dt), [data, maps, signed, dt])
   const W = 340, map = 76, left = maps ? map + 12 : 0
+  const range = signed ? `±${fmt(top, 2)}` : `0–${fmt(top, 2)}`
 
   return (
     <figure className="arlu-panel">
       <figcaption>
         <span className="arlu-swatch" style={{ background: color }} />
         <b>{name}</b> {title}
-        <span className="arlu-now">{fmt(data[i])}</span>
+        <span className="arlu-now">{fmt(run[key][i])}</span>
       </figcaption>
       <svg viewBox={`0 0 ${W} ${map}`}>
-        {maps && <Grid x={0} y={0} size={map} side={SIDE} gap={1.5} color={color} max={max}
-          values={run[maps].subarray(i * N, (i + 1) * N)} />}
-        <Trace x={left} y={2} w={W - left} h={map - 2} data={data} max={top} color={color}
-          cursor={i} dt={dt} onSeek={onSeek} />
+        {maps && <Grid x={0} y={0} size={map} side={SIDE} gap={1.5} color={color} neg={neg}
+          max={max} values={run[maps].subarray(i * N, (i + 1) * N)} />}
+        <Trace x={left} y={2} w={W - left} h={map - 2} data={data} min={signed ? -top : 0}
+          max={top} color={color} cursor={i - from} dt={dt} t0={from * dt}
+          onSeek={k => onSeek(k + from)} />
       </svg>
       <p>
-        {maps ? `mean 0–${fmt(top, 2)} · map 0–${fmt(max, 2)}`
-          : `rate 0–${fmt(top, 2)} · total ${fmt(total[i])}`}
+        {maps ? `mean ${range} · map ${signed ? '±' : '0–'}${fmt(max, 2)}`
+          : total ? `rate ${range} · total ${fmt(total[i])}`
+          : `range ${range}${span ? ` · ${span} s around the playhead` : ''}`}
       </p>
     </figure>
   )
-}
-
-
-/** Effective weights (w + z)·e^−h for every sample, with their run-wide maximum. */
-function effective(run) {
-  const values = new Float32Array(run.w.length)
-  let max = 0
-  for (let k = 0; k < values.length; k++) {
-    values[k] = (run.w[k] + run.z[k]) * Math.exp(-run.h[k])
-    if (values[k] > max) max = values[k]
-  }
-  return { values, max }
 }
 
 
@@ -296,7 +291,7 @@ function stimulus_label(blocks, t) {
   for (const b of blocks) {
     if (t < start + b.length || b === blocks.at(-1)) {
       if (b.pattern !== 'cycle') return STIMULI[b.pattern]
-      return `Cycle: ${pattern_at('cycle', t - start, b.period)}`
+      return `Cycle: ${pattern_at('cycle', t - start, b.period, b.onset)}`
     }
     start += b.length
   }
@@ -314,16 +309,16 @@ function cumulative(rate, dt) {
 
 const CSS = `
 .arlu {
-  --arlu-y: #257de0; --arlu-h: #f47230; --arlu-R: #00b894;
-  --arlu-z: #f2a600; --arlu-w: #6a4ce2; --arlu-use: #ee7fac; --arlu-weff: #008a17;
+  --arlu-y: #257de0; --arlu-p: #f2a600; --arlu-R: #00b894;
+  --arlu-z: #008a17; --arlu-zneg: #f47230; --arlu-w: #6a4ce2; --arlu-use: #ee7fac;
   --arlu-loom: #0088a3; --arlu-bar: #a86d0c; --arlu-dot: #c43d6b; --arlu-noise: #7360d6;
   --arlu-ink: var(--site-gray-500);
   --arlu-body: color-mix(in srgb, var(--site-gray-900) 5%, var(--site-chrome-bg));
   margin-top: 1.25rem; font-variant-numeric: tabular-nums;
 }
 .dark .arlu {
-  --arlu-y: #338ced; --arlu-h: #e76624; --arlu-R: #00a888;
-  --arlu-z: #d28e05; --arlu-w: #9887ef; --arlu-use: #e24d8b; --arlu-weff: #0aac23;
+  --arlu-y: #338ced; --arlu-p: #d28e05; --arlu-R: #00a888;
+  --arlu-z: #0aac23; --arlu-zneg: #e76624; --arlu-w: #9887ef; --arlu-use: #e24d8b;
   --arlu-loom: #1d9aa6; --arlu-bar: #c08420; --arlu-dot: #d9507e; --arlu-noise: #8f7ae8;
 }
 .arlu button {
@@ -429,7 +424,7 @@ const CSS = `
 .arlu-screen > rect { fill: #050505; stroke: var(--arlu-ink); stroke-width: 1.5; }
 .arlu-screen .arlu-cell { fill: #171717; }
 .arlu-cell { fill: var(--site-gray-100); }
-.arlu-plot { fill: var(--arlu-body); stroke-width: 1.5; }
+.arlu-plot { fill: color-mix(in srgb, var(--arlu-body) 72%, transparent); stroke-width: 1.5; }
 .arlu-frame { fill: none; stroke: var(--arlu-ink); stroke-width: 1.25; stroke-dasharray: 4 3; }
 .arlu-sub { font-size: 10px; }
 .arlu-tabs { display: flex; gap: .25rem; margin-bottom: .6rem;

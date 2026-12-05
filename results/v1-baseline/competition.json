@@ -1,0 +1,44 @@
+{
+  "experiment": "competition",
+  "about": "Group A pulsed alone vs alongside 0, 10, 40, 90 other pixels at the same phase.",
+  "model": "v1",
+  "commit": "bdff8ae",
+  "dirty": true,
+  "date": "2026-12-04",
+  "python": "3.13.5",
+  "numpy": "2.4.2",
+  "params": {
+    "eta": 0.5,
+    "rho": 0.05,
+    "c_a": 0.2,
+    "c_w": 0.1,
+    "f": 0.1,
+    "phi": 0.0,
+    "b": 0.0,
+    "s": 0.1
+  },
+  "settings": {
+    "h": 0.01,
+    "w0": 0.5,
+    "window": 1
+  },
+  "runtime_s": 0.52,
+  "metrics": {
+    " 10 tagged px: dw A / max Q / eta R": [
+      0.2862425186030021,
+      0.6741916588458277
+    ],
+    " 20 tagged px: dw A / max Q / eta R": [
+      0.2268727968672849,
+      0.8251196104003816
+    ],
+    " 50 tagged px: dw A / max Q / eta R": [
+      0.11030573132418053,
+      0.9496623307861202
+    ],
+    "100 tagged px: dw A / max Q / eta R": [
+      0.06012475910278414,
+      0.9781549127373609
+    ]
+  }
+}

@@ -71,8 +71,8 @@ export function ProtocolEditor({ blocks, onChange }) {
       <legend>Stimulus protocol</legend>
       <table>
         <thead>
-          <tr><th>Stimulus</th><th>Length (s)</th><th>On (s)</th><th>Every (s)</th>
-            <th>Amplitude</th><th /></tr>
+          <tr><th>Stimulus</th><th>Length (s)</th><th>Offset (s)</th><th>On (s)</th>
+            <th>Every (s)</th><th>Amplitude</th><th /></tr>
         </thead>
         <tbody>
           {blocks.map((b, i) => (
@@ -86,7 +86,8 @@ export function ProtocolEditor({ blocks, onChange }) {
                 </select>
               </td>
               <td>{field(i, 'length', 1, MAX_LENGTH, 10)}</td>
-              <td>{field(i, 'duration', 0.1, 60, 0.5)}</td>
+              <td>{field(i, 'onset', 0, 600, 0.5)}</td>
+              <td>{field(i, 'duration', 0.1, 600, 0.5)}</td>
               <td>{field(i, 'period', 0.5, 600, 1)}</td>
               <td>{field(i, 'amplitude', 0, 2, 0.1)}</td>
               <td>
@@ -102,8 +103,8 @@ export function ProtocolEditor({ blocks, onChange }) {
           if (total + 100 <= MAX_LENGTH) onChange([...blocks, block('off', 100)])
         }} />
         <span>
-          Total {total} s · stimulus shown for “On” seconds every “Every” seconds;
-          Cycle advances to the next stimulus each time.
+          Total {total} s · stimulus shown for “On” seconds every “Every” seconds, starting
+          “Offset” seconds into the block; Cycle advances to the next stimulus each time.
         </span>
       </div>
     </fieldset>
@@ -145,15 +146,16 @@ export function Timeline({ blocks, T, time, onSeek }) {
   const labels = [], bands = [], marks = []
   blocks.forEach((b, i) => {
     const off = b.pattern === 'off', at = { left: pct(start), width: pct(b.length) }
+    const from = b.onset ? ` from ${b.onset} s` : ''
     labels.push(
       <span key={i} style={at}>
-        {off ? 'off' : `${b.pattern} · every ${b.period} s`}
+        {off ? 'off' : `${b.pattern} · every ${b.period} s${from}`}
         {b.pattern === 'cycle' && CYCLE.map(p => <em key={p}><i data-p={p} />{p}</em>)}
       </span>
     )
     bands.push(<div key={i} className="arlu-tl-block" data-off={off || undefined} style={at} />)
-    for (let t = 0; !off && t < b.length; t += b.period) {
-      marks.push(<i key={`${i}-${t}`} data-p={pattern_at(b.pattern, t, b.period)}
+    for (let t = b.onset ?? 0; !off && t < b.length; t += b.period) {
+      marks.push(<i key={`${i}-${t}`} data-p={pattern_at(b.pattern, t, b.period, b.onset)}
         style={{ left: pct(start + t), width: pct(Math.min(b.duration, b.length - t)) }} />)
     }
     start += b.length
