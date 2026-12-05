@@ -2,8 +2,8 @@
   "experiment": "quiescence",
   "about": "No input from rest, then rest after a brief tagging flash: nothing drifts, tags clear.",
   "model": "v1",
-  "commit": "bdff8ae",
-  "dirty": true,
+  "commit": "7095aca",
+  "dirty": false,
   "date": "2026-12-04",
   "python": "3.13.5",
   "numpy": "2.4.2",
@@ -22,7 +22,7 @@
     "w0": 0.5,
     "window": 1
   },
-  "runtime_s": 2.661,
+  "runtime_s": 2.799,
   "metrics": {
     "y max at rest": 0.0,
     "w change at rest": 0.0,

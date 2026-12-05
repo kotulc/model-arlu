@@ -2,8 +2,8 @@
   "experiment": "threshold",
   "about": "Fixed threshold s N against each 10x10 pattern's largest lit area.",
   "model": "v1",
-  "commit": "bdff8ae",
-  "dirty": true,
+  "commit": "7095aca",
+  "dirty": false,
   "date": "2026-12-04",
   "python": "3.13.5",
   "numpy": "2.4.2",
@@ -22,7 +22,7 @@
     "w0": 0.5,
     "window": 1
   },
-  "runtime_s": 0.019,
+  "runtime_s": 0.017,
   "metrics": {
     "threshold (N = 100)": 10.0,
     "flash: max lit px / fires at w = 1, R = 1": [

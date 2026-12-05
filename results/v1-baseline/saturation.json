@@ -2,8 +2,8 @@
   "experiment": "saturation",
   "about": "Saturated weights (w = 1) pulsed at the positive peak: tags consumed, resources charged.",
   "model": "v1",
-  "commit": "bdff8ae",
-  "dirty": true,
+  "commit": "7095aca",
+  "dirty": false,
   "date": "2026-12-04",
   "python": "3.13.5",
   "numpy": "2.4.2",
@@ -22,7 +22,7 @@
     "w0": 0.5,
     "window": 1
   },
-  "runtime_s": 1.336,
+  "runtime_s": 1.247,
   "metrics": {
     "w A min": 1.0,
     "|z| A max during": 0.20658754585737482,

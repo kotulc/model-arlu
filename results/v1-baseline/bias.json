@@ -2,8 +2,8 @@
   "experiment": "bias",
   "about": "Continuous input to group A at bias -1, 0, 1: one-sided, balanced, one-sided.",
   "model": "v1",
-  "commit": "bdff8ae",
-  "dirty": true,
+  "commit": "7095aca",
+  "dirty": false,
   "date": "2026-12-04",
   "python": "3.13.5",
   "numpy": "2.4.2",
@@ -22,7 +22,7 @@
     "w0": 0.5,
     "window": 1
   },
-  "runtime_s": 2.579,
+  "runtime_s": 2.639,
   "metrics": {
     "b = -1: w A end": 0.005199363839783988,
     "b = +0: w A end": 0.49039137256725446,

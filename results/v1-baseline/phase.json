@@ -2,8 +2,8 @@
   "experiment": "phase",
   "about": "Pulses on group A at eight phases of the preference: weight change follows p.",
   "model": "v1",
-  "commit": "bdff8ae",
-  "dirty": true,
+  "commit": "7095aca",
+  "dirty": false,
   "date": "2026-12-04",
   "python": "3.13.5",
   "numpy": "2.4.2",
@@ -22,7 +22,7 @@
     "w0": 0.5,
     "window": 1
   },
-  "runtime_s": 6.941,
+  "runtime_s": 6.574,
   "metrics": {
     "phase 0/8 (p = +0.38): dw A": 0.2693301194603269,
     "phase 1/8 (p = +0.92): dw A": 0.39803001371757374,

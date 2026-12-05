@@ -2,8 +2,8 @@
   "experiment": "patterns",
   "about": "Each 10x10 pattern for 300 s (2 s every 10 s) at s = 0.1 and 0.03.",
   "model": "v1",
-  "commit": "bdff8ae",
-  "dirty": true,
+  "commit": "7095aca",
+  "dirty": false,
   "date": "2026-12-04",
   "python": "3.13.5",
   "numpy": "2.4.2",
@@ -22,7 +22,7 @@
     "w0": 0.5,
     "window": 1
   },
-  "runtime_s": 8.972,
+  "runtime_s": 9.91,
   "metrics": {
     "s=0.1 flash: y frac / R min / w mean / w max": [
       0.2,

@@ -2,8 +2,8 @@
   "experiment": "contradiction",
   "about": "Group A pulsed at the positive peak, then at the negative peak, then rest.",
   "model": "v1",
-  "commit": "bdff8ae",
-  "dirty": true,
+  "commit": "7095aca",
+  "dirty": false,
   "date": "2026-12-04",
   "python": "3.13.5",
   "numpy": "2.4.2",
@@ -22,7 +22,7 @@
     "w0": 0.5,
     "window": 1
   },
-  "runtime_s": 2.233,
+  "runtime_s": 1.795,
   "metrics": {
     "w A after positive": 0.979400105122329,
     "w A after negative": 0.04816174495984548,

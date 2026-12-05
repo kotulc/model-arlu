@@ -2,8 +2,8 @@
   "experiment": "timestep",
   "about": "Steps h vs the RK45 reference: a flash train, then continuous input at the threshold.",
   "model": "v1",
-  "commit": "bdff8ae",
-  "dirty": true,
+  "commit": "7095aca",
+  "dirty": false,
   "date": "2026-12-04",
   "python": "3.13.5",
   "numpy": "2.4.2",
@@ -22,55 +22,55 @@
     "w0": 0.5,
     "window": 1
   },
-  "runtime_s": 98.682,
+  "runtime_s": 100.045,
   "metrics": {
-    "flashes: reference runtime (s)": 0.18523059994913638,
+    "flashes: reference runtime (s)": 0.27860970003530383,
     "flashes h=0.04: error / runtime (s) / y on-time (s) / y switches": [
       0.009158005329265584,
-      0.05915290000848472,
+      0.06917959998827428,
       24.0,
       23.0
     ],
     "flashes h=0.02: error / runtime (s) / y on-time (s) / y switches": [
       0.00457114361878902,
-      0.1314779999665916,
+      0.2095458999974653,
       24.0,
       23.0
     ],
     "flashes h=0.01: error / runtime (s) / y on-time (s) / y switches": [
       0.0022836079450633817,
-      0.31952020002063364,
+      0.4502696000272408,
       24.0,
       23.0
     ],
     "flashes h=0.005: error / runtime (s) / y on-time (s) / y switches": [
       0.001141313120621601,
-      0.6262318000080995,
+      0.5729876999976113,
       24.0,
       23.0
     ],
-    "steady: reference runtime (s)": 96.70526469999459,
+    "steady: reference runtime (s)": 97.52069909998681,
     "steady h=0.04: error / runtime (s) / y on-time (s) / y switches": [
       0.0011818549023301372,
-      0.027684099972248077,
+      0.02721250004833564,
       26.48,
       175.0
     ],
     "steady h=0.02: error / runtime (s) / y on-time (s) / y switches": [
       0.0003458323117206674,
-      0.04557840002235025,
+      0.05453919997671619,
       26.54,
       346.0
     ],
     "steady h=0.01: error / runtime (s) / y on-time (s) / y switches": [
       0.00017812544519293927,
-      0.05534240003908053,
+      0.10852770000929013,
       26.55,
       690.0
     ],
     "steady h=0.005: error / runtime (s) / y on-time (s) / y switches": [
       8.900599393729669e-05,
-      0.11417329998221248,
+      0.21758660004707053,
       26.555,
       1378.0
     ]

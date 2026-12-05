@@ -2,8 +2,8 @@
   "experiment": "window",
   "about": "Weight commits every 1-512 steps, bar train at s = 0.05: error vs window 1, runtime.",
   "model": "v1",
-  "commit": "bdff8ae",
-  "dirty": true,
+  "commit": "7095aca",
+  "dirty": false,
   "date": "2026-12-04",
   "python": "3.13.5",
   "numpy": "2.4.2",
@@ -22,31 +22,31 @@
     "w0": 0.5,
     "window": 1
   },
-  "runtime_s": 2.397,
+  "runtime_s": 2.116,
   "metrics": {
     "window=  1: error / runtime (s) / steps where y differs": [
       0.0,
-      0.4042943000094965,
+      0.39932450000196695,
       0.0
     ],
     "window=  4: error / runtime (s) / steps where y differs": [
       5.0837247329293955e-06,
-      0.47388230002252385,
+      0.349269500002265,
       20.0
     ],
     "window= 16: error / runtime (s) / steps where y differs": [
       4.595329813550375e-05,
-      0.48485200002323836,
+      0.24294989998452365,
       102.0
     ],
     "window= 64: error / runtime (s) / steps where y differs": [
       0.00014077558240907506,
-      0.3911356000462547,
+      0.307167999970261,
       157.0
     ],
     "window=512: error / runtime (s) / steps where y differs": [
       0.0009660652534387026,
-      0.36582810000982136,
+      0.2998822999652475,
       196.0
     ]
   }
