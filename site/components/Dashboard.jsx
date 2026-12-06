@@ -27,9 +27,11 @@ const GROUPS = [
     ['lam', ['λ'], 'unused decay (1/s)', 0.0001, 0.1, 'log']]],
   ['Initial state (run settings)', [
     ['w0', ['w', '0'], 'initial weight', -1, 1],
+    ['spread', ['±'], 'initial spread (uniform w₀ ± s)', 0, 1],
     ['density', ['m'], 'connection density', 0.05, 1]]],
 ]
-const INITIAL = { ...DEFAULTS, w0: SETTINGS.w0, density: SETTINGS.density }
+const INITIAL = { ...DEFAULTS, w0: SETTINGS.w0, spread: SETTINGS.spread,
+  density: SETTINGS.density }
 
 // State panels, one per figure row: [-max, max] when signed, else [0, max]
 const PANELS = [
@@ -53,7 +55,8 @@ export default function Dashboard() {
   // Rerun the whole protocol whenever parameters or blocks change
   const { run, ms } = useMemo(() => {
     const start = performance.now()
-    const run = simulate(params, blocks, { w0: params.w0, density: params.density })
+    const { w0, spread, density } = params
+    const run = simulate(params, blocks, { w0, spread, density })
     return { run, ms: performance.now() - start }
   }, [params, blocks])
   const latest = useRef(run)
@@ -225,7 +228,7 @@ function Figure({ run, i, W, range, blocks, onSeek }) {
       <rect x={weights.x - 3} y={weights.y - 3} width={weights.size + 6}
         height={weights.size + 6} rx="5" className="arlu-frame" />
       <text x={soma.cx} y={weights.y - 10} textAnchor="middle" className="arlu-label arlu-halo">
-        w · weights <tspan className="arlu-value">{fmt(mean(weights_now))}</tspan>
+        w · weights <tspan className="arlu-value">{summary(weights_now, run.m)}</tspan>
       </text>
 
       {/* Input: the stimulus screen above the dendrites */}
@@ -308,6 +311,7 @@ function Panel({ name, title, maps, mean: key, fixed, span, run, i, range, onSee
           onSeek={k => onSeek(k + from)} />
       </svg>
       <p>
+        {maps && <b>{summary(run[maps].subarray(i * N, (i + 1) * N), run.m)} · </b>}
         {`range ±${fmt(fixed, 2)}`}{maps ? ' · map: purple +, orange −' : ' · block: now'}
         {span && !range ? ` · ${span} s around the playhead` : ''}
       </p>
@@ -316,7 +320,16 @@ function Panel({ name, title, maps, mean: key, fixed, span, run, i, range, onSee
 }
 
 
-function mean(a) { let m = 0; for (const v of a) m += v; return m / a.length }
+/** Mean, range, and share below zero of connected synapses, e.g. "0.12 [−0.4, 0.9] 30% < 0". */
+function summary(values, m) {
+  let n = 0, sum = 0, lo = Infinity, hi = -Infinity, neg = 0
+  values.forEach((v, j) => {
+    if (!m[j]) return
+    n++; sum += v; lo = Math.min(lo, v); hi = Math.max(hi, v); neg += v < 0
+  })
+  if (!n) return '—'
+  return `${fmt(sum / n, 2)} [${fmt(lo, 2)}, ${fmt(hi, 2)}] ${Math.round(100 * neg / n)}% < 0`
+}
 
 
 /** Stimulus shown at time t, e.g. "Flash (whole field)" or "Cycle: loom". */

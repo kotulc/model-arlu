@@ -5,8 +5,9 @@
  */
 
 export const DEFAULTS = { rho: 0.05, c_a: 0.1, f: 0.1, phi: 0.0, W: 5.0, lam: 0.002 }
-// Execution settings, not model parameters: timestep, initial weight, connection density
-export const SETTINGS = { h: 0.01, w0: 0.5, density: 1.0 }
+// Execution settings, not model parameters: timestep, initial weight and its spread (weights
+// drawn uniformly from w0 ± spread, clipped to [-1, 1]), connection density
+export const SETTINGS = { h: 0.01, w0: 0.5, spread: 0, density: 1.0 }
 export const TARGET = 0.5     // resource equilibrium the cell regulates toward
 export const THRESHOLD = 1.0  // activation threshold: the unit of drive
 
@@ -16,10 +17,15 @@ export const SIDE = 10
 const NOISE_FRAME = 0.1  // seconds between noise refreshes
 
 
-/** Fully resourced neuron: weights w0, connections kept with probability density, empty window. */
-export function rest(n, w0, density = 1, random = Math.random) {
+/**
+ * Fully resourced neuron: weights uniform in w0 ± spread (clipped to [-1, 1]), connections kept
+ * with probability density, empty window.
+ */
+export function rest(n, w0, density = 1, random = Math.random, spread = 0) {
   const m = new Float64Array(n).map(() => (density >= 1 || random() < density ? 1 : 0))
-  return { R: 1, w: new Float64Array(n).fill(w0), m, z: new Float64Array(n), R_sum: 0, T_stim: 0 }
+  const draw = () => Math.max(-1, Math.min(1, w0 + spread * (2 * random() - 1)))
+  const w = spread > 0 ? new Float64Array(n).map(draw) : new Float64Array(n).fill(w0)
+  return { R: 1, w, m, z: new Float64Array(n), R_sum: 0, T_stim: 0 }
 }
 
 
@@ -183,7 +189,7 @@ export function stimulus(cfg, side = SIDE, random = Math.random) {
  * pre-step state every `stride` steps, with stride grown so at most `max_samples` are kept.
  */
 export function simulate(P, blocks, { h = SETTINGS.h, w0 = SETTINGS.w0,
-    density = SETTINGS.density } = {}, max_samples = 4000) {
+    spread = SETTINGS.spread, density = SETTINGS.density } = {}, max_samples = 4000) {
   const steps = blocks.map(b => Math.round(b.length / h))
   const total = steps.reduce((a, b) => a + b, 0)
   const stride = Math.max(10, Math.ceil(total / max_samples))
@@ -193,7 +199,8 @@ export function simulate(P, blocks, { h = SETTINGS.h, w0 = SETTINGS.w0,
     drive: new Float64Array(n), E: new Float64Array(n), use: new Float64Array(n),
     zm: new Float64Array(n), wm: new Float64Array(n), x: new Float32Array(n * N),
     z: new Float32Array(n * N), w: new Float32Array(n * N) }
-  const s = rest(N, w0, density, seeded(0))
+  const s = rest(N, w0, density, seeded(0), spread)
+  run.m = Float32Array.from(s.m)  // connectivity, fixed for the run
   let k = 0, E = 0
 
   blocks.forEach((block, b) => {
