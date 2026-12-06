@@ -1,27 +1,31 @@
 ---
 title: Model v1
 folder_title: v1 · Signed tags
-description: "Current. Signed tags, competitive consolidation, temporal preference, bound-preserving exponential steps."
-status: stable
+description: "Superseded. Signed tags, competitive consolidation, temporal preference, bound-preserving exponential steps."
+status: deprecated
 model: v1
 ---
 
 # Model v1: signed tags and competitive consolidation
 
+![Model v1 structure: input and temporal preference drive signed tags; resources gate tags and competitive consolidation, which writes persistent weights; weights drive activation; activation and consolidation drain resources](/_assets/diagrams/v1-model.svg "inline")
+
 One neuron with N synapses. Each synapse holds a persistent weight and a signed tag of
 pending evidence; the neuron holds one shared resource. Eight intrinsic parameters. The
 continuous equations below are the reference; the code steps them with a bound-preserving
-exponential update.
+exponential update. Frozen record; [model v2](/models/v2) replaces it.
 
 | Record | Value |
 |---|---|
-| Status | Current, since 2026-12-04 |
-| Code | `arlu/model.py` (`MODEL = "v1"`), `configs/default.json`; browser port `site/components/arlu.js` |
+| Status | Superseded by [v2](/models/v2) on 2026-12-04 |
+| Code | Git tag [`model-v1`](https://github.com/kotulc/model-arlu/tree/model-v1) (`arlu/`, `configs/default.json`, `site/components/arlu.js`) |
 | Replaces | [v0](/models/v0): no suppression state, no decay terms, 14 → 8 parameters |
 | Rationale | [Approach](/models/v1/approach), [Design log](/models/v1/design-log) |
 | Studies | [Baseline characterization](/studies/v1-baseline) |
+| Replaced because | Too many tuned parameters (8); fixed `sN` threshold unreachable by small stimuli; resources charged for learning rather than regulating activity |
 
-![Model v1 structure: input and temporal preference drive signed tags; resources gate tags and competitive consolidation, which writes persistent weights; weights drive activation; activation and consolidation drain resources](/_assets/diagrams/v1-model.svg "inline")
+Run it again with `git checkout model-v1`, then `python -m arlu.checks` and
+`python -m arlu.experiments`.
 
 ## State and parameters [#state]
 
@@ -50,6 +54,8 @@ consolidation cost comparable to recovery (`c_w η = ρ`). Execution settings ar
 timestep `h = 0.01 s`, initial weights `w₀ = 0.5`, `z = 0`, `R = 1`.
 
 ## Equations [#equations]
+
+![Temporal preference over one period: positive half-cycle drives tags positive, negative half-cycle negative; flashes at each peak move weights in opposite directions](/_assets/diagrams/preference.svg "inline")
 
 With $[a]_+ = \max(a, 0)$:
 
@@ -85,8 +91,6 @@ D=1+\sum_j|z_j|,\qquad k=\frac{\eta R}{D},\qquad q_i=kz_i
 | `ẇ` | Positive allocation strengthens toward 1, negative weakens toward 0 |
 | `ż` | Input pulls the tag toward `p`; allocation consumes it, even at a saturated weight |
 | `Ṙ` | Recovery, minus activation drain and the cost of allocated (not realized) change |
-
-![Temporal preference over one period: positive half-cycle drives tags positive, negative half-cycle negative; flashes at each peak move weights in opposite directions](/_assets/diagrams/preference.svg "inline")
 
 No passive decay of tags or weights; contradictory evidence is the only way to forget.
 Without input, tags are consumed asymptotically and weights settle.

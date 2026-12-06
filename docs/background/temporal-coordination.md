@@ -13,11 +13,11 @@ The hypothesis was subsequently broadened: error correction is one driver among 
 
 ## Temporal differentiation
 
+![Four populations with the same rhythm at staggered phase offsets; each peaks in turn, passing activity along in time](/_assets/diagrams/coordination.svg "inline")
+
 Populations may specialize not only through their input selectivity but also through the phases, frequencies and time windows in which they respond. Recurrent feedback and adaptive connectivity could establish distinct temporal response profiles.
 
 Spatial connectivity constrains propagation delays and therefore the phase relationships that can form between populations. Relative phase offsets could allow distributed processes to coordinate without requiring simultaneous activity everywhere.
-
-![Four populations with the same rhythm at staggered phase offsets; each peaks in turn, passing activity along in time](/_assets/diagrams/coordination.svg "inline")
 
 The proposed functional role is to align distributed representations, including memory and prediction, at useful times. This remains a hypothesis: phase relationships alone do not establish information integration or causal coordination.
 

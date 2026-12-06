@@ -37,7 +37,7 @@ stimulus protocol.
 ## Research loop [#loop]
 
 1. Explore on the [Dashboard](/dashboard): load a preset or edit the protocol and parameters.
-2. Make a change: edit the equations ([current model](/models/v1)) in `arlu/model.py` and
+2. Make a change: edit the equations ([current model](/models/v2)) in `arlu/model.py` and
    `site/components/arlu.js` together; an equation change starts a new model version.
 3. Check it: run `python -m arlu.checks`, `scripts/parity.py`, then `python -m arlu.experiments`.
 4. Record it: commit, save records with `--save`, and add a dated page under [Studies](/studies).

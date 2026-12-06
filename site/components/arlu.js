@@ -1,13 +1,14 @@
 /**
- * ARLU model v1, stimuli, and protocol runner for the browser: a port of arlu/model.py,
+ * ARLU model v2, stimuli, and protocol runner for the browser: a port of arlu/model.py,
  * arlu/stimuli.py, and arlu/simulate.py (discrete mode).
  * Keep in step with the Python package; scripts/parity.py checks that both agree.
  */
 
-export const DEFAULTS = {
-  eta: 0.5, rho: 0.05, c_a: 0.2, c_w: 0.1, f: 0.1, phi: 0.0, b: 0.0, s: 0.1,
-}
-export const SETTINGS = { h: 0.01, w0: 0.5 }  // execution settings, not model parameters
+export const DEFAULTS = { rho: 0.05, c_a: 0.1, f: 0.1, phi: 0.0, W: 5.0, lam: 0.002 }
+// Execution settings, not model parameters: timestep, initial weight, connection density
+export const SETTINGS = { h: 0.01, w0: 0.5, density: 1.0 }
+export const TARGET = 0.5     // resource equilibrium the cell regulates toward
+export const THRESHOLD = 1.0  // activation threshold: the unit of drive
 
 export const PATTERNS = ['off', 'flash', 'loom', 'bar', 'dot', 'noise', 'cycle']
 export const CYCLE = ['flash', 'loom', 'bar', 'dot', 'noise']  // order used by 'cycle'
@@ -15,16 +16,31 @@ export const SIDE = 10
 const NOISE_FRAME = 0.1  // seconds between noise refreshes
 
 
-/** Fully resourced neuron with no pending evidence and uniform weights w0. */
-export function rest(n, w0) {
-  return { R: 1, w: new Float64Array(n).fill(w0), z: new Float64Array(n) }
+/** Fully resourced neuron: weights w0, connections kept with probability density, empty window. */
+export function rest(n, w0, density = 1, random = Math.random) {
+  const m = new Float64Array(n).map(() => (density >= 1 || random() < density ? 1 : 0))
+  return { R: 1, w: new Float64Array(n).fill(w0), m, z: new Float64Array(n), R_sum: 0, T_stim: 0 }
 }
 
 
-/** Signed temporal preference p(t) in [-1, 1]. */
-export function preference(t, P) {
-  return (Math.sin(2 * Math.PI * P.f * t + P.phi) + P.b) / (1 + Math.abs(P.b))
+/** Preference bias from resources: log-odds ln(R / (1 - R)), infinite at R = 0 or 1. */
+export function bias(R) {
+  if (R <= 0) return -Infinity
+  if (R >= 1) return Infinity
+  return Math.log(R / (1 - R))
 }
+
+
+/** Signed temporal preference p in [-1, 1]: the rhythm shifted by the resource bias. */
+export function preference(t, R, P) {
+  const b = bias(R)
+  if (!Number.isFinite(b)) return Math.sign(b)
+  return (Math.sin(2 * Math.PI * P.f * t + P.phi) + b) / (1 + Math.abs(b))
+}
+
+
+/** Target firing fraction y* = rho / (2 c_a): mean dR/dt = 0 at R = TARGET. */
+export function duty(P) { return P.c_a > 0 ? P.rho * (1 - TARGET) / P.c_a : 1 }
 
 
 /** 1 - exp(-a h): fraction of the way to target after h at rate a. */
@@ -32,30 +48,56 @@ function gain(a, h) { return -Math.expm1(-a * h) }
 
 
 /**
- * Advance one frozen-coefficient exponential step in place; returns the snapshot used.
- * Every quantity is read from the old state before any variable moves.
+ * Advance one step in place within a window; returns the snapshot used. Activation,
+ * preference, and tag evidence are read before R moves by its exact exponential step.
  */
 export function step(s, x, t, P, h) {
   const n = x.length, R = s.R
-  let drive = 0, tags = 0
-  for (let i = 0; i < n; i++) { drive += s.w[i] * x[i]; tags += Math.abs(s.z[i]) }
-
-  const y = R * drive >= P.s * n ? 1 : 0
-  const p = preference(t, P)
-  const D = 1 + tags, k = P.eta * R / D, L = tags / D
-
-  // Weights toward 1 or 0 at rate |q|; tags toward the preference while consumed at rate k
+  let drive = 0, present = false
   for (let i = 0; i < n; i++) {
-    const q = k * s.z[i], A = P.eta * R * x[i], a_z = A + k
-    if (q !== 0) s.w[i] += gain(Math.abs(q), h) * ((q > 0 ? 1 : 0) - s.w[i])
-    if (a_z > 0) s.z[i] += gain(a_z, h) * (A * p / a_z - s.z[i])
+    if (s.m[i] && x[i]) { drive += s.w[i] * x[i]; present = true }
   }
 
-  // Resources: every drain is proportional to R
-  const a_R = P.rho + P.c_a * y + P.c_w * P.eta * L
-  s.R = R + gain(a_R, h) * (P.rho / a_R - R)
+  const y = R * drive > THRESHOLD ? 1 : 0
+  const p = preference(t, R, P)
 
-  return { y, p, drive, Q: P.eta * R * L, use: P.c_a * R * y + P.c_w * P.eta * R * L }
+  // Tags (preference plus firing against the target duty) and the resource average
+  // accumulate only on steps with a stimulus
+  if (present) {
+    const e = p + duty(P) - y
+    for (let i = 0; i < n; i++) {
+      if (!s.m[i]) continue
+      if (x[i]) s.z[i] += x[i] * e * h
+      // Unused while stimulated: dw/dt = -lam w|w|, stepped exactly
+      else s.w[i] /= 1 + P.lam * h * Math.abs(s.w[i])
+    }
+    s.R_sum += R * h
+    s.T_stim += h
+  }
+
+  // Resources: recovery toward 1 at rate rho, shifted down by the fixed drain while active
+  s.R = Math.max(0, R + gain(P.rho, h) * (1 - P.c_a * y / P.rho - R))
+  return { y, p, drive, use: P.c_a * y }
+}
+
+
+/** Whether the step from t to t + h ends a window. */
+export function closes(t, h, P) {
+  return Math.round((t + h) / h) % Math.max(1, Math.round(P.W / h)) === 0
+}
+
+
+/** Close a window in place: share the budget |E| among tags, move weights; returns E. */
+export function consolidate(s) {
+  const E = s.T_stim === 0 ? 0 : s.R_sum / s.T_stim - TARGET
+  let total = 1
+  for (const v of s.z) total += Math.abs(v)
+  for (let i = 0; i < s.z.length; i++) {
+    const q = Math.abs(E) * s.z[i] / total
+    s.w[i] += q > 0 ? q * (1 - s.w[i]) : q * (1 + s.w[i])
+  }
+  s.z.fill(0); s.R_sum = 0; s.T_stim = 0
+  return E
 }
 
 
@@ -140,45 +182,46 @@ export function stimulus(cfg, side = SIDE, random = Math.random) {
  * Blocks are {pattern, length, duration, period, amplitude, onset} in seconds. Records the
  * pre-step state every `stride` steps, with stride grown so at most `max_samples` are kept.
  */
-export function simulate(P, blocks, { h = SETTINGS.h, w0 = SETTINGS.w0 } = {},
-    max_samples = 4000) {
+export function simulate(P, blocks, { h = SETTINGS.h, w0 = SETTINGS.w0,
+    density = SETTINGS.density } = {}, max_samples = 4000) {
   const steps = blocks.map(b => Math.round(b.length / h))
   const total = steps.reduce((a, b) => a + b, 0)
   const stride = Math.max(10, Math.ceil(total / max_samples))
   const n = Math.ceil(total / stride), N = SIDE * SIDE
   const run = { dt: h, stride, n, T: total * h, starts: [],
     R: new Float64Array(n), y: new Float64Array(n), p: new Float64Array(n),
-    drive: new Float64Array(n), Q: new Float64Array(n), use: new Float64Array(n),
+    drive: new Float64Array(n), E: new Float64Array(n), use: new Float64Array(n),
     zm: new Float64Array(n), wm: new Float64Array(n), x: new Float32Array(n * N),
     z: new Float32Array(n * N), w: new Float32Array(n * N) }
-  const s = rest(N, w0)
-  let k = 0
+  const s = rest(N, w0, density, seeded(0))
+  let k = 0, E = 0
 
   blocks.forEach((block, b) => {
     run.starts.push(k * h)
     const input = stimulus(block, SIDE, seeded(b + 1))
 
     for (let j = 0; j < steps[b]; j++, k++) {
-      const x = input(j * h)
+      const x = input(j * h), t = k * h
       const i = k % stride === 0 ? k / stride : -1
-      if (i >= 0) record(run, i, s, x)
-      const out = step(s, x, k * h, P, h)
+      if (i >= 0) record(run, i, s, x, 1 / P.W)
+      const out = step(s, x, t, P, h)
       if (i >= 0) {
         run.y[i] = out.y; run.p[i] = out.p; run.drive[i] = out.drive
-        run.Q[i] = out.Q; run.use[i] = out.use
+        run.E[i] = E; run.use[i] = out.use
       }
+      if (closes(t, h, P)) E = consolidate(s)
     }
   })
   return run
 }
 
 
-/** Copy the pre-step state into sample i of a run. */
-function record(run, i, s, x) {
-  const N = x.length, at = i * N
+/** Copy the pre-step state into sample i of a run; tags are scaled by `zscale` (1 / W). */
+function record(run, i, s, x, zscale) {
+  const N = x.length, at = i * N, z = s.z.map(v => v * zscale)
   run.R[i] = s.R
-  run.x.set(x, at); run.z.set(s.z, at); run.w.set(s.w, at)
-  run.zm[i] = mean(s.z); run.wm[i] = mean(s.w)
+  run.x.set(x.map((v, j) => v * s.m[j]), at); run.z.set(z, at); run.w.set(s.w, at)
+  run.zm[i] = mean(z); run.wm[i] = mean(s.w)
 }
 
 

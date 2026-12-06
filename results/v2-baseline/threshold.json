@@ -1,0 +1,52 @@
+{
+  "experiment": "threshold",
+  "about": "Each pattern's largest lit area: lowest R that fires at w = 1 and at w = 0.5.",
+  "model": "v2",
+  "commit": "f3bab10",
+  "dirty": true,
+  "date": "2026-12-05",
+  "python": "3.13.5",
+  "numpy": "2.4.2",
+  "params": {
+    "rho": 0.05,
+    "c_a": 0.1,
+    "f": 0.1,
+    "phi": 0.0,
+    "W": 5.0,
+    "lam": 0.002
+  },
+  "settings": {
+    "h": 0.01,
+    "w0": 0.5,
+    "density": 1.0,
+    "target": 0.5
+  },
+  "runtime_s": 0.018,
+  "metrics": {
+    "flash: max lit px / fires above R, w = 1 / w = 0.5": [
+      100.0,
+      0.01,
+      0.02
+    ],
+    "loom: max lit px / fires above R, w = 1 / w = 0.5": [
+      100.0,
+      0.01,
+      0.02
+    ],
+    "bar: max lit px / fires above R, w = 1 / w = 0.5": [
+      20.0,
+      0.05,
+      0.1
+    ],
+    "dot: max lit px / fires above R, w = 1 / w = 0.5": [
+      4.0,
+      0.25,
+      0.5
+    ],
+    "noise: max lit px / fires above R, w = 1 / w = 0.5": [
+      29.0,
+      0.034482758620689655,
+      0.06896551724137931
+    ]
+  }
+}

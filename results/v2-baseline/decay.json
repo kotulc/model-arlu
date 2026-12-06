@@ -1,0 +1,40 @@
+{
+  "experiment": "decay",
+  "about": "Flashes on the top half for 1200 s, then rest: unused weights decay only under stimulus.",
+  "model": "v2",
+  "commit": "f3bab10",
+  "dirty": true,
+  "date": "2026-12-05",
+  "python": "3.13.5",
+  "numpy": "2.4.2",
+  "params": {
+    "rho": 0.05,
+    "c_a": 0.1,
+    "f": 0.1,
+    "phi": 0.0,
+    "W": 5.0,
+    "lam": 0.002
+  },
+  "settings": {
+    "h": 0.01,
+    "w0": 0.5,
+    "density": 1.0,
+    "target": 0.5
+  },
+  "runtime_s": 5.728,
+  "metrics": {
+    "w lit / unlit after flashes": [
+      0.6038300833986328,
+      0.40322580645161227
+    ],
+    "w lit / unlit after rest": [
+      0.6038300833986328,
+      0.40322580645161227
+    ],
+    "y fraction / R-bar / E, last 10 windows": [
+      0.9999999999999994,
+      0.5950945286173617,
+      0.09509452861736167
+    ]
+  }
+}

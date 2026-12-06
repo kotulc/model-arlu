@@ -2,7 +2,7 @@
 
 A minimal Adaptive Regulatory Learning Unit (ARLU): one neuron whose synapses collect signed
 evidence on an internal rhythm and consolidate it competitively, drawing on a single finite
-resource pool. Current model: [v1](docs/models/v1/index.md).
+resource pool. Current model: [v2](docs/models/v2/index.md).
 
 ## Quick start
 
@@ -46,6 +46,6 @@ in about a minute; otherwise it opens immediately. Use `--build` to force a rebu
 
 ## Status
 
-Phase 1 (single unit), model v1. Learning is bounded and reversible, and its sign follows
-stimulus timing; the hard threshold chatters under sustained input. See the
-[v1 baseline](docs/studies/v1-baseline.md). Model v0 is preserved at git tag `model-v0`.
+Phase 1 (single unit), model v2 (draft). Six intrinsic parameters; the cell regulates its
+firing toward resource equilibrium through windowed, rhythm-signed evidence. See the [v2 baseline](docs/studies/v2-baseline.md). Earlier models are preserved at
+git tags `model-v0` and `model-v1`.

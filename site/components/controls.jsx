@@ -134,12 +134,29 @@ function NumberField({ value, min, max, step, onCommit }) {
  * (tinted by pattern in a cycle), a time
  * ruler beneath, and a playhead. Click or drag anywhere to seek.
  */
-export function Timeline({ blocks, T, time, onSeek }) {
+export function Timeline({ blocks, T, time, onSeek, view, onView }) {
   const pct = t => `${(100 * t / T).toFixed(3)}%`
-  const seek = e => {
+  const at = e => {
     const r = e.currentTarget.getBoundingClientRect()
-    onSeek(Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1) * T)
+    return Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1) * T
   }
+  const seek = e => onSeek(at(e))
+
+  // Dragging along the ruler selects the interval to show; a click clears it
+  const [drag, setDrag] = useState(null)
+  const brush = {
+    onPointerDown: e => {
+      e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId)
+      setDrag([at(e), at(e)])
+    },
+    onPointerMove: e => { e.stopPropagation(); drag && setDrag([drag[0], at(e)]) },
+    onPointerUp: e => {
+      e.stopPropagation()
+      if (drag) onView([Math.min(...drag), Math.max(...drag)])
+      setDrag(null)
+    },
+  }
+  const shown = drag ? [Math.min(...drag), Math.max(...drag)] : view
 
   // Block labels above the lane, block bands, and one mark per presentation tinted by pattern
   let start = 0
@@ -178,8 +195,11 @@ export function Timeline({ blocks, T, time, onSeek }) {
         {bands}
         <div className="arlu-tl-marks">{marks}</div>
         <div className="arlu-tl-fill" style={{ width: pct(time) }} />
+        {shown && <div className="arlu-tl-view"
+          style={{ left: pct(shown[0]), width: pct(shown[1] - shown[0]) }} />}
       </div>
-      <div className="arlu-tl-ruler">{ticks}</div>
+      <div className="arlu-tl-ruler" title="Drag to zoom the plots; click to show all"
+        {...brush}>{ticks}</div>
       <div className="arlu-tl-head" style={{ left: pct(time) }} />
     </div>
   )

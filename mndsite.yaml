@@ -11,7 +11,8 @@ output: ./dist
 nav_order:
   "": [introduction, dashboard, framework, models, studies, background]
   framework: [overview, user-guide]
-  models: [v1, v0]
+  models: [v2, v1, v0]
+  models/v2: [approach, design-log]
   models/v1: [approach, design-log]
   background: [hypothesis, resource-plasticity, roadmap, temporal-coordination, integration-and-cognition]
 landing_page: /introduction/
@@ -20,6 +21,10 @@ landing_page: /introduction/
 feed:
   path: /studies/
   include: [studies/]
+
+# RSS feed of studies; lets aggregators (Trendly search) index the site.
+rss:
+  site_url: https://kotulc.github.io/model-arlu/
 
 # Studies and model pages name their model version; it shows as a label and a Browse filter.
 frontmatter:

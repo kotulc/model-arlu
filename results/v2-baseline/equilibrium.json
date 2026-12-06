@@ -1,0 +1,33 @@
+{
+  "experiment": "equilibrium",
+  "about": "Continuous input to group A: does firing settle at mean R = 0.5 (duty rho / (2 c_a))?",
+  "model": "v2",
+  "commit": "f3bab10",
+  "dirty": true,
+  "date": "2026-12-05",
+  "python": "3.13.5",
+  "numpy": "2.4.2",
+  "params": {
+    "rho": 0.05,
+    "c_a": 0.1,
+    "f": 0.1,
+    "phi": 0.0,
+    "W": 5.0,
+    "lam": 0.002
+  },
+  "settings": {
+    "h": 0.01,
+    "w0": 0.5,
+    "density": 1.0,
+    "target": 0.5
+  },
+  "runtime_s": 1.633,
+  "metrics": {
+    "target duty rho / (2 c_a)": 0.25,
+    "y fraction, last 10 windows": 0.2500000000000031,
+    "R-bar, last 10 windows": 0.5000000000000215,
+    "E, last 10 windows": 2.1538326677728037e-14,
+    "w A end": 0.19993502020969794,
+    "w others end": 0.22727272727272504
+  }
+}

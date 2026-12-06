@@ -1,0 +1,45 @@
+{
+  "experiment": "initial",
+  "about": "Random weights in [-1, 1] and half the synapses connected, under three inputs.",
+  "model": "v2",
+  "commit": "f3bab10",
+  "dirty": true,
+  "date": "2026-12-05",
+  "python": "3.13.5",
+  "numpy": "2.4.2",
+  "params": {
+    "rho": 0.05,
+    "c_a": 0.1,
+    "f": 0.1,
+    "phi": 0.0,
+    "W": 5.0,
+    "lam": 0.002
+  },
+  "settings": {
+    "h": 0.01,
+    "w0": 0.5,
+    "density": 1.0,
+    "target": 0.5
+  },
+  "runtime_s": 10.333,
+  "metrics": {
+    "continuous A: y / R-bar / E / w mean": [
+      0.17100000000000215,
+      0.6576484324111235,
+      0.15764843241112336,
+      0.022281542488989618
+    ],
+    "noise: y / R-bar / E / w mean": [
+      0.8789999999999993,
+      0.6401739247388949,
+      0.14017392473889487,
+      0.14354363551437138
+    ],
+    "A +phase, B -phase: y / R-bar / E / w mean": [
+      0.7299999999999998,
+      0.8542277643887084,
+      0.35422776438870845,
+      0.08535619593104293
+    ]
+  }
+}

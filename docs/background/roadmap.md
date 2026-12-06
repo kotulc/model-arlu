@@ -36,11 +36,11 @@ Compare fixed-weight leaky integrators, conventional Hebbian learning, resource-
 
 ## Phase 2: populations
 
+![Subcritical activity decays, near-critical activity propagates richly, supercritical activity runs away](/_assets/diagrams/criticality.svg "inline")
+
 Connect identical units with spatially constrained recurrent connectivity. Introduce propagation delays and, as justified, inhibitory interactions. Investigate emergent differentiation, assemblies, temporal coordination, recurrent memory, integration and resource competition.
 
 Measure branching ratios, avalanche statistics, Lyapunov exponents or perturbation responses, effective dimensionality, transfer entropy and temporal memory/readout performance. Use finite-size and null-model controls. Criticality is a candidate emergent regime, not a universal requirement or proof of learning. High synchrony can reduce differentiation; high information content need not imply useful representations.
-
-![Subcritical activity decays, near-critical activity propagates richly, supercritical activity runs away](/_assets/diagrams/criticality.svg "inline")
 
 ## Phase 3: scale invariance
 

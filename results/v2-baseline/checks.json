@@ -1,0 +1,84 @@
+{
+  "model": "v2",
+  "commit": "f3bab10",
+  "dirty": true,
+  "date": "2026-12-05",
+  "python": "3.13.5",
+  "numpy": "2.4.2",
+  "params": {
+    "rho": 0.05,
+    "c_a": 0.1,
+    "f": 0.1,
+    "phi": 0.0,
+    "W": 5.0,
+    "lam": 0.002
+  },
+  "checks": [
+    {
+      "check": "bounds",
+      "pass": true,
+      "about": "Random parameters, weights, masks, inputs, sizes, and steps keep w in [-1, 1], R in [0, 1].",
+      "detail": "120 runs of 200 steps, n up to 2000, h up to 1"
+    },
+    {
+      "check": "quiescence",
+      "pass": true,
+      "about": "No stimulus: tags stay zero, windows change nothing, R recovers to 1.",
+      "detail": "R 0.3 -> 0.943, w unchanged, tags zero"
+    },
+    {
+      "check": "preference",
+      "pass": true,
+      "about": "b(0.5) = 0; p spans [-1, 1] at R = 0.5, is one-sided past R = 0.73 / 0.27, and +-1 at 1 / 0.",
+      "detail": "R=0.0: [-1.00, -1.00], R=0.2: [-1.00, -0.16], R=0.5: [-1.00, +1.00], R=0.8: [+0.16, +1.00], R=1.0: [+1.00, +1.00]"
+    },
+    {
+      "check": "stimulus_only",
+      "pass": true,
+      "about": "Tags and the resource average accumulate only on steps with a stimulus.",
+      "detail": "no stimulus: T_stim 0.0; stimulus: z0 +0.0125"
+    },
+    {
+      "check": "equilibrium",
+      "pass": true,
+      "about": "At mean R = 0.5 nothing changes, whatever the tags.",
+      "detail": "E 0.0"
+    },
+    {
+      "check": "sign",
+      "pass": true,
+      "about": "The tag sets the direction, the error only the size: over- and under-activity both move",
+      "detail": "R-bar 0.2: dw +0.075, -0.075, R-bar 0.8: dw +0.075, -0.075"
+    },
+    {
+      "check": "budget",
+      "pass": true,
+      "about": "Total change stays below |E| <= 0.5, and the budget grows with the distance from 0.5.",
+      "detail": "total |q|: 0.000 (|E| 0.0), 0.100 (|E| 0.1), 0.299 (|E| 0.3), 0.498 (|E| 0.5)"
+    },
+    {
+      "check": "competition",
+      "pass": true,
+      "about": "One tag's share falls as other tags grow.",
+      "detail": "q of one tag: 0.1667, 0.0117, 0.0049, 0.0025"
+    },
+    {
+      "check": "threshold",
+      "pass": true,
+      "about": "One maximal synapse never fires; two fire only when R > 0.5.",
+      "detail": "one at R=1: 0; two at R=0.5: 0, at 0.51: 1"
+    },
+    {
+      "check": "mask",
+      "pass": true,
+      "about": "Unconnected synapses never drive activation or collect tags.",
+      "detail": "y 0, tags 0.0"
+    },
+    {
+      "check": "resources",
+      "pass": true,
+      "about": "R steps exactly: with y fixed, R(t) = target + (R0 - target) exp(-rho t), target",
+      "detail": "errors 0.0e+00, 5.6e-16"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-"""Property checks of model v1: invariants, limits, and spec claims, reported pass or fail.
+"""Property checks of model v2: invariants, limits, and spec claims, reported pass or fail.
 
 Usage: python -m arlu.checks [--save NAME]
 Exits non-zero if any check fails. --save writes results/NAME/checks.json.
@@ -6,168 +6,147 @@ Exits non-zero if any check fails. --save writes results/NAME/checks.json.
 import argparse
 import json
 import sys
+from dataclasses import replace
 
 import numpy as np
 
 from arlu.experiments import RESULTS, provenance
-from arlu.model import Params, State, allocation, preference, rates, step, threshold
-from arlu.simulate import Unstable, distance, run
+from arlu.model import (TARGET, Params, State, activation, bias, consolidate, preference,
+    resource_rate, step)
+from arlu.simulate import Unstable, initial, run
 
 
 P = Params.load()
 RNG = np.random.default_rng(0)
 
 
-def tagged(n=100):
-    """A reproducible state with random weights, tags, and resources."""
-    return State(w=RNG.uniform(0, 1, n), z=RNG.uniform(-1, 1, n), R=float(RNG.uniform(0.1, 1)))
-
-
-def advance(state, X, P, h=0.01, t0=0.0):
-    """Step a state through inputs with plain calls to step."""
-    for k, x in enumerate(X):
-        state, _ = step(state, x, t0 + k * h, P, h)
-    return state
-
-
-def check_consistent():
-    """Step matches the continuous right-hand side: (step - state) / h -> rates as h -> 0."""
-    s, x = tagged(), RNG.uniform(0, 1, 100)
-    d = rates(s, x, 1.3, P)
-    errs = []
-    for h in (1e-3, 1e-4, 1e-5):
-        n, _ = step(s, x, 1.3, P, h)
-        errs.append(max(np.abs((n.w - s.w) / h - d["w"]).max(),
-            np.abs((n.z - s.z) / h - d["z"]).max(), abs((n.R - s.R) / h - d["R"])))
-    return errs[-1] < errs[0] / 50, f"slope error {errs[0]:.1e} -> {errs[-1]:.1e}"
+def window(z, R_bar, w=None):
+    """A state at the end of a window with tags z and mean resource R_bar over 1 s of stimulus."""
+    w = np.zeros(len(z)) if w is None else w
+    return State(w=w, m=np.ones(len(z)), R=R_bar, z=np.asarray(z, float), R_sum=R_bar, T_stim=1.0)
 
 
 def check_bounds():
-    """Random and extreme parameters, inputs, sizes, and steps never leave the state box."""
+    """Random parameters, weights, masks, inputs, sizes, and steps keep w in [-1, 1], R in [0, 1]."""
     trials = 0
     for n in (1, 10, 100, 2000):
-        for h in (1e-3, 0.1, 1.0, 10.0):
+        for h in (1e-3, 0.1, 1.0):
             for _ in range(10):
-                Pr = Params(eta=RNG.uniform(0, 100), rho=RNG.uniform(1e-3, 100),
-                    c_a=RNG.uniform(0, 100), c_w=RNG.uniform(0, 100), f=RNG.uniform(1e-3, 10),
-                    phi=RNG.uniform(0, 2 * np.pi), b=RNG.uniform(-1, 1),
-                    s=RNG.uniform(1e-3, 1)).validate()
-                kind = trials % 3
-                X = [RNG.uniform(0, 1, (50, n)), np.zeros((50, n)), np.ones((50, n))][kind]
+                Pr = Params(rho=RNG.uniform(1e-3, 10), c_a=RNG.uniform(0, 10),
+                    f=RNG.uniform(1e-3, 5), phi=RNG.uniform(0, 2 * np.pi),
+                    W=RNG.uniform(h, 20 * h), lam=RNG.uniform(0, 10)).validate()
+                X = [RNG.uniform(0, 1, (200, n)), np.zeros((200, n)), np.ones((200, n))][trials % 3]
                 try:
-                    run(Pr, X, h, state=tagged(n))
+                    run(Pr, X, h, w0="random", density=RNG.uniform(0.1, 1), seed=trials)
                 except Unstable as error:
                     return False, f"n={n} h={h}: {error}"
                 trials += 1
-    return True, f"{trials} runs of 50 steps, n up to 2000, h up to 10"
-
-
-def check_zero_eta():
-    """With eta = 0, tags and weights never change and nothing is spent on consolidation."""
-    P0 = Params.load(eta=0.0)
-    s = tagged()
-    H = run(P0, RNG.uniform(0, 1, (500, 100)), 0.01, state=s)
-    same = np.array_equal(H["final"].w, s.w) and np.array_equal(H["final"].z, s.z)
-    return same and H["Q"].max() == 0, f"Q max {H['Q'].max()}"
+    return True, f"{trials} runs of 200 steps, n up to 2000, h up to 1"
 
 
 def check_quiescence():
-    """Without input, tags decay to zero, resources recover, and weights settle."""
-    a = advance(tagged(), np.zeros((50000, 100)), P, h=0.05)
-    b = advance(a, np.zeros((2000, 100)), P, h=0.05)
-    ok = np.abs(a.z).max() < 1e-6 and a.R > 0.999 and distance(a, b) < 1e-6
-    return ok, f"|z| {np.abs(a.z).max():.1e}, R {a.R:.6f}, later drift {distance(a, b):.1e}"
+    """No stimulus: tags stay zero, windows change nothing, R recovers to 1."""
+    s = replace(initial(100, w0="random", seed=2), R=0.3)
+    H = run(P, np.zeros((5000, 100)), 0.01, state=s)
+    f = H["final"]
+    ok = np.array_equal(f.w, s.w) and not f.z.any() and f.R > 0.9
+    return ok, f"R 0.3 -> {f.R:.3f}, w unchanged, tags zero"
 
 
-def check_no_drift():
-    """Zero tags and no input: weights and tags are exactly unchanged."""
-    s = State(w=RNG.uniform(0, 1, 100), z=np.zeros(100), R=0.4)
-    a = advance(s, np.zeros((1000, 100)), P)
-    return np.array_equal(a.w, s.w) and np.array_equal(a.z, s.z), f"R 0.4 -> {a.R:.3f}"
+def check_preference():
+    """b(0.5) = 0; p spans [-1, 1] at R = 0.5, is one-sided past R = 0.73 / 0.27, and +-1 at 1 / 0."""
+    t = np.linspace(0, 1 / P.f, 2001)
+    rng = {R: (min(preference(s, R, P) for s in t), max(preference(s, R, P) for s in t))
+        for R in (0.0, 0.2, 0.5, 0.8, 1.0)}
+    ok = bias(0.5) == 0 and np.allclose(rng[0.5], (-1, 1)) and rng[0.8][0] > 0 > rng[0.2][1] \
+        and rng[1.0] == (1.0, 1.0) and rng[0.0] == (-1.0, -1.0)
+    return ok, ", ".join(f"R={R}: [{lo:+.2f}, {hi:+.2f}]" for R, (lo, hi) in rng.items())
 
 
-def check_saturation():
-    """Saturated weights hold, while their tags are still consumed and charged for."""
-    n = 10
-    up = advance(State(w=np.ones(n), z=np.full(n, 0.8), R=1.0), np.zeros((500, n)), P)
-    down = advance(State(w=np.zeros(n), z=np.full(n, -0.8), R=1.0), np.zeros((500, n)), P)
-    ok = (up.w == 1).all() and (down.w == 0).all() and up.z.max() < 0.8 \
-        and down.z.min() > -0.8 and up.R < 1 and down.R < 1
-    return ok, f"z 0.8 -> {up.z.max():.3f}, -0.8 -> {down.z.min():.3f}, R -> {up.R:.3f}"
+def check_stimulus_only():
+    """Tags and the resource average accumulate only on steps with a stimulus."""
+    s, x = initial(10), np.zeros(10)
+    a, _ = step(s, x, 1.0, P, 0.01)
+    x[0] = 1
+    b, _ = step(s, x, 1.0, P, 0.01)
+    ok = not a.z.any() and a.T_stim == 0 and b.z[0] != 0 and not b.z[1:].any() and b.T_stim > 0
+    return ok, f"no stimulus: T_stim {a.T_stim}; stimulus: z0 {b.z[0]:+.4f}"
+
+
+def check_equilibrium():
+    """At mean R = 0.5 nothing changes, whatever the tags."""
+    s = window(RNG.uniform(-1, 1, 100), TARGET, w=RNG.uniform(-1, 1, 100))
+    new, info = consolidate(s)
+    return np.array_equal(new.w, s.w) and info["E"] == 0, f"E {info['E']}"
+
+
+def check_sign():
+    """The tag sets the direction, the error only the size: over- and under-activity both move
+    a positive tag's weight up and a negative tag's weight down."""
+    moves = {}
+    for R_bar in (0.2, 0.8):
+        new, _ = consolidate(window([0.5, -0.5], R_bar))
+        moves[R_bar] = new.w
+    ok = all(w[0] > 0 > w[1] for w in moves.values())
+    return ok, ", ".join(f"R-bar {R}: dw {w[0]:+.3f}, {w[1]:+.3f}" for R, w in moves.items())
+
+
+def check_budget():
+    """Total change stays below |E| <= 0.5, and the budget grows with the distance from 0.5."""
+    totals = []
+    for R_bar in (0.5, 0.6, 0.8, 1.0):
+        new, info = consolidate(window(RNG.uniform(-5, 5, 100), R_bar))
+        totals.append((np.abs(info["q"]).sum(), abs(info["E"])))
+    ok = all(q < E or q == E == 0 for q, E in totals) and all(
+        a[0] < b[0] for a, b in zip(totals, totals[1:]))
+    return ok, "total |q|: " + ", ".join(f"{q:.3f} (|E| {E:.1f})" for q, E in totals)
 
 
 def check_competition():
-    """Total allocation stays below eta R; one tag's share falls as other tags grow."""
-    bound = all(np.abs(allocation(s.z, s.R, P)[1]).sum() <= P.eta * s.R
-        for s in (tagged() for _ in range(200)))
+    """One tag's share falls as other tags grow."""
     shares = []
     for other in (0.0, 0.2, 0.5, 1.0):
         z = np.full(100, other)
         z[0] = 0.5
-        shares.append(allocation(z, 1.0, P)[1][0])
-    falling = all(a > b for a, b in zip(shares, shares[1:]))
-    return bound and falling, "q of one tag: " + ", ".join(f"{q:.4f}" for q in shares)
-
-
-def check_phase():
-    """Pulses at the positive and negative peaks move weights in opposite directions;
-    an intermediate phase moves them less, and b = +-1 makes the preference one-sided."""
-    def dw(center):
-        X = np.zeros((2000, 10))  # two periods, so both pulses have time to consolidate
-        on = int((center - 0.25) / 0.01)
-        X[on:on + 50] = 1
-        return advance(State.rest(10), X, P).w.mean() - 0.5
-
-    period = 1 / P.f
-    plus, minus, middle = dw(period / 4), dw(3 * period / 4), dw(period / 12)
-    t = np.linspace(0, 2 * period, 1000)
-    sided = (preference(t, Params.load(b=1.0)) >= 0).all() \
-        and (preference(t, Params.load(b=-1.0)) <= 0).all()
-    ok = plus > 0 > minus and 0 < middle < plus and sided
-    return ok, f"dw at +peak {plus:+.3f}, -peak {minus:+.3f}, 30 deg {middle:+.3f}"
+        shares.append(consolidate(window(z, 1.0))[1]["q"][0])
+    ok = all(a > b for a, b in zip(shares, shares[1:]))
+    return ok, "q of one tag: " + ", ".join(f"{q:.4f}" for q in shares)
 
 
 def check_threshold():
-    """theta = s N; the same input fires at full resources but not at half."""
-    w, x = np.full(100, 0.6), np.zeros(100)
-    x[:20] = 1  # drive sum(w x) = 12 against theta = 10
-    y_full = step(State(w=w, z=np.zeros(100), R=1.0), x, 0, P, 0.01)[1]["y"]
-    y_half = step(State(w=w, z=np.zeros(100), R=0.5), x, 0, P, 0.01)[1]["y"]
-    ok = threshold(100, P) == 10 and y_full == 1 and y_half == 0
-    return ok, f"theta {threshold(100, P)}, y at R=1: {y_full:.0f}, at R=0.5: {y_half:.0f}"
+    """One maximal synapse never fires; two fire only when R > 0.5."""
+    w, x1, x2 = np.ones(100), np.zeros(100), np.zeros(100)
+    x1[0], x2[:2] = 1, 1
+    one, half, above = activation(w, x1, 1.0), activation(w, x2, 0.5), activation(w, x2, 0.51)
+    ok = one == 0 and half == 0 and above == 1
+    return ok, f"one at R=1: {one:.0f}; two at R=0.5: {half:.0f}, at 0.51: {above:.0f}"
+
+
+def check_mask():
+    """Unconnected synapses never drive activation or collect tags."""
+    m = np.zeros(10)
+    m[:5] = 1
+    s = State.rest(np.ones(10), m)
+    x = np.zeros(10)
+    x[5:] = 1
+    new, snap = step(s, x, 2.5, P, 0.01)
+    return snap["y"] == 0 and not new.z.any(), f"y {snap['y']:.0f}, tags {np.abs(new.z).max()}"
 
 
 def check_resources():
-    """dR = rho(1 - R) - c_a R y - c_w sum|q|, and sum|q| = eta R L."""
-    s, x = tagged(), np.ones(100)
-    d = rates(s, x, 0.0, P)
-    k, q, L = allocation(s.z, s.R, P)
-    manual = P.rho * (1 - s.R) - P.c_a * s.R * d["y"] - P.c_w * np.abs(q).sum()
-    ok = np.isclose(d["R"], manual) and np.isclose(np.abs(q).sum(), P.eta * s.R * L)
-    return ok, f"dR {d['R']:.6f} vs {manual:.6f}"
-
-
-def check_window_one():
-    """A one-step commit window equals plain stepping exactly."""
-    X, s = RNG.uniform(0, 1, (500, 100)), tagged()
-    H = run(P, X, 0.01, state=s, window=1)
-    a = advance(s, X, P)
-    return distance(H["final"], a) == 0, f"difference {distance(H['final'], a)}"
-
-
-def check_order():
-    """Errors against a fine step fall about in half as h halves (first order), away from
-    the activation threshold (s = 1, never fires); see exp_timestep for threshold effects."""
-    s, Ps = tagged(), Params.load(s=1.0)
-    X = np.zeros((64 * 200, 100))
-    X[: 64 * 100, :30] = 1
-    finals = {}
-    for m in (1, 2, 4, 64):  # h = 0.04 / m
-        finals[m] = run(Ps, X[:: 64 // m] if m < 64 else X, 0.04 / m, state=s)["final"]
-    ref = finals[64]
-    errs = [distance(finals[m], ref) for m in (1, 2, 4)]
-    ratios = [a / b for a, b in zip(errs, errs[1:])]
-    return all(1.6 < r < 2.6 for r in ratios), "ratios " + ", ".join(f"{r:.2f}" for r in ratios)
+    """R steps exactly: with y fixed, R(t) = target + (R0 - target) exp(-rho t), target
+    1 - c_a y / rho, until R reaches 0."""
+    s, x = replace(initial(10), R=0.9), np.ones(10)
+    errs = []
+    for y in (0, 1):
+        target = 1 - P.c_a * y / P.rho
+        Ry = s.R
+        for k in range(100):  # 1 s: firing keeps R above 1 / drive = 0.1
+            Ry = step(replace(s, R=Ry, w=np.full(10, 1.0 if y else 0.0)), x, 0, P, 0.01)[0].R
+        exact = max(0.0, target + (s.R - target) * np.exp(-P.rho * 1))
+        errs.append(abs(Ry - exact))
+    slope = resource_rate(0.4, 1, P) == P.rho * 0.6 - P.c_a
+    return max(errs) < 1e-12 and slope, f"errors {errs[0]:.1e}, {errs[1]:.1e}"
 
 
 CHECKS = {name[6:]: fn for name, fn in globals().items() if name.startswith("check_")}
@@ -184,7 +163,7 @@ def main():
         ok, detail = fn()
         rows.append({"check": name, "pass": bool(ok), "about": fn.__doc__.split("\n")[0],
             "detail": detail})
-        print(f"{'PASS' if ok else 'FAIL'}  {name:12s} {detail}")
+        print(f"{'PASS' if ok else 'FAIL'}  {name:14s} {detail}")
 
     if opts.save:
         folder = RESULTS / opts.save

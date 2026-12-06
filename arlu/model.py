@@ -1,9 +1,12 @@
-"""ARLU single-neuron model v1: signed tags, competitive consolidation, shared resources.
+"""ARLU single-neuron model v2: rhythm-signed tags, homeostatic windowed consolidation.
 
-The continuous equations are the reference (docs/models/v1). `step` is a first-order
-exponential update with coefficients frozen at the start of the step, which keeps every
-state inside its bounds. Execution settings (timestep, windows, initial weights) live in
-arlu.simulate, not here.
+Resources R track short-term activity. Their deviation from equilibrium shifts the rhythm's
+bias (the sign of new evidence) and, averaged over each window, sets how much the weights
+change. Tags also collect each input's firing against the target duty y* = rho / (2 c_a), so
+inputs active while the cell over-fires lose and those active while it under-fires gain.
+Inputs left unused while a stimulus is present slowly decay toward 0. Tags, the resource
+average, and decay only act on steps with a stimulus. Execution settings (timestep,
+initial weights, connectivity) live in arlu.simulate, not here.
 """
 import json
 from dataclasses import dataclass, fields, replace
@@ -12,22 +15,22 @@ from pathlib import Path
 import numpy as np
 
 
-MODEL = "v1"
+MODEL = "v2"
 DEFAULTS = Path(__file__).parent.parent / "configs" / "default.json"
 TOLERANCE = 1e-12  # roundoff allowed outside state bounds before a state is invalid
+TARGET = 0.5       # resource equilibrium the cell regulates toward
+THRESHOLD = 1.0    # activation threshold: the unit of drive
 
 
 @dataclass(frozen=True)
 class Params:
-    """The eight intrinsic parameters; rates are per second."""
-    eta: float   # shared plasticity rate
+    """The six intrinsic parameters; rates are per second."""
     rho: float   # resource recovery rate
     c_a: float   # activation drain rate
-    c_w: float   # resource cost per allocated tag unit
     f: float     # preference oscillation frequency (Hz)
     phi: float   # preference phase offset (rad)
-    b: float     # preference bias
-    s: float     # threshold fraction
+    W: float     # learning window (s)
+    lam: float   # decay rate of weights unused during stimulus (1/s)
 
     @classmethod
     def load(cls, path=DEFAULTS, **overrides):
@@ -45,10 +48,9 @@ class Params:
             raise ValueError(f"non-finite parameter in {self}")
 
         # Each rule is (holds, message)
-        rules = [(self.eta >= 0, "eta >= 0"), (self.rho > 0, "rho > 0"),
-            (self.c_a >= 0, "c_a >= 0"), (self.c_w >= 0, "c_w >= 0"), (self.f > 0, "f > 0"),
-            (0 <= self.phi < 2 * np.pi, "0 <= phi < 2pi"), (-1 <= self.b <= 1, "-1 <= b <= 1"),
-            (0 < self.s <= 1, "0 < s <= 1")]
+        rules = [(self.rho > 0, "rho > 0"), (self.c_a >= 0, "c_a >= 0"), (self.f > 0, "f > 0"),
+            (0 <= self.phi < 2 * np.pi, "0 <= phi < 2pi"), (self.W > 0, "W > 0"),
+            (self.lam >= 0, "lam >= 0")]
         broken = [message for holds, message in rules if not holds]
         if broken:
             raise ValueError(f"invalid parameters: {', '.join(broken)}")
@@ -57,66 +59,65 @@ class Params:
 
 @dataclass(frozen=True)
 class State:
-    """Weights w in [0, 1], signed tags z in [-1, 1], shared resource R in [0, 1]."""
+    """Weights w in [-1, 1], connectivity mask m, resource R in [0, 1], and the open window:
+    tags z, summed resource during stimulus R_sum, and stimulus time T_stim (s)."""
     w: np.ndarray
-    z: np.ndarray
+    m: np.ndarray
     R: float
+    z: np.ndarray
+    R_sum: float = 0.0
+    T_stim: float = 0.0
 
     @classmethod
-    def rest(cls, n, w0=0.5):
-        """Fully resourced neuron with no pending evidence and uniform weights w0."""
-        return cls(w=np.full(n, float(w0)), z=np.zeros(n), R=1.0)
+    def rest(cls, w, m=None):
+        """Fully resourced neuron with given weights, mask (default all connected), empty window."""
+        w = np.asarray(w, dtype=float)
+        m = np.ones_like(w) if m is None else np.asarray(m, dtype=float)
+        return cls(w=w, m=m, R=1.0, z=np.zeros_like(w))
 
     def validate(self):
         """Raise ValueError if any value is non-finite or outside its bounds; return self."""
-        values = np.concatenate([self.w, self.z, [self.R]])
+        values = np.concatenate([self.w, self.z, [self.R, self.R_sum, self.T_stim]])
         if not np.all(np.isfinite(values)):
             raise ValueError("non-finite state")
-
-        lo, hi = -TOLERANCE, 1 + TOLERANCE
-        if self.w.min() < lo or self.w.max() > hi or np.abs(self.z).max() > hi \
-                or not lo <= self.R <= hi:
-            raise ValueError(f"state outside bounds: w [{self.w.min()}, {self.w.max()}], "
-                f"|z| max {np.abs(self.z).max()}, R {self.R}")
+        if np.abs(self.w).max() > 1 + TOLERANCE or not -TOLERANCE <= self.R <= 1 + TOLERANCE:
+            raise ValueError(f"state outside bounds: |w| max {np.abs(self.w).max()}, R {self.R}")
         return self
 
 
-def preference(t, P):
-    """Signed temporal preference p(t) in [-1, 1]: a biased, normalized sinusoid."""
-    return (np.sin(2 * np.pi * P.f * t + P.phi) + P.b) / (1 + abs(P.b))
+def bias(R):
+    """Preference bias from resources: the log-odds ln(R / (1 - R)), infinite at R = 0 or 1."""
+    if R <= 0 or R >= 1:
+        return np.inf if R >= 1 else -np.inf
+    return np.log(R / (1 - R))
 
 
-def threshold(n, P):
-    """Fixed activation threshold: s times the largest possible drive (all w = x = 1)."""
-    return P.s * n
+def preference(t, R, P):
+    """Signed temporal preference p in [-1, 1]: the rhythm shifted by the resource bias."""
+    b = bias(R)
+    if np.isinf(b):
+        return float(np.sign(b))  # limit of (sin + b) / (1 + |b|)
+    return (np.sin(2 * np.pi * P.f * t + P.phi) + b) / (1 + abs(b))
 
 
-def activation(w, x, R, P):
-    """Binary activation: 1 when resource-scaled drive R * sum(w x) reaches the threshold."""
-    return float(R * (w @ x) >= threshold(len(w), P))
+def duty(P):
+    """Target firing fraction y* = rho / (2 c_a): mean dR/dt = 0 at R = TARGET."""
+    return P.rho * (1 - TARGET) / P.c_a if P.c_a > 0 else 1.0
 
 
-def allocation(z, R, P):
-    """Competitive consolidation: per-tag rate k, signed allocation q, and load L = Q / (eta R)."""
-    D = 1 + np.abs(z).sum()
-    k = P.eta * R / D
-    return k, k * z, (D - 1) / D
+def activation(w, x, R):
+    """Binary activation: 1 when resource-scaled drive R * sum(w x) exceeds the threshold."""
+    return float(R * (w @ x) > THRESHOLD)
 
 
-def rates(state, x, t, P, w_active=None):
-    """Continuous right-hand side at one snapshot; w_active (default w) sets activation."""
-    w, z, R = state.w, state.z, state.R
-    y = activation(state.w if w_active is None else w_active, x, R, P)
-    p = preference(t, P)
-    k, q, L = allocation(z, R, P)
+def resource_rate(R, y, P):
+    """dR/dt = rho (1 - R) - c_a y: recovery minus a fixed drain while active."""
+    return P.rho * (1 - R) - P.c_a * y
 
-    # Allocation strengthens toward 1 or weakens toward 0, and consumes the tag either way
-    dw = np.maximum(q, 0) * (1 - w) - np.maximum(-q, 0) * w
-    dz = P.eta * R * x * (p - z) - q
-    use = P.c_a * R * y + P.c_w * P.eta * R * L
-    dR = P.rho * (1 - R) - use
 
-    return dict(w=dw, z=dz, R=dR, y=y, p=p, q=q, use=use)
+def decay(w, unused, P, h):
+    """Unused weights shrink by dw/dt = -lam w|w|, stepped exactly: w / (1 + lam h |w|)."""
+    return np.where(unused, w / (1 + P.lam * h * np.abs(w)), w)
 
 
 def gain(a, h):
@@ -124,29 +125,45 @@ def gain(a, h):
     return -np.expm1(-a * h)
 
 
-def step(state, x, t, P, h, w_active=None):
-    """Advance h with frozen coefficients; returns the new state and the snapshot used.
+def step(state, x, t, P, h):
+    """Advance h within a window; returns the new state and the snapshot used.
 
-    Every quantity is evaluated from the old state, then each variable moves a fraction
-    gain(a, h) toward its frozen target, a convex combination that stays in bounds.
+    Activation, preference, and tag evidence are read from the start-of-step state. R moves
+    by an exact exponential step toward its frozen target, clamped at 0, so it stays in [0, 1].
     """
-    w, z, R = state.w, state.z, state.R
-    y = activation(w if w_active is None else w_active, x, R, P)
-    p = preference(t, P)
-    k, q, L = allocation(z, R, P)
+    w, m, R = state.w, state.m, state.R
+    x = m * x  # unconnected synapses see no input
+    y = activation(w, x, R)
+    p = preference(t, R, P)
 
-    # Weights: rate |q|, toward 1 for positive allocation and 0 for negative
-    w_new = w + gain(np.abs(q), h) * ((q > 0) - w)
+    # Tags (preference plus firing against the target duty) and the resource average only
+    # accumulate on steps with a stimulus
+    present = bool(x.any())
+    z = state.z + x * (p + duty(P) - y) * h if present else state.z
+    w = decay(w, (m > 0) & (x == 0), P, h) if present else w
+    R_sum = state.R_sum + R * h if present else state.R_sum
+    T_stim = state.T_stim + h if present else state.T_stim
 
-    # Tags: targeting at rate A = eta R x and consumption at rate k, jointly
-    A = P.eta * R * x
-    a_z = A + k
-    target = np.divide(A * p, a_z, out=z.copy(), where=a_z > 0)
-    z_new = z + gain(a_z, h) * (target - z)
+    # Resources: recovery toward 1 at rate rho, shifted down by the fixed drain while active
+    R_new = max(0.0, R + gain(P.rho, h) * (1 - P.c_a * y / P.rho - R))
 
-    # Resources: every drain is proportional to R, so the frozen target stays in [0, 1]
-    a_R = P.rho + P.c_a * y + P.c_w * P.eta * L
-    R_new = R + gain(a_R, h) * (P.rho / a_R - R)
+    new = State(w=w, m=m, R=float(R_new), z=z, R_sum=R_sum, T_stim=T_stim)
+    return new, dict(y=y, p=p, drive=float(w @ x), use=P.c_a * y)
 
-    use = P.c_a * R * y + P.c_w * P.eta * R * L
-    return State(w=w_new, z=z_new, R=float(R_new)), dict(y=y, p=p, q=q, use=use)
+
+def consolidate(state):
+    """Close a window: share the budget |E| among tags, move weights, and reset the window;
+    returns (state, info).
+
+    E = mean R during stimulus - TARGET sets the magnitude; each tag's sign sets the direction;
+    shares z_i / (1 + sum|z|) add to less than 1, so total change stays below |E|.
+    """
+    zero = np.zeros_like(state.z)
+    empty = replace(state, z=zero, R_sum=0.0, T_stim=0.0)
+    if state.T_stim == 0:
+        return empty, dict(E=0.0, q=zero)
+
+    E = state.R_sum / state.T_stim - TARGET
+    q = abs(E) * state.z / (1 + np.abs(state.z).sum())
+    w = state.w + np.maximum(q, 0) * (1 - state.w) - np.maximum(-q, 0) * (1 + state.w)
+    return replace(empty, w=w), dict(E=E, q=q)

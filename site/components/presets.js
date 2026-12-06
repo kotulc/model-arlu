@@ -1,7 +1,7 @@
 /**
- * Experiment presets for model v1: a stimulus protocol plus parameter overrides, with the
- * result recorded from the Python model (docs/studies/v1-baseline). With the default
- * preference (10 s period, phase 0), p > 0 from 0–5 s and p < 0 from 5–10 s of each period.
+ * Experiment presets for model v2: a stimulus protocol plus parameter overrides, with the
+ * result recorded from the Python model (docs/studies/v2-baseline). With the default rhythm
+ * (10 s period, phase 0), sin > 0 from 0–5 s and sin < 0 from 5–10 s of each period.
  */
 
 /** One stimulus block: pattern shown `duration` s every `period` s from `onset`, for `length` s. */
@@ -11,33 +11,36 @@ export function block(pattern, length, period = 10, duration = 2, amplitude = 1,
 
 
 export const PRESETS = [
-  { name: 'Phase-aligned flashes', blocks: [block('flash', 300, 10, 2, 1, 1.5)],
-    about: 'Flashes centered on the positive peak of the preference.',
-    result: 'Weights rise together from 0.5 to 0.71; firing never changes (20% of the time).' },
-  { name: 'Anti-phase flashes', blocks: [block('flash', 300, 10, 2, 1, 6.5)],
-    about: 'The same flashes, centered on the negative peak.',
-    result: 'Weights fall from 0.5 to 0.29; firing barely changes, so learning does not '
-      + 'depend on it.' },
-  { name: 'Contradiction', blocks: [block('flash', 200, 10, 2, 1, 1.5),
-    block('flash', 200, 10, 2, 1, 6.5), block('off', 100)],
+  { name: 'Sustained input', blocks: [block('flash', 1800, 1800, 1800)],
+    about: 'Thirty minutes of continuous whole-field input.',
+    result: 'Fires constantly until R drains to 0.02, where R·Σwx falls below the threshold; '
+      + 'each window prunes all weights until, after ~770 s, firing settles at the target '
+      + '25% with R̄ = 0.50 and w = 0.02.' },
+  { name: 'Slow window', blocks: [block('flash', 1800, 1800, 1800)], params: { W: 50 },
+    about: 'The same input with 50 s learning windows.',
+    result: 'Same direction, ten times fewer updates: after 1800 s w is only down to 0.27 and '
+      + 'the cell still drains to the floor (R̄ = 0.03).' },
+  { name: 'Phase-aligned flashes', blocks: [block('flash', 1200, 10, 2, 1, 1.5)],
+    about: 'Flashes (2 s every 10 s) centered on the positive peak of the rhythm.',
+    result: 'Fires through every flash, but each drains only 0.2 (R̄ = 0.60): slightly '
+      + 'under-active, so the positive rhythm grows weights (0.5 → 0.56).' },
+  { name: 'Anti-phase flashes', blocks: [block('flash', 1200, 10, 2, 1, 6.5)],
+    about: 'The same flashes centered on the negative peak.',
+    result: 'Same firing and R̄, but the rhythm is negative: weights fall to 0.33.' },
+  { name: 'Contradiction', blocks: [block('flash', 600, 10, 2, 1, 1.5),
+    block('flash', 600, 10, 2, 1, 6.5), block('off', 100)],
     about: 'Positive-phase flashes, then negative-phase flashes, then rest.',
-    result: 'w rises to 0.66, falls to 0.48, and keeps falling to 0.38 at rest while '
-      + 'leftover negative tags are consumed.' },
-  { name: 'Sustained input', blocks: [block('flash', 120, 600, 120), block('off', 300)],
-    about: 'Two minutes of continuous whole-field input, then rest.',
-    result: 'R drains to the threshold (0.2) and y chatters on and off there; after the '
-      + 'input ends, leftover tags pull w from 0.51 to 0.44.' },
-  { name: 'Sparse dot', blocks: [block('dot', 300, 10, 2, 1, 1.5)],
+    result: 'w rises to 0.53, falls to 0.44, and holds at rest: no stimulus, no learning.' },
+  { name: 'Sparse dot', blocks: [block('dot', 1200, 10, 2, 1, 1.5)],
     about: 'The orbiting dot (at most 4 px) at the positive phase.',
-    result: 'Never fires (4 px < θ = 10), yet its pixels reach w ≈ 1: few tags share the '
-      + 'whole allocation.' },
-  { name: 'One-sided preference', blocks: [block('flash', 300, 10, 2, 1, 6.5)],
-    params: { b: 1 }, about: 'Anti-phase flashes with bias b = 1.',
-    result: 'p ≥ 0 at every phase, so even anti-phase flashes potentiate (w 0.5 → 0.63).' },
-  { name: 'Phase drift', blocks: [block('flash', 600, 11)],
-    about: 'Flashes every 11 s against the 10 s preference.',
-    result: 'Each flash lands 1 s later in phase; w beats around 0.52 with a 110 s period.' },
-  { name: 'Stimulus cycle', blocks: [block('cycle', 300)], params: { s: 0.03 },
-    about: 'Flash, loom, bar, dot, noise in turn, with a lower threshold (s = 0.03).',
-    result: 'All patterns start at a positive phase, so all potentiate (w mean 0.73).' },
+    result: 'Too small to drain R (R̄ = 0.66), so the pixels it crosses grow (up to 0.86), '
+      + 'while pixels it never crosses decay (mean w 0.45).' },
+  { name: 'Noise', blocks: [block('noise', 1200)],
+    about: 'Random pixels (20% lit), 2 s every 10 s.',
+    result: 'Fires through every presentation (R̄ = 0.60); each pixel is unused most of '
+      + 'the time, so decay outweighs growth: w 0.34.' },
+  { name: 'Stimulus cycle', blocks: [block('cycle', 1200)],
+    about: 'Flash, loom, bar, dot, noise in turn.',
+    result: 'Under-active (R̄ = 0.67): pixels used often grow and rarely used ones decay, '
+      + 'spreading weights from 0.34 to 0.59.' },
 ]

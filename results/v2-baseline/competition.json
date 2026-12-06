@@ -1,0 +1,43 @@
+{
+  "experiment": "competition",
+  "about": "One window of pulses at the positive peak on 10 to 100 pixels: per-synapse change.",
+  "model": "v2",
+  "commit": "f3bab10",
+  "dirty": true,
+  "date": "2026-12-05",
+  "python": "3.13.5",
+  "numpy": "2.4.2",
+  "params": {
+    "rho": 0.05,
+    "c_a": 0.1,
+    "f": 0.1,
+    "phi": 0.0,
+    "W": 5.0,
+    "lam": 0.002
+  },
+  "settings": {
+    "h": 0.01,
+    "w0": 0.5,
+    "density": 1.0,
+    "target": 0.5
+  },
+  "runtime_s": 0.038,
+  "metrics": {
+    " 10 tagged px: dw per synapse / total |dw|": [
+      0.01319551778728667,
+      0.15444393349504038
+    ],
+    " 20 tagged px: dw per synapse / total |dw|": [
+      0.008487052552908048,
+      0.18973105605564866
+    ],
+    " 50 tagged px: dw per synapse / total |dw|": [
+      0.0040990962093121475,
+      0.2174485635890372
+    ],
+    "100 tagged px: dw per synapse / total |dw|": [
+      0.002201807310486914,
+      0.2201807310486914
+    ]
+  }
+}

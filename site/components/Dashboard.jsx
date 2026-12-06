@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { DEFAULTS, SETTINGS, SIDE, pattern_at, simulate } from './arlu'
-import { Grid, Trace, fmt, peak } from './charts'
+import { Grid, Trace, fmt } from './charts'
 import { IconButton, ParamGroup, ProtocolEditor, STIMULI, Timeline, from_pos, to_pos }
   from './controls'
 import { LAYOUT, NeuronArt } from './neuron'
@@ -16,29 +16,28 @@ const N = SIDE * SIDE
 
 // Slider specs: [key, [symbol, subscript], description, min, max, scale]
 const GROUPS = [
-  ['Plasticity', [
-    ['eta', ['η'], 'plasticity rate', 0, 5]]],
   ['Resources R', [
     ['rho', ['ρ'], 'recovery rate', 0.001, 1, 'log'],
-    ['c_a', ['c', 'a'], 'activation drain', 0, 2],
-    ['c_w', ['c', 'w'], 'consolidation cost', 0, 2]]],
+    ['c_a', ['c', 'a'], 'activation drain', 0.001, 2, 'log']]],
   ['Temporal preference p', [
     ['f', ['f'], 'frequency (Hz)', 0.005, 1, 'log'],
-    ['phi', ['φ'], 'phase (rad)', 0, 6.28],
-    ['b', ['b'], 'bias', -1, 1]]],
-  ['Activation y', [
-    ['s', ['s'], 'threshold fraction', 0.005, 1, 'log']]],
-  ['Initial state (run setting)', [
-    ['w0', ['w', '0'], 'initial weight', 0, 1]]],
+    ['phi', ['φ'], 'phase (rad)', 0, 6.28]]],
+  ['Learning', [
+    ['W', ['W'], 'window (s)', 1, 200, 'log'],
+    ['lam', ['λ'], 'unused decay (1/s)', 0.0001, 0.1, 'log']]],
+  ['Initial state (run settings)', [
+    ['w0', ['w', '0'], 'initial weight', -1, 1],
+    ['density', ['m'], 'connection density', 0.05, 1]]],
 ]
-const INITIAL = { ...DEFAULTS, w0: SETTINGS.w0 }
+const INITIAL = { ...DEFAULTS, w0: SETTINGS.w0, density: SETTINGS.density }
 
 // State panels, one per figure row: [-max, max] when signed, else [0, max]
 const PANELS = [
-  { name: 'p', title: 'temporal preference', mean: 'p', fixed: 1, signed: true, span: 60 },
-  { name: 'z', title: 'signed tags', maps: 'z', mean: 'zm', signed: true },
+  { name: 'p', title: 'temporal preference', mean: 'p', fixed: 1, span: 60 },
   { name: 'w', title: 'weights', maps: 'w', mean: 'wm', fixed: 1 },
-  { name: 'use', title: 'resource use', mean: 'use' },
+  { name: 'z', title: 'tags: evidence per second of window (z / W)', maps: 'z', mean: 'zm',
+    fixed: 1 },
+  { name: 'E', title: 'window error R̄ − 0.5', mean: 'E', fixed: 0.5 },
 ]
 
 
@@ -47,23 +46,25 @@ export default function Dashboard() {
   const [blocks, setBlocks] = useState(PRESETS[0].blocks)
   const [active, setActive] = useState(PRESETS[0].name)
   const [tab, setTab] = useState('state')
+  const [view, setView] = useState(null)  // zoomed [from, to] in seconds, or null for all
   const clock = useRef({ t: 0, on: true, speed: 10 })
   const [, redraw] = useReducer(n => n + 1, 0)
 
   // Rerun the whole protocol whenever parameters or blocks change
   const { run, ms } = useMemo(() => {
     const start = performance.now()
-    const run = simulate(params, blocks, { w0: params.w0 })
+    const run = simulate(params, blocks, { w0: params.w0, density: params.density })
     return { run, ms: performance.now() - start }
   }, [params, blocks])
   const latest = useRef(run)
   latest.current = run
+  const end = useRef(0)  // playback stops here: the end of the shown interval
 
   // Playback: advance by wall time × speed, stopping at the end of the run
   useEffect(() => {
     let raf, last = performance.now()
     const tick = now => {
-      const c = clock.current, T = latest.current.T
+      const c = clock.current, T = end.current || latest.current.T
       if (c.on) {
         // Frame timestamps can precede the effect's start, so clamp elapsed time at 0
         c.t = Math.min(c.t + Math.min(Math.max(now - last, 0), 50) / 1000 * c.speed, T)
@@ -82,13 +83,26 @@ export default function Dashboard() {
   const time = Math.min(c.t, run.T)
   const i = Math.max(0, Math.min(run.n - 1, Math.floor(time / sample)))
 
+  // Sample range shown by every trace: the zoomed interval, else the whole run
+  const [ta, tb] = view && view[1] <= run.T ? view : [0, run.T]
+  const first = Math.floor(ta / sample)
+  const range = [first, Math.max(Math.ceil(tb / sample), first + 2)]
+  end.current = tb
+  const zoom = ([a, b]) => {
+    const tiny = b - a < run.T / 100
+    setView(tiny ? null : [a, b])
+    if (!tiny && (c.t < a || c.t > b)) c.t = a
+    redraw()
+  }
+
   const seek = t => { c.t = t; redraw() }
-  const toggle = () => { if (c.t >= run.T) c.t = 0; c.on = !c.on; redraw() }
+  const toggle = () => { if (c.t >= tb) c.t = ta; c.on = !c.on; redraw() }
   const edit = fn => { fn(); setActive(null) }
   const load = preset => {
     setParams({ ...INITIAL, ...preset.params })
     setBlocks(preset.blocks)
     setActive(preset.name)
+    setView(null)
     Object.assign(c, { t: 0, on: true })
   }
 
@@ -99,10 +113,13 @@ export default function Dashboard() {
       <ProtocolEditor blocks={blocks} onChange={b => edit(() => setBlocks(b))} />
 
       <div className="arlu-transport">
-        <Timeline blocks={blocks} T={run.T} time={time} onSeek={seek} />
+        <Timeline blocks={blocks} T={run.T} time={time} onSeek={seek} view={view}
+          onView={zoom} />
         <IconButton icon={c.on ? 'pause' : 'play'} label={c.on ? 'Pause' : 'Play'}
           onClick={toggle} />
-        <IconButton icon="restart" label="Restart" onClick={() => seek(0)} />
+        <IconButton icon="restart" label="Restart" onClick={() => seek(ta)} />
+        {view && <button className="arlu-unzoom" onClick={() => zoom([0, 0])}>
+          Show all</button>}
         <span className="arlu-time">{time.toFixed(1)} / {run.T.toFixed(0)} s</span>
         <span className="arlu-run" suppressHydrationWarning
           title="The whole protocol reruns on every change">
@@ -116,7 +133,7 @@ export default function Dashboard() {
       </div>
 
       <div className="arlu-main">
-        <Figure run={run} i={i} params={params} blocks={blocks}
+        <Figure run={run} i={i} W={params.W} range={range} blocks={blocks}
           onSeek={k => seek(k * sample)} />
 
         <div className="arlu-side">
@@ -130,7 +147,8 @@ export default function Dashboard() {
           {tab === 'state' ? (
             <div role="tabpanel" className="arlu-stack">
               {PANELS.map(p => (
-                <Panel key={p.name} {...p} run={run} i={i} onSeek={k => seek(k * sample)} />
+                <Panel key={p.name} {...p} run={run} i={i} range={view && range}
+                  onSeek={k => seek(k * sample)} />
               ))}
             </div>
           ) : (
@@ -150,10 +168,15 @@ export default function Dashboard() {
           <h4>Reading the figure</h4>
           <ul>
             <li><b>Top</b>: stimulus <code>x</code>, one synapse per pixel</li>
-            <li><b>Dendrites</b>: weights <code>w</code> per synapse</li>
+            <li><b>Dendrites</b>: weights <code>w</code> per synapse, purple when excitatory,
+              orange when inhibitory</li>
             <li><b>Soma</b>: resources <code>R</code> over the whole run</li>
             <li><b>Axon end</b>: activation <code>y</code> (0 or 1) over the whole run</li>
-            <li><b>Preference</b>: <code>p(t)</code> sets the sign and size of new tags</li>
+            <li><b>Preference</b>: <code>p(t)</code>, the rhythm shifted up when rested and down
+              when depleted, sets the sign of new tags</li>
+            <li><b>Tags</b> collect only while a stimulus is shown; at the end of each window
+              they are spent, in proportion to <code>|E|</code>, the window's distance from
+              <code>R̄ = 0.5</code></li>
             <li><b>Timeline</b>: protocol blocks; each bar is one stimulus presentation</li>
             <li><b>State</b>: per-synapse maps at the playhead and means over the run;
               tags are green when positive, orange when negative</li>
@@ -175,10 +198,20 @@ export default function Dashboard() {
 }
 
 
-/** The neuron illustration with live overlays: input, weights, R, and y. */
-function Figure({ run, i, params, blocks, onSeek }) {
+/** The neuron illustration with live overlays: input, weights, R, and y over `range`. */
+function Figure({ run, i, W, range, blocks, onSeek }) {
   const { input, weights, soma, R, out } = LAYOUT
   const at = i * N, dt = run.dt * run.stride, weights_now = run.w.subarray(at, at + N)
+  const [a, b] = range, shown = { from: a, to: b, i, dt, onSeek }
+
+  // Firing fraction over the stimulus samples so far in the open window (windows start at
+  // multiples of W); null before any stimulus
+  const start = Math.min(Math.floor(Math.floor(i * dt / W) * W / dt), i)
+  let shown_n = 0, fired = 0
+  for (let k = start; k <= i; k++) {
+    if (run.x.subarray(k * N, (k + 1) * N).some(v => v > 0)) { shown_n++; fired += run.y[k] }
+  }
+  const rate = shown_n ? fired / shown_n : null
 
   return (
     <svg viewBox={`0 0 ${LAYOUT.width} ${LAYOUT.height}`} className="arlu-figure" role="img"
@@ -188,7 +221,7 @@ function Figure({ run, i, params, blocks, onSeek }) {
 
       {/* Weights laid over the dendritic arbor they belong to */}
       <Grid x={weights.x} y={weights.y} size={weights.size} side={SIDE} base={false}
-        values={weights_now} color="var(--arlu-w)" />
+        values={weights_now} color="var(--arlu-w)" neg="var(--arlu-zneg)" />
       <rect x={weights.x - 3} y={weights.y - 3} width={weights.size + 6}
         height={weights.size + 6} rx="5" className="arlu-frame" />
       <text x={soma.cx} y={weights.y - 10} textAnchor="middle" className="arlu-label arlu-halo">
@@ -207,56 +240,56 @@ function Figure({ run, i, params, blocks, onSeek }) {
       </text>
 
       {/* Soma: available resources, overlaid on the cell body */}
-      <Readout box={R} data={run.R} color="var(--arlu-R)" i={i} dt={dt} onSeek={onSeek}
-        label="R · resources" />
+      <Readout box={R} data={run.R} color="var(--arlu-R)" {...shown} label="R · resources" />
 
       {/* Output: activation at the axon terminals */}
-      <Readout box={out} data={run.y} color="var(--arlu-y)" i={i} dt={dt} onSeek={onSeek}
-        label="y · activation" />
-      <text x={out.x - 6} y={out.y + out.h + 22} className="arlu-axis">0 s</text>
+      <Readout box={out} data={run.y} color="var(--arlu-y)" {...shown} label="y · activation"
+        extra={rate === null ? ' · window —' : ` · window ${fmt(rate * 100, 2)}%`} />
+      <text x={out.x - 6} y={out.y + out.h + 22} className="arlu-axis">{fmt(a * dt)} s</text>
       <text x={out.x + out.w + 6} y={out.y + out.h + 22} textAnchor="end" className="arlu-axis">
-        {run.T.toFixed(0)} s
+        {fmt(Math.min(b, run.n) * dt)} s
       </text>
       <text x={out.x + out.w / 2} y={out.y + out.h + 22} textAnchor="middle" className="arlu-axis">
-        drive R·Σwx {fmt(run.R[i] * run.drive[i])} · θ {fmt(params.s * N)}
+        drive R·Σwx {fmt(run.R[i] * run.drive[i])} · threshold 1
       </text>
     </svg>
   )
 }
 
 
-/** A framed whole-run trace in its series color, labeled above with the value at the playhead. */
-function Readout({ box, data, color, i, dt, onSeek, label }) {
+/** A framed trace of samples [from, to) in its series color, labeled with the playhead value. */
+function Readout({ box, data, color, from, to, i, dt, onSeek, label, extra = '' }) {
   const { x, y, w, h } = box
+  const shown = data.subarray(from, to), inside = i >= from && i < to
   return (
     <g>
       <rect x={x - 6} y={y - 6} width={w + 12} height={h + 12} rx="6" className="arlu-plot"
         style={{ stroke: color }} />
-      <Trace x={x} y={y} w={w} h={h} data={data} color={color} cursor={i} dt={dt}
-        onSeek={onSeek} area />
+      <Trace x={x} y={y} w={w} h={h} data={shown} color={color}
+        cursor={inside ? i - from : undefined} dt={dt} t0={from * dt}
+        onSeek={k => onSeek(k + from)} area />
       <text x={x - 6} y={y - 14} className="arlu-label arlu-halo">
-        {label} <tspan className="arlu-value">{fmt(data[i])}</tspan>
+        {label} <tspan className="arlu-value">{fmt(data[i])}{extra}</tspan>
       </text>
     </g>
   )
 }
 
 
-/** One state variable: its map at the playhead (if any) beside its whole-run trace. */
-function Panel({ name, title, maps, mean: key, fixed, signed, span, run, i, onSeek }) {
+/**
+ * One state variable: its map at the playhead (if any) in a fixed left column, beside its trace
+ * over the zoomed `range`, else `span` seconds around the playhead, else the whole run.
+ */
+function Panel({ name, title, maps, mean: key, fixed, span, run, i, range, onSeek }) {
   const color = `var(--arlu-${name})`, dt = run.dt * run.stride
 
-  // A fast rhythm is unreadable over a long run: show `span` seconds around the playhead
+  // Samples shown: the zoomed range, a window around the playhead, or everything
   const width = span ? Math.min(Math.round(span / dt), run.n) : run.n
-  const from = Math.max(0, Math.min(i - Math.floor(width / 2), run.n - width))
-  const data = span ? run[key].subarray(from, from + width) : run[key]
-  const neg = signed && maps ? 'var(--arlu-zneg)' : undefined
-  const top = useMemo(() => fixed ?? Math.max(peak(data, signed), 1e-9) * 1.1,
-    [data, fixed, signed])
-  const max = useMemo(() => maps && peak(run[maps], signed), [run, maps, signed])
-  const total = useMemo(() => !maps && !signed && cumulative(data, dt), [data, maps, signed, dt])
-  const W = 340, map = 76, left = maps ? map + 12 : 0
-  const range = signed ? `±${fmt(top, 2)}` : `0–${fmt(top, 2)}`
+  const [from, to] = range ? [range[0], Math.min(range[1], run.n)]
+    : span ? (f => [f, f + width])(Math.max(0, Math.min(i - Math.floor(width / 2), run.n - width)))
+    : [0, run.n]
+  const data = run[key].subarray(from, to)
+  const W = 340, map = 76, left = map + 12, inside = i >= from && i < to
 
   return (
     <figure className="arlu-panel">
@@ -266,16 +299,17 @@ function Panel({ name, title, maps, mean: key, fixed, signed, span, run, i, onSe
         <span className="arlu-now">{fmt(run[key][i])}</span>
       </figcaption>
       <svg viewBox={`0 0 ${W} ${map}`}>
-        {maps && <Grid x={0} y={0} size={map} side={SIDE} gap={1.5} color={color} neg={neg}
-          max={max} values={run[maps].subarray(i * N, (i + 1) * N)} />}
-        <Trace x={left} y={2} w={W - left} h={map - 2} data={data} min={signed ? -top : 0}
-          max={top} color={color} cursor={i - from} dt={dt} t0={from * dt}
+        {/* The map at the playhead, or one block holding the playhead value */}
+        <Grid x={0} y={0} size={map} side={maps ? SIDE : 1} gap={maps ? 1.5 : 4} color={color}
+          neg="var(--arlu-zneg)" max={fixed}
+          values={maps ? run[maps].subarray(i * N, (i + 1) * N) : [run[key][i]]} />
+        <Trace x={left} y={2} w={W - left} h={map - 4} data={data} min={-fixed} max={fixed}
+          color={color} cursor={inside ? i - from : undefined} dt={dt} t0={from * dt}
           onSeek={k => onSeek(k + from)} />
       </svg>
       <p>
-        {maps ? `mean ${range} · map ${signed ? '±' : '0–'}${fmt(max, 2)}`
-          : total ? `rate ${range} · total ${fmt(total[i])}`
-          : `range ${range}${span ? ` · ${span} s around the playhead` : ''}`}
+        {`range ±${fmt(fixed, 2)}`}{maps ? ' · map: purple +, orange −' : ' · block: now'}
+        {span && !range ? ` · ${span} s around the playhead` : ''}
       </p>
     </figure>
   )
@@ -299,18 +333,13 @@ function stimulus_label(blocks, t) {
 }
 
 
-/** Running integral of a rate sampled every dt. */
-function cumulative(rate, dt) {
-  const out = new Float64Array(rate.length)
-  for (let k = 1; k < rate.length; k++) out[k] = out[k - 1] + rate[k - 1] * dt
-  return out
-}
+
 
 
 const CSS = `
 .arlu {
   --arlu-y: #257de0; --arlu-p: #f2a600; --arlu-R: #00b894;
-  --arlu-z: #008a17; --arlu-zneg: #f47230; --arlu-w: #6a4ce2; --arlu-use: #ee7fac;
+  --arlu-z: #008a17; --arlu-zneg: #f47230; --arlu-w: #6a4ce2; --arlu-E: #ee7fac;
   --arlu-loom: #0088a3; --arlu-bar: #a86d0c; --arlu-dot: #c43d6b; --arlu-noise: #7360d6;
   --arlu-ink: var(--site-gray-500);
   --arlu-body: color-mix(in srgb, var(--site-gray-900) 5%, var(--site-chrome-bg));
@@ -318,7 +347,7 @@ const CSS = `
 }
 .dark .arlu {
   --arlu-y: #338ced; --arlu-p: #d28e05; --arlu-R: #00a888;
-  --arlu-z: #0aac23; --arlu-zneg: #e76624; --arlu-w: #9887ef; --arlu-use: #e24d8b;
+  --arlu-z: #0aac23; --arlu-zneg: #e76624; --arlu-w: #9887ef; --arlu-E: #e24d8b;
   --arlu-loom: #1d9aa6; --arlu-bar: #c08420; --arlu-dot: #d9507e; --arlu-noise: #8f7ae8;
 }
 .arlu button {
@@ -393,7 +422,12 @@ const CSS = `
 .arlu-timeline i[data-p="noise"] { background: var(--arlu-noise); }
 .arlu-tl-fill { position: absolute; inset-block: 0; left: 0; pointer-events: none;
   background: color-mix(in srgb, var(--site-primary-600) 16%, transparent); }
-.arlu-tl-ruler { position: relative; height: 1.25rem;
+.arlu-tl-view { position: absolute; inset-block: 0; pointer-events: none;
+  outline: 2px solid var(--site-primary-600); outline-offset: -2px; border-radius: 2px;
+  background: color-mix(in srgb, var(--site-primary-600) 10%, transparent); }
+.arlu-unzoom { font-size: .75rem; padding: .15rem .5rem; border-radius: .25rem; cursor: pointer;
+  border: 1px solid var(--site-gray-400); background: none; color: inherit; }
+.arlu-tl-ruler { position: relative; height: 1.25rem; cursor: col-resize;
   color: var(--site-gray-500); font-size: .6875rem; font-variant-numeric: tabular-nums; }
 .arlu-tl-ruler span { position: absolute; top: 0; padding-top: .3rem; white-space: nowrap;
   transform: translateX(-50%); }
