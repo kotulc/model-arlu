@@ -2,9 +2,9 @@
   "experiment": "differentiation",
   "about": "Group A at the positive peak and group B at the negative peak, together.",
   "model": "v2",
-  "commit": "f3bab10",
-  "dirty": true,
-  "date": "2026-12-05",
+  "commit": "99080a6",
+  "dirty": false,
+  "date": "2026-12-06",
   "python": "3.13.5",
   "numpy": "2.4.2",
   "params": {
@@ -21,7 +21,7 @@
     "density": 1.0,
     "target": 0.5
   },
-  "runtime_s": 2.276,
+  "runtime_s": 1.937,
   "metrics": {
     "w A end": 0.918686784632067,
     "w B end": 0.11941489116262309,

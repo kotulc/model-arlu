@@ -2,9 +2,9 @@
   "experiment": "timestep",
   "about": "Steps h vs the RK45 reference over 30 s of group A / B pulses at the rhythm's peaks.\n\nPulses keep R away from the threshold: steady input settles on it, where y toggles and\nthe reference solver crawls (minutes per simulated second).\n",
   "model": "v2",
-  "commit": "f3bab10",
-  "dirty": true,
-  "date": "2026-12-05",
+  "commit": "99080a6",
+  "dirty": false,
+  "date": "2026-12-06",
   "python": "3.13.5",
   "numpy": "2.4.2",
   "params": {
@@ -21,24 +21,24 @@
     "density": 1.0,
     "target": 0.5
   },
-  "runtime_s": 0.271,
+  "runtime_s": 0.326,
   "metrics": {
-    "reference runtime (s)": 0.04889299999922514,
+    "reference runtime (s)": 0.04721550003159791,
     "h=0.04: error / runtime (s)": [
       0.0060504192958165115,
-      0.015149099985137582
+      0.014688099967315793
     ],
     "h=0.02: error / runtime (s)": [
       7.764862722692278e-05,
-      0.02729250001721084
+      0.02888420003000647
     ],
     "h=0.01: error / runtime (s)": [
       3.910737330281577e-05,
-      0.04171909997239709
+      0.060718199994880706
     ],
     "h=0.005: error / runtime (s)": [
       1.9555888133848676e-05,
-      0.07899850001558661
+      0.11064289999194443
     ]
   }
 }

@@ -18,7 +18,7 @@ decay. Learning has no resource cost. Six intrinsic parameters.
 
 | Record | Value |
 |---|---|
-| Status | Draft, under review; not yet committed |
+| Status | Pinned at model-v2 |
 | Code | `arlu/model.py` (`MODEL = "v2"`), `configs/default.json`; browser port `site/components/arlu.js` |
 | Replaces | [v1](/models/v1): 8 parameters → 6; resource-costed, rate-based consolidation → windowed homeostasis |
 | Rationale | [Approach](/models/v2/approach), [Design log](/models/v2/design-log) |

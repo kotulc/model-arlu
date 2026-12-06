@@ -2,9 +2,9 @@
   "experiment": "patterns",
   "about": "Each 10x10 pattern (2 s every 10 s) for 1200 s: firing, mean R, error, weights.",
   "model": "v2",
-  "commit": "f3bab10",
-  "dirty": true,
-  "date": "2026-12-05",
+  "commit": "99080a6",
+  "dirty": false,
+  "date": "2026-12-06",
   "python": "3.13.5",
   "numpy": "2.4.2",
   "params": {
@@ -21,7 +21,7 @@
     "density": 1.0,
     "target": 0.5
   },
-  "runtime_s": 10.794,
+  "runtime_s": 8.974,
   "metrics": {
     "flash: y / R-bar / E / w lit mean": [
       0.9999999999999994,

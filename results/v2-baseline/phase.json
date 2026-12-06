@@ -2,9 +2,9 @@
   "experiment": "phase",
   "about": "Pulses on group A at eight phases, from rest: does the sign of dw follow the rhythm?",
   "model": "v2",
-  "commit": "f3bab10",
-  "dirty": true,
-  "date": "2026-12-05",
+  "commit": "99080a6",
+  "dirty": false,
+  "date": "2026-12-06",
   "python": "3.13.5",
   "numpy": "2.4.2",
   "params": {
@@ -21,7 +21,7 @@
     "density": 1.0,
     "target": 0.5
   },
-  "runtime_s": 4.634,
+  "runtime_s": 2.804,
   "metrics": {
     "phase 0/8: dw A / R-bar": [
       0.12532993655225977,

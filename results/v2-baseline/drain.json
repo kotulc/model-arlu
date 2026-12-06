@@ -2,9 +2,9 @@
   "experiment": "drain",
   "about": "Flashes (2 s every 10 s) at the positive and negative peaks across c_a: can brief\nstimuli reach the target?",
   "model": "v2",
-  "commit": "f3bab10",
-  "dirty": true,
-  "date": "2026-12-05",
+  "commit": "99080a6",
+  "dirty": false,
+  "date": "2026-12-06",
   "python": "3.13.5",
   "numpy": "2.4.2",
   "params": {
@@ -21,7 +21,7 @@
     "density": 1.0,
     "target": 0.5
   },
-  "runtime_s": 26.793,
+  "runtime_s": 15.969,
   "metrics": {
     "c_a = 0.05, + peak: y / R-bar / E / w": [
       0.9999999999999994,

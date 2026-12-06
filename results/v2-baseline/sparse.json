@@ -2,9 +2,9 @@
   "experiment": "sparse",
   "about": "Brief pulses (0.5 s every 10 s) on all pixels for 3600 s: the target cannot be reached.",
   "model": "v2",
-  "commit": "f3bab10",
-  "dirty": true,
-  "date": "2026-12-05",
+  "commit": "99080a6",
+  "dirty": false,
+  "date": "2026-12-06",
   "python": "3.13.5",
   "numpy": "2.4.2",
   "params": {
@@ -21,7 +21,7 @@
     "density": 1.0,
     "target": 0.5
   },
-  "runtime_s": 8.342,
+  "runtime_s": 5.547,
   "metrics": {
     "y fraction / R-bar / E, last 10 windows": [
       0.9999999999999997,

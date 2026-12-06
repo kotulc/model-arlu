@@ -2,9 +2,9 @@
   "experiment": "threshold",
   "about": "Each pattern's largest lit area: lowest R that fires at w = 1 and at w = 0.5.",
   "model": "v2",
-  "commit": "f3bab10",
-  "dirty": true,
-  "date": "2026-12-05",
+  "commit": "99080a6",
+  "dirty": false,
+  "date": "2026-12-06",
   "python": "3.13.5",
   "numpy": "2.4.2",
   "params": {
@@ -21,7 +21,7 @@
     "density": 1.0,
     "target": 0.5
   },
-  "runtime_s": 0.018,
+  "runtime_s": 0.017,
   "metrics": {
     "flash: max lit px / fires above R, w = 1 / w = 0.5": [
       100.0,

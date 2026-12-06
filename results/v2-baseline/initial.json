@@ -2,9 +2,9 @@
   "experiment": "initial",
   "about": "Random weights in [-1, 1] and half the synapses connected, under three inputs.",
   "model": "v2",
-  "commit": "f3bab10",
-  "dirty": true,
-  "date": "2026-12-05",
+  "commit": "99080a6",
+  "dirty": false,
+  "date": "2026-12-06",
   "python": "3.13.5",
   "numpy": "2.4.2",
   "params": {
@@ -21,7 +21,7 @@
     "density": 1.0,
     "target": 0.5
   },
-  "runtime_s": 10.333,
+  "runtime_s": 7.033,
   "metrics": {
     "continuous A: y / R-bar / E / w mean": [
       0.17100000000000215,

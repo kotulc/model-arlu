@@ -2,9 +2,9 @@
   "experiment": "overdrive",
   "about": "Continuous whole-field input for 3600 s: over-activity drives weights down.",
   "model": "v2",
-  "commit": "f3bab10",
-  "dirty": true,
-  "date": "2026-12-05",
+  "commit": "99080a6",
+  "dirty": false,
+  "date": "2026-12-06",
   "python": "3.13.5",
   "numpy": "2.4.2",
   "params": {
@@ -21,7 +21,7 @@
     "density": 1.0,
     "target": 0.5
   },
-  "runtime_s": 5.697,
+  "runtime_s": 6.942,
   "metrics": {
     "y fraction, last 10 windows": 0.2500000000000031,
     "R-bar, last 10 windows": 0.5000000000000215,
