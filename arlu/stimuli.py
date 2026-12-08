@@ -6,7 +6,7 @@ seconds once every `period` seconds, scaled by `amplitude`, on a dark background
 import numpy as np
 
 
-PATTERNS = ("off", "flash", "loom", "bar", "dot", "noise", "cycle")
+PATTERNS = ("off", "flash", "top", "bottom", "loom", "bar", "dot", "noise", "cycle")
 CYCLE = ("flash", "loom", "bar", "dot", "noise")  # order used by "cycle"
 SIDE = 10          # grid side length in pixels
 NOISE_FRAME = 0.1  # seconds between noise refreshes
@@ -19,6 +19,9 @@ def frame(pattern, phase, side=SIDE, rng=None):
 
     if pattern == "flash":  # whole-field flash
         return np.ones((side, side))
+
+    if pattern in ("top", "bottom"):  # one half of the field, for habituation and novelty
+        return ((row < side / 2) == (pattern == "top")).astype(float)
 
     if pattern == "loom":  # disk expanding toward collision, r ~ 1 / (t_c - t)
         r = 0.5 / (1 - 0.95 * phase)

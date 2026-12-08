@@ -11,7 +11,8 @@ name the version they ran on, so a result can always be traced to its equations 
 
 | Version | Status | Summary | Code | Studies |
 |---|---|---|---|---|
-| [v2](/models/v2) | Draft | Rhythm-signed tags biased by resources; firing-against-target credit; windowed homeostatic consolidation; signed weights; unused-input decay; 6 parameters | `main` | [Baseline](/studies/v2-baseline) |
+| [v3](/models/v3) | Draft | Continuous rework: activity-driven synaptic depression, firing hysteresis with an emergent rhythm, a depressing background bias (pacemakers above 1), learning toward a self-regulating target drive; 5 parameters | branch `model-v3` | — |
+| [v2](/models/v2) | Pinned | Rhythm-signed tags biased by resources; firing-against-target credit; windowed homeostatic consolidation; signed weights; unused-input decay; 6 parameters | tag `model-v2` | [Baseline](/studies/v2-baseline) |
 | [v1](/models/v1) | Superseded | Signed tags, competitive consolidation, temporal preference; 8 parameters | tag `model-v1` | [Baseline](/studies/v1-baseline) |
 | [v0](/models/v0) | Superseded | Transient suppression and association, resource-gated consolidation; 14 parameters | tag `model-v0` | [Initial characterization](/studies/initial-characterization) |
 

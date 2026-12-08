@@ -14,18 +14,18 @@ The framework has two halves that share one set of equations and defaults:
 
 Python is the source of truth. The browser copy exists only so sliders can rerun the
 model live on a static site; `scripts/parity.py` checks that the two agree. The current
-model is [v2](/models/v2); earlier versions live under [Model versions](/models).
+model is [v3](/models/v3) (draft); earlier versions live under [Model versions](/models).
 
 ## Repository map [#map]
 
 | Path | Contents |
 |---|---|
-| `configs/default.json` | The six intrinsic parameters, read by Python and checked against the browser copy |
-| `arlu/model.py` | `Params`, `State`, `bias`, `preference`, `activation`, `resource_rate`, `step`, `consolidate`, `MODEL` |
+| `configs/default.json` | The five intrinsic parameters, read by Python and checked against the browser copy |
+| `arlu/model.py` | `Params`, `State`, `drive`, `rates`, `step`, `THRESHOLD`, `MODEL` |
 | `arlu/stimuli.py` | Pixel-grid stimuli: `frame`, `train`, `protocol`, `concat`; `cycle` rotates patterns |
-| `arlu/simulate.py` | `initial` (weights, mask), `run` (steps and window ends), `reference` (RK45), `distance`, `Unstable` |
-| `arlu/checks.py` | Property checks: invariants, limits, spec claims; pass or fail |
-| `arlu/experiments.py` | One `exp_*` function per experiment; `--set` overrides parameters; `--save` writes JSON records |
+| `arlu/simulate.py` | `initial` (weights, mask), `run` (steps), `reference` (RK45), `distance`, `Unstable` |
+| `arlu/checks.py` | Property checks: invariants, limits, spec claims; pass or fail (v2; not yet ported) |
+| `arlu/experiments.py` | One `exp_*` function per experiment; `--set` overrides parameters; `--save` writes JSON records (v2; not yet ported) |
 | `results/<study>/` | Saved check and experiment records behind each study |
 | `scripts/dashboard.py` | Builds the site if sources changed, serves it, opens the dashboard |
 | `scripts/parity.py` | Runs both copies under Node and Python and compares them |
@@ -33,8 +33,8 @@ model is [v2](/models/v2); earlier versions live under [Model versions](/models)
 | `site/components/Dashboard.jsx` | Dashboard page: rerun on change, playback, figure, cards |
 | `site/components/neuron.jsx` | Neuron illustration and the figure `LAYOUT` overlays align to |
 | `site/components/controls.jsx` | Icon buttons, slider groups, protocol editor, timeline |
-| `site/components/charts.jsx` | `Trace` (whole run, signed ranges, playhead, seek) and `Grid` (pixel map, diverging) |
-| `site/components/presets.js` | Preset protocols and parameters with their recorded results |
+| `site/components/charts.jsx` | `Trace` (whole run, signed ranges, playhead, seek, dashed) and `Grid` (pixel map, diverging) |
+| `site/components/presets.js` | Preset protocols, parameters, and initial weights with their measured results |
 | `docs/models/` | One folder per model version: specification, rationale, design log |
 | `docs/_assets/diagrams/` | Diagrams embedded in the pages |
 | `notes/` | Source notes behind each model version, kept outside the site |
@@ -46,7 +46,7 @@ model is [v2](/models/v2); earlier versions live under [Model versions](/models)
 configs/default.json ──> Params ─────┐
 stimuli.train(pattern) ──> X ────────┼──> simulate.run ──> history dict ──> metrics ──> results/*.json
                                      │        └─ step() per h, from one snapshot
-initial(n, w0, density) ─────────────┘
+initial(n, w0, spread, density) ─────┘
 
 Browser: params + blocks ──> simulate() on every change ──> stored run ──> playback ──> SVG
 ```
@@ -55,48 +55,48 @@ Browser: params + blocks ──> simulate() on every change ──> stored run �
 
 ### Equations to code [#equations-to-code]
 
-`model.step` advances one timestep inside a window and returns the snapshot it used;
-`model.consolidate` closes a window. `simulate.run` calls `consolidate` whenever `t` reaches a
-multiple of `W`.
+`model.rates` gives every time derivative from one state; `model.step` advances one timestep
+from the same snapshot and returns it with the new state.
 
 | Equation | Code |
 |---|---|
-| `y = 1[R Σ wᵢmᵢxᵢ > 1]` | `activation(w, x, R)`; `step` masks `x` first |
-| `Ṙ = ρ(1 − R) − cₐy` | `resource_rate`; `step`: exact exponential step toward `1 − cₐy/ρ`, clamped at 0 |
-| `b = ln(R/(1 − R))`, `p = (sin(2πft + φ) + b)/(1 + \|b\|)` | `bias(R)`, `preference(t, R, P)` |
-| `y* = ρ/(2cₐ)` | `duty(P)` |
-| `zᵢ += mᵢxᵢ(p + y* − y) h`, `S += R h`, `T += h` (stimulus only) | `step` |
-| `wᵢ ← wᵢ/(1 + λh\|wᵢ\|)` for connected `xᵢ = 0` (stimulus only) | `decay(w, unused, P, h)`, called by `step` |
-| `E = S/T − 0.5`, `qᵢ = \|E\| zᵢ/(1 + Σ\|zⱼ\|)`, `w → ±1` by `\|qᵢ\|` | `consolidate(state)` returns the new state and `E`, `q` |
+| `d = Σ mᵢwᵢuᵢxᵢ + bv`; `y` on at `d ≥ 1`, off below `1 − β` | `drive(state, x, P)` reads the latch `state.y`; `THRESHOLD` |
+| `u̇ᵢ = ρ(1 − uᵢ) − cₐ y mᵢxᵢuᵢ`; `v̇ = ρ(1 − v) − cₐ y v` | `rates`; `step`: exact exponential steps toward `ρ/(ρ + cₐ y mᵢxᵢ)` (the bias: input always 1) |
+| `Ṙ = ρ(1 + s̄ − R) − cₐ y R`, `s̄` = mean `aᵢ` of active inputs | `rates`; `step` by Euler, clamped at 0 |
+| `ẇᵢ = (aᵢ/τ)(R − d)/Σmⱼxⱼ²`, `aᵢ = mᵢxᵢuᵢ` | `rates`; `step` by Euler, clipped to [−1, 1] |
+| Latch `y` | `step` stores the activation used in the new state |
 
 ### Simulation output [#history]
 
-`simulate.run(params, X, h, state=None, t0=0, every=1, w0=0.5, density=1.0, seed=0)` returns
-a dict. `X` has shape `(steps, 100)`; `w0` may be `"random"` (uniform in [−1, 1]). Keys are
-sampled every `every` steps from the start-of-step snapshot.
+`simulate.run(params, X, h, state=None, t0=0, every=1, w0=0.0, spread=1.0, density=1.0,
+seed=0)` returns a dict. `X` has shape `(steps, 100)`; initial weights are uniform in
+`w0 / density ± spread`, clipped to [−1, 1]. Keys are sampled every `every` steps from the
+start-of-step snapshot.
 
 | Key | Shape | Meaning |
 |---|---|---|
 | `t` | `(k,)` | Time in seconds |
-| `R`, `y`, `p` | `(k,)` | Resources, activation (0 or 1), preference |
-| `E`, `use` | `(k,)` | Error of the last closed window; activation drain `cₐy` |
-| `w`, `z` | `(k, 100)` | Weights and open-window tags; reshape a row to `(10, 10)` |
-| `windows` | dict of `(n,)` | Per window: end time `t`, error `E`; mean `R_bar` and firing fraction `y` over stimulus time (NaN if none) |
+| `R`, `v`, `y`, `d` | `(k,)` | Target drive, bias resource, activation (0 or 1), drive |
+| `w`, `u` | `(k, 100)` | Weights, synaptic resources; reshape a row to `(10, 10)` |
 | `final` | `State` | State after the last step, for chaining runs |
 | `seconds` | float | Wall-clock runtime |
 
-`run` raises `Unstable` if a state turns non-finite or leaves its bounds; nothing is clipped.
-`simulate.reference(params, X, h)` integrates `R`, `w` (decay), and the window sums with RK45 between input
-changes and window ends, consolidates identically, and returns `final` and `seconds`.
+`run` raises `Unstable` if a state turns non-finite or leaves its bounds; only weights are
+clipped (to [−1, 1], by design). `simulate.reference(params, X, h)` integrates `R`, `v`, `u`, `w`
+with RK45 between input changes and firing switches, holding the latch fixed within each run,
+and returns `final` and `seconds`.
 
 ### Checks and experiments [#experiments]
+
+Both still target v2 and fail to import on branch `model-v3`; they are ported once the v3
+design settles.
 
 | Command | Runs |
 |---|---|
 | `python -m arlu.checks` | All property checks; exits 1 if any fails |
 | `python -m arlu.experiments` | All experiments |
 | `python -m arlu.experiments phase contradiction` | Selected experiments |
-| `python -m arlu.experiments window --set W=50` | Experiments with overridden parameters (recorded in each record) |
+| `python -m arlu.experiments phase --set tau=2` | Experiments with overridden parameters (recorded in each record) |
 
 Each `exp_*(P)` builds inputs, runs them, and returns a dict of metrics. `chain(P, *blocks)`
 runs input blocks back to back, carrying state and time. `pulses(T, center, mask)` places
@@ -127,27 +127,26 @@ From the repository root:
 
 ```python
 from arlu import stimuli
-from arlu.experiments import GROUP_A, chain, pulses, peak_time
 from arlu.model import Params
 from arlu.simulate import run
 
 P = Params.load()                    # defaults
-P2 = Params.load(W=50, f=0.2)        # overrides, validated
+P2 = Params.load(tau=2, f=0.2)       # overrides, validated
 
-H = run(P, stimuli.train("loom", 120, 0.01), 0.01, every=10)
+H = run(P, stimuli.train("loom", 120, 0.01), 0.01, every=10, w0=0.5, spread=0)
 H["y"].mean(), H["R"].min()          # firing fraction, deepest depletion
 H["final"].w.reshape(10, 10).round(2)  # learned weight map
-
-A, B = chain(P, pulses(200, peak_time(P), GROUP_A), pulses(200, peak_time(P, -1), GROUP_A))
 ```
 
 Useful checks while iterating:
 
 | Question | Look at |
 |---|---|
-| Is the neuron firing? | `H["y"].mean()`; drive `R Σwx` against the threshold 1 |
-| Is it regulating? | `H["windows"]["E"]` should shrink toward 0; `H["windows"]["R_bar"]` toward 0.5 |
-| Which way will weights move? | Sign of `H["z"]` (open-window tags); `H["p"]` at stimulus times |
+| Is the neuron firing? | `H["y"].mean()`; drive `H["d"]` against `H["th"]`, the drive needed to fire |
+| Is it tracking the target? | `H["d"] − H["D"]` while input is on |
+| Is it habituating? | `H["u"]` of the active inputs falling while it fires; firing settling to once per cycle |
+| Is it under-active? | `H["R"]` rising above 1 while input is on |
+| Which way will weights move? | Sign of `R − d` (`H["R"] − H["d"]`) while a synapse's input is on |
 | Is `h` small enough? | `distance(run(...)["final"], reference(...)["final"])` at `h`, `h/2` |
 
 ## Dashboard internals [#dashboard]
@@ -156,13 +155,13 @@ Useful checks while iterating:
 |---|---|
 | Protocol | A list of blocks `{pattern, length, onset, duration, period, amplitude}` run back to back from rest |
 | Rerun | `useMemo` calls `simulate(params, blocks)` whenever either changes (~50 ms for 300 s) |
-| Stored run | Scalars and per-synapse arrays sampled every ≥ 0.1 s, at most 4,000 samples |
-| Playback | A wall-clock playhead (seconds × speed) indexes the stored run; seeking just moves it |
+| Stored run | Scalars and per-synapse arrays sampled every ≥ 0.1 s, at most 4,000 samples; `yr` is the firing rate over each sample (a point sample of `y` aliases) |
+| Playback | A wall-clock playhead (seconds × speed) indexes the stored run; seeking just moves it. The *traces* menu sets the window: 30 s, 60 s, or 5 min around the playhead, or the whole run |
 | Timeline | Labeled protocol blocks; one bar per stimulus presentation, tinted by pattern in a cycle; click or drag the lane to seek; drag the ruler to zoom every trace to an interval (click it or *Show all* to reset) |
-| `Figure` | `NeuronArt`, then overlays at `LAYOUT` positions: input `x` on top, weights `w` over the dendrites, framed `R` and `y` traces of the shown interval over the soma and below the terminals; the `y` label adds the open window's firing fraction over stimulus time |
-| Side tabs | **State**: `p`, `w`, `z`, `E` panels, in rows level with the figure's `x`, weights, `R`, `y`; **Parameters**: the six parameters plus initial weight `w₀` and connection density |
-| Scales | Fixed: `p`, `w`, and tags shown as `z/W` on ±1, `E` on ±0.5. Each panel keeps a left column for its map (or a single block holding the current value), so all traces start at the same x |
-| Presets | Replace both the protocol and parameters (defaults plus overrides) and restart playback |
+| `Figure` | `NeuronArt`, then overlays at `LAYOUT` positions: input `x` on top, weights `w` over the dendrites, framed `R` (on [0, 3]) and `y` traces of the shown interval over the soma and below the terminals; the axis line reads drive, target, and threshold at the playhead |
+| Side tabs | **State**: `u` (bias resource `v` faint), `w`, credit `c = xᵢuᵢ(R − d)`, and `d` with target `R` faint and the threshold dotted, in rows level with the figure's `x`, weights, `R`, `y`; **Parameters**: the five parameters, a *Random cell* button (rates and `β` drawn ×/÷2 around the defaults, `b` log-uniform in [1/6, 1.2]), plus initial weight `w₀/density ± spread` and connection density |
+| Scales | Fixed: `u` on [0, 1], `w` on ±1, `c` on ±2, `d` on [−1, 3]. Every trace, in the figure and the panels, shows the *traces* window around the playhead, or the zoomed interval. Each panel keeps a left column for its map (or a single block holding the current value), so all traces start at the same x |
+| Presets | Replace the protocol, parameters, and initial weights (defaults plus overrides) and restart playback |
 | Noise | Seeded per block, so a protocol reruns identically |
 
 The neuron art draws every shape twice, a thick outline pass then a fill pass, so
@@ -189,7 +188,7 @@ npx github:kotulc/mndsite#v0.5.0 dev    # live dev server: rebuilds on edits
 | New default value | Edit `configs/default.json` and `DEFAULTS` in `arlu.js`; run `scripts/parity.py` |
 | Equation, state, or parameter change | Start a new model version ([How versions are recorded](/models#recording)); edit `model.py` and `arlu.js` together; run checks, parity, experiments |
 | New stimulus | Add a branch to `stimuli.frame` and `arlu.js` `pixel`; add it to both `PATTERNS` and to `STIMULI` labels |
-| New preset | Add an entry to `presets.js`; record its result from a Python run |
+| New preset | Add an entry to `presets.js`; record its result from a run of `simulate` (Node or Python) |
 | New check or experiment | Add a `check_name()` returning `(passed, detail)` or an `exp_name(P)` returning metrics |
 | New finding | Save records and add a dated page under `docs/studies/` ([Recording results](#recording)) |
 

@@ -11,7 +11,8 @@ output: ./dist
 nav_order:
   "": [introduction, dashboard, framework, models, studies, background]
   framework: [overview, user-guide]
-  models: [v2, v1, v0]
+  models: [v3, v2, v1, v0]
+  models/v3: [approach, design-log]
   models/v2: [approach, design-log]
   models/v1: [approach, design-log]
   background: [hypothesis, resource-plasticity, roadmap, temporal-coordination, integration-and-cognition]

@@ -7,7 +7,7 @@ import { memo } from 'react'
 
 
 // Figure layout shared with the data overlays (viewBox units). The four overlays sit on the
-// rows of the State panels beside the figure: x by p, weights by w, R by z, y by window error E.
+// rows of the State panels beside the figure: x by u, weights by w, R by z, y by drive d.
 // The input fills its whole row: label level with the panel caption, grid down to the plot base.
 export const LAYOUT = {
   width: 400, height: 792,

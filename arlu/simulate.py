@@ -1,72 +1,51 @@
-"""Execution of the model: discrete stepping with windowed consolidation, and a reference solver.
+"""Execution of the model: discrete stepping and an adaptive reference solver.
 
 Timestep, initial weights, connectivity, and inputs are execution settings, not parameters.
-Inputs are arrays X of shape (steps, n), held constant over each step of length h. Windows
-are aligned to absolute time: a window closes whenever t reaches a multiple of P.W.
+Inputs are arrays X of shape (steps, n), held constant over each step of length h.
 """
 import time
 
 import numpy as np
 from scipy.integrate import solve_ivp
 
-from arlu.model import (State, activation, consolidate, duty, preference, resource_rate,
-    step)
+from arlu.model import THRESHOLD, State, drive, rates, step
 
 
 class Unstable(RuntimeError):
     """Raised when a state becomes non-finite or leaves its bounds."""
 
 
-def initial(n, w0=0.5, density=1.0, seed=0):
-    """Initial state: weights w0 (a number, or 'random' for uniform in [-1, 1]) and a random
-    connectivity mask keeping each synapse with probability `density`."""
+def initial(n, w0=0.0, spread=1.0, density=1.0, seed=0):
+    """Initial state: weights uniform in w0 / density +- spread (clipped to [-1, 1]; default
+    uniform in [-1, 1]) and a connectivity mask keeping each synapse with probability `density`.
+    Dividing by density keeps the starting drive of a pattern independent of connectivity."""
     rng = np.random.default_rng(seed)
-    w = rng.uniform(-1, 1, n) if w0 == "random" else np.full(n, float(w0))
+    w = np.clip(w0 / density + spread * rng.uniform(-1, 1, n), -1, 1)
     m = (rng.random(n) < density).astype(float) if density < 1 else np.ones(n)
     return State.rest(w, m)
-
-
-def closes(t, h, P):
-    """Whether the step from t to t + h ends a window."""
-    per = max(1, round(P.W / h))
-    return round((t + h) / h) % per == 0
 
 
 def run(params, X, h, state=None, t0=0.0, every=1, **init):
     """Step through inputs X; return a history dict sampled every `every` steps.
 
-    Keyword arguments other than these build the initial state (see `initial`). `E` holds the
-    last closed window's error; `windows` lists each window's end time, error, mean R, and
-    firing fraction, the last two over stimulus steps only.
+    Keyword arguments other than these build the initial state (see `initial`). Rows hold the
+    start-of-step state and the snapshot used: drive d and activation y.
     """
     steps, n = X.shape
     state = state or initial(n, **init)
-    keys = ("t", "R", "y", "p", "E", "use", "w", "z")
+    keys = ("t", "R", "v", "y", "d", "w", "u")
     hist = {k: [] for k in keys}
-    wins = {"t": [], "E": [], "R_bar": [], "y": []}
-    E, fired, start = 0.0, 0.0, time.perf_counter()
+    start = time.perf_counter()
 
     for k in range(steps):
         t = t0 + k * h
         new, snap = step(state, X[k], t, params, h)
-        fired += snap["y"] if new.T_stim > state.T_stim else 0.0
 
         # Record the pre-step state and the snapshot used
         if k % every == 0:
-            row = dict(t=t, R=state.R, y=snap["y"], p=snap["p"], E=E, use=snap["use"],
-                w=state.w, z=state.z)
+            row = dict(t=t, R=state.R, v=state.v, w=state.w, u=state.u, **snap)
             for key in keys:
                 hist[key].append(row[key])
-
-        # Close the window: consolidate tags into weights
-        if closes(t, h, params):
-            R_bar = new.R_sum / new.T_stim if new.T_stim else np.nan
-            y_bar = fired * h / new.T_stim if new.T_stim else np.nan
-            new, info = consolidate(new)
-            E = info["E"]
-            for key, value in zip(wins, (t + h, E, R_bar, y_bar)):
-                wins[key].append(value)
-            fired = 0.0
 
         # Fail loudly: invalid states are errors, never clipped
         try:
@@ -75,55 +54,57 @@ def run(params, X, h, state=None, t0=0.0, every=1, **init):
             raise Unstable(f"{error} at t={t:.3f}") from None
 
     out = {k: np.array(v) for k, v in hist.items()}
-    out["windows"] = {k: np.array(v) for k, v in wins.items()}
     out["final"] = state
     out["seconds"] = time.perf_counter() - start
     return out
 
 
 def reference(params, X, h, state=None, t0=0.0, max_step=0.05, rtol=1e-8, atol=1e-10, **init):
-    """Integrate R, tags, the resource average, and weight decay with an adaptive solver
-    (RK45) between window ends and input changes; consolidate at each window end as `run` does.
+    """Integrate the continuous state (R, v, u, w) with RK45 between input changes and switches.
 
-    Activation and preference are evaluated inside the right-hand side, so the solver sees the
-    hard threshold as a discontinuity and resolves it by step-size control.
+    The firing latch is held fixed within each solver run; an event ends the run when the
+    drive crosses the threshold for switching (1 to start, 1 - beta to stop), and the latch
+    flips. Weights are not clipped here, so they must stay in bounds on their own.
     """
     steps, n = X.shape
     state = state or initial(n, **init)
     start = time.perf_counter()
 
-    def fun(t, Y, x, present, unused):
-        """Right-hand side of (R, w, z, R_sum, T_stim) for one constant input."""
-        R, w = Y[0], Y[1:n + 1]
-        y = activation(w, x, R)
-        dR = resource_rate(R, y, params)
-        if not present:
-            return np.concatenate([[dR], np.zeros(2 * n + 2)])
-        dw = -params.lam * w * np.abs(w) * unused
-        dz = x * (preference(t, R, params) + duty(params) - y)
-        return np.concatenate([[dR], dw, dz, [R, 1.0]])
+    def pack(s):
+        return np.concatenate([[s.R, s.v], s.u, s.w])
 
-    # Segments end at input changes and at window ends
+    def unpack(Y, y):
+        return State(w=Y[n + 2:], m=state.m, R=float(Y[0]), u=Y[2:n + 2], v=float(Y[1]), y=y)
+
+    def fun(t, Y, x, y):
+        r = rates(unpack(Y, y), x, t, params, y)
+        return np.concatenate([[r["R"], r["v"]], r["u"], r["w"]])
+
+    def switch(t, Y, x, y):
+        d = drive(unpack(Y, y), x, params)[0]
+        return d - (THRESHOLD - params.beta if y else THRESHOLD)
+    switch.terminal = True
+
+    # Segments end at input changes; within each, runs end at switches
     change = np.any(np.diff(X, axis=0) != 0, axis=1)
-    ends = [k + 1 for k in range(steps - 1) if change[k] or closes(t0 + k * h, h, params)]
-    bounds = [0] + ends + [steps]
+    bounds = [0] + [k + 1 for k in range(steps - 1) if change[k]] + [steps]
     for a, b in zip(bounds[:-1], bounds[1:]):
-        x = state.m * X[a]
-        Y0 = np.concatenate([[state.R], state.w, state.z, [state.R_sum, state.T_stim]])
-        unused = (state.m > 0) & (x == 0)
-        sol = solve_ivp(fun, (t0 + a * h, t0 + b * h), Y0, args=(x, bool(x.any()), unused),
-            method="RK45", max_step=max_step, rtol=rtol, atol=atol)
-        if not sol.success:
-            raise Unstable(f"reference solver failed at t={t0 + a * h:.3f}: {sol.message}")
-        Y = sol.y[:, -1]
-        state = State(w=Y[1:n + 1], m=state.m, R=float(Y[0]), z=Y[n + 1:2 * n + 1],
-            R_sum=float(Y[-2]), T_stim=float(Y[-1]))
-        if closes(t0 + (b - 1) * h, h, params):
-            state, _ = consolidate(state)
+        x, t, end = X[a], t0 + a * h, t0 + b * h
+        y = drive(state, x, params)[1]
+        while t < end:
+            switch.direction = -1 if y else 1
+            sol = solve_ivp(fun, (t, end), pack(state), args=(x, y), method="RK45", events=switch,
+                max_step=max_step, rtol=rtol, atol=atol)
+            if not sol.success:
+                raise Unstable(f"reference solver failed at t={t:.3f}: {sol.message}")
+            state, t = unpack(sol.y[:, -1], y), sol.t[-1]
+            if sol.status == 1:
+                y = 1.0 - y
+        state = unpack(pack(state), y)
 
     return dict(final=state, seconds=time.perf_counter() - start)
 
 
 def distance(a, b):
-    """Largest absolute difference between two states' weights, tags, and resources."""
-    return max(np.abs(a.w - b.w).max(), np.abs(a.z - b.z).max(), abs(a.R - b.R))
+    """Largest absolute difference between two states' weights, resources, and targets."""
+    return max(np.abs(a.w - b.w).max(), np.abs(a.u - b.u).max(), abs(a.R - b.R), abs(a.v - b.v))

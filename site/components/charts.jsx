@@ -4,10 +4,11 @@ import { useMemo, useState } from 'react'
 
 /**
  * Whole-run line trace scaled to [min, max] inside a box, with a playhead at `cursor`.
- * Hover shows the value and time; clicking calls onSeek(index). `area` shades down to zero.
+ * Hover shows the value and time; clicking calls onSeek(index). `area` shades down to zero;
+ * `faint` draws a light line.
  */
 export function Trace({ x, y, w, h, data, min = 0, max = 1, color, cursor, dt = 1, t0 = 0, onSeek,
-    clip, area }) {
+    clip, area, faint }) {
   const [hover, setHover] = useState(null)
   const n = data.length
   const px = i => x + w * i / Math.max(n - 1, 1)
@@ -29,7 +30,7 @@ export function Trace({ x, y, w, h, data, min = 0, max = 1, color, cursor, dt = 
         {area && <polygon points={`${x},${zero} ${points} ${x + w},${zero}`} fill={color}
           fillOpacity="0.14" />}
         <polyline points={points} fill="none" stroke={color} strokeWidth="1.75"
-          strokeLinejoin="round" />
+          strokeLinejoin="round" strokeOpacity={faint ? 0.35 : 1} />
       </g>
       {cursor !== undefined && n > 0 && (
         <line x1={px(cursor)} x2={px(cursor)} y1={y} y2={y + h} className="arlu-playhead" />

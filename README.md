@@ -1,15 +1,16 @@
 # model-arlu
 
-A minimal Adaptive Regulatory Learning Unit (ARLU): one neuron whose synapses collect signed
-evidence on an internal rhythm and consolidate it competitively, drawing on a single finite
-resource pool. Current model: [v2](docs/models/v2/index.md).
+A minimal Adaptive Regulatory Learning Unit (ARLU): one neuron that keeps its activity and
+synapses sustainable. Novel input bursts; familiar input settles into steady rhythmic firing.
+Firing depresses the synapses that drove it and, with firing hysteresis, a rhythm emerges; the
+weights learn toward a target drive that rises with fresh input and is drained by firing. Current model: [v3](docs/models/v3/index.md) (draft, branch `model-v3`).
 
 ## Quick start
 
 ```bash
 python scripts/dashboard.py     # open the dashboard (builds the site when sources change)
-python -m arlu.checks           # property checks of the model (pass or fail)
-python -m arlu.experiments      # run the single-unit experiments (NumPy and SciPy, ~2 min)
+python -m arlu.checks           # property checks (v2; not yet ported to v3)
+python -m arlu.experiments      # single-unit experiments (v2; not yet ported to v3)
 python scripts/parity.py        # check the browser port matches the Python model
 ```
 
@@ -46,6 +47,7 @@ in about a minute; otherwise it opens immediately. Use `--build` to force a rebu
 
 ## Status
 
-Phase 1 (single unit), model v2 (draft). Six intrinsic parameters; the cell regulates its
-firing toward resource equilibrium through windowed, rhythm-signed evidence. See the [v2 baseline](docs/studies/v2-baseline.md). Earlier models are preserved at
-git tags `model-v0` and `model-v1`.
+Phase 1 (single unit), model v3 (draft): a purely continuous rework with five parameters.
+The model and dashboard are ported; checks, experiments, and a study are not yet. v2 is
+pinned at tag `model-v2` with its [baseline study](docs/studies/v2-baseline.md); earlier
+models are at tags `model-v0` and `model-v1`.

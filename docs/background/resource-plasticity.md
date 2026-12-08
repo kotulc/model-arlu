@@ -8,6 +8,8 @@ description: "The minimal regulatory unit and its three plasticity processes."
 > This page describes the concept behind [model v0](/models/v0). [Model v1](/models/v1) replaces
 > suppression and association with signed tags and competitive consolidation;
 > [model v2](/models/v2) uses resources to regulate activity, not to pay for learning.
+> [Model v3](/models/v3) adds per-synapse resources for habituation and learns toward a
+> rhythmic drive target.
 
 ## Motivation
 

@@ -6,7 +6,8 @@ import { fmt } from './charts'
 
 
 export const STIMULI = {
-  off: 'Off (rest)', flash: 'Flash (whole field)', loom: 'Loom (expanding disk)',
+  off: 'Off (rest)', flash: 'Flash (whole field)', top: 'Top half', bottom: 'Bottom half',
+  loom: 'Loom (expanding disk)',
   bar: 'Bar (sweeping)', dot: 'Dot (prey-like)', noise: 'Noise (random pixels)',
   cycle: 'Cycle (each in turn)',
 }
