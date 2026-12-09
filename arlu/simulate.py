@@ -61,7 +61,7 @@ def run(params, X, h, state=None, t0=0.0, every=1, **init):
 
 
 def reference(params, X, h, state=None, t0=0.0, max_step=0.05, rtol=1e-8, atol=1e-10, **init):
-    """Integrate the continuous state (R, v, u, w) with RK45 between input changes and switches.
+    """Integrate the continuous state (R, v, u, w, w0) with RK45 between input changes and switches.
 
     The firing latch is held fixed within each solver run; an event ends the run when the
     drive crosses the threshold for switching (1 to start, 1 - beta to stop), and the latch
@@ -72,15 +72,15 @@ def reference(params, X, h, state=None, t0=0.0, max_step=0.05, rtol=1e-8, atol=1
     start = time.perf_counter()
 
     def pack(s):
-        return np.concatenate([[s.R, s.v], s.u, s.w])
+        return np.concatenate([[s.R, s.v], s.u, s.w, s.w0])
 
     def unpack(Y, y):
-        return State(w=Y[n + 2:], w0=state.w0, m=state.m, R=float(Y[0]), u=Y[2:n + 2],
-            v=float(Y[1]), y=y)
+        return State(w=Y[n + 2:2 * n + 2], w0=Y[2 * n + 2:], m=state.m, R=float(Y[0]),
+            u=Y[2:n + 2], v=float(Y[1]), y=y)
 
     def fun(t, Y, x, y):
         r = rates(unpack(Y, y), x, t, params, y)
-        return np.concatenate([[r["R"], r["v"]], r["u"], r["w"]])
+        return np.concatenate([[r["R"], r["v"]], r["u"], r["w"], r["w0"]])
 
     def switch(t, Y, x, y):
         d = drive(unpack(Y, y), x, params)[0]
@@ -109,4 +109,5 @@ def reference(params, X, h, state=None, t0=0.0, max_step=0.05, rtol=1e-8, atol=1
 
 def distance(a, b):
     """Largest absolute difference between two states' weights, resources, and targets."""
-    return max(np.abs(a.w - b.w).max(), np.abs(a.u - b.u).max(), abs(a.R - b.R), abs(a.v - b.v))
+    return max(np.abs(a.w - b.w).max(), np.abs(a.w0 - b.w0).max(), np.abs(a.u - b.u).max(),
+        abs(a.R - b.R), abs(a.v - b.v))

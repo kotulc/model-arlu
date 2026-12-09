@@ -27,7 +27,8 @@ const GROUPS = [
     ['tau', ['τ'], 'learning time (s)', 0.2, 50, 'log'],
     ['beta', ['β'], 'hysteresis: firing stops below 1 − β', 0.005, 0.5, 'log'],
     ['b', ['b'], 'background bias (above 1: pacemaker)', 0, B_MAX],
-    ['lam', ['λ'], 'forgetting of unused synapses (/s)', 1e-6, 1e-2, 'log']]],
+    ['lam', ['λ'], 'forgetting of unused synapses (/s)', 1e-5, 1e-1, 'log'],
+    ['kappa', ['κ'], 'consolidation of resting weights (/s)', 1e-6, 1e-2, 'log']]],
   ['Initial state (run settings)', [
     ['w0', ['w', '0'], 'initial weight (÷ density)', -1, 1],
     ['spread', ['±'], 'initial spread (uniform w₀ ± s)', 0, 1],
@@ -36,7 +37,7 @@ const GROUPS = [
 
 // Intrinsic parameters a random cell draws, log-uniform within ×/÷ SPREAD of the defaults; the
 // bias is log-uniform in [B_MIN, B_MAX], so about one cell in eleven is a pacemaker
-const RANDOM = ['rho', 'c_a', 'tau', 'beta', 'lam'], SPREAD = 2, B_MIN = 1 / 6
+const RANDOM = ['rho', 'c_a', 'tau', 'beta', 'lam', 'kappa'], SPREAD = 2, B_MIN = 1 / 6
 
 
 /** Draw a random cell: each RANDOM parameter log-uniform around its default, and a bias. */
@@ -220,8 +221,10 @@ export default function Dashboard() {
             <li><b>Credit</b> <code>c</code>: each synapse's learning signal, its effective
               input times the error <code>R − d</code></li>
             <li><b>Weights</b> follow the credit at rate <code>1/τ</code>, shared across active
-              inputs, with no bounds. While any input is on, synapses whose input is off relax
-              toward their starting weights at rate <code>λ</code> (forgetting)</li>
+              inputs, with no bounds. While the cell fires to input, synapses whose input is off
+              relax toward their resting weights at rate <code>λ</code> (forgetting); the resting
+              weights, the starting weights at first, track the weights at rate <code>κ</code>
+              (consolidation)</li>
             <li><b>Timeline</b>: protocol blocks; each bar is one stimulus presentation</li>
             <li><b>State</b>: per-synapse maps at the playhead and means over the run;
               signed maps are purple or green when positive, orange when negative</li>

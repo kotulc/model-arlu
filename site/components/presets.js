@@ -22,8 +22,9 @@ export const PRESETS = [
       block('top', 120, 120, 120), block('off', 60), block('top', 120, 120, 120)],
     about: 'Top half held on, then bottom half, top again, a pause, and top once more.',
     result: 'Each new half bursts (100%), then settles into a rhythm, about 0.8 s of firing '
-      + 'every 2.4 s (32%). The familiar top half bursts less on return (47%, partly '
-      + 'forgotten while the bottom half was on; 42% after the pause) and settles at 32%.' },
+      + 'every 2.4 s (32%). The top half bursts again on return (100%: forgotten toward the '
+      + 'strong starting weights while the bottom half drove firing), but after relearning it '
+      + 'stays familiar through the pause (42%) and settles at 32%.' },
   { name: 'Sustained input', params: UNIFORM, blocks: [block('flash', 1200, 1200, 1200)],
     about: 'Twenty minutes of continuous whole-field input.',
     result: 'Bursts at onset, then fires in a regular rhythm: 0.8 s on every 2.4 s (32%); '
@@ -49,22 +50,25 @@ export const PRESETS = [
     result: 'Fires 5% at first, 52% by the end; unused weights keep their initial spread.' },
   { name: 'Noise', params: UNIFORM, blocks: [block('noise', 1200)],
     about: 'Random pixels (20% lit), 2 s every 10 s.',
-    result: 'Firing falls from 100% to 55%; weights 0.04 [−0.02, 0.12].' },
+    result: 'Firing falls from 100% to 81%: each frame is new, and unused pixels are '
+      + 'forgotten while it fires; weights 0.05 [0.01, 0.11].' },
   { name: 'Stimulus cycle', params: UNIFORM, blocks: [block('cycle', 1200)],
     about: 'Flash, loom, bar, dot, noise in turn.',
-    result: 'Firing falls from 100% to 38% of stimulus time; weights 0.02 [−0.13, 0.39].' },
+    result: 'Firing falls from 100% to 39% of stimulus time; weights 0.03 [−0.12, 0.38].' },
   { name: 'Stimulus cycle, random start', params: { w0: 0, spread: 1 },
     blocks: [block('cycle', 1200)],
     about: 'The same cycle from weights uniform in [−1, 1].',
-    result: 'Silent at first (the random weights cancel), then 48%; unused weights keep '
+    result: 'Silent at first (the random weights cancel), then 47%; unused weights keep '
       + 'their spread.' },
   { name: 'Pacemaker', params: { ...UNIFORM, b: 1.1 }, blocks: PACED,
     about: 'A cell with bias above 1 (b = 1.1): rest, top-half flashes, rest, the new bottom '
       + 'half, then the top again.',
     result: 'Fires on its own every 8.7 s; locks to the flashes (every 10 s, 45% of each), '
-      + 'returns to 8.7 s at rest; the new half fires 100%.' },
+      + 'returns to 8.7 s at rest; the new half fires 100%, and the top half, partly '
+      + 'forgotten meanwhile, 100% → 73%.' },
   { name: 'Pacemaker, novelty detector', params: { ...UNIFORM, b: 1.2 }, blocks: PACED,
     about: 'The same protocol with a stronger bias (b = 1.2).',
     result: 'Fires on its own every 5.1 s and keeps that rhythm through the flashes, which '
-      + 'habituate to 13%; the new half fires 100%, the familiar top 0%.' },
+      + 'habituate to 13%; the new half fires 100%, and the top half, partly forgotten '
+      + 'meanwhile, 100% → 73%.' },
 ]

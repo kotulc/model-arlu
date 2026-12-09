@@ -7,8 +7,9 @@ synapses whose input is on (u) and the bias (v); both recover at rest, so a fami
 settles into steady rhythmic firing, a novel one bursts, and a cell with b > 1 fires on its own
 as a pacemaker. The cell's target drive R relaxes toward 1 plus the freshness of its input
 and is drained by firing; weights follow a normalized delta rule toward it, unbounded. While
-any input is on, synapses whose input is off relax toward their resting weights
-(heterosynaptic forgetting). Every quantity but the firing latch is an ODE.
+the cell fires to input, synapses whose input is off relax toward their resting weights
+(heterosynaptic forgetting), and the resting weights slowly track the weights (consolidation).
+Every quantity but the firing latch is an ODE.
 Execution settings (timestep, initial weights, connectivity) live in arlu.simulate.
 """
 import json
@@ -26,13 +27,14 @@ THRESHOLD = 1.0    # activation threshold: the unit of drive
 
 @dataclass(frozen=True)
 class Params:
-    """The six intrinsic parameters; rates are per second."""
+    """The seven intrinsic parameters; rates are per second."""
     rho: float   # recovery of synapses; relaxation of the target
     c_a: float   # depression of synapses and of the target while firing
     tau: float   # learning time constant (s)
     beta: float  # hysteresis: once firing, the cell stops only below drive 1 - beta
     b: float     # background bias: weight of an always-on input; above 1, a pacemaker
-    lam: float   # forgetting: unused synapses relax to rest while other inputs are on
+    lam: float   # forgetting: unused synapses relax to rest while the cell fires to input
+    kappa: float  # consolidation: resting weights track the weights
 
     @classmethod
     def load(cls, path=DEFAULTS, **overrides):
@@ -52,7 +54,8 @@ class Params:
         # Each rule is (holds, message)
         rules = [(self.rho > 0, "rho > 0"), (self.c_a >= 0, "c_a >= 0"),
             (self.tau > 0, "tau > 0"), (0 < self.beta < 1, "0 < beta < 1"),
-            (self.b >= 0, "b >= 0"), (self.lam >= 0, "lam >= 0")]
+            (self.b >= 0, "b >= 0"), (self.lam >= 0, "lam >= 0"),
+            (self.kappa >= 0, "kappa >= 0")]
         broken = [message for holds, message in rules if not holds]
         if broken:
             raise ValueError(f"invalid parameters: {', '.join(broken)}")
@@ -61,7 +64,7 @@ class Params:
 
 @dataclass(frozen=True)
 class State:
-    """Weights w (unbounded) and their resting values w0, connectivity mask m, target drive
+    """Weights w (unbounded) and their resting (consolidated) values w0, connectivity mask m, target drive
     R >= 0 (1 at rest), synaptic resources u in [0, 1], bias resource v in [0, 1], and the firing
     latch y (0 or 1)."""
     w: np.ndarray
@@ -101,7 +104,7 @@ def drive(state, x, P):
 
 
 def rates(state, x, t, P, y=None):
-    """Time derivatives of (R, u, v, w) for input x (t is unused: the model is autonomous), plus
+    """Time derivatives of (R, u, v, w, w0) for input x (t is unused: the model is autonomous), plus
     the d and y used. A given y holds the activation fixed (the reference solver's latch)."""
     d, fire = drive(state, x, P)
     y = fire if y is None else y
@@ -122,23 +125,26 @@ def rates(state, x, t, P, y=None):
     norm = mx @ mx
     dw = a * (state.R - d) / (P.tau * norm) if norm > 0 else np.zeros_like(state.w)
 
-    # Heterosynaptic forgetting: while any input is on, connected synapses whose input is off
-    # relax toward their resting weights
-    unused = state.m * ~on if on.any() else np.zeros_like(state.w)
+    # Heterosynaptic forgetting: while the cell fires to input, connected synapses whose input
+    # is off relax toward their resting weights
+    unused = state.m * ~on if y and on.any() else np.zeros_like(state.w)
     dw = dw + P.lam * unused * (state.w0 - state.w)
-    return dict(R=dR, u=du, v=dv, w=dw, d=d, y=y)
+
+    # Consolidation: resting weights slowly track the weights
+    dw0 = P.kappa * state.m * (state.w - state.w0)
+    return dict(R=dR, u=du, v=dv, w=dw, w0=dw0, d=d, y=y)
 
 
 def step(state, x, t, P, h):
     """Advance h; returns the new state and the snapshot used (rates from the start of step).
 
-    u and v move by exact exponential steps toward their frozen targets; R and weights by Euler
-    steps. The latch takes the activation used. The snapshot holds activation y and drive d.
+    u and v move by exact exponential steps toward their frozen targets; R and weights (w, w0)
+    by Euler steps. The latch takes the activation used. The snapshot holds activation y and drive d.
     """
     r = rates(state, x, t, P)
     k = P.rho + P.c_a * r["y"] * np.append(state.m * x, 1.0)  # bias input is always on
     eq = P.rho / k
     uv = eq + (np.append(state.u, state.v) - eq) * np.exp(-k * h)
-    new = replace(state, w=state.w + r["w"] * h, R=float(state.R + r["R"] * h), u=uv[:-1],
+    new = replace(state, w=state.w + r["w"] * h, w0=state.w0 + r["w0"] * h, R=float(state.R + r["R"] * h), u=uv[:-1],
         v=float(uv[-1]), y=r["y"])
     return new, dict(y=r["y"], d=r["d"])

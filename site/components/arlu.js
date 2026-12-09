@@ -4,7 +4,7 @@
  * Keep in step with the Python package; scripts/parity.py checks that both agree.
  */
 
-export const DEFAULTS = { rho: 0.05, c_a: 0.1, tau: 3.0, beta: 0.05, b: 0.25, lam: 1e-4 }
+export const DEFAULTS = { rho: 0.05, c_a: 0.1, tau: 3.0, beta: 0.05, b: 0.25, lam: 3e-3, kappa: 1e-4 }
 // Execution settings, not model parameters: timestep, initial weights drawn uniformly from
 // w0 / density ± spread, connection density
 export const SETTINGS = { h: 0.01, w0: 0.0, spread: 1.0, density: 1.0 }
@@ -48,12 +48,15 @@ export function step(s, x, t, P, h) {
   const d = sum + P.b * s.v, y = d >= (s.y ? THRESHOLD - P.beta : THRESHOLD) ? 1 : 0, err = R - d
   const sbar = count ? fresh / count : 0  // freshness: mean effective input that is on
   for (let i = 0; i < n; i++) {
-    const mx = s.m[i] * x[i], a = mx * s.u[i]
+    const mx = s.m[i] * x[i], a = mx * s.u[i], w = s.w[i], w0 = s.w0[i]
     // Learning: normalized delta rule toward the target, paced by own effective input
     if (norm > 0) s.w[i] += a * err / (P.tau * norm) * h
 
-    // Heterosynaptic forgetting: while any input is on, unused synapses relax to rest
-    if (count && s.m[i] && !(x[i] > 0)) s.w[i] += P.lam * (s.w0[i] - s.w[i]) * h
+    // Heterosynaptic forgetting: while the cell fires to input, unused synapses relax to rest
+    if (y && count && s.m[i] && !(x[i] > 0)) s.w[i] += P.lam * (w0 - w) * h
+
+    // Consolidation: resting weights slowly track the weights
+    s.w0[i] += s.m[i] * P.kappa * (w - w0) * h
 
     // Short-term depression: firing drains the synapses whose input is on
     const k = P.rho + P.c_a * mx * y, ue = P.rho / k

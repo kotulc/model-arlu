@@ -685,3 +685,78 @@ parameter, and removed the weight clip and the `R` clamp (bounds checks stay):
 Resting weights `w⁰ᵢ` are the starting weights. Measured with the adopted model: familiar
 return 51% (was 38%), oddball 82% vs 36%, learned inhibition −0.72; every other trait within
 a few percent.
+
+## 23. Target dynamics, consolidation, firing-gated forgetting [#consolidation]
+
+After the [biological comparison](/models/v3/biology), variants aimed at its desirable
+properties: fast first learning, overtraining that strengthens memory, dishabituation, and
+timing-dependent learning. Scored on capacity (2 s probes, 3 exposures, 10 min silence),
+retention of 20 patterns after 300 interfering ones, the trait suite, and habituation protocols
+at 10/100/1000 synapses. Scratch harness, not in the repo.
+
+### Target dynamics [#target]
+
+| Variant | Effect |
+|---|---|
+| Separate rates for `R` (drain `c_R`, recovery `ρ_R`) | Only the ratio `q = c_R/ρ_R` matters: steady firing share `1/(1 + q)` (q 2, 4, 8, 16 → 32, 19, 11, 6%) |
+| Sparser set point (`q` 4–8) | First learning faster (silent after 3–10 exposures), SSA 0.39 → 0.6–0.8; steady firing 11–19%, retention 0.85 → 0.65 |
+| `q` ≤ 1 | Tonic: capacity at chance |
+| `R` fixed at 1, or no freshness term | Rhythm and habituation lost, or sustained input silenced |
+| Learning rate × `R`, × freshness, or only while silent | No change, or no learning |
+| Faster `τ` (1, 0.3 s) | First learning in 1–3 exposures, but a new pattern is learned within its own first presentation: novel 100 → 68 / 47%, SSA 0.12 / 0.07, capacity halves |
+
+`R` is a homeostatic duty-cycle set point, tied here to the synapses' `cₐ/ρ`. It sets activity,
+not capacity.
+
+### Timing dependence [#stdp]
+
+Pairing a 0.2 s input with a forced 1 s firing episode (with depolarization), 20 pairings:
+
+| Timing | Weight change |
+|---|---|
+| Input alone | +0.34 |
+| Input overlaps firing | −0.42 |
+| Input 1–10 s after firing | +0.27 to +0.30: the drained target recovers over about `1/ρ` |
+| Input before firing, no overlap | +0.32, as alone |
+
+Anti-Hebbian, with a one-sided post-before-pre window, as in cerebellum-like structures that
+cancel predictable input.
+
+### Consolidation and forgetting gates [#gates]
+
+| Variant | Recall after interference (3 / 10 / 30 exposures) | Capacity AUC, K 100 / 200 at 100 synapses | Capacity at 1000 synapses |
+|---|---|---|---|
+| Baseline (`λ` 1e-4, gate: any input on) | 0.83 / 0.85 / 0.85 | 0.78 / 0.61 | 200 |
+| `λ` 1e-3, no consolidation | 0.52 / 0.46 / 0.50 | 0.82 / 0.68 | — |
+| `λ` 1e-3, `κ` 1e-4 | 0.83 / 0.89 / 0.95 | 0.82 / 0.67 | 500 |
+| Gate on firing to input, `λ` 1e-2, `κ` 1e-3 | 0.92 / 0.93 / 0.93 | 0.83 / 0.66 | 500 |
+| Gate on firing to input, `λ` 3e-3, `κ` 1e-4 | 0.77 / 0.86 / 0.96 | 0.83 / 0.68 | 1000 |
+| Time-based forgetting, `λ` 1e-3 | 3-exposure memories gone after 10 min silence, with or without `κ` | — | — |
+
+- Consolidation (`w⁰` tracks `w` at `κ`) makes forgetting safe: forgetting returns a synapse to
+  its practiced value. `λ/κ` near 10 works; at 100 memories are lost before they consolidate.
+- Overtraining now strengthens memory (below-zero analog).
+- Gating on firing alone erases a pacemaker's memory during its spontaneous firing (0.89 →
+  0.50 in 1 h); gating on firing to input keeps it (0.98 → 0.91).
+- Sparse patterns (5% on) lose a little (K 50: 0.86 → 0.81); dense ones gain.
+
+### Dishabituation [#dishabituation]
+
+A novel flash lowers the next responses to a habituated pattern (60 → 52%) at every starting
+scale near threshold. Restoring `R` after the flash removes the effect; restoring `v` does not.
+The novel firing drains the target, so the next presentations learn down: a cell-level firing
+budget. Only from starting weights far above threshold does firing-gated forgetting restore the
+response (67 → 81%).
+
+**Decision (2026-12-08):** adopted firing-gated forgetting (`λ` 3e-3) and consolidation (`κ`
+1e-4) as a seventh parameter:
+
+```math
+\dot w_i=\frac{a_i}{\tau}\,\frac{R-d}{\sum_j m_jx_j^2}+\lambda\,y\,m_i\,[x_i=0]\,\Big[\sum_j m_jx_j>0\Big]\,(w_i^0-w_i),\qquad
+\dot w_i^0=\kappa\,m_i\,(w_i-w_i^0)
+```
+
+Preset changes: from the presets' strong starting weights (25× threshold per half-field), a
+pattern unseen for minutes while another drives firing is forgotten (habituation preset top
+return 47 → 100%; pacemakers' final top 0–37 → 73%), and noise habituates less (55 → 81%).
+Other presets unchanged.

@@ -47,7 +47,7 @@ in about a minute; otherwise it opens immediately. Use `--build` to force a rebu
 
 ## Status
 
-Phase 1 (single unit), model v3 (draft): a purely continuous rework with six parameters.
+Phase 1 (single unit), model v3 (draft): a purely continuous rework with seven parameters.
 The model and dashboard are ported; checks, experiments, and a study are not yet. v2 is
 pinned at tag `model-v2` with its [baseline study](docs/studies/v2-baseline.md); earlier
 models are at tags `model-v0` and `model-v1`.
