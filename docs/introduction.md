@@ -54,7 +54,7 @@ Behaviors are not programmed; the goal is to see what emerges, and where it fail
 | `y` | Activation, 0 or 1: on when `d` reaches 1, off when it falls below `1 − β` |
 | `R` | Target drive, 1 at rest |
 | `uᵢ` | Synaptic resource in `[0, 1]`; depressed while the cell fires and its input is on |
-| `w` | Net weight in `[−1, 1]`: excitatory (+) or inhibitory (−) |
+| `w` | Net weight, unbounded: excitatory (+) or inhibitory (−); unused weights relax back while other inputs are on |
 | `τ` | Trace and correction time constant |
 | Protocol | A sequence of stimulus blocks run from rest, e.g. flash, rest, flash |
 | Model version | A frozen set of equations; studies name the version they ran on |

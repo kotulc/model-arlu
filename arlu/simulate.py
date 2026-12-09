@@ -16,11 +16,12 @@ class Unstable(RuntimeError):
 
 
 def initial(n, w0=0.0, spread=1.0, density=1.0, seed=0):
-    """Initial state: weights uniform in w0 / density +- spread (clipped to [-1, 1]; default
-    uniform in [-1, 1]) and a connectivity mask keeping each synapse with probability `density`.
-    Dividing by density keeps the starting drive of a pattern independent of connectivity."""
+    """Initial state: weights uniform in w0 / density +- spread (default uniform in [-1, 1]),
+    also the resting weights, and a connectivity mask keeping each synapse with probability
+    `density`. Dividing by density keeps the starting drive of a pattern independent of
+    connectivity."""
     rng = np.random.default_rng(seed)
-    w = np.clip(w0 / density + spread * rng.uniform(-1, 1, n), -1, 1)
+    w = w0 / density + spread * rng.uniform(-1, 1, n)
     m = (rng.random(n) < density).astype(float) if density < 1 else np.ones(n)
     return State.rest(w, m)
 
@@ -47,7 +48,7 @@ def run(params, X, h, state=None, t0=0.0, every=1, **init):
             for key in keys:
                 hist[key].append(row[key])
 
-        # Fail loudly: invalid states are errors, never clipped
+        # Fail loudly: invalid states are errors, never clamped
         try:
             state = new.validate()
         except ValueError as error:
@@ -64,7 +65,7 @@ def reference(params, X, h, state=None, t0=0.0, max_step=0.05, rtol=1e-8, atol=1
 
     The firing latch is held fixed within each solver run; an event ends the run when the
     drive crosses the threshold for switching (1 to start, 1 - beta to stop), and the latch
-    flips. Weights are not clipped here, so they must stay in bounds on their own.
+    flips.
     """
     steps, n = X.shape
     state = state or initial(n, **init)
@@ -74,7 +75,8 @@ def reference(params, X, h, state=None, t0=0.0, max_step=0.05, rtol=1e-8, atol=1
         return np.concatenate([[s.R, s.v], s.u, s.w])
 
     def unpack(Y, y):
-        return State(w=Y[n + 2:], m=state.m, R=float(Y[0]), u=Y[2:n + 2], v=float(Y[1]), y=y)
+        return State(w=Y[n + 2:], w0=state.w0, m=state.m, R=float(Y[0]), u=Y[2:n + 2],
+            v=float(Y[1]), y=y)
 
     def fun(t, Y, x, y):
         r = rates(unpack(Y, y), x, t, params, y)

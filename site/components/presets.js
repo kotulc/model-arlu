@@ -22,8 +22,8 @@ export const PRESETS = [
       block('top', 120, 120, 120), block('off', 60), block('top', 120, 120, 120)],
     about: 'Top half held on, then bottom half, top again, a pause, and top once more.',
     result: 'Each new half bursts (100%), then settles into a rhythm, about 0.8 s of firing '
-      + 'every 2.4 s (32%). The familiar top half bursts less on return (38%, 41% after '
-      + 'the pause) and settles at 32%.' },
+      + 'every 2.4 s (32%). The familiar top half bursts less on return (47%, partly '
+      + 'forgotten while the bottom half was on; 42% after the pause) and settles at 32%.' },
   { name: 'Sustained input', params: UNIFORM, blocks: [block('flash', 1200, 1200, 1200)],
     about: 'Twenty minutes of continuous whole-field input.',
     result: 'Bursts at onset, then fires in a regular rhythm: 0.8 s on every 2.4 s (32%); '
@@ -49,7 +49,7 @@ export const PRESETS = [
     result: 'Fires 5% at first, 52% by the end; unused weights keep their initial spread.' },
   { name: 'Noise', params: UNIFORM, blocks: [block('noise', 1200)],
     about: 'Random pixels (20% lit), 2 s every 10 s.',
-    result: 'Firing falls from 100% to 53%; weights 0.04 [−0.02, 0.12].' },
+    result: 'Firing falls from 100% to 55%; weights 0.04 [−0.02, 0.12].' },
   { name: 'Stimulus cycle', params: UNIFORM, blocks: [block('cycle', 1200)],
     about: 'Flash, loom, bar, dot, noise in turn.',
     result: 'Firing falls from 100% to 38% of stimulus time; weights 0.02 [−0.13, 0.39].' },

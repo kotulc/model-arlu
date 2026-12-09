@@ -648,3 +648,40 @@ d=\sum_i m_iw_iu_ix_i+b\,v,\qquad \dot v=\rho(1-v)-c_a\,y\,v
   threshold turns a step's error in `v` into about 0.05 s of timing at `h` 0.01); the reference
   solver locates switches exactly.
 - Replaces the §19 threshold pacemaker: pacemakers now come from the randomized `b`.
+
+## 22. Capacity variants: forgetting, target, bounds [#forgetting]
+
+The [capacity study](/studies/v3-capacity) found a proactive limit (new patterns come to look
+familiar) and slow first learning. Variants, each on the capacity tests (Python) and the trait
+suite (browser):
+
+| Variant | Capacity, 100 / 1000 synapses (10% / 50% patterns) | After 1 h silence | B after A (alone 0.88) | Trait cost |
+|---|---|---|---|---|
+| Baseline | 78 / 33, 364 / 101 | 0.89 | 0.49 | — |
+| Forgetting toward the starting weight, always, `λ` 3e-5 | 82 / 34, >500 / 116 | 0.70 | 0.64 | Rest rebound 50 → 71% |
+| Same, `λ` 1e-4 | 78 / 26, >500 / 260 | 0.50 | 0.90 | Rest rebound 100%; familiar after rest 68% |
+| Heterosynaptic (only unused synapses, only while input is on), `λ` 1e-4 | 81 / 34, 459 / 111 | 0.91 | 0.58 | Familiar return 38 → 51%; SSA 0.26 → 0.39 |
+| Same, `λ` 3e-4 | 86 / 36, >500 / 139 | 0.93 | 0.76 | Familiar return 77%; SSA 0.47 |
+| Same, `λ` 1e-3 | 102 / 41, >500 / >500 | 0.96 | 0.95 | Familiar return 100%; noise never habituates |
+| Lower resting target, `R → 1 + g·s̄`, `g` 0.5 / 0.25 | No change | 0.89 | 0.51 | Steady 20 / 12%; slower rhythm; SSA 0.49 / 0.67 |
+| No weight clip, no `R` clamp | No change | 0.89 | 0.51 | None; one weak input (0.3) learns a weight of 2.5 and fires 21% |
+| Soft bounds (`ẇ` scaled by `1 ∓ w`) | No change | 0.89 | 0.50 | None |
+
+- Time-based forgetting trades memory for capacity: at rates that help, memory is gone in an
+  hour.
+- Heterosynaptic forgetting keeps memory through silence and frees weights only under new
+  learning; its cost is familiarity between alternating patterns.
+- A lower target does not speed first learning (one pattern, 3 exposures, stays unlearned):
+  the limit is `τ` against 6 s of exposure. It only sets the firing rate.
+- The weight bounds almost never bind: the normalized delta rule stops at the target.
+
+**Decision (2026-12-07):** adopted heterosynaptic forgetting with `λ` = 1e-4 as a sixth
+parameter, and removed the weight clip and the `R` clamp (bounds checks stay):
+
+```math
+\dot w_i=\frac{a_i}{\tau}\,\frac{R-d}{\sum_j m_jx_j^2}+\lambda\,m_i\,[x_i=0]\,\Big[\sum_j m_jx_j>0\Big]\,(w_i^0-w_i)
+```
+
+Resting weights `w⁰ᵢ` are the starting weights. Measured with the adopted model: familiar
+return 51% (was 38%), oddball 82% vs 36%, learned inhibition −0.72; every other trait within
+a few percent.

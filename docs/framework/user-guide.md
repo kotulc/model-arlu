@@ -20,7 +20,7 @@ model is [v3](/models/v3) (draft); earlier versions live under [Model versions](
 
 | Path | Contents |
 |---|---|
-| `configs/default.json` | The five intrinsic parameters, read by Python and checked against the browser copy |
+| `configs/default.json` | The six intrinsic parameters, read by Python and checked against the browser copy |
 | `arlu/model.py` | `Params`, `State`, `drive`, `rates`, `step`, `THRESHOLD`, `MODEL` |
 | `arlu/stimuli.py` | Pixel-grid stimuli: `frame`, `train`, `protocol`, `concat`; `cycle` rotates patterns |
 | `arlu/simulate.py` | `initial` (weights, mask), `run` (steps), `reference` (RK45), `distance`, `Unstable` |
@@ -62,15 +62,15 @@ from the same snapshot and returns it with the new state.
 |---|---|
 | `d = Σ mᵢwᵢuᵢxᵢ + bv`; `y` on at `d ≥ 1`, off below `1 − β` | `drive(state, x, P)` reads the latch `state.y`; `THRESHOLD` |
 | `u̇ᵢ = ρ(1 − uᵢ) − cₐ y mᵢxᵢuᵢ`; `v̇ = ρ(1 − v) − cₐ y v` | `rates`; `step`: exact exponential steps toward `ρ/(ρ + cₐ y mᵢxᵢ)` (the bias: input always 1) |
-| `Ṙ = ρ(1 + s̄ − R) − cₐ y R`, `s̄` = mean `aᵢ` of active inputs | `rates`; `step` by Euler, clamped at 0 |
-| `ẇᵢ = (aᵢ/τ)(R − d)/Σmⱼxⱼ²`, `aᵢ = mᵢxᵢuᵢ` | `rates`; `step` by Euler, clipped to [−1, 1] |
+| `Ṙ = ρ(1 + s̄ − R) − cₐ y R`, `s̄` = mean `aᵢ` of active inputs | `rates`; `step` by Euler |
+| `ẇᵢ = (aᵢ/τ)(R − d)/Σmⱼxⱼ² + λ mᵢ[xᵢ = 0][Σmⱼxⱼ > 0](w⁰ᵢ − wᵢ)`, `aᵢ = mᵢxᵢuᵢ` | `rates`; `step` by Euler, unbounded; resting weights `state.w0` |
 | Latch `y` | `step` stores the activation used in the new state |
 
 ### Simulation output [#history]
 
 `simulate.run(params, X, h, state=None, t0=0, every=1, w0=0.0, spread=1.0, density=1.0,
 seed=0)` returns a dict. `X` has shape `(steps, 100)`; initial weights are uniform in
-`w0 / density ± spread`, clipped to [−1, 1]. Keys are sampled every `every` steps from the
+`w0 / density ± spread`, also the resting weights. Keys are sampled every `every` steps from the
 start-of-step snapshot.
 
 | Key | Shape | Meaning |
@@ -81,8 +81,8 @@ start-of-step snapshot.
 | `final` | `State` | State after the last step, for chaining runs |
 | `seconds` | float | Wall-clock runtime |
 
-`run` raises `Unstable` if a state turns non-finite or leaves its bounds; only weights are
-clipped (to [−1, 1], by design). `simulate.reference(params, X, h)` integrates `R`, `v`, `u`, `w`
+`run` raises `Unstable` if a state turns non-finite or leaves its bounds; nothing is clipped.
+`simulate.reference(params, X, h)` integrates `R`, `v`, `u`, `w`
 with RK45 between input changes and firing switches, holding the latch fixed within each run,
 and returns `final` and `seconds`.
 
@@ -159,7 +159,7 @@ Useful checks while iterating:
 | Playback | A wall-clock playhead (seconds × speed) indexes the stored run; seeking just moves it. The *traces* menu sets the window: 30 s, 60 s, or 5 min around the playhead, or the whole run |
 | Timeline | Labeled protocol blocks; one bar per stimulus presentation, tinted by pattern in a cycle; click or drag the lane to seek; drag the ruler to zoom every trace to an interval (click it or *Show all* to reset) |
 | `Figure` | `NeuronArt`, then overlays at `LAYOUT` positions: input `x` on top, weights `w` over the dendrites, framed `R` (on [0, 3]) and `y` traces of the shown interval over the soma and below the terminals; the axis line reads drive, target, and threshold at the playhead |
-| Side tabs | **State**: `u` (bias resource `v` faint), `w`, credit `c = xᵢuᵢ(R − d)`, and `d` with target `R` faint and the threshold dotted, in rows level with the figure's `x`, weights, `R`, `y`; **Parameters**: the five parameters, a *Random cell* button (rates and `β` drawn ×/÷2 around the defaults, `b` log-uniform in [1/6, 1.2]), plus initial weight `w₀/density ± spread` and connection density |
+| Side tabs | **State**: `u` (bias resource `v` faint), `w`, credit `c = xᵢuᵢ(R − d)`, and `d` with target `R` faint and the threshold dotted, in rows level with the figure's `x`, weights, `R`, `y`; **Parameters**: the six parameters, a *Random cell* button (rates, `β`, and `λ` drawn ×/÷2 around the defaults, `b` log-uniform in [1/6, 1.2]), plus initial weight `w₀/density ± spread` and connection density |
 | Scales | Fixed: `u` on [0, 1], `w` on ±1, `c` on ±2, `d` on [−1, 3]. Every trace, in the figure and the panels, shows the *traces* window around the playhead, or the zoomed interval. Each panel keeps a left column for its map (or a single block holding the current value), so all traces start at the same x |
 | Presets | Replace the protocol, parameters, and initial weights (defaults plus overrides) and restart playback |
 | Noise | Seeded per block, so a protocol reruns identically |

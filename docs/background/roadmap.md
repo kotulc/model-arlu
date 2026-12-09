@@ -30,7 +30,7 @@ Planned studies for the continuous model ([v3](/models/v3)):
 
 | Study | Question |
 |---|---|
-| Learning capacity | How many patterns can one cell learn and tell apart, over a range of input sizes, overlaps, and time spans? Where does interference set in? [Proposal](/studies/v3-capacity) |
+| Learning capacity | How many patterns can one cell learn and tell apart, over a range of input sizes, overlaps, and time spans? Where does interference set in? [First study](/studies/v3-capacity) |
 | Discrete/batch model | Derive a cheaper windowed or batch update from the continuous model once its dynamics settle; check it reproduces the traits |
 
 Use matched exposure and initial conditions where relevant. For associative tests, match input marginal rates and vary correlation structure; the minimal Hebbian rule may not distinguish informative correlation from common activation. Evaluate memory with frozen-plasticity probes as well as normal adaptive behavior.
@@ -45,7 +45,7 @@ Compare fixed-weight leaky integrators, conventional Hebbian learning, resource-
 
 ![Subcritical activity decays, near-critical activity propagates richly, supercritical activity runs away](/_assets/diagrams/criticality.svg "inline")
 
-Start with populations of random cells: intrinsic parameters (for v3 `ρ`, `cₐ`, `τ`, `β`, `b`) drawn within bounds, so differentiation emerges from the spread rather than from tuning. Then connect units with spatially constrained recurrent connectivity. Study the pacemaker subset (random cells with bias `b > 1` fire on their own and entrain to input, [v3 design log](/models/v3/design-log#vbias)) as a coordination signal. Revisit single-cell limits that need other cells: extinction that overlays rather than erases learning, and inhibitors that persist when shown alone ([v3 design log](/models/v3/design-log#extinction)). Introduce propagation delays and, as justified, inhibitory interactions. Investigate emergent differentiation, assemblies, temporal coordination, recurrent memory, integration and resource competition.
+Start with populations of random cells: intrinsic parameters (for v3 `ρ`, `cₐ`, `τ`, `β`, `b`, `λ`) drawn within bounds, so differentiation emerges from the spread rather than from tuning. Then connect units with spatially constrained recurrent connectivity. Study the pacemaker subset (random cells with bias `b > 1` fire on their own and entrain to input, [v3 design log](/models/v3/design-log#vbias)) as a coordination signal. Revisit single-cell limits that need other cells: extinction that overlays rather than erases learning, and inhibitors that persist when shown alone ([v3 design log](/models/v3/design-log#extinction)). Introduce propagation delays and, as justified, inhibitory interactions. Investigate emergent differentiation, assemblies, temporal coordination, recurrent memory, integration and resource competition.
 
 Measure branching ratios, avalanche statistics, Lyapunov exponents or perturbation responses, effective dimensionality, transfer entropy and temporal memory/readout performance. Use finite-size and null-model controls. Criticality is a candidate emergent regime, not a universal requirement or proof of learning. High synchrony can reduce differentiation; high information content need not imply useful representations.
 

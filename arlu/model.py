@@ -5,9 +5,10 @@ weight b with its own resource v. The cell starts firing when d reaches 1 and st
 falls below 1 - beta (hysteresis), so firing comes in episodes: a rhythm. Firing depresses the
 synapses whose input is on (u) and the bias (v); both recover at rest, so a familiar pattern
 settles into steady rhythmic firing, a novel one bursts, and a cell with b > 1 fires on its own
-as a pacemaker. The cell's target drive R relaxes toward 1 plus the
-freshness of its input and is drained by firing; weights follow a normalized delta rule toward
-it. Every quantity but the firing latch is an ODE.
+as a pacemaker. The cell's target drive R relaxes toward 1 plus the freshness of its input
+and is drained by firing; weights follow a normalized delta rule toward it, unbounded. While
+any input is on, synapses whose input is off relax toward their resting weights
+(heterosynaptic forgetting). Every quantity but the firing latch is an ODE.
 Execution settings (timestep, initial weights, connectivity) live in arlu.simulate.
 """
 import json
@@ -25,12 +26,13 @@ THRESHOLD = 1.0    # activation threshold: the unit of drive
 
 @dataclass(frozen=True)
 class Params:
-    """The five intrinsic parameters; rates are per second."""
+    """The six intrinsic parameters; rates are per second."""
     rho: float   # recovery of synapses; relaxation of the target
     c_a: float   # depression of synapses and of the target while firing
     tau: float   # learning time constant (s)
     beta: float  # hysteresis: once firing, the cell stops only below drive 1 - beta
     b: float     # background bias: weight of an always-on input; above 1, a pacemaker
+    lam: float   # forgetting: unused synapses relax to rest while other inputs are on
 
     @classmethod
     def load(cls, path=DEFAULTS, **overrides):
@@ -50,7 +52,7 @@ class Params:
         # Each rule is (holds, message)
         rules = [(self.rho > 0, "rho > 0"), (self.c_a >= 0, "c_a >= 0"),
             (self.tau > 0, "tau > 0"), (0 < self.beta < 1, "0 < beta < 1"),
-            (self.b >= 0, "b >= 0")]
+            (self.b >= 0, "b >= 0"), (self.lam >= 0, "lam >= 0")]
         broken = [message for holds, message in rules if not holds]
         if broken:
             raise ValueError(f"invalid parameters: {', '.join(broken)}")
@@ -59,9 +61,11 @@ class Params:
 
 @dataclass(frozen=True)
 class State:
-    """Weights w in [-1, 1], connectivity mask m, target drive R >= 0 (1 at rest), synaptic
-    resources u in [0, 1], bias resource v in [0, 1], and the firing latch y (0 or 1)."""
+    """Weights w (unbounded) and their resting values w0, connectivity mask m, target drive
+    R >= 0 (1 at rest), synaptic resources u in [0, 1], bias resource v in [0, 1], and the firing
+    latch y (0 or 1)."""
     w: np.ndarray
+    w0: np.ndarray
     m: np.ndarray
     R: float
     u: np.ndarray
@@ -70,10 +74,11 @@ class State:
 
     @classmethod
     def rest(cls, w, m=None):
-        """Fully resourced, silent neuron with given weights and mask (default all connected)."""
+        """Fully resourced, silent neuron with given weights, which are also its resting
+        weights, and mask (default all connected)."""
         w = np.asarray(w, dtype=float)
         m = np.ones_like(w) if m is None else np.asarray(m, dtype=float)
-        return cls(w=w, m=m, R=1.0, u=np.ones_like(w), v=1.0, y=0.0)
+        return cls(w=w, w0=w.copy(), m=m, R=1.0, u=np.ones_like(w), v=1.0, y=0.0)
 
     def validate(self):
         """Raise ValueError if any value is non-finite or outside its bounds; return self."""
@@ -82,9 +87,8 @@ class State:
             raise ValueError("non-finite state")
         low, high = -TOLERANCE, 1 + TOLERANCE
         u = np.append(self.u, self.v)
-        if np.abs(self.w).max() > high or self.R < low or u.min() < low or u.max() > high \
-                or self.y not in (0.0, 1.0):
-            raise ValueError(f"state outside bounds: |w| {np.abs(self.w).max()}, R {self.R}, "
+        if self.R < low or u.min() < low or u.max() > high or self.y not in (0.0, 1.0):
+            raise ValueError(f"state outside bounds: R {self.R}, "
                 f"u [{self.u.min()}, {self.u.max()}], v {self.v}, y {self.y}")
         return self
 
@@ -117,6 +121,11 @@ def rates(state, x, t, P, y=None):
     # input (normalized by raw input, so fatigue cannot inflate it)
     norm = mx @ mx
     dw = a * (state.R - d) / (P.tau * norm) if norm > 0 else np.zeros_like(state.w)
+
+    # Heterosynaptic forgetting: while any input is on, connected synapses whose input is off
+    # relax toward their resting weights
+    unused = state.m * ~on if on.any() else np.zeros_like(state.w)
+    dw = dw + P.lam * unused * (state.w0 - state.w)
     return dict(R=dR, u=du, v=dv, w=dw, d=d, y=y)
 
 
@@ -124,14 +133,12 @@ def step(state, x, t, P, h):
     """Advance h; returns the new state and the snapshot used (rates from the start of step).
 
     u and v move by exact exponential steps toward their frozen targets; R and weights by Euler
-    steps, R clamped at 0 and weights clipped to [-1, 1]. The latch takes the activation used.
-    The snapshot holds activation y and drive d.
+    steps. The latch takes the activation used. The snapshot holds activation y and drive d.
     """
     r = rates(state, x, t, P)
     k = P.rho + P.c_a * r["y"] * np.append(state.m * x, 1.0)  # bias input is always on
     eq = P.rho / k
     uv = eq + (np.append(state.u, state.v) - eq) * np.exp(-k * h)
-    R = max(0.0, state.R + r["R"] * h)
-    w = np.clip(state.w + r["w"] * h, -1, 1)
-    new = State(w=w, m=state.m, R=float(R), u=uv[:-1], v=float(uv[-1]), y=r["y"])
+    new = replace(state, w=state.w + r["w"] * h, R=float(state.R + r["R"] * h), u=uv[:-1],
+        v=float(uv[-1]), y=r["y"])
     return new, dict(y=r["y"], d=r["d"])

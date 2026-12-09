@@ -1,7 +1,7 @@
 ---
 title: Model v3
 folder_title: v3 · Continuous rework
-description: "Draft for feedback. A continuous single-neuron model: activity-driven synaptic depression, firing hysteresis that yields an emergent rhythm, a depressing background bias that makes some cells pacemakers, a self-regulating target drive, and learning toward it."
+description: "Draft for feedback. A continuous single-neuron model: activity-driven synaptic depression, firing hysteresis that yields an emergent rhythm, a depressing background bias that makes some cells pacemakers, a self-regulating target drive, unbounded learning toward it, and heterosynaptic forgetting."
 status: experimental
 model: v3
 ---
@@ -17,9 +17,9 @@ dynamics settle.
 | Record | Value |
 |---|---|
 | Status | Draft, design in progress; feedback wanted on the [desired traits](#traits) and [open questions](#open) |
-| Model | B″ with a depressing bias (adopted 2026-12-07); the previous baseline B is recorded in the [design log](/models/v3/design-log#adopt), the bias change in [§21](/models/v3/design-log#vbias) |
+| Model | B″ with a depressing bias (adopted 2026-12-07); the previous baseline B is recorded in the [design log](/models/v3/design-log#adopt), the bias change in [§21](/models/v3/design-log#vbias), forgetting and unbounded weights in [§22](/models/v3/design-log#forgetting) |
 | Code | Branch `model-v3`: `arlu/model.py`, `arlu/simulate.py`, [dashboard](/dashboard) (`site/components/`) |
-| Size | 5 parameters, 1 constant (threshold); state: `R`, bias resource `v`, and firing latch `y` per cell, `uᵢ` and `wᵢ` per synapse |
+| Size | 6 parameters, 1 constant (threshold); state: `R`, bias resource `v`, and firing latch `y` per cell; `uᵢ`, `wᵢ`, and resting weight `w⁰ᵢ` per synapse |
 | Replaces | [v2](/models/v2), pinned at tag `model-v2` |
 | Rationale | [Approach](/models/v3/approach), [Design log](/models/v3/design-log) |
 
@@ -32,25 +32,27 @@ resolution, see [Observed behavior](#observed)).
 |---|---|---|
 | Novelty response | A new pattern makes the cell fire rapidly (a burst) | ✓ 100% of the first 10 s |
 | Habituation | Unchanging or familiar input settles into steady firing, not silence | ✓ about 32% |
-| Familiarity | A pattern seen before bursts less on return, even after a long rest | ✓ 38–41% vs 100% when new; 42% after 10 min rest |
+| Familiarity | A pattern seen before bursts less on return, even after a long rest | ✓ 42–51% vs 100% when new; 42% after 10 min rest |
 | Rhythmic steady state | At equilibrium the cell fires regularly | ✓ 0.8 s on every 2.4 s; regular to the timestep |
-| Differentiation | Cells with random intrinsic parameters differ in rate and timing but keep the traits | ✓ 60 random cells (rates ×/÷2, `b` in [1/6, 1.2]): rates 10–83%, periods 0.9–7.2 s; 1 tonic cell, 4 pacemakers |
+| Differentiation | Cells with random intrinsic parameters differ in rate and timing but keep the traits | ✓ 60 random cells (rates and `λ` ×/÷2, `b` in [1/6, 1.2]): rates 10–91%, periods 0.9–12 s; 1 tonic cell, 5 pacemakers |
 | Spontaneous rhythm | Some cells fire on their own at rest, each at its own period | ✓ cells with `b > 1` are pacemakers: every 26 s (`b` 1.02) to 5 s (`b` 1.2); others stay silent |
 | Entrainment | Periodic input pulls a pacemaker's firing into step while it lasts | ✓ 1:1 locking near the cell's own period, 1:2 for faster input; the own period returns within a cycle, so cells keep distinct rhythms |
 | Short-term depression | Over-activity weakens the inputs that caused it, within seconds | ✓ synapses depress only while their input is on and the cell fires |
 | Emergent firing rate | The rate results from input and the cell's history; no set point is written in | ✓ no target rate or imposed rhythm |
 | Recovery at rest | After a pause the cell returns to its resting state | ✓ flashes fire 88% again after 2 min |
 | Long-term learning | Weights learn which inputs drive the cell | ✓ normalized delta rule toward the target drive |
-| Deviance response | A rare pattern among frequent ones draws more firing | ✓ 65% vs 38% (oddball, 10% rare) |
-| Never fully silent | Every stimulus keeps some firing | ✓ all presets fire 32–53% at the end; strong pacemakers (`b` near 1.2) are the exception: they ignore repeated input and fire only to new input |
+| Memory capacity | Many patterns stay familiar; memories last through silence | ✓ about 80 sparse patterns at 100 synapses, 460 at 1000; unchanged after 1 h ([study](/studies/v3-capacity)) |
+| Forgetting | Unused memories give way to new learning, not to time | ✓ unused synapses relax back only while other inputs are on: proactive interference falls (0.49 → 0.58 at `λ` 1e-4) |
+| Deviance response | A rare pattern among frequent ones draws more firing | ✓ 82% vs 36% (oddball, 10% rare) |
+| Never fully silent | Every stimulus keeps some firing | ✓ all presets fire 32–55% at the end; strong pacemakers (`b` near 1.2) are the exception: they ignore repeated input and fire only to new input |
 | Intensity coding | Stronger input fires faster; weak input habituates faster | ✓ amplitude 0.1–2: 7–41%, period 19–1.2 s |
-| Sparse input | A few strong pixels can drive the cell as well as a full field | ✓ the dot fires 52%; with sparse connections, the bias keeps its weights below the limit |
-| Learned inhibition | Inputs that predict too much drive can turn inhibitory | ✓ a cue shown only with an overshooting compound turns inhibitory (−0.78); extinction differs from animals |
-| Graded synapses | Weights stay graded; they never saturate at ±1 | ✓ learned weights stay within ±0.45 |
+| Sparse input | A few strong pixels can drive the cell as well as a full field | ✓ the dot fires 52%; a single weak input can learn a weight above 1 and fire |
+| Learned inhibition | Inputs that predict too much drive can turn inhibitory | ✓ a cue shown only with an overshooting compound turns inhibitory (−0.72); extinction differs from animals |
+| Graded synapses | Weights stay graded without bounds | ✓ no clipping; learned weights stay within ±0.41 across random cells |
 | Competition | Active inputs share one correction | ✓ |
 | Locality | Each synapse uses only its own input and resource plus cell-level signals: drive, target, firing | ✓ (`R` reads the mean freshness of active inputs) |
 | Prediction | Fire at the expected time of an omitted periodic stimulus | Not pursued: a learned timer works for one clean rhythm only ([§20](/models/v3/design-log#rethink)) |
-| Few parameters | Fewer, intrinsic parameters; everything else derived or regulated | 5 parameters, 1 constant |
+| Few parameters | Fewer, intrinsic parameters; everything else derived or regulated | 6 parameters, 1 constant |
 
 ## How it works [#mechanisms]
 
@@ -63,7 +65,8 @@ resolution, see [Observed behavior](#observed)).
 | Emergent rhythm | Depression ends each firing episode, recovery starts the next. `β`, `b`, and `ρ` set the period, `ρ/cₐ` mostly sets the share of time firing |
 | Pacemaker | With `b > 1`, firing drains `v` until `bv < 1 − β`; recovery brings `bv` back to 1. The period follows from `b`, `β`, and `ρ`; input that makes the cell fire also drains `v`, which resets the cycle and so entrains it |
 | Target drive | `R` relaxes toward 1 plus the freshness of the input and is drained by firing. It is the drive the cell aims for |
-| Learning | Each active synapse moves its weight to close the gap between target and drive, in proportion to its effective input; the correction is shared across active inputs |
+| Learning | Each active synapse moves its weight to close the gap between target and drive, in proportion to its effective input; the correction is shared across active inputs. Weights have no bounds: the rule stops at the target |
+| Forgetting | While any input is on, connected synapses whose input is off relax toward their resting (starting) weights at `λ`. Silence preserves memory; new learning slowly frees unused weights (heterosynaptic plasticity) |
 
 ## Equations [#baseline]
 
@@ -79,7 +82,7 @@ y:\ 0\to1\ \text{when}\ d\ge1,\qquad 1\to0\ \text{when}\ d<1-\beta
 ```
 
 ```math
-\dot w_i=\frac{a_i}{\tau}\,\frac{R-d}{\sum_j m_jx_j^2},\qquad a_i=m_ix_iu_i,\qquad w_i\in[-1,1]
+\dot w_i=\frac{a_i}{\tau}\,\frac{R-d}{\sum_j m_jx_j^2}+\lambda\,m_i\,[x_i=0]\,\Big[\sum_j m_jx_j>0\Big]\,(w_i^0-w_i),\qquad a_i=m_ix_iu_i
 ```
 
 | Symbol | Meaning |
@@ -90,7 +93,7 @@ y:\ 0\to1\ \text{when}\ d\ge1,\qquad 1\to0\ \text{when}\ d<1-\beta
 | `v` | Bias resource in [0, 1]: the same rule as `uᵢ` for an input that is always on |
 | `R` | Target drive, 1 at rest; relaxes at `ρ` toward `1 + s̄`, drained at `cₐ` while firing |
 | `aᵢ`, `s̄` | Effective input `xᵢuᵢ`, which gates its synapse's update; `s̄` is the mean effective input of active synapses (freshness) |
-| `wᵢ` | Net weight in [−1, 1] (excitatory +, inhibitory −). Normalized delta rule: the total correction does not grow with the number of active inputs |
+| `wᵢ`, `w⁰ᵢ` | Net weight, unbounded (excitatory +, inhibitory −), and its resting value (the starting weight). Normalized delta rule: the total correction does not grow with the number of active inputs; `[·]` is 1 when the condition holds |
 
 | Parameter | Default | Meaning |
 |---|---|---|
@@ -99,12 +102,13 @@ y:\ 0\to1\ \text{when}\ d\ge1,\qquad 1\to0\ \text{when}\ d<1-\beta
 | `τ` tau | 3 s | Learning time constant |
 | `β` beta | 0.05 | Hysteresis: sets the rhythm's period |
 | `b` | 0.25 | Background bias, ≥ 0: below 1 it lowers the drive inputs must supply; above 1 the cell is a pacemaker. Random cells draw it in [1/6, 1.2] |
+| `λ` lam | 1e-4 /s | Heterosynaptic forgetting: unused synapses relax to rest while other inputs are on |
 
 | Constant or setting | Value |
 |---|---|
 | Threshold | 1 (the unit of drive) |
 | Timestep `h` | 0.01 s; `uᵢ`, `v` by exact exponential steps; `R`, `wᵢ` by Euler steps; the latch by the activation used |
-| Initial state | `R = 1`, `v = 1`, `y = 0`, `uᵢ = 1`; weights uniform in `w₀/density ± spread`, clipped to [−1, 1] (default `w₀ = 0`, spread 1; most presets `w₀ = 0.5`). Dividing by density keeps a pattern's starting drive independent of connectivity |
+| Initial state | `R = 1`, `v = 1`, `y = 0`, `uᵢ = 1`; weights uniform in `w₀/density ± spread`, unclipped, and kept as resting weights (default `w₀ = 0`, spread 1; most presets `w₀ = 0.5`). Dividing by density keeps a pattern's starting drive independent of connectivity |
 
 ## Observed behavior [#observed]
 
@@ -113,14 +117,14 @@ share of stimulus time spent firing, at full resolution: first 10 s → last 60 
 
 | Protocol | Firing | Weights at end |
 |---|---|---|
-| Top half, bottom half, top again, pause, top (120 s each) | Each new half 100% → 32%; familiar top returns at 38% → 32%, 41% after the pause | 0.03 |
+| Top half, bottom half, top again, pause, top (120 s each) | Each new half 100% → 32%; familiar top returns at 47% → 32% (partly forgotten while the bottom was on), 42% after the pause | 0.03 |
 | Sustained whole field, 20 min | 100% → 32%: 0.8 s on every 2.4 s | 0.01 |
 | Sustained, `β = 0.2` | 100% → 37%: 3.7 s on every 9.7 s | 0.01 |
 | Periodic flashes (2 s every 10 s) | 100% → 45% | 0.01 |
 | Flashes, rest 2 min, flashes | 100% → 45%; after rest 88% → 45% | 0.01 |
 | Sparse moving dot | 100% → 52% | Crossed pixels up to 0.5 |
 | Sparse dot, random start | 5% → 52% | Unused weights keep their spread |
-| Random noise | 100% → 53% | 0.04 [−0.02, 0.12] |
+| Random noise | 100% → 55% | 0.04 [−0.02, 0.12] |
 | Cycle of five patterns | 100% → 38% (random start: 0% → 48%) | 0.02 [−0.13, 0.39] |
 | Pacemaker (`b` 1.1): rest, top flashes, rest, new bottom, top | Every 8.7 s at rest; locks to the 10 s flashes (45% of each); new half 100% | 0.02 |
 | Strong pacemaker (`b` 1.2), same protocol | Every 5.1 s throughout; flashes 100% → 13%; new half 100%, familiar top 0% | 0.02 |
@@ -133,9 +137,12 @@ Probes behind these notes: [design log §15](/models/v3/design-log#questions).
 |---|---|
 | Learned inhibition | Emerges for inputs that predict excess drive (a cue shown only with an overshooting compound reaches −1.2 total drive and suppresses other patterns too). Showing the cue alone turns it excitatory, like the Rescorla–Wagner rule, unlike animals |
 | Extinction | Known single-cell limit, deferred to populations ([§16](/models/v3/design-log#extinction)): shown alone, an inhibitor turns excitatory, and extinction erases rather than overlays learning |
-| Sparse connections | Accepted limit: inputs reaching only a few connected synapses can stay silent (the bias keeps their weights below ±1); in a population, other cells cover them. Starting weights scale with 1/density, which keeps novelty down to density 0.25; below that they clip at 1 |
+| Sparse connections | Accepted limit: inputs reaching only a few connected synapses fire weakly; in a population, other cells cover them. Starting weights scale with 1/density, no longer clipped |
+| Faint inputs | With no weight bounds, a synapse with a very faint input (`x` near 0) can learn a weight near `1/x`; the drive it adds stays bounded |
 | Tonic cells | Cells with `ρ/cₐ` above about 1.5 fire non-stop: under constant firing the target stays above `1 − β`. Treated as a cell type |
-| Never-learned novelty | Relies on unlearned weights sitting above learned ones; with small initial weights only "not seen recently" novelty remains. Forgetting (unused weights relaxing back) is on hold |
+| Never-learned novelty | Relies on unlearned weights sitting above learned ones; with small initial weights only "not seen recently" novelty remains. Forgetting slowly restores it for patterns not seen while others are |
+| Forgetting rate | `λ` trades capacity against familiarity between alternating patterns: 3e-4 gives more capacity (+40% at 1000 synapses, half-field) but the familiar top half returns at 77%; time-based forgetting was rejected ([§22](/models/v3/design-log#forgetting)) |
+| Slow first learning | One new pattern needs about 10 exposures to become familiar; a lower resting target does not help (limit is `τ`) |
 | Novelty contrast | Burst about 100% vs steady about 33%, set by `ρ/cₐ`. Separate synaptic rates would make it independent of the rate for 2 more parameters; not adopted |
 | Period sources | `β`, `b`, and the rates' scale all set the period. Fixed `β` narrows the spread of rhythms across cells (≈2.5× vs 4.5×); kept as a parameter |
 | Strong pacemakers | Above about `b` 1.2 a pacemaker's own firing meets its target, so repeated input learns no weight and is ignored; only new input fires it. Random cells are capped at 1.2 |

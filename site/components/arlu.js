@@ -4,9 +4,9 @@
  * Keep in step with the Python package; scripts/parity.py checks that both agree.
  */
 
-export const DEFAULTS = { rho: 0.05, c_a: 0.1, tau: 3.0, beta: 0.05, b: 0.25 }
+export const DEFAULTS = { rho: 0.05, c_a: 0.1, tau: 3.0, beta: 0.05, b: 0.25, lam: 1e-4 }
 // Execution settings, not model parameters: timestep, initial weights drawn uniformly from
-// w0 / density ± spread (clipped to [-1, 1]), connection density
+// w0 / density ± spread, connection density
 export const SETTINGS = { h: 0.01, w0: 0.0, spread: 1.0, density: 1.0 }
 export const THRESHOLD = 1.0  // activation threshold: the unit of drive
 
@@ -17,22 +17,21 @@ const NOISE_FRAME = 0.1  // seconds between noise refreshes
 
 
 /**
- * Fully resourced neuron: weights uniform in w0 / density ± spread (clipped to [-1, 1]), so a
- * pattern's starting drive does not depend on connectivity; connections kept with probability
- * density; silent, with a full bias resource v.
+ * Fully resourced neuron: weights uniform in w0 / density ± spread, so a pattern's starting
+ * drive does not depend on connectivity; the starting weights are also the resting weights w0.
+ * Connections kept with probability density; silent, with a full bias resource v.
  */
 export function rest(n, w0, density = 1, random = Math.random, spread = 0) {
   const m = new Float64Array(n).map(() => (density >= 1 || random() < density ? 1 : 0))
-  const clip = v => Math.max(-1, Math.min(1, v)), mean = w0 / density
-  const draw = () => clip(mean + spread * (2 * random() - 1))
-  const w = spread > 0 ? new Float64Array(n).map(draw) : new Float64Array(n).fill(clip(mean))
-  return { R: 1, v: 1, y: 0, w, m, u: new Float64Array(n).fill(1) }
+  const mean = w0 / density, draw = () => mean + spread * (2 * random() - 1)
+  const w = spread > 0 ? new Float64Array(n).map(draw) : new Float64Array(n).fill(mean)
+  return { R: 1, v: 1, y: 0, w, w0: Float64Array.from(w), m, u: new Float64Array(n).fill(1) }
 }
 
 
 /**
  * Advance one step in place; returns the snapshot used. Rates are read from the start-of-step
- * state: u and v move by exact exponential steps, R (clamped at 0) and weights by Euler; the
+ * state: u and v move by exact exponential steps, R and weights by Euler; the
  * firing latch takes the activation used.
  */
 export function step(s, x, t, P, h) {
@@ -51,7 +50,10 @@ export function step(s, x, t, P, h) {
   for (let i = 0; i < n; i++) {
     const mx = s.m[i] * x[i], a = mx * s.u[i]
     // Learning: normalized delta rule toward the target, paced by own effective input
-    if (norm > 0) s.w[i] = Math.max(-1, Math.min(1, s.w[i] + a * err / (P.tau * norm) * h))
+    if (norm > 0) s.w[i] += a * err / (P.tau * norm) * h
+
+    // Heterosynaptic forgetting: while any input is on, unused synapses relax to rest
+    if (count && s.m[i] && !(x[i] > 0)) s.w[i] += P.lam * (s.w0[i] - s.w[i]) * h
 
     // Short-term depression: firing drains the synapses whose input is on
     const k = P.rho + P.c_a * mx * y, ue = P.rho / k
@@ -63,7 +65,7 @@ export function step(s, x, t, P, h) {
   s.v = ve + (s.v - ve) * Math.exp(-k * h)
 
   // Target: relaxes toward 1 + freshness, drained in proportion to firing
-  s.R = Math.max(0, R + (P.rho * (1 + sbar - R) - P.c_a * y * R) * h)
+  s.R = R + (P.rho * (1 + sbar - R) - P.c_a * y * R) * h
   s.y = y
   return { y, d }
 }
