@@ -384,10 +384,8 @@ function stimulus_label(blocks, t) {
 }
 
 
-
-
-
-const CSS = `
+// Shared with the population replay page
+export const CSS = `
 .arlu {
   --arlu-y: #257de0; --arlu-u: #f2a600; --arlu-R: #00b894;
   --arlu-c: #008a17; --arlu-zneg: #f47230; --arlu-w: #6a4ce2; --arlu-d: #ee7fac;

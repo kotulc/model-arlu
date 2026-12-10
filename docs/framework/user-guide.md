@@ -24,13 +24,19 @@ model is [v3](/models/v3) (draft); earlier versions live under [Model versions](
 | `arlu/model.py` | `Params`, `State`, `drive`, `rates`, `step`, `THRESHOLD`, `MODEL` |
 | `arlu/stimuli.py` | Pixel-grid stimuli: `frame`, `train`, `protocol`, `concat`; `cycle` rotates patterns |
 | `arlu/simulate.py` | `initial` (weights, mask), `run` (steps), `reference` (RK45), `distance`, `Unstable` |
+| `arlu/population.py` | Batched torch model on any device: `Layer` (M cells × N inputs × B copies), `Network` (stacked, optionally recurrent), `cell_params` (default or random cells), `device` |
+| `arlu/record.py` | `record` a population run (sampled firing, episode timing, weight snapshots), `synchrony` χ, `residual` (stimulus-locked part removed) |
 | `arlu/checks.py` | Property checks: invariants, limits, spec claims; pass or fail (v2; not yet ported) |
 | `arlu/experiments.py` | One `exp_*` function per experiment; `--set` overrides parameters; `--save` writes JSON records (v2; not yet ported) |
 | `results/<study>/` | Saved check and experiment records behind each study |
 | `scripts/dashboard.py` | Builds the site if sources changed, serves it, opens the dashboard |
 | `scripts/parity.py` | Runs both copies under Node and Python and compares them |
+| `scripts/batch_parity.py` | Compares the batched model with `arlu/model.py`, cell by cell (recurrent two-layer network, float64) |
+| `scripts/batch_bench.py` | Batched model throughput on the best device |
+| `scripts/population.py` | Named population experiments; writes replay files to `site/assets/populations/` |
 | `site/components/arlu.js` | Browser port of the model, stimuli, and `simulate(params, blocks)` |
 | `site/components/Dashboard.jsx` | Dashboard page: rerun on change, playback, figure, cards |
+| `site/components/Population.jsx` | Population replay page: rasters, population rate and synchrony, receptive fields, per-cell scatters |
 | `site/components/neuron.jsx` | Neuron illustration and the figure `LAYOUT` overlays align to |
 | `site/components/controls.jsx` | Icon buttons, slider groups, protocol editor, timeline |
 | `site/components/charts.jsx` | `Trace` (whole run, signed ranges, playhead, seek, dashed) and `Grid` (pixel map, diverging) |
@@ -102,6 +108,23 @@ design settles.
 Each `exp_*(P)` builds inputs, runs them, and returns a dict of metrics. `chain(P, *blocks)`
 runs input blocks back to back, carrying state and time. `pulses(T, center, mask)` places
 short pulses at a chosen phase; `peak_time(P, ±1)` gives the preference's peaks.
+
+### Populations on the GPU [#gpu]
+
+`arlu/population.py` runs layers of cells as tensors on the device `device()` picks: a ROCm or
+CUDA GPU, DirectML, else the CPU. GPU builds of torch live in their own environment, so the
+default one stays CPU-only.
+
+| Step | Command (AMD RX 9000 on Windows, gfx1200) |
+|---|---|
+| Environment | `py -3.13 -m venv %USERPROFILE%\.venvs\arlu-rocm` |
+| Torch for ROCm | `python -m pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ --extra-index-url https://pypi.org/simple "torch[device-gfx1200]==2.15.0+rocm10.2.0" numpy scipy` |
+| Check | `python -c "import torch; print(torch.version.hip, torch.cuda.get_device_name(0))"` |
+| Parity, throughput | `python scripts/batch_parity.py`, `python scripts/batch_bench.py` |
+
+Measured on an RX 9060 XT (16 GB): about 1.5e9 synapse updates/s, 5–8× the CPU; small networks
+are capped near 1500 steps/s by kernel launches. `torch.compile` needs Triton, which ROCm on
+Windows lacks.
 
 ## Recording results [#recording]
 
@@ -199,5 +222,6 @@ npx github:kotulc/mndsite#v0.5.0 dev    # live dev server: rebuilds on edits
 |---|---|---|
 | Properties | `python -m arlu.checks` | All pass |
 | Ports agree | `python scripts/parity.py` | Errors below 1e-6 (float32 storage), defaults match |
+| Batched model agrees | `python scripts/batch_parity.py` | No activation mismatches, state errors near 1e-16 |
 | Behavior | `python -m arlu.experiments` | Compare against the latest study |
 | Site | `python scripts/dashboard.py` | Traces move, no console errors |

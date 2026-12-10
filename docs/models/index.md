@@ -16,6 +16,16 @@ name the version they ran on, so a result can always be traced to its equations 
 | [v1](/models/v1) | Superseded | Signed tags, competitive consolidation, temporal preference; 8 parameters | tag `model-v1` | [Baseline](/studies/v1-baseline) |
 | [v0](/models/v0) | Superseded | Transient suppression and association, resource-gated consolidation; 14 parameters | tag `model-v0` | [Initial characterization](/studies/initial-characterization) |
 
+## Candidates [#candidates]
+
+Alternatives under evaluation, not yet versions. See [drive-tracking
+candidates](/models/candidates) for the direction they serve.
+
+| Candidate | Summary | Code | Studies |
+|---|---|---|---|
+| [Competitive cell](/models/candidates/competitive) | Learns a target drive for `z = w·x` by normalized LMS faded by one cell resource; firing with hysteresis is a byproduct; 4 parameters | `arlu/competitive.py` | [v1](/studies/competitive), [v2](/studies/competitive-v2) |
+| [Scratch cell](/models/candidates/scratch) | Delta rule toward the threshold on the fatigued drive, error-scaled weight decay; 5 parameters | `arlu/scratch_cell.py` | [v1](/studies/competitive) |
+
 ## How versions are recorded [#recording]
 
 | Record | Where | Rule |
