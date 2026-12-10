@@ -104,13 +104,13 @@ class Layer:
             **over):
         self.m = (rng.random((M, n)) < density).astype(float)
         w = rng.uniform(0, 2 * drive / (k * density), (M, n)) * self.m
-        self.s = competitive.State.rest(w)
         base = competitive.Params(**over)
         draw = {k: getattr(base, k) * spread ** rng.uniform(-1, 1, M)
             for k in ("eta", "rho", "gamma")} if spread else {}
         if hyst_max:
             draw["hyst"] = rng.uniform(0.02, hyst_max, M)
         self.P = replace(base, **draw)
+        self.s = competitive.State.rest(w)
 
     def step(self, x, T=THRESHOLD, learn=True):
         """One step on input x with target T; returns learned drive z and activation (M,)."""
@@ -174,8 +174,9 @@ BACKGROUNDS = {"clean": dict(alpha=0.0), "noise 0.1": {}, "noise 0.3": dict(alph
 SUITES = {
     "noise": [dict(task=t, eta=e, stim=b, background=name) for t, e, (name, b) in product(
         ("levels", "track"), (0.1, 1.0), BACKGROUNDS.items())],
-    "delay-min": [dict(task="delay", lag=L, hidden=h, eta=e, stim=RHYTHMIC)
-        for L, h, e in product((1.0, 2.0, 4.0, 8.0), (200, 400), (0.03, 0.1))],
+    "delay-min": [dict(task="delay", lag=L, hidden=h, eta=0.1, stim=b, background=name)
+        for L, h, (name, b) in product((1.0, 2.0, 4.0, 8.0), (200, 400),
+        (("tonic", RHYTHMIC), ("noise 0.1", {})))],
 }
 
 

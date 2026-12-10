@@ -1,0 +1,26 @@
+C:\Users\clayt\Development\model-arlu\scripts\compare_population.py:113: RuntimeWarning: Mean of empty slice
+  sync=np.nanmean(synchrony(r, round(SYNC / SAMPLE))),
+C:\Users\clayt\Development\model-arlu\scripts\compare_population.py:113: RuntimeWarning: Mean of empty slice
+  sync=np.nanmean(synchrony(r, round(SYNC / SAMPLE))),
+C:\Users\clayt\Development\model-arlu\scripts\compare_population.py:113: RuntimeWarning: Mean of empty slice
+  sync=np.nanmean(synchrony(r, round(SYNC / SAMPLE))),
+C:\Users\clayt\Development\model-arlu\scripts\compare_population.py:113: RuntimeWarning: Mean of empty slice
+  sync=np.nanmean(synchrony(r, round(SYNC / SAMPLE))),
+C:\Users\clayt\Development\model-arlu\scripts\compare_population.py:113: RuntimeWarning: Mean of empty slice
+  sync=np.nanmean(synchrony(r, round(SYNC / SAMPLE))),
+C:\Users\clayt\Development\model-arlu\scripts\compare_population.py:113: RuntimeWarning: Mean of empty slice
+  sync=np.nanmean(synchrony(r, round(SYNC / SAMPLE))),
+C:\Users\clayt\Development\model-arlu\scripts\compare_population.py:113: RuntimeWarning: Mean of empty slice
+  sync=np.nanmean(synchrony(r, round(SYNC / SAMPLE))),
+C:\Users\clayt\Development\model-arlu\scripts\compare_population.py:113: RuntimeWarning: Mean of empty slice
+  sync=np.nanmean(synchrony(r, round(SYNC / SAMPLE))),
+baseline random-noise decode 1.0 decode z 1.0 sync [0.52, 0.89, 0.96, 0.95, 0.58, 0.91, 0.95]
+scratch random-noise decode 1.0 decode z 0.966667 sync [0.71, 0.9, 0.93, 0.94, 0.77, 0.97, 0.98]
+Traceback (most recent call last):
+  File "C:\Users\clayt\Development\model-arlu\scripts\compare_population.py", line 158, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\clayt\Development\model-arlu\scripts\compare_population.py", line 154, in main
+    "sync", [round(b["sync"], 2) for b in r["blocks"]])
+             ~~~~~^^^^^^^^^^^^^^
+TypeError: type NoneType doesn't define __round__ method

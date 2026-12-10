@@ -86,6 +86,7 @@ class Competitive:
 
     def step(self, x, h, T=THRESHOLD):
         self.s, r = competitive.step(self.s, x, h, self.P, T)
+        self.z = r["z"]  # learned drive used this step
         return r["d"], r["a"]
 
 
@@ -104,7 +105,8 @@ def params(kind, M, random=False, seed=0, **overrides):
             P[k] = P[k] * SPREAD ** rng.uniform(-1, 1, M)
         hyst = "hysteresis" if kind == "scratch" else "hyst"
         P[hyst] = np.minimum(P[hyst], 0.99)
-    P.update({k: np.full(M, float(v)) for k, v in overrides.items()})
+    P.update({k: np.broadcast_to(np.asarray(v, float), (M,)).copy()
+        for k, v in overrides.items()})
     return P if kind == "scratch" else competitive.Params(**P)
 
 

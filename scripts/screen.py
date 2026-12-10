@@ -35,7 +35,8 @@ SUITES = {
     "traits-min": [("baseline", "baseline", {}, {}), ("scratch", "scratch", {}, {}),
         ("competitive", "competitive", {}, {}), ("eta 0.1", "competitive", dict(eta=0.1), {})],
     "space-min": [(bg, "competitive", {}, stim) for bg, stim in (("noise", {}),
-        ("tonic", dict(alpha=0.02, floor=0.1)), ("sparse", dict(alpha=0.3, density=0.1)))],
+        ("tonic", dict(alpha=0.02, floor=0.1)), ("sparse", dict(alpha=0.3, density=0.1)),
+        ("silent", dict(alpha=0.0)))],
 }
 
 

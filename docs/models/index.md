@@ -23,8 +23,8 @@ candidates](/models/candidates) for the direction they serve.
 
 | Candidate | Summary | Code | Studies |
 |---|---|---|---|
-| [Competitive cell](/models/candidates/competitive) | Learns a target drive for `z = w·x` by normalized LMS faded by one cell resource; firing with hysteresis is a byproduct; 4 parameters | `arlu/competitive.py` | [v1](/studies/competitive), [v2](/studies/competitive-v2) |
-| [Scratch cell](/models/candidates/scratch) | Delta rule toward the threshold on the fatigued drive, error-scaled weight decay; 5 parameters | `arlu/scratch_cell.py` | [v1](/studies/competitive) |
+| [Competitive cell](/models/candidates/competitive) | Active. Learns a target drive for `z = w·x + b` by normalized LMS faded by one cell resource, with a learned bias; firing with hysteresis is a byproduct; 4 parameters | `arlu/competitive.py` | [v1](/studies/competitive), [v2](/studies/competitive-v2), [bias](/studies/competitive-bias) |
+| [Scratch cell](/models/candidates/scratch) | Retired. Delta rule toward the threshold on the fatigued drive, error-scaled weight decay; 5 parameters | `arlu/scratch_cell.py` | [v1](/studies/competitive), [bias](/studies/competitive-bias) |
 
 ## How versions are recorded [#recording]
 

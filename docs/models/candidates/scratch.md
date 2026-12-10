@@ -1,13 +1,17 @@
 ---
 title: Scratch Cell
-description: "A single-resource threshold cell: a delta rule toward the threshold on the fatigued drive, with weight decay proportional to the error, resource depletion while firing, and hysteresis."
-status: experimental
+description: "Retired 2026-12-09. A single-resource threshold cell: a delta rule toward the threshold on the fatigued drive, with weight decay proportional to the error, resource depletion while firing, and hysteresis."
+status: retired
 model: v3
 ---
 
 # Scratch cell
 
 Code: `arlu/scratch_cell.py`. One cell, inputs already combined by the experiment.
+
+**Retired 2026-12-09.** Moved to a `z` target with a normalized update, the scratch cell is the
+[competitive cell](/models/candidates/competitive) plus its decay term `c|e|w`, and that decay
+silences it ([study](/studies/competitive-bias)). The code stays as a reference in comparisons.
 
 ## Equations [#equations]
 

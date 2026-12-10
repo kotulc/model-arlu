@@ -1,7 +1,8 @@
 """Population comparison: one layer of 200 cells of each model reading the 10x10 stimulus.
 
-Usage: python scripts/compare_population.py [WORKERS]   (default: half the cores)
-Writes results/competitive/population.json (metrics) and population.npz (1 s firing rasters).
+Usage: python scripts/compare_population.py [SUITE] [WORKERS]   (suites: see SUITES; default
+models, half the cores). Writes results/competitive/population[-SUITE].json (metrics) and .npz
+(1 s firing rasters).
 See docs/studies/competitive.md.
 """
 import json
@@ -34,6 +35,10 @@ OUT = ROOT / "results" / "competitive"
 # Name: (random intrinsic parameters, background noise)
 CONDITIONS = {"random-noise": (True, True), "random-clean": (True, False),
     "uniform-noise": (False, True)}
+
+# Suite: name -> (kind, parameter overrides)
+SUITES = {"models": {m: (m, {}) for m in MODELS},
+    "adopted": {"competitive": ("competitive", {})}}
 
 
 def starts():
@@ -73,15 +78,18 @@ def run(spec):
     if noisy:
         X = X + noise(rng, N, len(X) * H, H)
     W0 = rng.uniform(0, 0.08, (M, N))  # a half field gives drive about 2
-    c = cells.make(spec["model"], W0, random=random, seed=spec["seed"])
+    kind, over = SUITES[spec["suite"]][spec["model"]]
+    c = cells.make(kind, W0, random=random, seed=spec["seed"], **over)
 
     # Run: firing share per SAMPLE, and episode onset intervals per cell
     stride = round(SAMPLE / H)
     rates, prev = np.zeros((len(X) // stride, M)), np.zeros(M)
+    drives = np.zeros_like(rates)  # mean learned drive z (effective drive d if no z)
     last, s1, s2, count = np.full(M, np.nan), np.zeros(M), np.zeros(M), np.zeros(M)
     for k, x in enumerate(X):
-        y = c.step(x, H)[1]
+        d, y = c.step(x, H)
         rates[k // stride] += y / stride
+        drives[k // stride] += getattr(c, "z", d) / stride
         onset = (y > prev) & ~np.isnan(last)
         gap = k * H - np.nan_to_num(last)
         s1, s2, count = s1 + gap * onset, s2 + gap ** 2 * onset, count + onset
@@ -103,11 +111,14 @@ def run(spec):
     # Cycle block: responses to 30 presentations of five patterns
     a = round(t0[5] / SAMPLE)
     R = np.array([rates[a + i * 10 * per:a + i * 10 * per + 2 * per].mean(0) for i in range(30)])
+    Z = np.array([drives[a + i * 10 * per:a + i * 10 * per + 2 * per].mean(0) for i in range(30)])
     labels = np.arange(30) % len(stimuli.CYCLE)
     active = R.std(0) > 0
     W = c.w
     out = dict(spec, blocks=blocks, decode=decode(R, labels), dims=participation(R[:, active])
-        if active.sum() > 1 else 0.0, responsive=active.mean(),
+        if active.sum() > 1 else 0.0, responsive=active.mean(), decode_z=decode(Z, labels),
+        dims_z=participation(Z), drive_rest=[drives[round(a / SAMPLE):round(z / SAMPLE)].mean()
+        for a, z in zip(t0[:-1], t0[1:])],
         cell_rate=np.percentile(rates.mean(0), [10, 50, 90]),
         period=np.nanpercentile(period, [10, 50, 90]) if np.isfinite(period).any() else None,
         cv=np.nanmedian(cv) if np.isfinite(cv).any() else None,
@@ -119,20 +130,23 @@ def run(spec):
 
 def main():
     """Run every model under every condition in parallel; save metrics and rasters."""
-    workers = int(sys.argv[1]) if len(sys.argv) > 1 else max(1, os.cpu_count() // 2)
-    specs = [dict(model=m, condition=c, seed=0) for c, m in product(CONDITIONS, MODELS)]
+    suite = sys.argv[1] if len(sys.argv) > 1 else "models"
+    workers = int(sys.argv[2]) if len(sys.argv) > 2 else max(1, os.cpu_count() // 2)
+    specs = [dict(suite=suite, model=m, condition=c, seed=0)
+        for c, m in product(CONDITIONS, SUITES[suite])]
     with Pool(workers, initializer=lower_priority) as pool:
         results = pool.map(run, specs, chunksize=1)
     rows, rasters = zip(*results)
     OUT.mkdir(parents=True, exist_ok=True)
     meta = dict(cells=M, inputs=N, h=H, sample=SAMPLE, sync_window=SYNC, alpha=ALPHA,
         blocks=STANDARD)
-    (OUT / "population.json").write_text(json.dumps(dict(meta=meta, rows=rows)) + "\n")
-    np.savez_compressed(OUT / "population.npz",
+    name = "population" + ("" if suite == "models" else f"-{suite}")
+    (OUT / f"{name}.json").write_text(json.dumps(dict(meta=meta, rows=rows)) + "\n")
+    np.savez_compressed(OUT / f"{name}.npz",
         **{f"{r['model']}_{r['condition']}": x for r, x in zip(rows, rasters)})
     for r in rows:
-        print(r["model"], r["condition"], "decode", r["decode"], "sync",
-            [b["sync"] for b in r["blocks"]])
+        print(r["model"], r["condition"], "decode", r["decode"], "decode z", r["decode_z"],
+            "sync", [b["sync"] and round(b["sync"], 2) for b in r["blocks"]])
 
 
 if __name__ == "__main__":

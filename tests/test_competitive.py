@@ -11,16 +11,17 @@ from arlu.competitive import Params, State, rates, step, window
 P = Params()
 
 
-def reference(w, R, q, y, x, dt, p):
-    """Reference step: normalized LMS on z = w·x, faded by R², gated firing on d = R z."""
-    z = np.dot(w, x)
+def reference(w, b, R, q, y, x, dt, p):
+    """Reference step: normalized LMS on z = w·x + b (b reads a constant input of 1), faded by
+    R², gated firing on d = R z."""
+    z = np.dot(w, x) + b
     a = float(R * z >= 1.0 - p.hyst * y)
     e = 1.0 - z
-    denominator = p.eps + R ** 2 * max(q, np.dot(x, x))
-    dw = p.eta * R ** 2 * e * x / denominator
+    power = np.dot(x, x) + 1.0
+    gain = p.eta * R ** 2 * e / (p.eps + R ** 2 * max(q, power))
     dR = p.rho * (1.0 - R) - p.gamma * a
-    dq = p.rho * (np.dot(x, x) - q)
-    return w + dt * dw, np.clip(R + dt * dR, 0.0, 1.0), q + dt * dq, a
+    dq = p.rho * (power - q)
+    return w + dt * gain * x, np.clip(R + dt * dR, 0.0, 1.0), q + dt * dq, a, b + dt * gain
 
 
 @pytest.mark.parametrize("R, y", [(1.0, 0.0), (0.6, 1.0), (0.05, 0.0)])
@@ -29,30 +30,32 @@ def test_step_reference(R, y, scale, q):
     """One step matches the reference rule."""
     rng = np.random.default_rng(0)
     w, x = rng.normal(0, scale, 20), rng.random(20)
-    new = step(State(w, np.float64(R), np.float64(q), np.float64(y)), x, 0.01, P)[0]
-    want = reference(w, R, q, y, x, 0.01, P)
-    assert all(np.allclose(g, v) for g, v in zip((new.w, new.R, new.q, new.y), want))
+    s = State(w, np.float64(R), np.float64(q), np.float64(y), np.float64(0.3))
+    new, want = step(s, x, 0.01, P)[0], reference(w, 0.3, R, q, y, x, 0.01, P)
+    assert all(np.allclose(g, v) for g, v in zip((new.w, new.R, new.q, new.y, new.b), want))
 
 
 def test_rates_no_input():
-    """Without input weights hold, R recovers, and q decays."""
+    """Without input weights hold, the bias learns toward the target, R recovers, and q decays
+    toward the bias input's power."""
     s = replace(State.rest(np.array([0.5, -0.3])), R=np.float64(0.4), q=np.float64(2.0))
     r = rates(s, np.zeros(2), P)
-    assert np.allclose(r["w"], 0.0) and np.isclose(r["R"], P.rho * 0.6)
-    assert np.isclose(r["q"], -P.rho * 2.0)
+    assert np.allclose(r["w"], 0.0) and r["b"] > 0 and np.isclose(r["R"], P.rho * 0.6)
+    assert np.isclose(r["q"], -P.rho * 1.0)
 
 
 def test_rates_depleted():
     """At R = 0 plasticity vanishes."""
     s = replace(State.rest(np.array([0.5, -0.3])), R=np.float64(0.0))
-    assert np.allclose(rates(s, np.ones(2), P)["w"], 0.0)
+    r = rates(s, np.ones(2), P)
+    assert np.allclose(r["w"], 0.0) and r["b"] == 0
 
 
 def test_rates_power():
     """Remembered power q scales down updates to weak input; current power caps the step."""
     x, s = np.array([0.1, 0.0]), State.rest(np.zeros(2))
-    fresh, primed = rates(s, x, P)["w"], rates(replace(s, q=np.float64(1.0)), x, P)["w"]
-    assert np.isclose(fresh[0] / primed[0], (P.eps + 1.0) / (P.eps + 0.01))
+    fresh, primed = rates(s, x, P)["w"], rates(replace(s, q=np.float64(20.0)), x, P)["w"]
+    assert np.isclose(fresh[0] / primed[0], (P.eps + 20.0) / (P.eps + 1.01))
 
 
 def test_rates_hysteresis():
