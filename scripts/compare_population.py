@@ -36,9 +36,11 @@ OUT = ROOT / "results" / "competitive"
 CONDITIONS = {"random-noise": (True, True), "random-clean": (True, False),
     "uniform-noise": (False, True)}
 
-# Suite: name -> (kind, parameter overrides)
+# Suite: name -> (kind, parameter overrides); "density" draws a random connectivity mask
 SUITES = {"models": {m: (m, {}) for m in MODELS},
-    "adopted": {"competitive": ("competitive", {})}}
+    "adopted": {"competitive": ("competitive", {})},
+    "masks": {f"{m} density {k}": (m, dict(density=k)) for m in ("baseline", "competitive")
+        for k in (0.1, 0.2, 0.5, 1.0)}}
 
 
 def starts():
@@ -77,9 +79,12 @@ def run(spec):
     X = stimuli.protocol(STANDARD, H)
     if noisy:
         X = X + noise(rng, N, len(X) * H, H)
-    W0 = rng.uniform(0, 0.08, (M, N))  # a half field gives drive about 2
     kind, over = SUITES[spec["suite"]][spec["model"]]
-    c = cells.make(kind, W0, random=random, seed=spec["seed"], **over)
+    over = dict(over)
+    density = over.pop("density", 1.0)
+    mask = (rng.random((M, N)) < density).astype(float)
+    W0 = rng.uniform(0, 0.08 / density, (M, N)) * mask  # a half field gives drive about 2
+    c = cells.make(kind, W0, random=random, seed=spec["seed"], mask=mask, **over)
 
     # Run: firing share per SAMPLE, and episode onset intervals per cell
     stride = round(SAMPLE / H)

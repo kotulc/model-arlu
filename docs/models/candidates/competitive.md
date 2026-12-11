@@ -7,6 +7,9 @@ model: v3
 
 # Competitive cell
 
+**Superseded 2026-12-10** by the [estimator cell](/models/candidates/estimator): the same
+learning rule, with firing on error instead of on drive.
+
 Code: `arlu/competitive.py`. Arrays broadcast over cells; parameters may be per cell. Grew
 from a supplied specification over three rounds ([v1](/studies/competitive),
 [v2](/studies/competitive-v2), [bias](/studies/competitive-bias)); the name is historical, it no

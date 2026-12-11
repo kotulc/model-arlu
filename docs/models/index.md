@@ -19,11 +19,13 @@ name the version they ran on, so a result can always be traced to its equations 
 ## Candidates [#candidates]
 
 Alternatives under evaluation, not yet versions. See [drive-tracking
-candidates](/models/candidates) for the direction they serve.
+candidates](/models/candidates) for the vision they serve (set 2026-12-10: computational
+capability, not biological fidelity).
 
 | Candidate | Summary | Code | Studies |
 |---|---|---|---|
-| [Competitive cell](/models/candidates/competitive) | Active. Learns a target drive for `z = w·x + b` by normalized LMS faded by one cell resource, with a learned bias; firing with hysteresis is a byproduct; 4 parameters | `arlu/competitive.py` | [v1](/studies/competitive), [v2](/studies/competitive-v2), [bias](/studies/competitive-bias) |
+| [Estimator cell](/models/candidates/estimator) | Active. A local estimator: normalized LMS from noisy input to a dynamic target, learned bias, firing on error, external learning gate; 6 parameters | `arlu/estimator.py` | [World benchmark](/studies/world-benchmark) |
+| [Competitive cell](/models/candidates/competitive) | Superseded by the estimator cell. Learns a target drive for `z = w·x + b` by normalized LMS faded by one cell resource, with a learned bias; firing with hysteresis is a byproduct; 4 parameters | `arlu/competitive.py` | [v1](/studies/competitive), [v2](/studies/competitive-v2), [bias](/studies/competitive-bias) |
 | [Scratch cell](/models/candidates/scratch) | Retired. Delta rule toward the threshold on the fatigued drive, error-scaled weight decay; 5 parameters | `arlu/scratch_cell.py` | [v1](/studies/competitive), [bias](/studies/competitive-bias) |
 
 ## How versions are recorded [#recording]
