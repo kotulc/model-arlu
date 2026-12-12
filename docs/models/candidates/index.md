@@ -39,7 +39,8 @@ or mechanisms is no longer a goal in itself.
 
 | Candidate | Status | Summary |
 |---|---|---|
-| [Estimator cell](/models/candidates/estimator) | Active | Normalized LMS from `x` to a dynamic target, learned bias, firing on error, external learning gate; 6 parameters |
+| [Estimator cell](/models/candidates/estimator) | Active | A small dendritic tree (K signed, rectified branches, learned bias, bounded estimate) learning a dynamic target by normalized LMS; fires on calibrated surprise; external learning gate. Runs as a population layer |
+| [Estimator agent](/models/candidates/agent) | Active | World model, self, value, reward, and planner, all banks of estimator pools; learns any (C, H, W) environment online |
 | [Competitive cell](/models/candidates/competitive) | Superseded 2026-12-10 | Same learning rule; fires on its fatigued drive rather than on error |
 | [Scratch cell](/models/candidates/scratch) | Retired 2026-12-09 | Delta rule toward the threshold on `d = R z` with error-scaled decay |
 
@@ -51,16 +52,42 @@ or mechanisms is no longer a goal in itself.
 | No weight decay; no fixed bias; retire the scratch cell | 2026-12-09 | Decay fights the target; a fixed bias is right only by chance ([study](/studies/competitive-bias)) |
 | Firing on error, both directions | 2026-12-10 | Activation is a surprise signal, not a drive threshold |
 | Familiarity may fade over rest | 2026-12-10 | Signals that must be kept are relearned when present |
+| Drop the resource `R` and hysteresis | 2026-12-10 | No effect on learning; `R` lowered detection ([benchmark](/studies/world-benchmark)) |
+| Surprise as a z-score against the error spread calibrated while learning | 2026-12-11 | 8× fewer false alarms, same detection, one θ for every target scale ([study](/studies/nonlinear-surprise#surprise)) |
+| Layer defaults: K 4 dendritic branches, signed sums, shared (convolutional) weights | 2026-12-11 | Most of the branch gain; shared weights match per-cell accuracy at 1/P the memory ([study](/studies/estimator-layer)). K 1 stays linear |
+| Estimate bounded to the target range by a tanh, margin 0.1 (slope-free update) | 2026-12-11 | Better or equal on every task; makes K 1 nonlinear ([study](/studies/estimator-layer#squash)) |
+| Directed branch leak 0.1 | 2026-12-11 | Rescues pools whose branches of one sign died; small effect on prediction ([agent study](/studies/general-agent)) |
+| Surprise pooling of shared updates (option) | 2026-12-11 | A small object in a large frame is not diluted; the agent's world pools use it ([agent study](/studies/general-agent)) |
+
+## Exploration area: propagation in populations [#exploration]
+
+Recorded 2026-12-11 as the next major area: how estimates and surprise propagate and are
+shared among cells, pools, and layers.
+
+| Axis | Questions |
+|---|---|
+| Surprise as a learning signal | Gate or scale learning in downstream or connected pools by surprise: learn where predictions fail, stay fixed where they hold |
+| Surprise as confidence | Weight a neighbour's estimate by its (delayed) surprise when integrating |
+| Masking | Random vs local neighbourhoods vs structured masks; density; per-cell vs per-pool |
+| Noise | Level, distribution, and schedule in training; noise on inputs vs targets vs communicated signals |
+| Intra-pool connectivity | Cells reading neighbours' estimates; settling steps per frame; bounds on communicated estimates |
+| Inter-pool connectivity | Feedforward stacks, pools reading other pools, recurrence between pools; what each pool targets |
+| Recurrent processing | Settling vs frame-aligned updates; multi-step rollouts; reach over time |
+| Layouts | Shared (convolutional), per-cell (locally connected), fully connected; mixing them across pools |
+| Pool topologies | One input pool + hidden pool feeding back; several input pools; stacks. What a hidden pool targets. Neighbours read estimate + surprise together, or separate pools read each. Framework: `arlu/network.py` (pools wired by named signals; `scripts/configs.py`) |
+| Per-dynamic pools | One pool per action or dynamic, learning under its control signal; route by lowest surprise without the signal: 90–96% correct ([study](/studies/dynamics-pools)). Without labels, pools recruited on novelty find the actions and match labelled accuracy ([study](/studies/recruit-pools)) |
+| Agents | One [agent](/models/candidates/agent) learns four environments online: forage, chase, avoid near the oracle, catch about 0.4 ([study](/studies/general-agent)). Self discovered by controllability; candidate pools selected by error. Label-free routing of world pools failed: the action stays the routing context |
+| Online adjustment | Surprise-gated learning as continuous adjustment after pools are trained on a base input distribution, not as the primary learning rule |
 
 ## Open questions [#open]
 
 | Question | Status |
 |---|---|
-| Keep the resource `R` and hysteresis? | Tested in the [world benchmark](/studies/world-benchmark): neither affects learning; `R` only adapts firing and lowers out-of-distribution detection. Awaiting a decision |
-| Nonlinearity | A network of linear estimators is linear. Action-gated pools supply the conjunction in the benchmark; where nonlinearity should come from in general is open |
-| Population recurrence | Neighbour estimates as input work but trail explicit history (R² 0.56 vs 0.78) |
-| Population dimensionality | Responses of self-regulating populations are about one-dimensional. **Next study:** connectivity masks (`python scripts/compare_population.py masks`); local neighbourhoods fit the new direction |
+| Nonlinearity and layer | Dendritic branches inside the cell lead (action R² 0.93; [study](/studies/nonlinear-surprise)). As a torch layer (`arlu/layer.py`): K 4, signed, shared weights adopted ([layer study](/studies/estimator-layer)). Open: K 1 is linear; a minimum of 2 signed branches would make every cell nonlinear |
+| Pools and recurrence | [Proposal](/studies/nonlinear-surprise#proposal): estimates exchanged within a frame, surprise across frames. With signed branches recurrence is stable without a bound ([layer study](/studies/estimator-layer#recurrence)). Surprise works as a pool-level switch: consolidate a pool when its surprise rate jumps, recruit another, route by the lower rate; per-cell surprise gating fails ([study](/studies/surprise-gate)) |
+| Population dimensionality | Responses of self-regulating populations are about one-dimensional. Random connectivity and per-cell parameters in one estimator pool: no gain on local worlds ([study](/studies/heterogeneous)); to retest in hidden pools and on non-local worlds |
 | Temporal reach | About 4 s through a hidden layer under self-regulation; to revisit with pools and recurrence |
 
 Studies: [first comparison](/studies/competitive), [v2](/studies/competitive-v2), [bias and
-decay options](/studies/competitive-bias), [world benchmark](/studies/world-benchmark).
+decay options](/studies/competitive-bias), [world benchmark](/studies/world-benchmark),
+[nonlinearity and surprise](/studies/nonlinear-surprise), [estimator layer](/studies/estimator-layer), [surprise gating](/studies/surprise-gate), [pool configurations](/studies/pool-configs), [heterogeneous populations](/studies/heterogeneous), [per-dynamic pools](/studies/dynamics-pools), [recruiting without labels](/studies/recruit-pools), [forage agent](/studies/forage-agent), [general agent](/studies/general-agent).

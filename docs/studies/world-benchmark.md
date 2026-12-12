@@ -30,6 +30,7 @@ the frame.
 | World | Ring of 32 pixels in [0, 1]; bumps (0.5, 1, 0.5) |
 | shift | 3 bumps at ±1 pixel per frame; each flips direction with probability 0.02 per frame. Linear in two frames |
 | action | 1 bump moved by an action in `{−1, 0, +1}`, changing with probability 0.3 per frame |
+| echo | A driver bump at ±1 per frame, flipping with probability 0.2; an echo half a ring away follows one frame late (long-range structure; added 2026-12-11, [study](/studies/heterogeneous#echo)) |
 | Noise | Observations = frame + Gaussian noise, zero mean, σ per 200-frame block: fixed 0.1, or uniform in [0, 0.3]. Not clipped |
 | Target | The next noisy observation; scores use the clean next frame |
 | Cell input | Patch of radius 2 (5 pixels), plus by wiring: previous frame's patch (local); neighbours' last estimates (recurrent); action one-hot (single); none, one pool per action (gated) |
@@ -89,8 +90,11 @@ Surprise falls with it (0.14 → 0.10 full, 0.40 → 0.20 no `R`).
 | Nonlinearity | Open: gated pools work for discrete actions; general dynamics will need a nonlinearity somewhere in the population |
 | Recurrence | Next: pools that iterate within a frame, and surprise passed between neighbours (delayed one frame, so no cell sees the target early) |
 
+Adopted 2026-12-10: `R` and hysteresis dropped. Follow-up: [nonlinearity and
+surprise](/studies/nonlinear-surprise).
+
 ## Reproduce [#reproduce]
 
 | Part | Command | Record |
 |---|---|---|
-| Benchmark | `python scripts/world.py` | `results/estimator/world.json` |
+| Benchmark | `python scripts/world.py` on the cell with `R` and hysteresis (since removed) | `results/estimator/world.json` |

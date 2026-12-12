@@ -1,69 +1,143 @@
 ---
 title: Estimator Cell
-description: "A local estimator: normalized LMS from noisy input to a dynamic target with a learned bias; fires on surprise (large error in either direction); learning gated from outside. 6 parameters, two of them (R, hysteresis) under test for removal."
+description: "A local estimator with a small dendritic tree: K signed, rectified branches summed with a learned bias and bounded to the target range. Learns its dynamic target by normalized LMS through the active branches; fires on surprise, a z-score against the error spread calibrated while learning; learning gated from outside. Runs as a batched population layer with shared, grouped, or per-cell weights."
 status: experimental
 model: v3
 ---
 
 # Estimator cell
 
-Code: `arlu/estimator.py`. The [competitive cell's](/models/candidates/competitive) learning
-rule, with firing moved from the drive to the error, and an external learning gate.
+The active [drive-tracking candidate](/models/candidates). A cell maps its input `x` (plus
+noise) to a dynamic target `T`, outputs its estimate `z`, and fires when the error is
+surprising. Populations of cells are stepped together as one layer.
 
-## Equations [#equations]
+| Code | Role |
+|---|---|
+| `arlu/layer.py` | `EstimatorLayer`: the cell as a batched torch population; the reference implementation |
+| `arlu/bank.py` | `Bank`: several pools of the same shape in one layer, with per-pool traits |
+| `arlu/estimator.py` | The single linear cell (K 1, unbounded) in numpy; the layer matches it exactly |
+
+## Cell [#cell]
+
+The cell is a small dendritic tree: K branches each weigh the whole input, are rectified, and
+are summed with fixed signs at the soma, together with a learned bias.
+
+| Part | Form | Role |
+|---|---|---|
+| Branch drive | `u_k = w_k · x` | One weight vector per branch over the cell's input |
+| Branch output | `relu(u_k)` | A branch contributes only while its drive is positive (active) |
+| Branch sign | `s_k`: alternating +1, −1 (signed) or all +1 | Fixed; signed trees can push the estimate both ways |
+| Soma | `b + Σ_k s_k relu(u_k)` | Sum of branch outputs and the learned bias (reads a constant input of 1) |
+| Bound | tanh squash into the target range plus a margin | Keeps estimates in range; saturated cells keep learning |
+| K 1 | `z = b + w · x` (no rectification) | The linear cell |
 
 ```math
-z = w\cdot x + b,\qquad e = T - z,\qquad
-y:\ 0\to1\ \text{at}\ R\,|e|\ge\theta,\ 1\to0\ \text{below}\ \theta-h
+u_k = w_k\cdot x,\qquad
+\tilde z = b + \sum_k s_k\,\mathrm{relu}(u_k),\qquad
+z = c + r\,\tanh\!\left(\frac{\tilde z - c}{r}\right)
+```
+
+`c` is the centre of the bound, `r` its half-width times (1 + margin). The slope of the squash is
+ignored by learning: the error drives the update as for the unbounded cell.
+
+## Error, surprise, and learning [#learning]
+
+```math
+e = T - z,\qquad y = \big[\,e^2 \ge \theta^2\,(v+\varepsilon)\,\big]
 ```
 
 ```math
-\dot w = g\,e\,x,\qquad \dot b = g\,e,\qquad
-g = \ell\,\frac{\eta\,R^2}{\varepsilon+R^2\max(q,\ \|x\|^2+1)}
+\Delta w_k = h\,g\,e\,s_k\,o_k\,x,\qquad \Delta b = h\,g\,e,\qquad
+g = \ell\,\frac{\eta}{\varepsilon+\max(q,\ p)},\qquad p = (\|x\|^2)\max(1, \textstyle\sum_k o_k) + 1
 ```
 
 ```math
-\dot R=\rho\,(1-R)-\gamma\,y,\qquad \dot q=\rho\,(\|x\|^2+1-q)
+o_k = \begin{cases} 1 & u_k > 0 \\ \lambda & u_k \le 0 \text{ and } s_k e > 0 \\ 0 & \text{otherwise} \end{cases}
+```
+
+```math
+\Delta q = h\rho\,(p - q),\qquad
+\Delta v = h\rho\,\ell\,(e^2 - v),\qquad
+\Delta m = h\rho\,\ell\,(T - m),\qquad
+\Delta s = h\rho\,\ell\,\big((T-m)^2 - s\big)
 ```
 
 | Term | Role |
 |---|---|
-| `z` | The cell's estimate of its target: its output |
-| `T` | Target, set by the task (e.g. the next value of a pixel) |
-| `y` | Surprise: fires while the error is large, in either direction |
-| `ℓ` | Learning gate in [0, 1], set from outside per cell or per population |
-| `R` | Resource drained while surprised: adapts the surprise signal. Under normalization its fade of the gain cancels unless `R` is below 0.1 |
-| `max(q, ‖x‖² + 1)` | Weak input is scaled by the remembered input power |
+| `y` | Surprise: fires while the error is large in either direction, measured against the cell's own calibrated error spread |
+| `ℓ` | Learning gate in [0, 1], set from outside per cell, per pool, or per batch item |
+| `o_k` | Which branches learn: the active ones; with leak `λ`, inactive branches whose sign agrees with the error learn at that fraction, so a cell whose branches of one sign are all off can recover (estimates unchanged) |
+| `p` | Input power times the number of learning branches: normalized LMS through the active branches |
+| `q` | Slow average of `p`; weak inputs are scaled by the remembered power |
+| `v` | Error spread, averaged only while learning; sets the surprise threshold |
+| `m`, `s` | Target mean and spread while learning; `skill = 1 − Σv / Σs` (as R²) |
 
-One Euler step per call; the estimate and firing use the state before the step.
+One step per call: estimates and surprise use the state before the step.
 
-## State and parameters [#parameters]
+## Layouts and shared updates [#layouts]
 
-| State | Start |
-|---|---|
-| `w` (signed) | given |
-| `b` (signed) | 0 |
-| `R` in [0, 1] | 1 |
-| `q` ≥ 0 | 0 |
-| `y` in `{0, 1}` | 0 |
-
-| Parameter | Default | Role |
+| Layout | Weights | Typical use |
 |---|---|---|
-| `eta` (η) | 1.0 /s | Learning rate (0.1 per frame at 0.1 s frames) |
-| `theta` (θ) | 0.25 | Surprise threshold, in target units |
-| `rho` (ρ) | 0.05 /s | Resource recovery; rate of `q` |
-| `gamma` (γ) | 0.1 /s | Resource drain while surprised; 0 removes `R` |
-| `hyst` (`h`) | 0.05 | Surprise hysteresis; 0 removes it |
-| `eps` (ε) | 0.01 | Normalization regularizer |
+| Shared | One tree for every cell | Cells reading patches: a convolution |
+| Grouped | One tree per group (`groups`, e.g. one per channel) | A multi-channel convolution; banks of pools |
+| Per cell | Each cell its own tree | Locally connected on patches, or fully connected on one input (optionally masked) |
+
+A shared or grouped update is the sum of its cells' gated updates divided by their gate mass
+(at least 1): a mean over the cells that learn, so gating most cells off does not shrink the
+step. With `pooling` "surprise", each cell's contribution is weighted by its graded surprise
+`e² / (v + ε)`, so a few badly wrong cells (a small object in a large frame) are not diluted by
+the many cells that predict noise correctly.
+
+## State [#state]
+
+| State | Shape | Start | Meaning |
+|---|---|---|---|
+| `w` | (sets, K, n) | normal, std `scale / √n` (K 1: 0) | Branch weights; sets = 1 (shared), groups, or cells |
+| `b` | (sets,) | 0 | Learned bias |
+| `q` | (P,) | 0 | Input-power average |
+| `v` | (P,) | 0 | Error spread (while learning) |
+| `m`, `s` | (P,) | 0 | Target mean and spread (while learning) |
+| `sign` | (K,) | fixed | Branch signs |
+
+## Parameters [#parameters]
+
+| Parameter | Default | Per cell | Role |
+|---|---|---|---|
+| `n`, `P` | given | — | Input length per cell; number of cells |
+| `k` (K) | 4 | — | Branches per cell; 1 is the linear cell |
+| `signed` | true | — | Alternating branch signs, else all +1 |
+| `shared`, `groups`, `mask` | shared | — | Weight layout (see [layouts](#layouts)); mask (P, n) for fully connected cells |
+| `eta` (η) | 1.0 /s | yes | Learning rate |
+| `h` | 0.1 s | yes | Time step: scales every update and average (η h = 0.1 per frame) |
+| `rho` (ρ) | 0.05 /s | yes | Rate of `q`, `v`, `m`, `s` |
+| `theta` (θ) | 2 | yes | Surprise threshold, in calibrated error spreads |
+| `eps` (ε) | 0.01 | yes | Normalization regularizer; floor of the error spread |
+| `leak` (λ) | 0.1 | yes | Learning fraction of inactive branches that agree with the error |
+| `bound`, `margin` | [0, 1], 0.1 | — | Squash range and margin; `bound` None: unbounded |
+| `pooling` | "mean" | — | Shared updates: mean, or weighted by surprise |
+| `scale` | 0.5 | — | Initial weight scale |
+
+Per-cell parameters are (P,) tensors, so cells or pools with different traits still step in
+one call.
+
+## Banks [#banks]
+
+`Bank(n, P, M, groups)` holds M pools of P cells in one grouped layer: pool `m` is cells
+`mP … (m+1)P − 1` with its own weight sets. All pools read the same inputs.
+
+| Method | Use |
+|---|---|
+| `estimate(X, slots, within)` | Estimates of chosen pools (optionally of some cells) in one call |
+| `step(X, T, learn)` | Every pool learns in one call; targets and gates per pool or shared |
+| `vary(m, scale)` | Randomize pool m's traits: η, θ, h × exp(N(0, scale)), λ + N(0, scale / 6) |
+| `clone(src, dst)` | Pool dst becomes a varied copy of src (weights and statistics): selection |
 
 ## Behavior [#behavior]
 
-From the [world benchmark](/studies/world-benchmark) (32-pixel world, noise σ 0.1):
-
 | Capability | Result |
 |---|---|
-| Next-frame prediction, linear dynamics | R² 0.78, against a batch ridge ceiling of 0.79 |
-| Action-conditioned dynamics | R² 0.83 with one pool per action, 0.50 with the action as input |
-| Surprise on novel dynamics / noise burst | AUC 0.94–0.99 / ≈ 1.0 |
-| Relearning a changed world, learning on | R² 0.15 → 0.73 within 2000 frames |
-| `R` and hysteresis | No effect on learning; `R` lowers false alarms under heavy noise but also out-of-distribution AUC |
+| Next-frame prediction, linear dynamics (K 1) | R² 0.78, against a batch ridge ceiling of 0.79 ([benchmark](/studies/world-benchmark)) |
+| Action-conditioned dynamics | 0.50 linear; 0.80–0.88 with K 4 shared; 0.93 with 16 branches ([layer](/studies/estimator-layer), [nonlinearity](/studies/nonlinear-surprise)) |
+| Surprise, θ 2 | Novel speed AUC 0.98; false alarms 0.02 at σ 0.1 |
+| Relearning a changed world | R² 0.15 → 0.73 within 2000 frames |
+| Agents | Pools of cells form world model, value, and reward of an [agent](/models/candidates/agent) that learns four environments online |

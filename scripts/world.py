@@ -6,6 +6,9 @@ World: a ring of P pixels in [0, 1]. Tasks:
   linear map from two frames.
 - action: one bump moves by an action in {-1, 0, +1}, part of the input; needs a conjunction of
   action and position (not linear in the inputs).
+- echo: a driver bump moves ±1, flipping with probability ECHO_FLIP; an echo bump on the
+  opposite side of the ring follows the driver one frame late. The echo's next position is
+  readable half a ring away, not locally (long-range structure).
 Observations add zero-mean Gaussian noise (sigma per block of BLOCK frames, drawn from a range or
 fixed); targets are the next noisy observation; scores use the clean next frame.
 
@@ -15,12 +18,13 @@ Cell i reads a patch of radius RAD around pixel i, plus by wiring:
 - single: the action, one-hot.
 - gated: no action input; one pool per action, only the acting pool estimates and learns.
 
-Usage: python scripts/world.py [WORKERS]. Writes results/estimator/world.json.
+Usage: python scripts/world.py [WORKERS] [NAME]. Writes results/estimator/NAME.json (default
+world).
 """
 import json
 import os
 import sys
-from dataclasses import replace
+from dataclasses import astuple, replace
 from itertools import product
 from multiprocessing import Pool
 from pathlib import Path
@@ -40,12 +44,12 @@ from compare_cells import clean  # noqa: E402
 
 P, RAD, H = 32, 2, 0.1            # pixels, patch radius, seconds per frame
 TRAIN, TEST = 20000, 2000         # frames
-BLOCK, FLIP, OBJECTS = 200, 0.02, 3
+BLOCK, FLIP, OBJECTS, ECHO_FLIP = 200, 0.02, 3, 0.2
 BUMP, WIDE = np.array([0.5, 1.0, 0.5]), np.ones(5)
 OUT = ROOT / "results" / "estimator"
 
-VARIANTS = {"full": {}, "no R": dict(gamma=0.0), "no hysteresis": dict(hyst=0.0),
-    "plain": dict(gamma=0.0, hyst=0.0)}
+# Surprise thresholds, in calibrated error spreads
+VARIANTS = {f"theta {k}": dict(theta=k) for k in (1.5, 2.0, 3.0)}
 NOISE = {"fixed 0.1": (0.1, 0.1), "varied 0-0.3": (0.0, 0.3)}
 WIRING = {"shift": ("local", "recurrent"), "action": ("single", "gated")}
 
@@ -62,28 +66,41 @@ def render(pos, shape=BUMP):
     return np.minimum(F, 1.0)
 
 
-def shift(rng, T, speed=1, shape=BUMP):
+def shift(rng, T, speed=1, shape=BUMP, track=False):
     """Bumps moving at ±speed pixels per frame, direction flipping now and then. Returns clean
-    frames (T + 1, P) and no actions."""
+    frames (T + 1, P) and no actions, or with `track` each bump's position and its velocity to
+    the next frame (T + 1, OBJECTS)."""
     pos, v = rng.integers(P, size=OBJECTS), rng.choice([-speed, speed], OBJECTS)
-    out = np.empty((T + 1, OBJECTS), int)
+    out, vel = np.empty((T + 1, OBJECTS), int), np.empty((T + 1, OBJECTS), int)
     for t in range(T + 1):
         out[t] = pos
         v = np.where(rng.random(OBJECTS) < FLIP, -v, v)
-        pos = (pos + v) % P
-    return render(out, shape), None
+        vel[t], pos = v, (pos + v) % P
+    return render(out, shape), ((out, vel) if track else None)
 
 
-def action(rng, T, speed=1, shape=BUMP):
-    """One bump moved by actions in {-1, 0, 1} (changing with probability 0.3 per frame), speed
+def action(rng, T, speed=1, shape=BUMP, switch=0.3):
+    """One bump moved by actions in {-1, 0, 1} (redrawn with probability `switch` per frame), speed
     pixels per step. Returns clean frames (T + 1, P) and the action index per frame (T,)."""
     a, pos, acts, out = 1, rng.integers(P), np.empty(T, int), np.empty((T + 1, 1), int)
     for t in range(T):
         out[t] = pos
-        a = rng.integers(3) if rng.random() < 0.3 else a
+        a = rng.integers(3) if rng.random() < switch else a
         acts[t], pos = a, (pos + speed * (a - 1)) % P
     out[T] = pos
     return render(out, shape), acts
+
+
+def echo(rng, T, speed=1, shape=BUMP):
+    """A driver bump at ±speed per frame (flipping with probability ECHO_FLIP) and its echo half
+    a ring away, one frame behind. Returns clean frames (T + 1, P) and no actions."""
+    d, v, out = rng.integers(P), rng.choice([-speed, speed]), np.empty((T + 1, 2), int)
+    last = d
+    for t in range(T + 1):
+        out[t] = d, (last + P // 2) % P
+        v = -v if rng.random() < ECHO_FLIP else v
+        last, d = d, (d + v) % P
+    return render(out, shape), None
 
 
 def observe(rng, F, sigma):
@@ -129,11 +146,10 @@ class Population:
         gate = np.zeros((len(self.s.w), 1))
         gate[k] = learn
         s, z, fire = estimator.step(self.s, X, T, H, self.p, gate)
-        # Only the acting pool's state moves (latch, resource, power memory); others hold
+        # Only the acting pool's state moves (power and error averages); others hold
         keep = gate[:, 0] > 0 if learn else np.arange(len(self.s.w)) == k
         self.s = estimator.State(*(np.where(keep.reshape(-1, *[1] * (o.ndim - 1)), n, o)
-            for n, o in zip((s.w, s.b, s.R, s.q, s.y), (self.s.w, self.s.b, self.s.R,
-            self.s.q, self.s.y))))
+            for n, o in zip(astuple(s), astuple(self.s))))
         self.prev_x, self.prev_z = x, z[k]
         return z[k], fire[k]
 
@@ -218,12 +234,13 @@ def run(spec):
 def main():
     """Run every task, wiring, variant, noise schedule, and seed in parallel; save the rows."""
     workers = int(sys.argv[1]) if len(sys.argv) > 1 else max(1, os.cpu_count() // 2)
+    name = sys.argv[2] if len(sys.argv) > 2 else "world"
     specs = [dict(task=t, wiring=w, variant=v, noise=n, seed=s) for t in WIRING
         for w, v, n, s in product(WIRING[t], VARIANTS, NOISE, (0, 1, 2))]
     with Pool(workers, initializer=lower_priority) as pool:
         rows = pool.map(run, specs, chunksize=1)
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "world.json").write_text(json.dumps(rows) + "\n")
+    (OUT / f"{name}.json").write_text(json.dumps(rows) + "\n")
     print(f"wrote {len(rows)} rows")
 
 

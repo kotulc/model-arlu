@@ -24,7 +24,8 @@ capability, not biological fidelity).
 
 | Candidate | Summary | Code | Studies |
 |---|---|---|---|
-| [Estimator cell](/models/candidates/estimator) | Active. A local estimator: normalized LMS from noisy input to a dynamic target, learned bias, firing on error, external learning gate; 6 parameters | `arlu/estimator.py` | [World benchmark](/studies/world-benchmark) |
+| [Estimator cell](/models/candidates/estimator) | Active. A local estimator with K signed dendritic branches and a bounded estimate: normalized LMS to a dynamic target, firing on calibrated surprise, external learning gate | `arlu/layer.py`, `arlu/bank.py`, `arlu/estimator.py` | [World benchmark](/studies/world-benchmark), [nonlinearity](/studies/nonlinear-surprise), [layer](/studies/estimator-layer) |
+| [Estimator agent](/models/candidates/agent) | Active. World model, self, value, reward, and planner from estimator pools; any frames, discrete actions | `arlu/agent.py` | [Forage agent](/studies/forage-agent), [general agent](/studies/general-agent) |
 | [Competitive cell](/models/candidates/competitive) | Superseded by the estimator cell. Learns a target drive for `z = w·x + b` by normalized LMS faded by one cell resource, with a learned bias; firing with hysteresis is a byproduct; 4 parameters | `arlu/competitive.py` | [v1](/studies/competitive), [v2](/studies/competitive-v2), [bias](/studies/competitive-bias) |
 | [Scratch cell](/models/candidates/scratch) | Retired. Delta rule toward the threshold on the fatigued drive, error-scaled weight decay; 5 parameters | `arlu/scratch_cell.py` | [v1](/studies/competitive), [bias](/studies/competitive-bias) |
 
