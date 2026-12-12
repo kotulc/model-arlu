@@ -35,10 +35,11 @@ from envs import ENVS  # noqa: E402
 
 OUT = ROOT / "results" / "agent"
 STEPS, SEEDS = 10000, range(5)
-BAD = dict(eta=0.2, theta=1.2, leak=0.0)
+BAD = dict(eta=0.2, theta=1.2)
 STUDIES = {
-    "objects": {"per action": {}, "shared": dict(shared=True), "per action, hist 1": dict(hist=1),
-        "shared, hist 1": dict(shared=True, hist=1)},
+    "objects": {name: dict(dream=False) | t for name, t in {"per action": dict(shared=0), "shared":
+        dict(shared=1), "per action, hist 1": dict(shared=0, hist=1), "shared, hist 1":
+        dict(shared=1, hist=1)}.items()},
     "plan": {"depth 1": dict(depth=1), "mean, depth 4": {}, "max, depth 4": dict(plan="max")},
     "select": {"default x1": {}, "default x3": dict(pools=3), "bad x1": BAD,
         "bad x3": dict(BAD, pools=3)},

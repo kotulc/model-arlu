@@ -79,21 +79,21 @@ class EstimatorLayer:
             sign[1::2] = -1.0
         self.sign = sign
         self.mask = None if mask is None else torch.as_tensor(mask, **opts)  # (P, n)
-        self.q, self.v = torch.zeros(P, **opts), torch.zeros(P, **opts)
-        self.m, self.s = torch.zeros(P, **opts), torch.zeros(P, **opts)  # target mean, spread
+        self.v, self.m, self.s = (torch.zeros(P, **opts) for _ in range(3))  # error spread, target
+        # mean and spread
 
     def inputs(self, X):
         """Per-cell inputs (B, P, n): a shared input broadcast to every cell, then masked."""
         if X.dim() == 2:
             if (self.shared or self.group is not None) and self.mask is None:
                 raise ValueError("a shared layer needs per-cell inputs or a mask")
-            X = X[:, None].expand(-1, len(self.q), -1)
+            X = X[:, None].expand(-1, len(self.v), -1)
         return X if self.mask is None else X * self.mask
 
     def estimate(self, X, cells=None):
         """Branch drives u (B, P, K) and estimates z (B, P) for per-cell inputs X (of the
         `cells`, an index tensor, when given)."""
-        P = len(self.q) if cells is None else len(cells)
+        P = len(self.v) if cells is None else len(cells)
         if self.group is None:
             w, b = (self.w, self.b) if self.shared or cells is None else (self.w[cells],
                 self.b[cells])
@@ -101,11 +101,15 @@ class EstimatorLayer:
             g = self.group if cells is None else self.group[cells]
             w, b = self.w[g], self.b[g]
         u = torch.einsum("bpn,pkn->bpk", X, w.expand(P, -1, -1))
-        z = b + (u if self.k == 1 else self.sign * torch.relu(u)).sum(-1)
+        return u, self.sum(u, b)
+
+    def sum(self, u, b):
+        """Estimates (B, P) from branch drives u (B, P, K) and biases b."""
+        z = b + (u[..., 0] if self.k == 1 else torch.relu(u) @ self.sign)
         if self.bound is not None:
             c, r = self.bound
             z = c + r * torch.tanh((z - c) / r)
-        return u, z
+        return z
 
     def step(self, X, T, learn=1.0, on_surprise=False):
         """Estimate from X, learn toward T (gated by `learn`, and by own surprise if
@@ -113,54 +117,63 @@ class EstimatorLayer:
         the step."""
         X = self.inputs(X)
         u, z = self.estimate(X)
+        push, ge, mass, a = self.lesson(u, z, T, (X * X).sum(-1), learn, on_surprise)
+        if self.shared:  # one weight set, without per-cell intermediates
+            dw, db, mass = torch.einsum("bpk,bpn->kn", push, X)[None], ge.sum()[None], mass.sum()[
+                None]
+        else:
+            dw, db, mass = torch.einsum("bpk,bpn->pkn", push, X), ge.sum(0), mass.sum(0)
+            if self.group is not None:  # pool cells into their group's weight set
+                dw, db, mass = (v.new_zeros(len(self.b), *v.shape[1:]).index_add_(0, self.group, v)
+                    for v in (dw, db, mass))
+        self.apply(dw, db, mass)
+        return z, a
+
+    def lesson(self, u, z, T, size, learn=1.0, on_surprise=False):
+        """What each cell's error asks for: changes of its branches per unit of input (B, P, K)
+        and of its bias (B, P), its share of the mass (B, P), and surprise (B, P). `size`: the
+        inputs' squared norm (B, P). Also updates the cells' slow averages."""
         e = T - z
-        a = (e * e >= self.theta ** 2 * (self.v + self.eps)).to(z.dtype)
+        e2, spread = e * e, self.v + self.eps
+        a = (e2 >= self.theta ** 2 * spread).to(z.dtype)
         learn = torch.as_tensor(learn, dtype=z.dtype, device=z.device) * (a if on_surprise else 1)
 
         # Normalized LMS through the active branches (all of them for the linear cell)
-        leak = self.leak[:, None] if self.leak.dim() else self.leak
-        on = torch.ones_like(u) if self.k == 1 else torch.where(u > 0, 1.0,
-            leak * (self.sign * e[..., None] > 0).to(u.dtype))
-        power = (X * X).sum(-1) * on.sum(-1).clamp(min=1) + 1.0
-        gain = learn * self.h * self.eta / (self.eps + torch.maximum(self.q, power))  # (B, P)
-        ge = gain * e
-        mass = torch.broadcast_to(learn, ge.shape)
-        if self.pooling == "surprise" and (self.shared or self.group is not None):
-            weight = e * e / (self.v + self.eps)  # graded surprise: weights of shared updates
-            ge, mass = ge * weight, mass * weight
-        floor = 1.0 if self.pooling == "mean" else float(self.eps.min())
-        if self.shared:  # one weight set, without per-cell intermediates
-            mass = mass.sum().clamp(min=floor)
-            dw = torch.einsum("bp,bpk,bpn->kn", ge, on * self.sign, X)[None] / mass
-            db = (ge.sum() / mass).reshape(1)
+        if self.k == 1:
+            on, count = torch.ones_like(u), 1.0
         else:
-            dw = torch.einsum("bp,bpk,bpn->pkn", ge, on * self.sign, X)
-            db, mass = ge.sum(0), mass.sum(0)
-            if self.group is not None:  # pool cells into their group's weight set
-                G = len(self.b)
-                dw = dw.new_zeros(G, *dw.shape[1:]).index_add_(0, self.group, dw)
-                db = db.new_zeros(G).index_add_(0, self.group, db)
-                mass = mass.new_zeros(G).index_add_(0, self.group, mass)
-            mass = mass.clamp(min=1 if self.group is None else floor)
-            dw, db = dw / mass[:, None, None], db / mass
-        self.w += dw
-        self.b += db
+            leak = self.leak[:, None] if self.leak.dim() else self.leak
+            on = torch.where(u > 0, 1.0, leak * (self.sign * e[..., None] > 0).to(u.dtype))
+            count = on.sum(-1).clamp(min=1)
+        power = size * count + 1.0
+        ge = learn * self.h * self.eta / (self.eps + power) * e  # (B, P)
+        mass = gate = torch.broadcast_to(learn, ge.shape)
+        if self.pooling == "surprise" and (self.shared or self.group is not None):
+            weight = e2 / spread  # graded surprise: weights of shared updates
+            ge, mass = ge * weight, mass * weight
 
-        # Slow averages (over the batch) of input power and, while learning, squared error and
-        # the target's mean and spread
+        # Slow averages (over the batch), while learning, of squared error and the target's mean
+        # and spread; a gated-off example adds nothing
         rate = self.h * self.rho
-        self.q += rate * (power.mean(0) - self.q)
-        gate = torch.broadcast_to(learn, e.shape)  # per example, so a gated-off one adds nothing
-        self.v += rate * (gate * (e * e - self.v)).mean(0)
+        self.v += rate * (gate * (e2 - self.v)).mean(0)
         self.s += rate * (gate * ((T - self.m) ** 2 - self.s)).mean(0)
         self.m += rate * (gate * (T - self.m)).mean(0)
-        return z, a
+        return ge[..., None] * on * self.sign, ge, mass, a
+
+    def apply(self, dw, db, mass):
+        """Add the summed changes of every weight set (G, K, n) and bias (G,), divided by the
+        set's mass (G,)."""
+        pooled = self.shared or self.group is not None
+        mass = mass.clamp(min=float(self.eps.min()) if pooled and self.pooling == "surprise"
+            else 1.0)
+        self.w += dw / mass[:, None, None]
+        self.b += db / mass
 
     def wish(self, X, e):
         """Change of the inputs (B, P, n) that each cell's error e (B, P) asks for: normalized
         LMS with the roles of input and weights swapped. Sent down, it sets the targets of the
         cells that produced those inputs (their estimate plus the wish)."""
-        w = (self.w if self.group is None else self.w[self.group]).expand(len(self.q), -1, -1)
+        w = (self.w if self.group is None else self.w[self.group]).expand(len(self.v), -1, -1)
         if self.k > 1:
             on = (torch.einsum("bpn,pkn->bpk", X, w) > 0) * self.sign
             w = torch.einsum("bpk,pkn->bpn", on, w)

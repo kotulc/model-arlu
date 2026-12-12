@@ -2,14 +2,14 @@
 
 The cell's output is its estimate z = w·x + b of a target T (for example the next value of a
 pixel). Weights and bias follow normalized LMS on the error e = T - z; the bias reads a constant
-input of 1. Updates are normalized by max(q, ‖x‖² + 1), q a slow average of the input power.
+input of 1. Updates are normalized by the input power ‖x‖² + 1.
 
 Firing is a surprise signal, in either direction: e² >= theta² (v + eps), where v is a running
 average of e² taken only while learning (surprise as a z-score against the error spread the cell
-calibrated as it learned). q and v average at rate rho.
+calibrated as it learned), averaged at rate rho.
 Learning is gated from outside with `learn` (per cell or shared, 0 to 1).
 
-Arrays broadcast: w (..., N), b, q, v (...); parameters may be arrays of shape (...).
+Arrays broadcast: w (..., N), b, v (...); parameters may be arrays of shape (...).
 """
 from dataclasses import dataclass, fields
 
@@ -20,7 +20,7 @@ import numpy as np
 class Params:
     """Rates per second; theta in units of the calibrated error spread."""
     eta: float = 1.0    # plasticity rate
-    rho: float = 0.05   # rate of the input-power and error-variance averages
+    rho: float = 0.05   # rate of the error-variance average
     theta: float = 2.0  # surprise threshold
     eps: float = 0.01   # normalization regularizer; error-variance floor
 
@@ -34,18 +34,17 @@ class Params:
 
 @dataclass(frozen=True)
 class State:
-    """Weights w (..., N); bias b, input-power average q, error variance v (...)."""
+    """Weights w (..., N); bias b, error variance v (...)."""
     w: np.ndarray
     b: np.ndarray
-    q: np.ndarray
     v: np.ndarray
 
     @classmethod
     def rest(cls, w):
-        """Cells with weights w, no bias, no input or error seen yet."""
+        """Cells with weights w, no bias, no error seen yet."""
         w = np.asarray(w, float)
         zeros = np.zeros(w.shape[:-1])
-        return cls(w=w, b=zeros, q=zeros, v=zeros)
+        return cls(w=w, b=zeros, v=zeros)
 
 
 def estimate(s, x):
@@ -62,9 +61,9 @@ def step(s, x, T, h, p, learn=1.0):
 
     # Learning: normalized LMS on z, gated from outside
     power = (x * x).sum(-1) + 1.0
-    gain = learn * p.eta / (p.eps + np.maximum(s.q, power))
+    gain = learn * p.eta / (p.eps + power)
     w, b = s.w + h * (gain * e)[..., None] * x, s.b + h * gain * e
 
-    # Slow averages of input power and (while learning) squared error
-    q, v = s.q + h * p.rho * (power - s.q), s.v + h * p.rho * learn * (e * e - s.v)
-    return State(w=w, b=b, q=q, v=v), z, a
+    # Slow average of the squared error (while learning)
+    v = s.v + h * p.rho * learn * (e * e - s.v)
+    return State(w=w, b=b, v=v), z, a

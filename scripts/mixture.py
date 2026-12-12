@@ -92,8 +92,6 @@ def job(args):
         var += RATE * r * ((e2 * active).sum(2) / n - var)
         var.clamp_(min=FLOOR)
         prior[a] += RATE * (r - prior[a])
-        if cell == "no power memory q":
-            bank.layer.q.zero_()
         if cell == "no bias":
             bank.layer.b.zero_()
         o = o_next

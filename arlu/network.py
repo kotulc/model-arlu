@@ -31,14 +31,14 @@ class Network:
         self.signals = {}
         for name, L in self.pools.items():
             for kind in "zae":
-                self.signals[f"{name}.{kind}"] = L.q.new_zeros(batch, len(L.q))
+                self.signals[f"{name}.{kind}"] = L.v.new_zeros(batch, len(L.v))
 
     def gather(self, name, lag=False):
         """Per-cell inputs (B, P, n) for a pool from its reads (last frame's when `lag`)."""
         parts = []
         for signal, index in self.reads[name]:
             s = self.signals[signal + "-1" if lag else signal]
-            parts.append(s[:, None].expand(-1, len(self.pools[name].q), -1) if index is None
+            parts.append(s[:, None].expand(-1, len(self.pools[name].v), -1) if index is None
                 else s[:, index])
         return torch.cat(parts, -1)
 

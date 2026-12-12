@@ -39,7 +39,7 @@ or mechanisms is no longer a goal in itself.
 
 | Candidate | Status | Summary |
 |---|---|---|
-| [Estimator cell](/models/candidates/estimator) | Active | A small dendritic tree (K signed, rectified branches, learned bias, bounded estimate) learning a dynamic target by normalized LMS; fires on calibrated surprise; external learning gate. Runs as a population layer |
+| [Estimator cell](/models/candidates/estimator) | Active | One weighted sum with a learned bias and a bounded estimate, learning a dynamic target by normalized LMS; fires on calibrated surprise; external learning gate. Runs as a population layer |
 | [Estimator agent](/models/candidates/agent) | Active | World model, self, value, reward, and planner, all banks of estimator pools; learns any (C, H, W) environment online |
 | [Competitive cell](/models/candidates/competitive) | Superseded 2026-12-10 | Same learning rule; fires on its fatigued drive rather than on error |
 | [Scratch cell](/models/candidates/scratch) | Retired 2026-12-09 | Delta rule toward the threshold on `d = R z` with error-scaled decay |
@@ -58,6 +58,7 @@ or mechanisms is no longer a goal in itself.
 | Estimate bounded to the target range by a tanh, margin 0.1 (slope-free update) | 2026-12-11 | Better or equal on every task; makes K 1 nonlinear ([study](/studies/estimator-layer#squash)) |
 | Directed branch leak 0.1 | 2026-12-11 | Rescued an agent seed whose branches of one sign had died; no effect in the ablation ([agent study](/studies/general-agent#ablation)) |
 | Surprise pooling of shared updates (option) | 2026-12-11 | A small object in a large frame is not diluted; the agent's world pools use it ([agent study](/studies/general-agent)) |
+| No input-power memory `q`; agent cells have one branch; no contest memory or curiosity | 2026-12-12 | No loss when removed together ([ablation](/studies/ablation)). K > 1 stays a layer option |
 
 ## Exploration area: propagation in populations [#exploration]
 
@@ -76,10 +77,11 @@ shared among cells, pools, and layers.
 | Layouts | Shared (convolutional), per-cell (locally connected), fully connected; mixing them across pools |
 | Pool topologies | One input pool + hidden pool feeding back; several input pools; stacks. What a hidden pool targets. Neighbours read estimate + surprise together, or separate pools read each. Framework: `arlu/network.py` (pools wired by named signals; `scripts/configs.py`) |
 | Per-dynamic pools | One pool per action or dynamic, learning under its control signal; route by lowest surprise without the signal: 90–96% correct ([study](/studies/dynamics-pools)). Without labels, pools recruited on novelty find the actions and match labelled accuracy ([study](/studies/recruit-pools)) |
-| Agents | One [agent](/models/candidates/agent) learns four environments online: 0.8 forage and chase, 0.9 avoid, 0.4 catch (1 = hand-written policy; [study](/studies/general-agent)). Roles are assigned by design and the action routes the world model |
+| Agents | One [agent](/models/candidates/agent) learns four environments online: 0.8 forage and chase, 0.9 avoid, 0.4 catch (1 = hand-written policy; [study](/studies/general-agent)). Competing shared pools and learning from imagined frames raise catch from 0.47 to 0.74 (longer runs, exploration off), at a cost on forage ([study](/studies/catch)). Roles are assigned by design and the action routes the world model |
 | Local specialization | Pools split simultaneous local dynamics without labels when competition is fair (error scaled by share of wins): 10 of 10 seeds ([study](/studies/local-pools)). Single-branch cells suffice, and spare pools stay mostly idle ([study](/studies/template)). Open: cells where objects meet |
 | Depth | Hidden layers pay when the layer above sets their targets; reconstruction chains did not ([study](/studies/depth)). Open: the gap to backprop |
-| Competition and depth | Together they predict hidden motion out of one layer's reach; each alone fails, and so does backprop without competition ([study](/studies/combined)). Open: use in the agent |
+| Competition and depth | Together they predict hidden motion out of one layer's reach; each alone fails, and so does backprop without competition ([study](/studies/combined)). The agent uses competition ([study](/studies/catch)). Open: depth in the agent |
+| Circuit formation | Current focus: the simplest cell and interaction rules from which circuits grow. Identical cells without layers solve logic puzzles from one broadcast error; waking cells only while the output is wrong keeps circuits small ([study](/studies/circuits)). Reading their own last answers, they also learn to remember ([study](/studies/circuit-memory)). Open: reach learned rather than set, sleep, counting, use in the agent |
 | Online adjustment | Surprise-gated learning as continuous adjustment after pools are trained on a base input distribution, not as the primary learning rule |
 
 ## Open questions [#open]
@@ -93,4 +95,4 @@ shared among cells, pools, and layers.
 
 Studies: [first comparison](/studies/competitive), [v2](/studies/competitive-v2), [bias and
 decay options](/studies/competitive-bias), [world benchmark](/studies/world-benchmark),
-[nonlinearity and surprise](/studies/nonlinear-surprise), [estimator layer](/studies/estimator-layer), [surprise gating](/studies/surprise-gate), [pool configurations](/studies/pool-configs), [heterogeneous populations](/studies/heterogeneous), [per-dynamic pools](/studies/dynamics-pools), [recruiting without labels](/studies/recruit-pools), [forage agent](/studies/forage-agent), [general agent](/studies/general-agent), [local specialization](/studies/local-pools), [minimal template](/studies/template), [depth](/studies/depth), [competition and depth](/studies/combined).
+[nonlinearity and surprise](/studies/nonlinear-surprise), [estimator layer](/studies/estimator-layer), [surprise gating](/studies/surprise-gate), [pool configurations](/studies/pool-configs), [heterogeneous populations](/studies/heterogeneous), [per-dynamic pools](/studies/dynamics-pools), [recruiting without labels](/studies/recruit-pools), [forage agent](/studies/forage-agent), [general agent](/studies/general-agent), [local specialization](/studies/local-pools), [minimal template](/studies/template), [depth](/studies/depth), [competition and depth](/studies/combined), [limits on catch](/studies/catch), [agent ablation](/studies/ablation), [circuits](/studies/circuits), [memory circuits](/studies/circuit-memory).

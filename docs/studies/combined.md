@@ -64,7 +64,7 @@ overlap, which likely holds the labelled reference back.
 
 - One kind of world, one-dimensional, two objects.
 - The number of pools matched the number of motions.
-- Not yet used in the [agent](/models/candidates/agent).
+- The [agent](/models/candidates/agent) uses competition ([study](/studies/catch)), not yet depth.
 
 ## Reproduce [#reproduce]
 

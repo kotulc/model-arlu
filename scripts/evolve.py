@@ -25,9 +25,8 @@ from arlu.agent import TRAITS  # noqa: E402 (suite puts the repo on the path)
 
 
 MU, LAMBDA, RATE, TEST = 4, 6, 0.3, dict(seeds=(100, 101, 102), steps=10000)
-GENES = dict(radius=("int", 1, 2), k=("int", 1, 8), leak=("lin", 0.0, 0.5),
-    eta=("log", 0.1, 2.0), theta=("log", 1.0, 4.0), gamma=("lin", 0.5, 0.99),
-    explore=("log", 0.01, 0.3), depth=("int", 1, 8), bonus=("lin", 0.0, 2.0),
+GENES = dict(radius=("int", 1, 2), eta=("log", 0.1, 2.0), theta=("log", 1.0, 4.0), gamma=("lin", 0.5, 0.99),
+    explore=("log", 0.01, 0.3), depth=("int", 1, 8),
     warm=("log", 50, 2000), limit=("lin", 0.05, 0.6), active=("lin", 0.3, 0.8),
     ctrl_rate=("log", 0.001, 0.1), h=("log", 0.01, 1.0), pooling=("cat", "mean", "surprise"),
     plan=("cat", "mean", "max"), hist=("int", 0, 2))
