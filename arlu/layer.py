@@ -39,6 +39,12 @@ Learning is gated from outside (`learn`: a number, (P,), or (B, P), e.g. another
 surprise) and, optionally, by the cell's own surprise (`on_surprise`: learn only when
 surprised).
 
+A layer above can set this layer's targets: `wish` turns its errors into the change it wants in
+its inputs, so hidden cells stay ordinary estimators.
+
+Initial weights: normal with std scale / sqrt(n); by default scale 0.5, or 0 for K 1 (hidden
+K 1 layers need a nonzero scale, or every cell stays the same).
+
 Parameters eta, rho, theta, eps, h, leak: scalars, or (P,) tensors for per-cell values (h
 scales each cell's contribution to its weight set's update).
 
@@ -52,7 +58,7 @@ class EstimatorLayer:
     """P estimator cells with K branches each."""
 
     def __init__(self, n, P, k=4, shared=True, signed=True, mask=None, eta=1.0, rho=0.05,
-            theta=2.0, eps=0.01, h=0.1, scale=0.5, bound=(0.0, 1.0), margin=0.1, groups=None,
+            theta=2.0, eps=0.01, h=0.1, scale=None, bound=(0.0, 1.0), margin=0.1, groups=None,
             leak=0.1, pooling="mean", gen=None, **opts):
         opts = dict(dtype=torch.float64, device="cpu") | opts
         self.k, self.shared, self.pooling = k, shared, pooling
@@ -64,7 +70,8 @@ class EstimatorLayer:
         cells = 1 if shared else P
         if self.group is not None:
             self.shared, cells = False, int(self.group.max()) + 1
-        std = scale / n ** 0.5 if k > 1 else 0.0
+        scale = (0.5 if k > 1 else 0.0) if scale is None else scale
+        std = scale / n ** 0.5
         self.w = torch.randn((cells, k, n), generator=gen, **opts) * std
         self.b = torch.zeros(cells, **opts)
         sign = torch.ones(k, **opts)
@@ -143,11 +150,23 @@ class EstimatorLayer:
         # the target's mean and spread
         rate = self.h * self.rho
         self.q += rate * (power.mean(0) - self.q)
-        lv = rate * (learn.mean(0) if learn.dim() == 2 else learn)
-        self.v += lv * ((e * e).mean(0) - self.v)
-        self.s += lv * (((T - self.m) ** 2).mean(0) - self.s)
-        self.m += lv * (T.mean(0) - self.m)
+        gate = torch.broadcast_to(learn, e.shape)  # per example, so a gated-off one adds nothing
+        self.v += rate * (gate * (e * e - self.v)).mean(0)
+        self.s += rate * (gate * ((T - self.m) ** 2 - self.s)).mean(0)
+        self.m += rate * (gate * (T - self.m)).mean(0)
         return z, a
+
+    def wish(self, X, e):
+        """Change of the inputs (B, P, n) that each cell's error e (B, P) asks for: normalized
+        LMS with the roles of input and weights swapped. Sent down, it sets the targets of the
+        cells that produced those inputs (their estimate plus the wish)."""
+        w = (self.w if self.group is None else self.w[self.group]).expand(len(self.q), -1, -1)
+        if self.k > 1:
+            on = (torch.einsum("bpn,pkn->bpk", X, w) > 0) * self.sign
+            w = torch.einsum("bpk,pkn->bpn", on, w)
+        else:
+            w = w[None, :, 0]
+        return e[..., None] * w / ((w * w).sum(-1, keepdim=True) + 1.0)
 
     def skill(self, cells=slice(None)):
         """Share of the target's spread the cells explain, 1 - sum v / sum s (as R²): 0 before

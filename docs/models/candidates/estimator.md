@@ -15,7 +15,9 @@ surprising. Populations of cells are stepped together as one layer.
 |---|---|
 | `arlu/layer.py` | `EstimatorLayer`: the cell as a batched torch population; the reference implementation |
 | `arlu/bank.py` | `Bank`: several pools of the same shape in one layer, with per-pool traits |
-| `arlu/estimator.py` | The single linear cell (K 1, unbounded) in numpy; the layer matches it exactly |
+| `arlu/routed.py` | `Routed`: a bank whose pools specialize by fair local competition; `Contest`: the competition alone |
+| `arlu/stack.py` | `Stack`: layers in which each layer sets the targets of the one below |
+| `arlu/estimator.py` | The single linear cell (K 1, unbounded) in numpy; the layer matches it to rounding |
 
 ## Cell [#cell]
 
@@ -92,7 +94,7 @@ the many cells that predict noise correctly.
 
 | State | Shape | Start | Meaning |
 |---|---|---|---|
-| `w` | (sets, K, n) | normal, std `scale / √n` (K 1: 0) | Branch weights; sets = 1 (shared), groups, or cells |
+| `w` | (sets, K, n) | normal, std `scale / √n` | Branch weights; sets = 1 (shared), groups, or cells |
 | `b` | (sets,) | 0 | Learned bias |
 | `q` | (P,) | 0 | Input-power average |
 | `v` | (P,) | 0 | Error spread (while learning) |
@@ -115,7 +117,7 @@ the many cells that predict noise correctly.
 | `leak` (λ) | 0.1 | yes | Learning fraction of inactive branches that agree with the error |
 | `bound`, `margin` | [0, 1], 0.1 | — | Squash range and margin; `bound` None: unbounded |
 | `pooling` | "mean" | — | Shared updates: mean, or weighted by surprise |
-| `scale` | 0.5 | — | Initial weight scale |
+| `scale` | 0.5 (K 1: 0) | — | Initial weight scale; hidden K 1 layers need it above 0 |
 
 Per-cell parameters are (P,) tensors, so cells or pools with different traits still step in
 one call.
@@ -131,6 +133,32 @@ one call.
 | `step(X, T, learn)` | Every pool learns in one call; targets and gates per pool or shared |
 | `vary(m, scale)` | Randomize pool m's traits: η, θ, h × exp(N(0, scale)), λ + N(0, scale / 6) |
 | `clone(src, dst)` | Pool dst becomes a varied copy of src (weights and statistics): selection |
+
+## Organizing pools [#organizing]
+
+| Mechanism | Rule | Evidence |
+|---|---|---|
+| Fair competition (`Routed`) | At each cell the pool with the least recent error nearby predicts. The learner is chosen the same way, with each pool's error scaled by its lifetime share of wins | [Local specialization](/studies/local-pools), [minimal template](/studies/template) |
+| Targets from above (`EstimatorLayer.wish`) | A cell's error asks its inputs to change by `e w / (‖w‖² + 1)`. A hidden cell's target is its estimate plus its readers' wishes, times the slope of its bound | [Depth](/studies/depth) |
+
+Together they solve tasks neither solves alone ([combined study](/studies/combined)).
+
+### Where a hidden cell's target comes from [#targets]
+
+Every cell is the same estimator; a layer is many of them side by side. Only the source of the
+target differs: the world for top cells, their readers for hidden cells. The target is not the
+error; it is *what the cell said, plus the change its readers asked for*.
+
+| Step | Example: cell A reads hidden cell B with weight 2 |
+|---|---|
+| B's output; A's estimate; A's target | 0.4; 0.8; 1.0 |
+| A's error | 1.0 − 0.8 = +0.2 |
+| A corrects its weights | As any cell |
+| A asks B to change | Error × weight / (weight² + 1) = 0.2 × 2 / 5 = +0.08 |
+| B's target | 0.4 + 0.08 = 0.48, slightly less after the slope of B's bound |
+| B learns toward it | As any cell, and asks the cells below in turn |
+
+A cell with several readers adds up their requests.
 
 ## Behavior [#behavior]
 

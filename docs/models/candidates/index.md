@@ -56,7 +56,7 @@ or mechanisms is no longer a goal in itself.
 | Surprise as a z-score against the error spread calibrated while learning | 2026-12-11 | 8× fewer false alarms, same detection, one θ for every target scale ([study](/studies/nonlinear-surprise#surprise)) |
 | Layer defaults: K 4 dendritic branches, signed sums, shared (convolutional) weights | 2026-12-11 | Most of the branch gain; shared weights match per-cell accuracy at 1/P the memory ([study](/studies/estimator-layer)). K 1 stays linear |
 | Estimate bounded to the target range by a tanh, margin 0.1 (slope-free update) | 2026-12-11 | Better or equal on every task; makes K 1 nonlinear ([study](/studies/estimator-layer#squash)) |
-| Directed branch leak 0.1 | 2026-12-11 | Rescues pools whose branches of one sign died; small effect on prediction ([agent study](/studies/general-agent)) |
+| Directed branch leak 0.1 | 2026-12-11 | Rescued an agent seed whose branches of one sign had died; no effect in the ablation ([agent study](/studies/general-agent#ablation)) |
 | Surprise pooling of shared updates (option) | 2026-12-11 | A small object in a large frame is not diluted; the agent's world pools use it ([agent study](/studies/general-agent)) |
 
 ## Exploration area: propagation in populations [#exploration]
@@ -76,7 +76,10 @@ shared among cells, pools, and layers.
 | Layouts | Shared (convolutional), per-cell (locally connected), fully connected; mixing them across pools |
 | Pool topologies | One input pool + hidden pool feeding back; several input pools; stacks. What a hidden pool targets. Neighbours read estimate + surprise together, or separate pools read each. Framework: `arlu/network.py` (pools wired by named signals; `scripts/configs.py`) |
 | Per-dynamic pools | One pool per action or dynamic, learning under its control signal; route by lowest surprise without the signal: 90–96% correct ([study](/studies/dynamics-pools)). Without labels, pools recruited on novelty find the actions and match labelled accuracy ([study](/studies/recruit-pools)) |
-| Agents | One [agent](/models/candidates/agent) learns four environments online: forage, chase, avoid near the oracle, catch about 0.4 ([study](/studies/general-agent)). Self discovered by controllability; candidate pools selected by error. Label-free routing of world pools failed: the action stays the routing context |
+| Agents | One [agent](/models/candidates/agent) learns four environments online: 0.8 forage and chase, 0.9 avoid, 0.4 catch (1 = hand-written policy; [study](/studies/general-agent)). Roles are assigned by design and the action routes the world model |
+| Local specialization | Pools split simultaneous local dynamics without labels when competition is fair (error scaled by share of wins): 10 of 10 seeds ([study](/studies/local-pools)). Single-branch cells suffice, and spare pools stay mostly idle ([study](/studies/template)). Open: cells where objects meet |
+| Depth | Hidden layers pay when the layer above sets their targets; reconstruction chains did not ([study](/studies/depth)). Open: the gap to backprop |
+| Competition and depth | Together they predict hidden motion out of one layer's reach; each alone fails, and so does backprop without competition ([study](/studies/combined)). Open: use in the agent |
 | Online adjustment | Surprise-gated learning as continuous adjustment after pools are trained on a base input distribution, not as the primary learning rule |
 
 ## Open questions [#open]
@@ -90,4 +93,4 @@ shared among cells, pools, and layers.
 
 Studies: [first comparison](/studies/competitive), [v2](/studies/competitive-v2), [bias and
 decay options](/studies/competitive-bias), [world benchmark](/studies/world-benchmark),
-[nonlinearity and surprise](/studies/nonlinear-surprise), [estimator layer](/studies/estimator-layer), [surprise gating](/studies/surprise-gate), [pool configurations](/studies/pool-configs), [heterogeneous populations](/studies/heterogeneous), [per-dynamic pools](/studies/dynamics-pools), [recruiting without labels](/studies/recruit-pools), [forage agent](/studies/forage-agent), [general agent](/studies/general-agent).
+[nonlinearity and surprise](/studies/nonlinear-surprise), [estimator layer](/studies/estimator-layer), [surprise gating](/studies/surprise-gate), [pool configurations](/studies/pool-configs), [heterogeneous populations](/studies/heterogeneous), [per-dynamic pools](/studies/dynamics-pools), [recruiting without labels](/studies/recruit-pools), [forage agent](/studies/forage-agent), [general agent](/studies/general-agent), [local specialization](/studies/local-pools), [minimal template](/studies/template), [depth](/studies/depth), [competition and depth](/studies/combined).
