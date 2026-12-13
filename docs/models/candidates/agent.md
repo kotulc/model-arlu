@@ -100,5 +100,8 @@ World cells are linear (one branch) with a bounded output. Scores (last quarter 
 With weighting, an agent imagined as vanished was valued at the rocks, near 0, which beat any
 penalty: it chose to "vanish" instead of dodging.
 
+Tried and not adopted: one population of [circuits](/models/candidates/circuits) as the whole world
+model ([study](/studies/prune#agent)); random moves kept up for a while ([study](/studies/act#agent)).
+
 Studies: [general agent](/studies/general-agent), [limits on catch](/studies/catch), [ablation](/studies/ablation); earlier single-environment version:
 [forage agent](/studies/forage-agent).

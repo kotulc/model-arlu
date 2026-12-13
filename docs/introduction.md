@@ -13,6 +13,11 @@ relaxes at rest, and is drained by firing; the weights learn toward it, so the f
 rhythm emerge without a set point. The last pinned model,
 [v2](/models/v2), and its [baseline study](/studies/v2-baseline) remain the recorded reference.
 
+**Current focus (since 2026-12-10):** what cells can compute rather than how closely they match
+biology. Small random circuits of one simple [cell](/models/candidates/estimator) learn side by side,
+and the most accurate one answers. See [circuits and populations](/models/candidates/circuits). The
+rest of this page describes the earlier single-neuron model.
+
 ## Overview [#overview]
 
 model-arlu explores one question: can a neuron learn using only local signals and a

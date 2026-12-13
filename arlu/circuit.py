@@ -1,108 +1,196 @@
-"""Grid circuits: one small recurrent circuit per frame channel, predicting what moves by itself.
+"""Crowd: many small random circuits that learn the same thing side by side; the best one answers.
 
-A type is one bounded linear cell with one weight set, present at every pixel. Each channel has
-its own circuit: an output type (the channel's next frame) and `hidden` more. Signals are -1 (off)
-to +1 (on); past the edges of a frame without wrap everything is off.
+One recipe for any problem given as frames (C, H, W) of signals from -1 (off) to +1 (on); plain
+inputs are the channels of a one-pixel frame. A circuit predicts one output channel.
 
-- Reads: 3 x 3 patches of every frame channel, of the other types of its circuit now (settled
-  over `passes`), and of what the circuit remembers: the hidden types' last outputs and the last
-  frame.
-- Learns: online, without stored examples. Errors below `tol` count as none. The output type
-  corrects its own error; a hidden type hears the output's errors in its patch, each with a random
-  fixed sign.
-- Predicts: outputs within `tol` of off or on count as off or on, so nothing faint builds up over
-  imagined steps.
+- Cell: one bounded weighted sum. A circuit is up to `types` cells, present at every pixel with
+  the same weights; cell 0 is the output.
+- Reads: patches (`side` wide) of the frame, of the circuit's other cells now (settled over
+  `passes`), and of its memory: the last frame and the cells' last outputs. Past the edges of a frame
+  without `wrap` everything is off.
+- Memory: an output keeps its own answer, unless it was wrong: then what really happened.
+- Learns: the output by its error, every other cell by the errors in its patch, each with a random
+  fixed sign. Errors below the circuit's tolerance count as none. A cell corrects what it does now
+  and, with a delay, what it did that many steps ago. Normalized LMS, averaged over the pixels
+  that learn.
+- Draws: everything else is drawn at random within BOUNDS, per circuit (see `draw`).
+- Selection: by recent squared error, before any tolerance, averaged over actions so that a
+  habit can't hide what a circuit gets wrong elsewhere. `keep` drops circuits, `draw` renews them.
 """
 import torch
 import torch.nn.functional as F
 
 
-class Circuits:
-    """A circuit per channel for (C, H, W) frames of values 0 to 1, flattened to N."""
+BOUNDS = dict(  # one set for puzzles and grids (docs/studies/prune.md)
+    size=(6, 12),  # cells
+    eta=(0.35, 1.0),  # learning rate (log scale)
+    scale=(0.2, 1.0),  # spread of the first weights (log scale)
+    tol=(0.2, 0.4),  # tolerance
+    recall=(0.5, 1.0),  # share of the hidden cells that read the memory
+    far=(1, 6),  # longest delay of a hidden cell, in steps
+    routed=(0.5, 0.5))  # chance of separate weights per action
+LOG = ("eta", "scale")
+R = 1.1  # outputs are squashed into -R to R
 
-    def __init__(self, shape, wrap=False, hidden=12, eta=0.9, tol=0.3, passes=3, margin=0.1,
-            scale=1.5, gen=None):
-        C, H, W = self.shape = shape
-        self.wrap, self.eta, self.tol, self.passes = wrap, eta, tol, passes
-        self.r = 1 + margin  # outputs are squashed into -r to r
-        T = self.T = 1 + hidden
-        n, f = 9 * (C + 2 * T), 9 * C  # inputs: frame, circuit now, circuit remembered
-        self.parts = (slice(0, f), slice(f, f + 9 * T), slice(f + 9 * T, n))
 
-        # Every type reads everything but itself now
-        self.mask = torch.ones(C, T, n)
-        self.mask[:, :, self.parts[1]] = (1 - torch.eye(T)).repeat_interleave(9, 1)
-        self.w = torch.randn(C, T, n, generator=gen) * scale / n ** 0.5 * self.mask
-        self.b = torch.zeros(C, T)
-        self.ear = torch.randn(C, T, 9, generator=gen).sign()  # how a type hears nearby errors
-        self.last = torch.full((1, C, T, H, W), -1.0)  # memory: the last frame, hidden outputs
+class Crowd:
+    """M circuits over frames of `shape`; circuit m predicts output channel out[m]."""
 
-    def pad(self, Z):
-        """Maps (B, channels, H, W) with a border: wrapped, or 0."""
-        return F.pad(Z, (1, 1, 1, 1), mode="circular" if self.wrap else "constant")
+    def __init__(self, shape, out, actions=1, wrap=False, side=3, passes=4, rate=0.002, bounds=None,
+            gen=None):
+        self.shape, self.wrap, self.side, self.passes, self.rate = shape, wrap, side, passes, rate
+        self.bounds, self.gen = BOUNDS | (bounds or {}), gen
+        self.out, M = torch.as_tensor(out), len(out)
+        T = self.T = int(self.bounds["size"][1])
+        (C, H, W), s = shape, side ** 2
+        self.still = s * (2 * C + T)  # inputs that don't change while settling; then the cells now
+        n = self.still + s * T
+        self.w, self.b = torch.zeros(M, actions, T, n), torch.zeros(M, actions, T)
+        self.mask, self.ear = torch.zeros(M, T, n), torch.zeros(M, T, s)
+        self.alive, self.delay = torch.zeros(M, T), torch.zeros(M, T, dtype=torch.long)
+        self.traits = {name: torch.zeros(M) for name in self.bounds}
+        self.memory = torch.zeros(M, C + T, H, W)
+        self.error, self.seen = torch.zeros(M, actions), torch.zeros(M, actions)
+        self.age = torch.zeros(M, dtype=torch.long)
+        self.lessons = []  # what was read and answered, latest first
+        self.draw(torch.arange(M))
 
-    def drive(self, Z, w, groups=1):
-        """Drives (B, C, T, H, W) of patch weights w (C, T, inputs) from maps Z (0 = off)."""
-        C, T, n = w.shape
-        out = F.conv2d(self.pad(Z), w.reshape(C * T, n // 9, 3, 3), groups=groups)
-        return out.unflatten(1, (C, T))
+    def draw(self, i):
+        """Circuits i start anew, with random traits, wiring, and weights."""
+        m, T, C, s = len(i), self.T, self.shape[0], self.side ** 2
+        rand = lambda *size: torch.rand(size, generator=self.gen)
+        t = {}
+        for name, (low, high) in self.bounds.items():
+            u = rand(m)
+            t[name] = low * (high / low) ** u if name in LOG else low + (high - low) * u
+            if name in ("size", "far"):
+                t[name] = (low + (high - low + 1) * u).floor().clamp(max=high)
+            self.traits[name][i] = t[name]
+        self.traits["routed"][i] = (rand(m) < t["routed"]).float()
 
-    def patches(self, Z):
-        """Patches (C, H W, 9 T) of maps Z (C, T, H, W), 0 past the edges."""
-        return F.unfold(self.pad(Z), 3).transpose(1, 2)
+        # Wiring: every cell reads the frame and the circuit's other cells, some the memory
+        alive = (torch.arange(T) < t["size"][:, None]).float()
+        recall = (rand(m, T) < t["recall"][:, None]).float()
+        recall[:, 0] = 1.0
+        frame, cells = torch.ones(m, T, C), alive[:, None].expand(-1, T, -1)
+        mask = torch.cat([frame, frame * recall[..., None], cells * recall[..., None],
+            cells * (1 - torch.eye(T))], 2)
+        self.mask[i] = (mask * alive[..., None]).repeat_interleave(s, 2)
+        self.alive[i] = alive
 
-    def settle(self, x, last):
-        """Outputs (B, C, T, H, W) for frames x (B, C, H, W) in signals and the memory `last`,
-        and the outputs they read (those of the pass before)."""
-        C = len(self.w)
-        frame, now, before = (self.w[..., p] for p in self.parts)
-        still = (self.drive(x + 1, frame) + self.drive((last + 1).flatten(1, 2), before, C)
-            + (self.b - self.w.sum(2))[..., None, None])  # every signal is 1 below its map
-        z = torch.full_like(last, -1.0)
+        # Weights, the sign each cell gives each error, delays (1 step with chance 1/2, 2 with 1/4, ...)
+        n = self.mask[i].sum(2).clamp(min=1.0)[:, None, :, None]
+        first = torch.randn(self.w[i].shape, generator=self.gen) * t["scale"][:, None, None, None]
+        self.w[i], self.b[i] = first / n ** 0.5 * self.mask[i][:, None], 0.0
+        self.ear[i] = torch.randn((m, T, s), generator=self.gen).sign()
+        delay = (1 - rand(m, T).clamp(min=1e-9).log2()).floor().minimum(t["far"][:, None])
+        delay[:, 0] = 0
+        self.delay[i] = delay.long()
+        self.memory[i], self.error[i], self.seen[i], self.age[i] = 0.0, 0.0, 0.0, 0
+
+    def keep(self, i):
+        """Drop every circuit but i."""
+        for name in ("out", "w", "b", "mask", "ear", "alive", "delay", "memory", "error", "seen",
+                "age"):
+            setattr(self, name, getattr(self, name)[i])
+        self.traits = {name: v[i] for name, v in self.traits.items()}
+        self.lessons = [tuple(v[i] for v in lesson) for lesson in self.lessons]
+
+    def score(self):
+        """Recent squared error of every circuit, averaged over the actions seen."""
+        mean = self.error / (1 - (1 - self.rate) ** self.seen).clamp(min=1e-9)
+        return mean.sum(1) / (self.seen > 0).sum(1).clamp(min=1)
+
+    def best(self, grace=0):
+        """The circuit (an index) with the least error for each output channel, among those older
+        than `grace` steps if there are any."""
+        score = self.score() + 1e6 * (self.age <= grace)
+        return torch.stack([torch.where(self.out == c, score, torch.inf).argmin()
+            for c in self.out.unique()])
+
+    def weights(self, i, a):
+        """Weights and biases of circuits i under actions a."""
+        a = (a * self.traits["routed"][i]).long()
+        return a, self.w[i, a], self.b[i, a]
+
+    def border(self, Z, off=-1.0):
+        """Maps with a border for patches: wrapped, or off."""
+        r = self.side // 2
+        if not r:
+            return Z
+        return F.pad(Z, (r,) * 4, "circular") if self.wrap else F.pad(Z, (r,) * 4, value=off)
+
+    def patches(self, Z, off=-1.0):
+        """Patches (m, inputs, H W) of maps Z (m, channels, H, W)."""
+        return F.unfold(self.border(Z, off), self.side)
+
+    def sums(self, Z, w):
+        """Weighted sums (m, T, H, W) of patches of maps Z with weights w (m, T, inputs)."""
+        m, c = Z.shape[:2]
+        Z = self.border(Z)
+        return F.conv2d(Z.reshape(1, m * c, *Z.shape[2:]), w.reshape(m * self.T, c, self.side,
+            self.side), groups=m).reshape(m, self.T, *self.shape[1:])
+
+    def settle(self, x, memory, w, b):
+        """Outputs (m, T, H, W) for frames x and memories (m, ...), and all that was read."""
+        read = torch.cat([x, memory], 1)
+        still = self.sums(read, w[..., :self.still]) + b[..., None, None]
+        z = torch.zeros(len(x), self.T, *self.shape[1:])
         for _ in range(self.passes):
-            read = z
-            z = self.r * torch.tanh((still + self.drive((read + 1).flatten(1, 2), now, C)) / self.r)
-        return z, read
+            now = z
+            z = R * torch.tanh((still + self.sums(now, w[..., self.still:])) / R)
+        return z, torch.cat([read, now], 1)
 
-    def signal(self, o):
-        """Frames (B, N) of values 0 to 1 as signals (B, C, H, W)."""
-        return (2 * o - 1).float().reshape(-1, *self.shape)
+    def predict(self, x, a, i, memory):
+        """Answers (m, H, W) of circuits i to frames x (m, C, H, W) under actions a (m,), given their
+        memories, and the memories after it."""
+        z, _ = self.settle(x, memory, *self.weights(i, a)[1:])
+        return z[:, 0], torch.cat([x, z], 1)
 
-    def keep(self, x, z):
-        """The memory after a step: the frame x that was read, and the hidden outputs."""
-        return torch.cat([x[:, :, None], z[:, :, 1:]], 2)
+    def learn(self, x, a, target):
+        """Every circuit learns from frame x (C, H, W) under action a toward the targets (output
+        channels, H, W), and remembers the step. Returns the answers from before learning."""
+        every = torch.arange(len(self.out))
+        s, w, b = self.weights(every, torch.full((len(every),), a))
+        x = x[None].expand(len(every), -1, -1, -1)
+        z, read = self.settle(x, self.memory, w, b)
+        truth = target[self.out]
+        e = truth - z[:, 0]
+        self.error[:, a] += self.rate * ((e * e).sum((1, 2)) - self.error[:, a])
+        self.seen[:, a] += 1
+        self.age += 1
 
-    def frame(self, z):
-        """Next frames (B, N), in values 0 to 1, from outputs z."""
-        y = z[:, :, 0].flatten(1)
-        y = torch.where((y.abs() - 1).abs() < self.tol, y.sign(), y)
-        return (y.double() + 1) / 2
+        # Cells with a delay correct an earlier step, then all the present one
+        wrong = e.abs() >= self.traits["tol"][:, None, None]
+        e = e * wrong
+        heard = self.ear @ self.patches(e[:, None], 0.0)
+        X = self.patches(read)
+        lesson = s, X, 1 + self.mask @ (X * X), z.flatten(2)
+        for d, past in enumerate(self.lessons, 1):
+            late = self.delay == d
+            i = torch.nonzero(late.any(1) & (self.age > d)).flatten()
+            if len(i):
+                self.correct(i, past, heard[i] * late[i][..., None])
+        ask = heard * self.alive[..., None]
+        ask[:, 0] = 0.0
+        self.correct(every, lesson, ask, e.flatten(1))
+        self.lessons = [lesson, *self.lessons][:int(self.delay.max())]
+        self.memory = torch.cat([x, torch.where(wrong, truth, z[:, 0])[:, None], z[:, 1:]], 1)
+        return z[:, 0]
 
-    def predict(self, o, last):
-        """Next frames (B, N) after frames o (B, N) given the memory `last`, and the new memory."""
-        x = self.signal(o)
-        z, _ = self.settle(x, last.expand(len(x), -1, -1, -1, -1))
-        return self.frame(z), self.keep(x, z)
-
-    def learn(self, o, o_next):
-        """Learn from the step from frame o to o_next (N,) and remember it."""
-        x, target = self.signal(o), self.signal(o_next)[0]
-        z, read = self.settle(x, self.last)
-        e = target - z[0, :, 0]
-        e = torch.where(e.abs() < self.tol, 0.0, e)
-
-        # What each type should change: the output its error, hidden types what they hear
-        heard = self.ear @ self.patches(e[:, None]).transpose(1, 2)  # (C, T, H W)
-        push = (1 - (z[0].flatten(2) / self.r) ** 2) * heard
-        push[:, 0] = e.flatten(1)
-        on = (heard != 0).float()
-        on[:, 0] = (push[:, 0] != 0).float()
-
-        # Normalized LMS, averaged over the pixels that learn
-        X = torch.cat([self.patches(x + 1).expand(len(e), -1, -1), self.patches(read[0] + 1),
-            self.patches(self.last[0] + 1)], 2) - 1
-        g = self.eta * push * on / (1.0 + self.mask @ (X * X).transpose(1, 2))
-        count = on.sum(2).clamp(min=1.0)
-        self.w += (g @ X) * self.mask / count[..., None]
-        self.b += g.sum(2) / count
-        self.last = self.keep(x, z)
+    def correct(self, i, lesson, ask, e=None):
+        """Circuits i change what they did in a lesson (weight set, inputs (M, n, pixels), their
+        size, and answers (M, T, pixels)): hidden cells as asked, the outputs by the error e."""
+        hit = ask.any(1) if e is None else ask.any(1) | (e != 0)
+        at = torch.nonzero(hit.any(0)).flatten()  # pixels where anything is to change
+        if not len(at):
+            return
+        s = lesson[0][i]
+        X, size, z = (v.index_select(0, i).index_select(2, at) for v in lesson[1:])
+        push = (1 - (z / R) ** 2) * ask[..., at]
+        if e is not None:
+            push[:, 0] = e[:, at]
+        g = self.traits["eta"][i][:, None, None] * push / size
+        count = (push != 0).float().sum(2).clamp(min=1.0)
+        self.w[i, s] += g @ X.transpose(1, 2) * self.mask[i] / count[..., None]
+        self.b[i, s] += g.sum(2) / count

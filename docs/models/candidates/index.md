@@ -40,6 +40,7 @@ or mechanisms is no longer a goal in itself.
 | Candidate | Status | Summary |
 |---|---|---|
 | [Estimator cell](/models/candidates/estimator) | Active | One weighted sum with a learned bias and a bounded estimate, learning a dynamic target by normalized LMS; fires on calibrated surprise; external learning gate. Runs as a population layer |
+| [Circuits and populations](/models/candidates/circuits) | Active, current focus | Small random circuits of estimator cells; every circuit in a population learns, the most accurate answers. **Start here for the current state** |
 | [Estimator agent](/models/candidates/agent) | Active | World model, self, value, reward, and planner, all banks of estimator pools; learns any (C, H, W) environment online |
 | [Competitive cell](/models/candidates/competitive) | Superseded 2026-12-10 | Same learning rule; fires on its fatigued drive rather than on error |
 | [Scratch cell](/models/candidates/scratch) | Retired 2026-12-09 | Delta rule toward the threshold on `d = R z` with error-scaled decay |
@@ -59,6 +60,10 @@ or mechanisms is no longer a goal in itself.
 | Directed branch leak 0.1 | 2026-12-11 | Rescued an agent seed whose branches of one sign had died; no effect in the ablation ([agent study](/studies/general-agent#ablation)) |
 | Surprise pooling of shared updates (option) | 2026-12-11 | A small object in a large frame is not diluted; the agent's world pools use it ([agent study](/studies/general-agent)) |
 | No input-power memory `q`; agent cells have one branch; no contest memory or curiosity | 2026-12-12 | No loss when removed together ([ablation](/studies/ablation)). K > 1 stays a layer option |
+| The agent's self is its single most controllable channel | 2026-12-13 | Avoid 0.96 → 1.00; the agent could no longer choose to vanish ([agent](/models/candidates/agent)) |
+| Circuits: many at random, all learn, the most accurate answers | 2026-12-13 | One recipe for puzzles and grids; replaces waking and sleeping cells ([study](/studies/prune)) |
+| Every signal scaled automatically to −1..+1, rewards included | 2026-12-13 | Scores no longer depend on units; combinations become learnable ([study](/studies/act)) |
+| Random moves are kept up for a while (circuits that act; no effect in the agent) | 2026-12-13 | Agents stop standing still ([study](/studies/act)) |
 
 ## Exploration area: propagation in populations [#exploration]
 
@@ -81,7 +86,7 @@ shared among cells, pools, and layers.
 | Local specialization | Pools split simultaneous local dynamics without labels when competition is fair (error scaled by share of wins): 10 of 10 seeds ([study](/studies/local-pools)). Single-branch cells suffice, and spare pools stay mostly idle ([study](/studies/template)). Open: cells where objects meet |
 | Depth | Hidden layers pay when the layer above sets their targets; reconstruction chains did not ([study](/studies/depth)). Open: the gap to backprop |
 | Competition and depth | Together they predict hidden motion out of one layer's reach; each alone fails, and so does backprop without competition ([study](/studies/combined)). The agent uses competition ([study](/studies/catch)). Open: depth in the agent |
-| Circuit formation | Current focus: the simplest cell and interaction rules from which circuits grow. Identical cells without layers solve logic puzzles from one broadcast error; waking cells only while the output is wrong keeps circuits small ([study](/studies/circuits)). Reading their own last answers, they also learn to remember ([study](/studies/circuit-memory)). One small rule now covers logic, state, and delay, with one error signal shared by every cell ([study](/studies/grow)). Open: several outputs, small pools, long delays, use in the agent |
+| Circuit formation | Current focus: [circuits and populations](/models/candidates/circuits). Small random circuits learn side by side from one broadcast error and the most accurate answers. One set of bounds covers logic, state, delay, and grids ([study](/studies/prune)); the same circuits learn to act in 13 of 14 tiny worlds ([study](/studies/act)). Steps on the way: [circuits](/studies/circuits), [memory](/studies/circuit-memory), [growing](/studies/grow) |
 | Online adjustment | Surprise-gated learning as continuous adjustment after pools are trained on a base input distribution, not as the primary learning rule |
 
 ## Open questions [#open]
@@ -95,4 +100,4 @@ shared among cells, pools, and layers.
 
 Studies: [first comparison](/studies/competitive), [v2](/studies/competitive-v2), [bias and
 decay options](/studies/competitive-bias), [world benchmark](/studies/world-benchmark),
-[nonlinearity and surprise](/studies/nonlinear-surprise), [estimator layer](/studies/estimator-layer), [surprise gating](/studies/surprise-gate), [pool configurations](/studies/pool-configs), [heterogeneous populations](/studies/heterogeneous), [per-dynamic pools](/studies/dynamics-pools), [recruiting without labels](/studies/recruit-pools), [forage agent](/studies/forage-agent), [general agent](/studies/general-agent), [local specialization](/studies/local-pools), [minimal template](/studies/template), [depth](/studies/depth), [competition and depth](/studies/combined), [limits on catch](/studies/catch), [agent ablation](/studies/ablation), [circuits](/studies/circuits), [memory circuits](/studies/circuit-memory), [growing circuits](/studies/grow).
+[nonlinearity and surprise](/studies/nonlinear-surprise), [estimator layer](/studies/estimator-layer), [surprise gating](/studies/surprise-gate), [pool configurations](/studies/pool-configs), [heterogeneous populations](/studies/heterogeneous), [per-dynamic pools](/studies/dynamics-pools), [recruiting without labels](/studies/recruit-pools), [forage agent](/studies/forage-agent), [general agent](/studies/general-agent), [local specialization](/studies/local-pools), [minimal template](/studies/template), [depth](/studies/depth), [competition and depth](/studies/combined), [limits on catch](/studies/catch), [agent ablation](/studies/ablation), [circuits](/studies/circuits), [memory circuits](/studies/circuit-memory), [growing circuits](/studies/grow), [overproduce and prune](/studies/prune), [learning to act](/studies/act).

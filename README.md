@@ -5,6 +5,17 @@ synapses sustainable. Novel input bursts; familiar input settles into steady rhy
 Firing depresses the synapses that drove it and, with firing hysteresis, a rhythm emerges; the
 weights learn toward a target drive that rises with fresh input and is drained by firing. Current model: [v3](docs/models/v3/index.md) (draft, branch `model-v3`).
 
+**Current focus:** what cells can compute rather than biological fidelity. Small random circuits of one
+simple cell learn side by side and the most accurate answers; see
+[circuits and populations](docs/models/candidates/circuits.md). The sections below describe the
+earlier single-neuron model unless noted.
+
+```bash
+python scripts/prune.py         # circuits that predict: puzzles (also: catch, change)
+python scripts/act.py           # circuits that act: tiny worlds
+python scripts/suite.py         # the agent on four environments
+```
+
 ## Quick start
 
 ```bash
@@ -47,7 +58,8 @@ in about a minute; otherwise it opens immediately. Use `--build` to force a rebu
 
 ## Status
 
-Phase 1 (single unit), model v3 (draft): a purely continuous rework with seven parameters.
+Circuits and populations are the active work ([state and open questions](docs/models/candidates/circuits.md)).
+The single-neuron model is paused at Phase 1, v3 (draft): a purely continuous rework with seven parameters.
 The model and dashboard are ported; checks, experiments, and a study are not yet. v2 is
 pinned at tag `model-v2` with its [baseline study](docs/studies/v2-baseline.md); earlier
 models are at tags `model-v0` and `model-v1`.
