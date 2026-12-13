@@ -24,17 +24,17 @@ Parts (each a bank of `pools` candidate pools with varied traits, see Selection)
   imagined objects fade less over a rollout.
 - self: each channel's controllability, the advantage of knowing the action: how much better
   the acting pool predicted the actual next frame there than the other pools (model
-  disagreement that actions don't explain averages out).
+  disagreement that actions don't explain averages out). The most controllable channel is the self.
 - value: maps, one cell per position reading the whole state relative to that position (one
-  shared weight set, linear, starting at zero); read out and trained at the positions of
-  controllable activity (activity above `active`, weighted by controllability). TD target
+  shared weight set, linear, starting at zero); read out and trained at the positions of the
+  self's activity (above `active`). TD target
   r + gamma U(next), the reward attached to the frame it arrives in. Reward maps, the same
   but without bootstrapping, predict the reward itself.
 - planner: from the state, imagine the next frame under each action, then `depth` - 1 greedy
   imagined steps (all roots advanced together, one batched call per depth); score = the
   n-step returns (predicted rewards on the way, then the discounted value at depth n)
   combined by `plan` (mean: a uniform lambda-return; max: optimistic). Frames
-  with nothing controllable active (an imagined frame that lost the agent) have no value.
+  without an active self (an imagined frame that lost the agent) have no value.
   Ties at random; a random action with probability `explore`.
 - selection: every candidate learns; the one with the least recent error predicts (world:
   squared error on active cells; value: TD error; reward: reward error), and every `cull`
@@ -166,18 +166,15 @@ class Agent:
         return torch.where(own, z[:, :self.A], theirs[:, None])
 
     def gate(self, S):
-        """Map weights (B, H W): activity above `active`, weighted by controllability (all
-        zero when nothing controllable is active)."""
-        C, H, W = self.shape
-        ctrl = self.ctrl.clamp(min=0)
-        share = ctrl / ctrl.sum() if ctrl.sum() > 0 else torch.full((C,), 1.0 / C, dtype=S.dtype)
-        act = (S[:, :self.N].reshape(-1, C, H * W) - self.t["active"]).clamp(min=0)
-        g = (share[:, None] * act).sum(1)
-        return g / g.sum(1, keepdim=True).clamp(min=1e-6)
+        """Map weights (B, H W): activity above `active` in the self, the most controllable
+        channel (all zero when nothing is active there)."""
+        own = S[:, :self.N].reshape(len(S), self.shape[0], -1)[:, int(self.ctrl.argmax())]
+        act = (own - self.t["active"]).clamp(min=0)
+        return act / act.sum(1, keepdim=True).clamp(min=1e-6)
 
     def read(self, bank, S, slots):
-        """Map read-outs (B, len(slots)); NaN where nothing controllable is active (e.g. an
-        imagined frame that lost the agent)."""
+        """Map read-outs (B, len(slots)); NaN where the self is not active (e.g. an imagined
+        frame that lost the agent)."""
         g = self.gate(S)
         on = torch.nonzero(g.sum(0)).reshape(-1)  # only positions with a weight matter
         z = bank.estimate(self.pad(S)[:, self.rel[on]], slots)

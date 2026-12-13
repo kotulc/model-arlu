@@ -44,8 +44,11 @@ def layers(agent):
 
 def flat(agent):
     """No self: value is read wherever there is activity, in any channel."""
-    agent.ctrl.fill_(1.0)
-    after(agent, "learn", lambda: agent.ctrl.fill_(1.0))
+    def gate(S):
+        act = (S[:, :agent.N].reshape(len(S), agent.shape[0], -1) - agent.t["active"]).clamp(
+            min=0).sum(1)
+        return act / act.sum(1, keepdim=True).clamp(min=1e-6)
+    agent.gate = gate
 
 
 def spreadless(agent):

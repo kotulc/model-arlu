@@ -12,6 +12,8 @@ Extends [circuits](/studies/circuits) to answers that depend on the past. Script
 `scripts/memory.py`; 20 random starts, 20,000 steps. The rules were chosen on one set of starts;
 the results below are from a fresh set.
 
+A smaller rule from the [next study](/studies/grow) replaces the ones here.
+
 ## Summary [#summary]
 
 | Question | Answer |

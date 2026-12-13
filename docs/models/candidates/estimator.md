@@ -149,6 +149,7 @@ The nonlinearity now comes from cells working together rather than from inside o
 | Targets from above (`EstimatorLayer.wish`) | A cell's error asks its inputs to change by `e w / (‖w‖² + 1)`. A hidden cell's target is its estimate plus its readers' wishes, times the slope of its bound | [Depth](/studies/depth) |
 | Broadcast feedback and recruitment | Without layers: cells learn from the outputs' error through fixed random weights, and wake only while the output stays wrong. Output errors below a tolerance count as none. Small circuits; not yet used in the agent | [Circuits](/studies/circuits) |
 | Memory | Cells read the pool's last outputs and correct their last three lessons with each new error; after a wrong answer the pool reads the true one. Not yet used in the agent | [Memory circuits](/studies/circuit-memory) |
+| Growing rule (current template) | One error signal shared by every cell; cells differ only by chance at birth, wake while answers are wrong, and sleep when not needed. Replaces the two rows above in the puzzles; not yet used in the agent | [Growing circuits](/studies/grow) |
 
 Competition and targets from above together solve tasks neither solves alone ([combined study](/studies/combined)).
 

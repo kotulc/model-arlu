@@ -23,8 +23,8 @@ its edges (a ring or torus) or has borders (reads past them see 0).
 | World model | Per action: `pools` candidate pools; a cell per pixel reads the (2 `radius` + 1)² patch at its position, own channel first, in every stacked frame; one weight set per channel | The next frame | Only the acting action's pools; after `warm` steps only frames familiar to the pool (at most `limit` of its active cells surprised) |
 | Shared pools (`shared`) | World pools that learn whatever the action, for objects it doesn't move; they compete in each channel | The next frame | The channel's contest picks who learns its active cells (familiar frames after warm-up); every pool learns the rest |
 | Imagination (`dream`) | The same world pools, reading the frame the agent had imagined for this moment | The next frame | As above, only cells whose imagined patch came true (within `active`) |
-| Self | Controllability per channel: how much better the acting pool predicted that channel than the other actions' pools | — | — |
-| Value | Linear maps: a cell per position reading the whole state relative to that position, one shared weight set, starting at zero | TD: `r + γ U(next)` | Positions of controllable activity (activity above `active`, weighted by controllability) |
+| Self | Controllability per channel: how much better the acting pool predicted that channel than the other actions' pools. The most controllable channel is the self | — | — |
+| Value | Linear maps: a cell per position reading the whole state relative to that position, one shared weight set, starting at zero | TD: `r + γ U(next)` | Positions where the self is active (above `active`); an imagined frame without it has no value |
 | Reward | Same as value, without bootstrapping | `r` | Same as value |
 | Planner | Batched greedy rollouts | — | — |
 
@@ -88,9 +88,17 @@ included).
 | `shared` | 4 | Number of shared, competing world pools |
 | `dream` | true | World pools also learn from the agent's own imagined frames |
 
-World cells are linear (one branch) with a bounded output. With the defaults: forage 0.90,
-catch 0.70, chase 0.94, avoid 0.97; without shared pools and `dream`: 0.93, 0.48, 0.80, 0.96
-([ablation](/studies/ablation)).
+World cells are linear (one branch) with a bounded output. Scores (last quarter of 16,000 steps;
+0 random, 1 hand-written policy):
+
+| Agent | Seeds | Forage | Catch | Chase | Avoid | Mean |
+|---|---|---|---|---|---|---|
+| Defaults: the self is the most controllable channel | 5–14 | 0.94 | 0.67 | 0.92 | 1.00 | 0.88 |
+| Before: channels weighted by controllability | 5–14 | 0.90 | 0.66 | 0.95 | 0.96 | 0.87 |
+| Before, without shared pools and `dream` ([ablation](/studies/ablation)) | 0–4 | 0.93 | 0.48 | 0.80 | 0.96 | 0.79 |
+
+With weighting, an agent imagined as vanished was valued at the rocks, near 0, which beat any
+penalty: it chose to "vanish" instead of dodging.
 
 Studies: [general agent](/studies/general-agent), [limits on catch](/studies/catch), [ablation](/studies/ablation); earlier single-environment version:
 [forage agent](/studies/forage-agent).

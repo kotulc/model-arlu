@@ -86,10 +86,13 @@ class Keeper(Soup):
                 self.correct(*lesson, back[..., 0] * miss)
             self.past = [(X, z), *self.past][:len(self.backs)]
         super().learn(x, T)
-        if self.told:
-            wrong = (T - z[..., :1]).abs() > TOLERANCE
-            z = torch.cat([torch.where(wrong, T, z[..., :1]), z[..., 1:]], -1)
-        self.last = z
+        self.last = self.tell(z, T) if self.told else z
+
+    @staticmethod
+    def tell(z, T):
+        """Outputs z with a wrong answer replaced by the true one."""
+        wrong = (T - z[..., :1]).abs() > TOLERANCE
+        return torch.cat([torch.where(wrong, T, z[..., :1]), z[..., 1:]], -1)
 
     def correct(self, X, z, ask):
         """A past lesson (inputs X, answers z) again, with the change `ask` (1, S, N) that the new
