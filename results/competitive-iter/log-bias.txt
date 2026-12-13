@@ -1,0 +1,90 @@
+{"task": "levels", "params": {"eta": 0.1}, "stim": {"alpha": 0.0}} test {'r2': 0.40087, 'agree': 0.902128, 'fire_high': 0.573971, 'fire_low': 0.0} w_max 0.137799 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.0, 0.4, 0.8, 1.3, 1.8]
+{"task": "levels", "params": {"b0": "random", "eta": 0.1}, "stim": {"alpha": 0.0}} test {'r2': 0.723254, 'agree': 0.897703, 'fire_high': 0.554706, 'fire_low': 0.0} w_max 0.12782 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.17, 0.4, 0.8, 1.3, 1.8]
+{"task": "levels", "params": {"learn_b": 1.0, "eta": 0.1}, "stim": {"alpha": 0.0}} test {'r2': 0.999955, 'agree': 0.902399, 'fire_high': 0.575147, 'fire_low': 0.0} w_max 0.108591 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.5, 0.4, 0.8, 1.3, 1.8]
+{"task": "levels", "params": {"decay": 0.1, "eta": 0.1}, "stim": {"alpha": 0.0}} test {'r2': 0.343251, 'agree': 0.873074, 'fire_high': 0.4475, 'fire_low': 0.0} w_max 0.095996 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.0, 0.41, 0.68, 1.08, 1.61]
+{"task": "levels", "params": {"decay": 1.0, "eta": 0.1}, "stim": {"alpha": 0.0}} test {'r2': -2.03529, 'agree': 0.77027, 'fire_high': 0.0, 'fire_low': 0.0} w_max 0.022823 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.0, 0.18, 0.05, 0.28, 0.25]
+{"task": "levels", "params": {"learn_b": 1.0, "decay": 1.0, "eta": 0.1}, "stim": {"alpha": 0.0}} test {'r2': 0.630289, 'agree': 0.814764, 'fire_high': 0.193676, 'fire_low': 0.0} w_max 0.033109 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.59, 0.54, 0.63, 0.88, 1.18]
+{"task": "levels", "params": {"eta": 0.1}} test {'r2': 0.925522, 'agree': 0.912568, 'fire_high': 0.619412, 'fire_low': 0.0} w_max 0.148001 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.33, 0.43, 0.85, 1.37, 1.85]
+{"task": "levels", "params": {"b0": "random", "eta": 0.1}} test {'r2': 0.982385, 'agree': 0.904223, 'fire_high': 0.583088, 'fire_low': 0.0} w_max 0.119146 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.43, 0.41, 0.82, 1.34, 1.83]
+{"task": "levels", "params": {"learn_b": 1.0, "eta": 0.1}} test {'r2': 0.998433, 'agree': 0.904493, 'fire_high': 0.584265, 'fire_low': 0.0} w_max 0.112803 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.49, 0.4, 0.81, 1.3, 1.8]
+{"task": "levels", "params": {"decay": 0.1, "eta": 0.1}} test {'r2': 0.842652, 'agree': 0.903311, 'fire_high': 0.579118, 'fire_low': 0.0} w_max 0.087053 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.25, 0.46, 0.83, 1.3, 1.78]
+{"task": "levels", "params": {"decay": 1.0, "eta": 0.1}} test {'r2': -1.557915, 'agree': 0.77027, 'fire_high': 0.0, 'fire_low': 0.0} w_max 0.023712 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.04, 0.24, 0.14, 0.36, 0.36]
+{"task": "levels", "params": {"learn_b": 1.0, "decay": 1.0, "eta": 0.1}} test {'r2': 0.549136, 'agree': 0.80125, 'fire_high': 0.134853, 'fire_low': 0.0} w_max 0.028671 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.6, 0.54, 0.62, 0.84, 1.1]
+{"task": "levels", "params": {"eta": 0.1}, "stim": {"alpha": 1.0}} test {'r2': 0.911854, 'agree': 0.889155, 'fire_high': 0.5175, 'fire_low': 0.0} w_max 0.104448 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.55, 0.35, 0.72, 1.13, 1.64]
+{"task": "levels", "params": {"b0": "random", "eta": 0.1}, "stim": {"alpha": 1.0}} test {'r2': 0.895529, 'agree': 0.882703, 'fire_high': 0.489412, 'fire_low': 0.0} w_max 0.106506 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.56, 0.36, 0.68, 1.13, 1.62]
+{"task": "levels", "params": {"learn_b": 1.0, "eta": 0.1}, "stim": {"alpha": 1.0}} test {'r2': 0.916308, 'agree': 0.889662, 'fire_high': 0.519706, 'fire_low': 0.0} w_max 0.104343 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.54, 0.36, 0.73, 1.14, 1.65]
+{"task": "levels", "params": {"decay": 0.1, "eta": 0.1}, "stim": {"alpha": 1.0}} test {'r2': 0.876142, 'agree': 0.866892, 'fire_high': 0.420588, 'fire_low': 0.0} w_max 0.064511 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.54, 0.44, 0.7, 1.04, 1.48]
+{"task": "levels", "params": {"decay": 1.0, "eta": 0.1}, "stim": {"alpha": 1.0}} test {'r2': -0.143934, 'agree': 0.77027, 'fire_high': 0.0, 'fire_low': 0.0} w_max 0.014877 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.38, 0.49, 0.49, 0.58, 0.66]
+{"task": "levels", "params": {"learn_b": 1.0, "decay": 1.0, "eta": 0.1}, "stim": {"alpha": 1.0}} test {'r2': 0.016343, 'agree': 0.77027, 'fire_high': 0.0, 'fire_low': 0.0} w_max 0.011763 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.49, 0.54, 0.55, 0.63, 0.71]
+{"task": "levels", "params": {"eta": 0.1}, "stim": {"alpha": 0.3, "density": 0.1}} test {'r2': 0.598147, 'agree': 0.911385, 'fire_high': 0.614265, 'fire_low': 0.0} w_max 0.132335 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.1, 0.43, 0.84, 1.35, 1.83]
+{"task": "levels", "params": {"b0": "random", "eta": 0.1}, "stim": {"alpha": 0.3, "density": 0.1}} test {'r2': 0.832394, 'agree': 0.906858, 'fire_high': 0.594559, 'fire_low': 0.0} w_max 0.120557 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.25, 0.41, 0.82, 1.34, 1.83]
+{"task": "levels", "params": {"learn_b": 1.0, "eta": 0.1}, "stim": {"alpha": 0.3, "density": 0.1}} test {'r2': 0.995596, 'agree': 0.90625, 'fire_high': 0.591912, 'fire_low': 0.0} w_max 0.107353 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.49, 0.41, 0.81, 1.3, 1.8]
+{"task": "levels", "params": {"decay": 0.1, "eta": 0.1}, "stim": {"alpha": 0.3, "density": 0.1}} test {'r2': 0.502151, 'agree': 0.887095, 'fire_high': 0.508529, 'fire_low': 0.0} w_max 0.09379 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.06, 0.44, 0.75, 1.16, 1.67]
+{"task": "levels", "params": {"decay": 1.0, "eta": 0.1}, "stim": {"alpha": 0.3, "density": 0.1}} test {'r2': -1.919332, 'agree': 0.77027, 'fire_high': 0.0, 'fire_low': 0.0} w_max 0.023085 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.01, 0.19, 0.07, 0.29, 0.28]
+{"task": "levels", "params": {"learn_b": 1.0, "decay": 1.0, "eta": 0.1}, "stim": {"alpha": 0.3, "density": 0.1}} test {'r2': 0.604196, 'agree': 0.810642, 'fire_high': 0.175735, 'fire_low': 0.0} w_max 0.031841 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.6, 0.55, 0.63, 0.86, 1.16]
+{"task": "levels", "params": {"eta": 0.1}, "stim": {"alpha": 0.02, "floor": 0.1}} test {'r2': 0.998834, 'agree': 0.904696, 'fire_high': 0.585147, 'fire_low': 0.0} w_max 0.110095 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.48, 0.41, 0.81, 1.32, 1.81]
+{"task": "levels", "params": {"b0": "random", "eta": 0.1}, "stim": {"alpha": 0.02, "floor": 0.1}} test {'r2': 0.999401, 'agree': 0.896385, 'fire_high': 0.548971, 'fire_low': 0.0} w_max 0.112693 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.51, 0.4, 0.79, 1.29, 1.79]
+{"task": "levels", "params": {"learn_b": 1.0, "eta": 0.1}, "stim": {"alpha": 0.02, "floor": 0.1}} test {'r2': 0.999853, 'agree': 0.90375, 'fire_high': 0.581029, 'fire_low': 0.0} w_max 0.108667 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.49, 0.4, 0.8, 1.3, 1.8]
+{"task": "levels", "params": {"decay": 0.1, "eta": 0.1}, "stim": {"alpha": 0.02, "floor": 0.1}} test {'r2': 0.994738, 'agree': 0.904324, 'fire_high': 0.583529, 'fire_low': 0.0} w_max 0.094954 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.46, 0.42, 0.82, 1.32, 1.8]
+{"task": "levels", "params": {"decay": 1.0, "eta": 0.1}, "stim": {"alpha": 0.02, "floor": 0.1}} test {'r2': -0.976817, 'agree': 0.77027, 'fire_high': 0.0, 'fire_low': 0.0} w_max 0.024129 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.11, 0.32, 0.25, 0.46, 0.5]
+{"task": "levels", "params": {"learn_b": 1.0, "decay": 1.0, "eta": 0.1}, "stim": {"alpha": 0.02, "floor": 0.1}} test {'r2': 0.454363, 'agree': 0.780878, 'fire_high': 0.046176, 'fire_low': 0.0} w_max 0.024365 hidden 0.0
+   levels (gap, 0.4, 0.8, 1.3, 1.8): [0.59, 0.54, 0.61, 0.8, 1.02]
+{"task": "track", "params": {"eta": 0.1}, "stim": {"alpha": 0.0}} test {'r2': 0.99267, 'agree': 0.4488, 'fire_high': 0.239094, 'fire_low': 0.0} w_max 0.178584 hidden 0.0
+{"task": "track", "params": {"b0": "random", "eta": 0.1}, "stim": {"alpha": 0.0}} test {'r2': 0.995626, 'agree': 0.4472, 'fire_high': 0.238882, 'fire_low': 0.0} w_max 0.157984 hidden 0.0
+{"task": "track", "params": {"learn_b": 1.0, "eta": 0.1}, "stim": {"alpha": 0.0}} test {'r2': 0.996467, 'agree': 0.449267, 'fire_high': 0.239739, 'fire_low': 0.0} w_max 0.152656 hidden 0.0
+{"task": "track", "params": {"decay": 0.1, "eta": 0.1}, "stim": {"alpha": 0.0}} test {'r2': 0.991688, 'agree': 0.447367, 'fire_high': 0.237116, 'fire_low': 0.0} w_max 0.156565 hidden 0.0
+{"task": "track", "params": {"decay": 1.0, "eta": 0.1}, "stim": {"alpha": 0.0}} test {'r2': -7.247955, 'agree': 0.2756, 'fire_high': 0.0, 'fire_low': 0.0} w_max 0.026984 hidden 0.0
+{"task": "track", "params": {"learn_b": 1.0, "decay": 1.0, "eta": 0.1}, "stim": {"alpha": 0.0}} test {'r2': 0.864377, 'agree': 0.417933, 'fire_high': 0.196484, 'fire_low': 0.0} w_max 0.039384 hidden 0.0
+{"task": "track", "params": {"eta": 0.1}} test {'r2': 0.993759, 'agree': 0.449667, 'fire_high': 0.240291, 'fire_low': 0.0} w_max 0.144561 hidden 0.0
+{"task": "track", "params": {"b0": "random", "eta": 0.1}} test {'r2': 0.995584, 'agree': 0.447967, 'fire_high': 0.239938, 'fire_low': 0.0} w_max 0.134039 hidden 0.0
+{"task": "track", "params": {"learn_b": 1.0, "eta": 0.1}} test {'r2': 0.994592, 'agree': 0.4495, 'fire_high': 0.240061, 'fire_low': 0.0} w_max 0.139888 hidden 0.0
+{"task": "track", "params": {"decay": 0.1, "eta": 0.1}} test {'r2': 0.993756, 'agree': 0.448567, 'fire_high': 0.238772, 'fire_low': 0.0} w_max 0.130698 hidden 0.0
+{"task": "track", "params": {"decay": 1.0, "eta": 0.1}} test {'r2': -5.621715, 'agree': 0.2756, 'fire_high': 0.0, 'fire_low': 0.0} w_max 0.027714 hidden 0.0
+{"task": "track", "params": {"learn_b": 1.0, "decay": 1.0, "eta": 0.1}} test {'r2': 0.760817, 'agree': 0.405333, 'fire_high': 0.179091, 'fire_low': 0.0} w_max 0.030544 hidden 0.0
+{"task": "track", "params": {"eta": 0.1}, "stim": {"alpha": 1.0}} test {'r2': 0.859441, 'agree': 0.4411, 'fire_high': 0.228465, 'fire_low': 0.0} w_max 0.089301 hidden 0.0
+{"task": "track", "params": {"b0": "random", "eta": 0.1}, "stim": {"alpha": 1.0}} test {'r2': 0.868794, 'agree': 0.439667, 'fire_high': 0.22851, 'fire_low': 0.0} w_max 0.084719 hidden 0.0
+{"task": "track", "params": {"learn_b": 1.0, "eta": 0.1}, "stim": {"alpha": 1.0}} test {'r2': 0.85707, 'agree': 0.440867, 'fire_high': 0.228143, 'fire_low': 0.0} w_max 0.089916 hidden 0.0
+{"task": "track", "params": {"decay": 0.1, "eta": 0.1}, "stim": {"alpha": 1.0}} test {'r2': 0.815377, 'agree': 0.4212, 'fire_high': 0.200994, 'fire_low': 0.0} w_max 0.057072 hidden 0.0
+{"task": "track", "params": {"decay": 1.0, "eta": 0.1}, "stim": {"alpha": 1.0}} test {'r2': -2.043365, 'agree': 0.2756, 'fire_high': 0.0, 'fire_low': 0.0} w_max 0.012638 hidden 0.0
+{"task": "track", "params": {"learn_b": 1.0, "decay": 1.0, "eta": 0.1}, "stim": {"alpha": 1.0}} test {'r2': -0.190482, 'agree': 0.291067, 'fire_high': 0.021397, 'fire_low': 0.000121} w_max 0.010356 hidden 0.0
+{"task": "track", "params": {"eta": 0.1}, "stim": {"alpha": 0.3, "density": 0.1}} test {'r2': 0.977074, 'agree': 0.450167, 'fire_high': 0.240981, 'fire_low': 0.0} w_max 0.15942 hidden 0.0
+{"task": "track", "params": {"b0": "random", "eta": 0.1}, "stim": {"alpha": 0.3, "density": 0.1}} test {'r2': 0.982855, 'agree': 0.448267, 'fire_high': 0.240351, 'fire_low': 0.0} w_max 0.148017 hidden 0.0
+{"task": "track", "params": {"learn_b": 1.0, "eta": 0.1}, "stim": {"alpha": 0.3, "density": 0.1}} test {'r2': 0.983682, 'agree': 0.4502, 'fire_high': 0.241027, 'fire_low': 0.0} w_max 0.146424 hidden 0.0
+{"task": "track", "params": {"decay": 0.1, "eta": 0.1}, "stim": {"alpha": 0.3, "density": 0.1}} test {'r2': 0.97631, 'agree': 0.446833, 'fire_high': 0.23638, 'fire_low': 0.0} w_max 0.139573 hidden 0.0
+{"task": "track", "params": {"decay": 1.0, "eta": 0.1}, "stim": {"alpha": 0.3, "density": 0.1}} test {'r2': -6.83593, 'agree': 0.2756, 'fire_high': 0.0, 'fire_low': 0.0} w_max 0.027191 hidden 0.0
+{"task": "track", "params": {"learn_b": 1.0, "decay": 1.0, "eta": 0.1}, "stim": {"alpha": 0.3, "density": 0.1}} test {'r2': 0.813636, 'agree': 0.412067, 'fire_high': 0.188386, 'fire_low': 0.0} w_max 0.035456 hidden 0.0
+{"task": "track", "params": {"eta": 0.1}, "stim": {"alpha": 0.02, "floor": 0.1}} test {'r2': 0.998875, 'agree': 0.449833, 'fire_high': 0.240521, 'fire_low': 0.0} w_max 0.127704 hidden 0.0
+{"task": "track", "params": {"b0": "random", "eta": 0.1}, "stim": {"alpha": 0.02, "floor": 0.1}} test {'r2': 0.99916, 'agree': 0.448033, 'fire_high': 0.240029, 'fire_low': 0.0} w_max 0.120359 hidden 0.0
+{"task": "track", "params": {"learn_b": 1.0, "eta": 0.1}, "stim": {"alpha": 0.02, "floor": 0.1}} test {'r2': 0.998801, 'agree': 0.4499, 'fire_high': 0.240613, 'fire_low': 0.0} w_max 0.127856 hidden 0.0
+{"task": "track", "params": {"decay": 0.1, "eta": 0.1}, "stim": {"alpha": 0.02, "floor": 0.1}} test {'r2': 0.999092, 'agree': 0.449233, 'fire_high': 0.239693, 'fire_low': 0.0} w_max 0.117213 hidden 0.0
+{"task": "track", "params": {"decay": 1.0, "eta": 0.1}, "stim": {"alpha": 0.02, "floor": 0.1}} test {'r2': -3.937654, 'agree': 0.2756, 'fire_high': 0.0, 'fire_low': 0.0} w_max 0.026355 hidden 0.0
+{"task": "track", "params": {"learn_b": 1.0, "decay": 1.0, "eta": 0.1}, "stim": {"alpha": 0.02, "floor": 0.1}} test {'r2': 0.626577, 'agree': 0.390033, 'fire_high': 0.15797, 'fire_low': 0.0} w_max 0.023816 hidden 0.0

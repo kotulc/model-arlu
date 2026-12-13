@@ -1,7 +1,7 @@
 ---
 title: Model v2
 folder_title: v2 · Homeostatic windows
-description: "Draft. Tags collect rhythm and firing-against-target evidence during stimulus; resources set the bias and, once per window, the size of the weight update."
+description: "Pinned. Tags collect rhythm and firing-against-target evidence during stimulus; resources set the bias and, once per window, the size of the weight update."
 status: experimental
 model: v2
 ---

@@ -1,0 +1,9 @@
+C:\Users\clayt\Development\model-arlu\scripts\compare_population.py:108: RuntimeWarning: Mean of empty slice
+  sync=np.nanmean(synchrony(r, round(SYNC / SAMPLE))),
+C:\Users\clayt\Development\model-arlu\scripts\compare_population.py:108: RuntimeWarning: Mean of empty slice
+  sync=np.nanmean(synchrony(r, round(SYNC / SAMPLE))),
+C:\Users\clayt\Development\model-arlu\scripts\compare_population.py:108: RuntimeWarning: Mean of empty slice
+  sync=np.nanmean(synchrony(r, round(SYNC / SAMPLE))),
+competitive random-noise decode 0.966667 decode z 0.966667 sync [None, 0.97, 0.98, 0.95, 0.07, 0.97, 0.94]
+competitive random-clean decode 0.966667 decode z 1.0 sync [None, 0.95, 0.96, 0.92, None, 0.93, 0.86]
+competitive uniform-noise decode 0.866667 decode z 0.966667 sync [None, 1.0, 1.0, 1.0, None, 1.0, 0.98]

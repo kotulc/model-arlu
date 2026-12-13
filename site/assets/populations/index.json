@@ -1,0 +1,20 @@
+[
+ {
+  "name": "feedforward",
+  "title": "Two layers, feedforward",
+  "about": "200 random cells on the 10\u00d710 input, then 50 on their output. Starting weights give a half field a drive near 2. No lateral connections.",
+  "T": 1200
+ },
+ {
+  "name": "sparse",
+  "title": "Two layers, sparse lateral",
+  "about": "200 random cells on the 10\u00d710 input, then 50 on their output. Starting weights give a half field a drive near 2. Each cell also reads 2% of its own layer, through small signed weights.",
+  "T": 1200
+ },
+ {
+  "name": "dense",
+  "title": "Two layers, dense lateral",
+  "about": "200 random cells on the 10\u00d710 input, then 50 on their output. Starting weights give a half field a drive near 2. Each cell also reads every cell of its own layer, through small signed weights.",
+  "T": 1200
+ }
+]
