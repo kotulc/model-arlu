@@ -1,17 +1,19 @@
 ---
-title: Lab Notebook
+title: Studies
 folder_title: Studies
-description: Dated experiment notes. Each entry records parameters, results, and open questions.
+description: "Experiments behind the current model, in a folder per level. Negative results are recorded as findings."
 ---
 
-# Lab Notebook
+# Studies
 
-Dated notes from single-neuron experiments, newest first. Results are hypotheses
-tested, not tuned demonstrations; negative results are recorded as findings.
+The experiments behind the current model, in a folder per level. A study that spans two levels carries both
+**Level** labels. All are listed newest first below; earlier ones are in the [archive](/archive/studies).
 
-| Each entry records | Where |
-|---|---|
-| Model version | Frontmatter `model: vN`, shown as a label; links to [Model versions](/models) |
-| Setup and command | **Setup** table: parameters, execution settings, how to reproduce |
-| Raw results | `results/<study>/`: JSON with commit, parameters, settings, metrics |
-| Findings and open questions | Numbered findings; questions carried to the next entry |
+| Level | Asks | Start with |
+|---|---|---|
+| [Cell](/studies/cell) | What can one cell learn, and when is it surprised? | [Benchmark](/studies/cell/benchmark) |
+| [Circuit](/studies/circuit) | How do a few identical cells form logic and memory? | **[Rules](/studies/circuit/rules)** |
+| [Population](/studies/population) | How do many members share, split, and hand over work? | **[Skills](/studies/population/skills)** |
+| [Agent](/studies/agent) | How do populations work together for reward? | **[Acting](/studies/agent/act)** |
+
+How to record a study: [guide](/guide#recording).

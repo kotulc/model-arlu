@@ -1,8 +1,8 @@
 """One recipe for any problem: make too many random circuits, keep the ones that predict.
 
-Crowds of arlu.circuit with the same bounds everywhere; circuits are judged by recent squared
+Crowds of scripts/crowd.py with the same bounds everywhere; circuits are judged by recent squared
 error alone. Studies:
-- puzzles: the twelve of scripts/grow.py. Each start makes CROWD circuits on one stream and drops the
+- puzzles: the twelve of scripts/puzzles.py. Each start makes CROWD circuits on one stream and drops the
   worst every EVERY steps until KEEP remain; the best answers. (Dropped circuits are still
   simulated, for the comparisons, but can't be chosen.)
 - catch: paddle and ball under random actions, as many circuits per channel. Scores: the paddle
@@ -21,12 +21,10 @@ from multiprocessing import Pool
 import numpy as np
 import torch
 
-import grow  # noqa: F401 (adds its puzzles to memory.TASKS)
-import memory
-from circuits import ROOT, SIGMA, lower_priority
-from memory import LENGTH, SKIP, TESTS, stream
+from puzzles import LENGTH, SKIP, TASKS, TESTS, stream
+from runs import ROOT, SIGMA, lower_priority
 
-from arlu.circuit import Crowd
+from crowd import Crowd
 from envs import Catch
 
 
@@ -59,12 +57,12 @@ def chosen(ok, score):
     return float(ok[torch.arange(len(ok)), score.argmin(1)].float().mean())
 
 
-def puzzles(task, seed):
-    """Shares of starts that solve one puzzle."""
+def puzzles(task, seed, **rules):
+    """Shares of starts that solve one puzzle, with `rules` for the circuits."""
     rng, gen = np.random.default_rng(seed), torch.Generator().manual_seed(seed)
     (X, T), test = stream(task, STEPS, 1, rng), tuple(stream(task, LENGTH, TESTS, rng))
     n, live = X.shape[-1], torch.ones(STARTS, CROWD, dtype=torch.bool)
-    crowd = Crowd((n, 1, 1), [0] * live.numel(), side=1, gen=gen)
+    crowd = Crowd((n, 1, 1), [0] * live.numel(), side=1, gen=gen, **rules)
     for t, (x, y) in enumerate(zip(signals(X), signals(T)), 1):
         crowd.learn(x + SIGMA * torch.randn(x.shape, generator=gen), 0, y)
         if t % EVERY == 0 and live[0].sum() > KEEP:
@@ -75,11 +73,11 @@ def puzzles(task, seed):
         pruned=chosen(ok, torch.where(live, score, torch.inf)), any=float(ok.any(1).float().mean()))
 
 
-def catch(_, seed):
+def catch(_, seed, **rules):
     """Paddle and ball predictions of the best circuits over the last fifth of a run."""
     env, rng = Catch(seed), np.random.default_rng(seed)
     crowd = Crowd(env.shape, [m % 2 for m in range(2 * CROWD)], env.actions,
-        gen=torch.Generator().manual_seed(seed))
+        gen=torch.Generator().manual_seed(seed), **rules)
     frame = lambda o: (2 * o - 1).float().reshape(env.shape)
     x, paddle, ball = frame(env.reset()), [], []
     for t in range(1, GRID_STEPS + 1):
@@ -138,7 +136,7 @@ def change(way, seed):
     return dict(order=order, middle=out[::2], end=out[1::2])
 
 
-STUDIES = {"puzzles": (puzzles, list(memory.TASKS), 1), "catch": (catch, ["both"], 10),
+STUDIES = {"puzzles": (puzzles, list(TASKS), 1), "catch": (catch, ["both"], 10),
     "change": (change, list(WAYS), 10)}  # what to run, on what, and on how many seeds
 
 

@@ -1,7 +1,6 @@
 /** Experiment controls: icon buttons, parameter sliders, protocol editor, and timeline. */
 import { useEffect, useState } from 'react'
 import { CYCLE, pattern_at } from './arlu'
-import { block } from './presets'
 import { fmt } from './charts'
 
 
@@ -55,44 +54,49 @@ export function ParamGroup({ title, specs, values, onChange }) {
 }
 
 
-/** Editable table of stimulus blocks; any valid edit replaces the whole protocol. */
-export function ProtocolEditor({ blocks, onChange }) {
-  const total = blocks.reduce((s, b) => s + b.length, 0)
+/** Columns of a stimulus protocol: [block key, title, what it holds]. */
+export const STIMULUS = [
+  ['pattern', 'Stimulus', { options: STIMULI }],
+  ['length', 'Length (s)', { min: 1, max: MAX_LENGTH, step: 10 }],
+  ['onset', 'Offset (s)', { min: 0, max: 600, step: 0.5 }],
+  ['duration', 'On (s)', { min: 0.1, max: 600, step: 0.5 }],
+  ['period', 'Every (s)', { min: 0.5, max: 600, step: 1 }],
+  ['amplitude', 'Amplitude', { min: 0, max: 2, step: 0.1 }],
+]
+
+
+/** Editable table of blocks, one per row; any valid edit replaces the whole protocol. `added` is
+ * the block the add button appends. */
+export function ProtocolEditor({ title = 'Stimulus protocol', blocks, onChange, columns = STIMULUS,
+    added, max = MAX_LENGTH, unit = 's', note }) {
+  const total = bs => bs.reduce((s, b) => s + b.length, 0)
   const edit = (i, key, value) => {
     const next = blocks.map((b, j) => (j === i ? { ...b, [key]: value } : b))
-    if (next.reduce((s, b) => s + b.length, 0) <= MAX_LENGTH) onChange(next)
+    if (total(next) <= max) onChange(next)
   }
-  const field = (i, key, min, max, step) => (
-    <NumberField value={blocks[i][key]} min={min} max={max} step={step}
+  const field = (b, i, key, label, { options, check, ...limits }) => {
+    if (check) return <input type="checkbox" checked={b[key]} aria-label={label}
+      onChange={e => edit(i, key, e.target.checked)} />
+    if (!options) return <NumberField value={b[key]} {...limits}
       onCommit={v => edit(i, key, v)} />
-  )
+    return (
+      <select value={b[key]} aria-label={label} onChange={e => edit(i, key, e.target.value)}>
+        {Object.entries(options).map(([k, text]) => <option key={k} value={k}>{text}</option>)}
+      </select>
+    )
+  }
 
   return (
     <fieldset className="arlu-group arlu-protocol">
-      <legend>Stimulus protocol</legend>
+      <legend>{title}</legend>
       <table>
-        <thead>
-          <tr><th>Stimulus</th><th>Length (s)</th><th>Offset (s)</th><th>On (s)</th>
-            <th>Every (s)</th><th>Amplitude</th><th /></tr>
-        </thead>
+        <thead><tr>{columns.map(([key, label]) => <th key={key}>{label}</th>)}<th /></tr></thead>
         <tbody>
           {blocks.map((b, i) => (
             <tr key={i}>
+              {columns.map(([key, label, kind]) => <td key={key}>{field(b, i, key, label, kind)}</td>)}
               <td>
-                <select value={b.pattern} aria-label="Stimulus"
-                  onChange={e => edit(i, 'pattern', e.target.value)}>
-                  {Object.entries(STIMULI).map(([k, label]) => (
-                    <option key={k} value={k}>{label}</option>
-                  ))}
-                </select>
-              </td>
-              <td>{field(i, 'length', 1, MAX_LENGTH, 10)}</td>
-              <td>{field(i, 'onset', 0, 600, 0.5)}</td>
-              <td>{field(i, 'duration', 0.1, 600, 0.5)}</td>
-              <td>{field(i, 'period', 0.5, 600, 1)}</td>
-              <td>{field(i, 'amplitude', 0, 2, 0.1)}</td>
-              <td>
-                {blocks.length > 1 && <IconButton icon="remove" label="Remove block"
+                {blocks.length > 1 && <IconButton icon="remove" label="Remove row"
                   onClick={() => onChange(blocks.filter((_, j) => j !== i))} />}
               </td>
             </tr>
@@ -100,13 +104,10 @@ export function ProtocolEditor({ blocks, onChange }) {
         </tbody>
       </table>
       <div className="arlu-protocol-foot">
-        <IconButton icon="add" label="Add block" onClick={() => {
-          if (total + 100 <= MAX_LENGTH) onChange([...blocks, block('off', 100)])
+        <IconButton icon="add" label="Add row" onClick={() => {
+          if (total(blocks) + added.length <= max) onChange([...blocks, added])
         }} />
-        <span>
-          Total {total} s · stimulus shown for “On” seconds every “Every” seconds, starting
-          “Offset” seconds into the block; Cycle advances to the next stimulus each time.
-        </span>
+        <span>Total {total(blocks)} {unit} · {note}</span>
       </div>
     </fieldset>
   )
@@ -130,12 +131,25 @@ function NumberField({ value, min, max, step, onCommit }) {
 }
 
 
+/** Timeline bands of a stimulus protocol: one mark per presentation, tinted by pattern in a cycle. */
+export function stimulus_bands(blocks) {
+  return blocks.map(b => {
+    const off = b.pattern === 'off', from = b.onset ? ` from ${b.onset} s` : '', marks = []
+    for (let t = b.onset; !off && t < b.length; t += b.period) {
+      marks.push([t, Math.min(b.duration, b.length - t), pattern_at(b.pattern, t, b.period, b.onset)])
+    }
+    const label = off ? 'off' : <>{`${b.pattern} · every ${b.period} s${from}`}
+      {b.pattern === 'cycle' && CYCLE.map(p => <em key={p}><i data-p={p} />{p}</em>)}</>
+    return { label, length: b.length, off, marks }
+  })
+}
+
+
 /**
- * Protocol timeline: block labels over a lane of blocks with one mark per stimulus presentation
- * (tinted by pattern in a cycle), a time
+ * Timeline: labels over a lane of bands {label, length, off, marks: [[from, width, tint]]}, a time
  * ruler beneath, and a playhead. Click or drag anywhere to seek.
  */
-export function Timeline({ blocks, T, time, onSeek, view, onView }) {
+export function Timeline({ bands, T, time, onSeek, view, onView, unit = 's' }) {
   const pct = t => `${(100 * t / T).toFixed(3)}%`
   const at = e => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -159,22 +173,16 @@ export function Timeline({ blocks, T, time, onSeek, view, onView }) {
   }
   const shown = drag ? [Math.min(...drag), Math.max(...drag)] : view
 
-  // Block labels above the lane, block bands, and one mark per presentation tinted by pattern
+  // Labels above the lane, a band per block, and its marks
   let start = 0
-  const labels = [], bands = [], marks = []
-  blocks.forEach((b, i) => {
-    const off = b.pattern === 'off', at = { left: pct(start), width: pct(b.length) }
-    const from = b.onset ? ` from ${b.onset} s` : ''
-    labels.push(
-      <span key={i} style={at}>
-        {off ? 'off' : `${b.pattern} · every ${b.period} s${from}`}
-        {b.pattern === 'cycle' && CYCLE.map(p => <em key={p}><i data-p={p} />{p}</em>)}
-      </span>
-    )
-    bands.push(<div key={i} className="arlu-tl-block" data-off={off || undefined} style={at} />)
-    for (let t = b.onset ?? 0; !off && t < b.length; t += b.period) {
-      marks.push(<i key={`${i}-${t}`} data-p={pattern_at(b.pattern, t, b.period, b.onset)}
-        style={{ left: pct(start + t), width: pct(Math.min(b.duration, b.length - t)) }} />)
+  const labels = [], blocks = [], marks = []
+  bands.forEach((b, i) => {
+    const at = { left: pct(start), width: pct(b.length) }
+    labels.push(<span key={i} style={at}>{b.label}</span>)
+    blocks.push(<div key={i} className="arlu-tl-block" data-off={b.off || undefined} style={at} />)
+    for (const [from, width, tint] of b.marks ?? []) {
+      marks.push(<i key={`${i}-${from}`} data-p={tint}
+        style={{ left: pct(start + from), width: pct(width) }} />)
     }
     start += b.length
   })
@@ -183,7 +191,7 @@ export function Timeline({ blocks, T, time, onSeek, view, onView }) {
   const step = nice_step(T / 8), ticks = []
   for (let t = 0; t <= T + 1e-9; t += step) {
     const last = t + step > T + 1e-9
-    ticks.push(<span key={t} style={{ left: pct(t) }}>{+t.toPrecision(4)}{last && ' s'}</span>)
+    ticks.push(<span key={t} style={{ left: pct(t) }}>{+t.toPrecision(4)}{last && ` ${unit}`}</span>)
   }
 
   return (
@@ -193,7 +201,7 @@ export function Timeline({ blocks, T, time, onSeek, view, onView }) {
       onPointerMove={e => e.buttons && seek(e)}>
       <div className="arlu-tl-labels">{labels}</div>
       <div className="arlu-tl-lane">
-        {bands}
+        {blocks}
         <div className="arlu-tl-marks">{marks}</div>
         <div className="arlu-tl-fill" style={{ width: pct(time) }} />
         {shown && <div className="arlu-tl-view"

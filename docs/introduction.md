@@ -1,65 +1,81 @@
 ---
 title: Introduction
-description: What the Adaptive Regulatory Learning Unit is, the ideas behind it, and the terms used across this site.
+description: "The goal of model-arlu, how the model is built, where it stands, and what comes next."
 ---
 
 # Introduction
 
-**In short:** model-arlu tests whether a single neuron can learn from local signals alone when
-its synapses and activity must stay sustainable. The current model, [v3](/models/v3) (draft),
-is purely continuous: firing depresses the synapses that drove it, so novel input bursts and
-familiar input settles into steady rhythmic firing. A target drive rises with fresh input,
-relaxes at rest, and is drained by firing; the weights learn toward it, so the firing rate and
-rhythm emerge without a set point. The last pinned model,
-[v2](/models/v2), and its [baseline study](/studies/v2-baseline) remain the recorded reference.
+**Goal:** one simple learning cell and one strategy for growing and selecting circuits, applied to any
+problem, with no architecture designed in advance.
 
-**Current focus (since 2026-12-10):** what cells can compute rather than how closely they match
-biology. Small random circuits of one simple [cell](/models/candidates/estimator) learn side by side,
-and the most accurate one answers. See [circuits and populations](/models/candidates/circuits). The
-rest of this page describes the earlier single-neuron model.
+Networks are usually designed first and trained second. Here cells are wired at random into small
+circuits, many circuits learn side by side from the same experience, and the ones that predict best
+speak for the group. What they compute matters; matching biology does not.
 
-## Overview [#overview]
+## The model in four levels [#levels]
 
-model-arlu explores one question: can a neuron learn using only local signals and a
-finite resource budget, without a global error or a learning-rate schedule?
+| Level | What it is | What it adds |
+|---|---|---|
+| [Cell](/models/cell) | One weighted sum with a bounded output | Learns toward a target, and notices when it is surprised |
+| [Circuit](/models/circuit) | 12 cells wired at random | Logic, state, and memory |
+| [Population](/models/population) | Many members that all learn; the most accurate answers | Reliability, specialization, building on what is known |
+| [Agent](/models/agent) | Several populations, each with its own question | Predicts, values, acts |
 
-The Adaptive Regulatory Learning Unit (ARLU) is a minimal neuron with a target drive,
-a resource per synapse, and a signed weight per synapse. Each synapse's weight moves to
-close the gap between the drive and the target, in proportion to its effective input.
-Behaviors are not programmed; the goal is to see what emerges, and where it fails.
+## Where it stands [#status]
 
-| Start here | To |
+As of 2026-12-14.
+
+| Question | Result |
 |---|---|
-| [Dashboard](/dashboard) | Run stimulus protocols on the neuron and watch it adapt |
-| [Framework](/framework/overview) | See how the code is organized and inspect a run |
-| [Models](/models) | Read the equations of each model version |
-| [Studies](/studies) | Review dated results and failure modes |
-| [Background](/background) | Read the research motivation and roadmap |
+| Can random circuits learn logic, state, and delay? | Yes: 98% of starts on twelve puzzles with one recipe, 89% for a single circuit ([study](/studies/circuit/rules)) |
+| Can a population build on what it learned? | Yes: new circuits read frozen ones. Six levels of skills, 93% passed at the top against 26% ([study](/studies/population/skills)) |
+| Can it find states it never sees? | Yes, when several questions share answers: 6 hidden states, 93% against 1% ([study](/studies/population/questions)) |
+| Can they learn to act from reward alone? | All 14 tiny worlds, with the same module that predicts ([study](/studies/population/module)) and [curiosity](/studies/agent/curiosity) |
+| Can groups split up work without labels? | Yes: three actions in the world, exactly three pools ([study](/studies/population/pools/recruiting)) |
+| Can an agent plan with what it learned? | Four small games at 0.88 of a hand-written policy ([agent](/models/agent)) |
+| Can one population of circuits replace that agent's world model? | Not yet: level in two games, behind in two ([study](/studies/population/prune#agent)) |
 
-## Key concepts [#concepts]
+## Principles [#principles]
 
-| Concept | Summary |
+| Principle | Meaning |
 |---|---|
-| Central hypothesis | A cell regulates its own activity and synapses sustainably, not maximally |
-| Short-term depression | Firing depresses the synapses whose input is on; they recover continuously |
-| Habituation | New input bursts; familiar input settles into steady rhythmic firing |
-| Emergent rhythm | Firing starts at drive 1 and stops below `1 − β`; depression ends each episode, recovery starts the next |
-| Target drive | `R` grows under fresh input and is drained by firing; the drive should match it |
-| Credit | Each synapse's learning signal: its effective input times the target error `R − d` |
-| Consolidation | Weights follow the credit, normalized so many inputs share one correction |
-| Locality | Each synapse sees its input and resource, the drive, the target, and the cell's firing |
-| Negative results count | Failures are recorded as findings, not tuned away |
+| Capability over fidelity | A mechanism is judged by accuracy, generalization, scaling, and adaptation |
+| No hand-made architecture | Choices become random draws within bounds, then selection |
+| Learn from the present | No stored experience, no replay |
+| Any units | Every signal is scaled automatically, rewards included |
+| Local rules at every scale | Cells, circuits, and populations are corrected and selected by their own errors |
+| Few rules | When two options tie, the simpler one wins |
+| Failures are results | They are recorded, not tuned away |
 
-## Definitions [#definitions]
+## What comes next [#next]
 
-| Term | Meaning |
+| Step | Why |
 |---|---|
-| `x` | Input to one synapse; here one pixel of a 10×10 stimulus |
-| `d` | Drive: `Σ wᵢuᵢxᵢ + bv`, with a background bias `b` that depresses like a synapse (resource `v`); above 1 the cell is a pacemaker |
-| `y` | Activation, 0 or 1: on when `d` reaches 1, off when it falls below `1 − β` |
-| `R` | Target drive, 1 at rest |
-| `uᵢ` | Synaptic resource in `[0, 1]`; depressed while the cell fires and its input is on |
-| `w` | Net weight, unbounded: excitatory (+) or inhibitory (−); unused weights relax back while other inputs are on |
-| `τ` | Trace and correction time constant |
-| Protocol | A sequence of stimulus blocks run from rest, e.g. flash, rest, flash |
-| Model version | A frozen set of equations; studies name the version they ran on |
+| A cell that holds its own value | Fills the gap between one step and forever |
+| Test the top [ideas worth reconsidering](/ideas) | Several proven parts were never tried in circuits |
+| A world model and values from circuits, with planning | Joins the two agents |
+| Own questions with many inputs | Random conditions work with two inputs; larger worlds need a better way to pick them |
+| Larger environments | Atari-like games are the long-term benchmark |
+
+## Find your way [#map]
+
+| Page | Contents |
+|---|---|
+| [Principles](/principles) | The findings distilled: one pattern at every level, eight principles |
+| [Models](/models) | The four levels, shared rules, decisions |
+| [Ideas](/ideas) | Promising ideas to reconsider, and those that are closed |
+| [Studies](/studies) | Experiments by level, with results |
+| [Dashboards](/dashboards) | Watch a cell, a circuit, or a population learn |
+| [Guide](/guide) | Commands, code map, how to record a study |
+| [Archive](/archive) | The single-neuron models (v0 to v3), their studies, and early background |
+
+## Words [#words]
+
+| Word | Meaning |
+|---|---|
+| Estimate, target | What a cell says; what it should have said |
+| Surprise | An error much larger than usual for that cell |
+| Pool | One kind of cell repeated at every place of a frame |
+| Member | A circuit or pool within a population |
+| Trait | A setting drawn at random for each member, such as its learning rate |
+| R² | Share of the variation predicted: 1 is perfect, 0 no better than the average |

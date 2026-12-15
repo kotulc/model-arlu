@@ -3,7 +3,7 @@
 Usage: python scripts/compare_population.py [SUITE] [WORKERS]   (suites: see SUITES; default
 models, half the cores). Writes results/competitive/population[-SUITE].json (metrics) and .npz
 (1 s firing rasters).
-See docs/studies/competitive.md.
+See docs/archive/studies/competitive.md.
 """
 import json
 import os

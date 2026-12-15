@@ -1,45 +1,56 @@
 ---
-title: Model Versions
-folder_title: Models
-description: "Every version of the ARLU model, its status, code tag, and the studies run on it."
+title: Models
+description: "The model by level: cell, circuit, population, agent. What each level adds, the rules they share, and the decisions that still hold."
 ---
 
-# Model versions
+# Models
 
-Each model version is a frozen specification with its own pages and a code tag. Studies
-name the version they ran on, so a result can always be traced to its equations and code.
+One cell, built up in four levels. Each level has its own page, and each adds something the one below can't do.
 
-| Version | Status | Summary | Code | Studies |
-|---|---|---|---|---|
-| [v3](/models/v3) | Draft | Continuous rework: activity-driven synaptic depression, firing hysteresis with an emergent rhythm, a depressing background bias (pacemakers above 1), learning toward a self-regulating target drive, heterosynaptic forgetting with consolidation; 7 parameters | branch `model-v3` | — |
-| [v2](/models/v2) | Pinned | Rhythm-signed tags biased by resources; firing-against-target credit; windowed homeostatic consolidation; signed weights; unused-input decay; 6 parameters | tag `model-v2` | [Baseline](/studies/v2-baseline) |
-| [v1](/models/v1) | Superseded | Signed tags, competitive consolidation, temporal preference; 8 parameters | tag `model-v1` | [Baseline](/studies/v1-baseline) |
-| [v0](/models/v0) | Superseded | Transient suppression and association, resource-gated consolidation; 14 parameters | tag `model-v0` | [Initial characterization](/studies/initial-characterization) |
-
-## Candidates [#candidates]
-
-Alternatives under evaluation, not yet versions. See [drive-tracking
-candidates](/models/candidates) for the vision they serve (set 2026-12-10: computational
-capability, not biological fidelity).
-
-| Candidate | Summary | Code | Studies |
+| Level | What it is | Adds | Status |
 |---|---|---|---|
-| [Estimator cell](/models/candidates/estimator) | Active. One weighted sum with a learned bias and a bounded output: normalized LMS to a dynamic target, firing on calibrated surprise, external learning gate | `arlu/layer.py`, `arlu/bank.py`, `arlu/estimator.py` | [World benchmark](/studies/world-benchmark), [nonlinearity](/studies/nonlinear-surprise), [layer](/studies/estimator-layer), [circuits](/studies/circuits) |
-| [Circuits and populations](/models/candidates/circuits) | Active, current focus. Small random circuits of estimator cells that learn side by side; the most accurate answers | `arlu/circuit.py`, `scripts/act.py` | [Overproduce and prune](/studies/prune), [learning to act](/studies/act) |
-| [Estimator agent](/models/candidates/agent) | Active. World model, self, value, reward, and planner from estimator pools; any frames, discrete actions | `arlu/agent.py` | [Forage agent](/studies/forage-agent), [general agent](/studies/general-agent), [ablation](/studies/ablation) |
-| [Competitive cell](/models/candidates/competitive) | Superseded by the estimator cell. Learns a target drive for `z = w·x + b` by normalized LMS faded by one cell resource, with a learned bias; firing with hysteresis is a byproduct; 4 parameters | `arlu/competitive.py` | [v1](/studies/competitive), [v2](/studies/competitive-v2), [bias](/studies/competitive-bias) |
-| [Scratch cell](/models/candidates/scratch) | Retired. Delta rule toward the threshold on the fatigued drive, error-scaled weight decay; 5 parameters | `arlu/scratch_cell.py` | [v1](/studies/competitive), [bias](/studies/competitive-bias) |
+| [Cell](/models/cell) | One weighted sum, a bias, a bounded output | Learning toward a target; surprise | Settled |
+| [Circuit](/models/circuit) | 12 cells wired at random | Logic, state, memory | Working |
+| [Population](/models/population) | Many members asked the same question; the most accurate answers | Reliability, specialization, building on what is known | Working; two kinds to unite |
+| [Agent](/models/agent) | Several populations with different questions | Predicting, valuing, acting | Two versions to join |
 
-## How versions are recorded [#recording]
+## Rules at every level [#rules]
 
-| Record | Where | Rule |
-|---|---|---|
-| Specification | `docs/models/vN/` | Frozen once superseded; later changes go in a new version |
-| Code | `arlu/` on `main`, `MODEL` in `arlu/model.py` | Tag the last commit of a version `model-vN` before replacing it |
-| Results | `results/<study>/*.json` | Each record carries the model version, commit, parameters, settings, and metrics |
-| Studies | `docs/studies/`, frontmatter `model: vN` | Shown as a **Model** label; filter by it in Browse |
-| Dashboard | `site/components/` | Shows the current version only |
+The findings behind these rules, distilled: [principles](/principles).
 
-A new version starts when the equations, state, or parameter set change. Parameter
-defaults, stimuli, and experiments can change within a version; studies record the values
-they used.
+| Rule | In practice |
+|---|---|
+| Learn from the present only | Every step is used once; experience is never stored and replayed |
+| Everyone learns, the best answers | Selection decides who speaks, not who learns |
+| Draw at random, then select | Wiring and traits are drawn within bounds instead of designed |
+| Every signal from −1 to +1 | Scaled by its running range: rewards × 0.01 give the same scores ([study](/studies/agent/act#findings)). One range per kind of signal, or constant inputs have their noise blown up |
+| Ties go to the simpler option | A part stays only if removing it costs something |
+
+Automatic scaling is complete only in the circuits that act. `arlu/circuit.py` expects −1 to +1 from its
+caller; the planning agent expects pixels from 0 to 1.
+
+## Decisions that hold [#decisions]
+
+| Level | Decision | Date | Evidence |
+|---|---|---|---|
+| Cell | Target on the estimate; a learned bias; no weight decay | 2026-12-09 | [Target](/archive/studies/competitive-v2#space), [bias](/archive/studies/competitive-bias) |
+| Cell | Surprise measured against the cell's own usual error | 2026-12-11 | [Surprise](/studies/cell/surprise#calibrated) |
+| Cell | Bounded output | 2026-12-11 | [Layer](/studies/cell/layer#squash) |
+| Cell | One weighted sum, no branches | 2026-12-12 | [Ablation](/studies/agent/ablation) |
+| Circuit | One broadcast error; delays; truth after a mistake | 2026-12-12 | [Growing](/studies/circuit/grow) |
+| Circuit | Errors heard with the sign of use; the least used cell renewed; 12 cells, delays up to 6 | 2026-12-13 | [Rules](/studies/circuit/rules) |
+| Circuit | Draw many, all learn, the most accurate answers | 2026-12-13 | [Prune](/studies/population/prune) |
+| Population | Fair competition between pools | 2026-12-11 | [Local pools](/studies/population/pools/local) |
+| Population | Frozen copies of what worked are read, not copied into recruits | 2026-12-13 | [Skills](/studies/population/skills) |
+| Population | Answers are shared between questions; own questions only while wrong | 2026-12-13 | [Questions](/studies/population/questions) |
+| Population | Choosers have weights per action | 2026-12-13 | [Module](/studies/population/module) |
+| Circuit | Tolerance is an eighth of the truth's typical jump, not set per question | 2026-12-14 | [Tolerance](/studies/circuit/tolerance) |
+| Population | The council answers; the leader sets the goal where the truth is a forecast | 2026-12-14 | [Council](/studies/population/council) |
+| Population | Circuits hear the world and finished copies, not their leader or the council | 2026-12-14 | [Diversity](/studies/population/diversity#principles) |
+| Population | Circuits change, by a cell or as a whole, only when stuck or with copies to build on | 2026-12-14 | [Growth](/studies/population/diversity#rule) |
+| Agent | A value is a question like any other | 2026-12-13 | [Module](/studies/population/module) |
+| Agent | Curiosity is a question: how much surprise beyond the usual follows? | 2026-12-14 | [Curiosity](/studies/agent/curiosity) |
+| Agent | The self is the single most controllable channel | 2026-12-13 | [Agent](/models/agent) |
+| All | Signals scaled automatically, rewards included | 2026-12-13 | [Act](/studies/agent/act) |
+
+Earlier models (v0 to v3) and the full decision log are in the [archive](/archive/models).

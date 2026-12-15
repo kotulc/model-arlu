@@ -1,0 +1,28 @@
+---
+title: Archive
+description: "Superseded models, studies, and background, kept as they were written. Nothing here is needed to understand the current model."
+---
+
+# Archive
+
+Kept as written; only links were updated. Moved here 2026-12-13. Ideas from these pages that deserve another
+look are collected in [Ideas](/ideas).
+
+| Section | Contents |
+|---|---|
+| [Models](/archive/models) | The single-neuron models v0 to v3, the competitive and scratch cells, and the [decision log](/archive/models/candidates) that led to the current cell |
+| [Studies](/archive/studies) | Experiments on those models, and three early studies of the current cell |
+| [Background](/archive/background) | The original hypothesis: local regulation across scales |
+| [Framework](/archive/framework/overview) | The single-neuron simulator |
+| [Dashboards](/archive/dashboards) | One v3 cell, live, and recorded populations of v3 cells |
+
+## How the model got here [#history]
+
+| When | Step | Why it changed |
+|---|---|---|
+| 2026-12-02 to 12-08 | v0 to v3: one neuron that regulates its own activity | Rich behavior, but little computation |
+| 2026-12-09 | Competitive and scratch cells | Learning a target turned out to be the useful part |
+| 2026-12-10 | New direction: capability, not biology. The estimator cell | — |
+| 2026-12-11 | Pools that compete, recruit, and form an agent | Roles and wiring were still designed by hand |
+| 2026-12-12 | Circuits that form by themselves | Growing rules were many and slow on grids |
+| 2026-12-13 | Many random circuits, all learning, the most accurate answers | Current |
