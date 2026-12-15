@@ -1,14 +1,14 @@
 ---
-title: Surprise and Tolerance
+title: Tolerance
 description: "Can surprise replace the tolerance that each question needed? Not as a learning gate: an error that stays the same size is never surprising, so it is never learned. What works is a tolerance relative to how far the truth jumps, one rule for on/off and graded answers."
 date: 2026-12-14
 level: [Cell, Circuit, Population]
 tags: [surprise, learning, selection]
 ---
 
-# Surprise and tolerance
+# Tolerance
 
-Errors below a tolerance count as none, so stored values hold still ([memory](/studies/circuit/circuit-memory#alternatives)). But the
+Errors below a tolerance count as none, so stored values hold still ([memory](/studies/circuit/memory#alternatives)). But the
 tolerance was set per question: 0.25 for on/off answers, 0 for values. Can each level set it itself, by surprise?
 
 ## Summary [#summary]

@@ -35,7 +35,7 @@ Two limits explain most of it:
 
 | Item | Value |
 |---|---|
-| World | [Shift task](/studies/cell/world-benchmark), 32 pixels; train σ 0.1, 20k frames; test 2k frames, learning off |
+| World | [Shift task](/studies/cell/benchmark), 32 pixels; train σ 0.1, 20k frames; test 2k frames, learning off |
 | Pools | Layer defaults (K 4, signed, shared, bounded [0, 1]); radius-2 patches of every signal read |
 | Signals | `obs`, `next`; per pool `z` (estimate), `a` (surprise); `-1`: value at the end of the last frame |
 | Ahead | The pool learns from last frame's reads toward its target now, then estimates from this frame's |

@@ -20,9 +20,8 @@ import numpy as np
 import torch
 from numba import njit
 
-import grow  # noqa: F401 (adds its puzzles to memory.TASKS)
-import memory
-from circuits import ROOT, SIGMA, lower_priority
+import puzzles
+from runs import ROOT, SIGMA, lower_priority
 from problems import SKIP, answers, bits, machine, signals, tests
 
 from fast import SIZE, TOL, Circuits, answer, correct, create, draw, renew, rested, train
@@ -32,7 +31,7 @@ CIRCUITS, EVERY, ROOM = 8, 1500, 8
 STATES, ASKED, GIVEN_STEPS = (3, 4, 6, 8), (2, 3, 4), 24000
 WAYS = {"alone": (CIRCUITS, 0), "alone, 72 circuits": (CIRCUITS * (1 + ROOM), 0),
     "own questions": (CIRCUITS, ROOM)}  # circuits per question, room for questions
-OWN = {**{f"machine {n}": 48000 for n in STATES}, **{name: 12000 for name in memory.TASKS}}
+OWN = {**{f"machine {n}": 48000 for n in STATES}, **{name: 12000 for name in puzzles.TASKS}}
 SEEDS = {"given": (30, 10000), "own": (40, 11000)}
 
 
@@ -157,9 +156,9 @@ def ask(X, clean, T, Xt, Tt, count, room, seed):
 def own(case, seed):
     """Per way: passed, the share of test answers right, and questions added."""
     rng, steps = np.random.default_rng(seed), OWN[case]
-    if case in memory.TASKS:
-        (X, T), (Xt, Tt) = memory.stream(case, steps, 1, rng), memory.stream(case, memory.LENGTH,
-            memory.TESTS, rng)
+    if case in puzzles.TASKS:
+        (X, T), (Xt, Tt) = puzzles.stream(case, steps, 1, rng), puzzles.stream(case, puzzles.LENGTH,
+            puzzles.TESTS, rng)
         X, T, Xt, Tt = (v.double().numpy() for v in (X[:, 0], T[:, 0, 0], Xt.transpose(0, 1),
             Tt[..., 0].T))
     else:

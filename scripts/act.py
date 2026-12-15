@@ -24,7 +24,7 @@ from multiprocessing import Pool
 import numpy as np
 import torch
 
-from suite import OUT, lower_priority
+from runs import OUT, lower_priority
 from worlds import ACTIONS, INPUTS, WORLDS, World
 
 from arlu.circuit import Population

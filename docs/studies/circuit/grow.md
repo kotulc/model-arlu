@@ -1,17 +1,17 @@
 ---
-title: Growing Circuits
+title: Growing
 description: "A pool of identical cells grows a circuit for twelve puzzles from one shared error signal. Cells differ only by chance at birth, wake while answers are wrong, and sleep when not needed. In pools of 32 it solves 91% of starts on average, against 75% for the earlier rules, with fewer parts: no feedback connections, one past lesson per cell instead of three, no set reach. Pools of 8 are worse at delays."
 date: 2026-12-12
 level: Circuit
 tags: [self-organization, recruitment, memory, circuits, ablation]
 ---
 
-# Growing circuits: one small rule for logic, state, and delay
+# Growing
 
 A simpler strategy from the [next study](/studies/population/prune) replaces waking and sleep.
 
-Follows [circuits](/studies/circuit/circuits) and [memory circuits](/studies/circuit/circuit-memory). The aim is the
-fewest rules from which useful circuits grow. Script: `scripts/grow.py`.
+Follows [circuits](/studies/circuit/forming) and [memory circuits](/studies/circuit/memory). The aim is the
+fewest rules from which useful circuits grow. Script: `archive/scripts/grow.py`.
 
 ## Summary [#summary]
 
@@ -57,7 +57,7 @@ circuit in cells (pools of 32).
 | Both | Spot a change | 52% | **98%** | 6 | 65% |
 | | **Mean** | 75% | **91%** | | 79% |
 
-Earlier rules: "told" in the [memory study](/studies/circuit/circuit-memory) (random feedback weights, three
+Earlier rules: "told" in the [memory study](/studies/circuit/memory) (random feedback weights, three
 past lessons per cell, no sleep). With 8 cells they average 77%.
 
 Without sleep the mean is the same (90%), and more cells stay awake (counting: 17 against 12).
@@ -154,5 +154,5 @@ catch's ball): not adopted.
 
 | Results (`results/estimator/`) | From |
 |---|---|
-| `grow.json` | `python scripts/grow.py` |
+| `grow.json` | `python archive/scripts/grow.py` |
 | `grow-cuts.json`, `grow-stack.json`, `grow-outputs.json` | Temporary variants of the fuller version; not in the repository |

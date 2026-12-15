@@ -37,7 +37,7 @@ A circuit is 12 [cells](/models/cell) wired at random that together answer one q
 | **Renewal** of the least used cell | A badly drawn circuit repairs itself instead of getting stuck | [Rules](/studies/circuit/rules) |
 | A random delay per cell | Memory of more than one step: without it, 2 and 3 steps ago are never solved | [Ablation](/studies/circuit/grow#ablation) |
 | Truth after a mistake | Flipping and counting fail without it | [Ablation](/studies/circuit/grow#ablation) |
-| Small errors count as none: below an eighth of the truth's typical jump | Stored values hold still; one rule for on/off and graded answers | [Memory](/studies/circuit/circuit-memory#alternatives), [tolerance](/studies/circuit/tolerance) |
+| Small errors count as none: below an eighth of the truth's typical jump | Stored values hold still; one rule for on/off and graded answers | [Memory](/studies/circuit/memory#alternatives), [tolerance](/studies/circuit/tolerance) |
 
 On a grid, every cell is repeated at every pixel with the same weights and reads 3 × 3 patches.
 
@@ -82,4 +82,4 @@ change by 0.2 × 2 / 5 = +0.08, so B's target is its own output plus 0.08.
 | `arlu/circuit.py` | The circuit and its [population](/models/population), for predicting and acting |
 | `arlu/grid.py` | The same for many populations on frames at once, on the GPU |
 | `scripts/crowd.py`, `fast.py`, `actors.py` | Earlier versions, kept for the studies that used them |
-| `arlu/stack.py` | Layers whose targets come from wishes |
+| `archive/arlu/stack.py` | Layers whose targets come from wishes (archived) |

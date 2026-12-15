@@ -1,15 +1,15 @@
 ---
-title: Agent Ablation
+title: Ablation
 description: "Removing the agent's parts one at a time, then together on new seeds: single-branch cells without power memory, contest memory, or curiosity score the same as the full agent (change -0.002 ± 0.008). Surprise pooling matters most by far (-0.60), then shared pools, planning, the sense of self, and the output bound. The simplified agent needs its shared pools: with default traits, chase drops from 0.90 to 0.80."
 date: 2026-12-12
 level: Agent
 tags: [agent, ablation]
 ---
 
-# Agent ablation: which parts are needed
+# Ablation
 
 Starts from the full agent of the [catch study](/studies/agent/catch) (four shared pools, imagination, a
-bias per branch). Script: `scripts/ablate.py`; 10,000 steps, last quarter scored without
+bias per branch). Script: `archive/scripts/ablate.py`; 10,000 steps, last quarter scored without
 exploration (0 random, 1 hand-written policy). Changes are paired by seed.
 
 ## Summary [#summary]
@@ -37,7 +37,7 @@ Change of the mean over four environments. Screen: 5 seeds. Confirmation: 10 oth
 | Exploration | +0.02 | −0.04 | Forage −0.13 | Keep |
 | Error spread | −0.01 | −0.03 | Forage −0.05 | Keep |
 | Familiarity | −0.02 | −0.02 | Forage −0.06 | Keep |
-| Fair contest | +0.02 | 0.00 | None | Keep: essential in [local specialization](/studies/population/local-pools) |
+| Fair contest | +0.02 | 0.00 | None | Keep: essential in [local specialization](/studies/population/pools/local) |
 | Branches (4 → 1) | −0.01 | −0.02 (with branch bias) | Catch −0.03 | **Remove** |
 | Branch bias | +0.01 | (above) | None | **Remove** |
 | Power memory | 0.00 | 0.00 | None | **Remove** |
@@ -84,4 +84,4 @@ Shared pools and imagination became the defaults after this study.
 | Results | File (`results/agent/`) |
 |---|---|
 | Screen, confirmation | `ablate-screen.json`, `ablate-confirm.json` (from before the removal; `ablate.py` now covers the remaining parts) |
-| Simplified agent | `simple-<env>.json`, from `scripts/limits.py` |
+| Simplified agent | `simple-<env>.json`, from `archive/scripts/limits.py` |

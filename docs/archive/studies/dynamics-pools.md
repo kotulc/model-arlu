@@ -58,5 +58,5 @@ results: `results/estimator/dynamics.json` (3 seeds).
 | Idea | Why |
 |---|---|
 | Faster switching (action 0.3) and routing that reacts within a frame | Routing lags one frame; settling steps could test candidate pools before committing |
-| Learned or unlabelled control signals | Recruit a new pool when every pool is surprised (as in [surprise gating](/studies/population/surprise-gate)) |
+| Learned or unlabelled control signals | Recruit a new pool when every pool is surprised (as in [surprise gating](/studies/population/pools/holding)) |
 | Pool surprise as an action/state readout | The picked pool is an inferred discrete state, usable as input downstream |

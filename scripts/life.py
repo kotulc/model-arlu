@@ -19,7 +19,7 @@ from multiprocessing import Pool
 import numpy as np
 from numba import njit
 
-from circuits import ROOT, SIGMA, lower_priority
+from runs import ROOT, SIGMA, lower_priority
 from problems import INPUTS, SKIP, answers, bits, combine, signals, skill, tests
 
 from fast import TOL, answer, correct, create, draw, renew, rested

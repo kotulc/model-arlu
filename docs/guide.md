@@ -18,24 +18,24 @@ From the repository root. Runs use up to 10 workers at low priority. Circuits ne
 | `python scripts/questions.py own` | Populations that share answers (also: `given`) |
 | `python scripts/recipe.py puzzles` | The circuit module with one recipe (also: `life`, `questions`, `joint`, `catch`) |
 | `python scripts/act.py` | The same module acting in 14 tiny worlds, about 20 minutes |
-| `python scripts/suite.py` | The planning agent on four games |
-| `python scripts/ablate.py` | The agent with parts removed |
 | `python scripts/dashboard.py` | Builds the site if needed and opens the cell dashboard |
 | `python scripts/parity.py` | Checks the browser and GPU copies of the models against the originals (needs Node) |
-| `python -m pytest` | Tests |
+| `python -m pytest tests` | Tests |
 
 ## Code map [#map]
 
 | Level | Code | Experiments |
 |---|---|---|
-| Cell | `arlu/layer.py`, `arlu/estimator.py` | `scripts/world.py`, `nonlinear.py`, `layer_bench.py` |
-| Circuit | `arlu/circuit.py`, `arlu/grid.py` (GPU), `arlu/stack.py` | `scripts/rules.py`, `crowd.py`, `fast.py`, `circuits.py`, `memory.py`, `grow.py`, `depth.py` |
-| Population | `arlu/circuit.py`, `arlu/bank.py`, `arlu/routed.py` | `scripts/recipe.py`, `life.py`, `skills.py`, `questions.py`, `problems.py`, `prune.py`, `library.py`, `returning.py`, `recruit.py`, `local_pools.py`, `template.py`, `combined.py` |
-| Agent | `arlu/agent.py` | `scripts/act.py`, `actors.py`, `worlds.py`, `envs.py`, `suite.py`, `limits.py`, `ablate.py` |
+| Cell | `arlu/circuit.py` | `scripts/rules.py` |
+| Circuit | `arlu/circuit.py`, `arlu/grid.py` (GPU) | `scripts/rules.py`, `crowd.py`, `fast.py`, `puzzles.py` |
+| Population | `arlu/circuit.py` | `scripts/recipe.py`, `life.py`, `skills.py`, `questions.py`, `problems.py`, `prune.py`, `library.py`, `returning.py` |
+| Agent | `arlu/circuit.py` | `scripts/act.py`, `actors.py`, `worlds.py`, `envs.py` |
+| Shared | | `scripts/runs.py` (paths, priority) |
 | Site | `site/components/`, `mndsite.yaml` | `scripts/dashboard.py`, `parity.py` |
 
 Single-neuron code (`arlu/model.py`, `simulate.py`, `population.py`, and others) still runs the
 [v3 dashboards](/archive/dashboards); its [user guide](/archive/framework/user-guide) is in the archive.
+The pools' cell and the planning agent built on it are in `archive/` as they last ran, not maintained.
 
 ## Record a study [#recording]
 

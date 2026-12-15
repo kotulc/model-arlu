@@ -18,9 +18,9 @@ from multiprocessing import Pool
 import numpy as np
 import torch
 
-from circuits import ROOT, SIGMA, lower_priority
 from library import INPUTS, Plain, spread
-from memory import LENGTH, TASKS, TESTS, stream
+from puzzles import LENGTH, TASKS, TESTS, stream
+from runs import ROOT, SIGMA, lower_priority
 from prune import solved
 
 

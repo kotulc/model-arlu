@@ -17,12 +17,12 @@ far, and joining them is the next goal.
 | Solves | Four small games, mean 0.88 (1 = hand-written policy) | 14 of 14 [tiny worlds](/studies/agent/act#worlds), `recall` after 30,000 steps |
 | Fixed by hand | The roles of its parts | Discount, random moves, how fast errors become usual |
 | Weak at | Hidden motion (catch 0.67) | Luck: `casino` 0.91 → 0.77 while it gets bored |
-| Code | `arlu/agent.py`, `scripts/envs.py`, `scripts/suite.py` | `scripts/act.py`, `scripts/worlds.py` |
+| Code | `archive/arlu/agent.py` (archived) | `scripts/act.py`, `scripts/worlds.py` |
 
 Replacing the planning agent's world model by one population of circuits ties on chase and avoid, and
 falls behind on forage and catch ([study](/studies/population/prune#agent)).
 
-The rest of this page describes the planning agent: `action = agent.step(frame, reward)`, the reward
+The planning agent is archived: it comes back built from circuits. The rest of this page describes it as it was: `action = agent.step(frame, reward)`, the reward
 being the one received on arriving at the frame. Frames are (C, H, W) channels, flattened, with pixels
 from 0 to 1; `wrap` says whether the frame wraps at its edges or has borders (reads past them see 0).
 

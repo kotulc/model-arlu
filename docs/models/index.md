@@ -34,13 +34,13 @@ caller; the planning agent expects pixels from 0 to 1.
 | Level | Decision | Date | Evidence |
 |---|---|---|---|
 | Cell | Target on the estimate; a learned bias; no weight decay | 2026-12-09 | [Target](/archive/studies/competitive-v2#space), [bias](/archive/studies/competitive-bias) |
-| Cell | Surprise measured against the cell's own usual error | 2026-12-11 | [Surprise](/studies/cell/nonlinear-surprise#surprise) |
-| Cell | Bounded output | 2026-12-11 | [Layer](/studies/cell/estimator-layer#squash) |
+| Cell | Surprise measured against the cell's own usual error | 2026-12-11 | [Surprise](/studies/cell/surprise#calibrated) |
+| Cell | Bounded output | 2026-12-11 | [Layer](/studies/cell/layer#squash) |
 | Cell | One weighted sum, no branches | 2026-12-12 | [Ablation](/studies/agent/ablation) |
 | Circuit | One broadcast error; delays; truth after a mistake | 2026-12-12 | [Growing](/studies/circuit/grow) |
 | Circuit | Errors heard with the sign of use; the least used cell renewed; 12 cells, delays up to 6 | 2026-12-13 | [Rules](/studies/circuit/rules) |
 | Circuit | Draw many, all learn, the most accurate answers | 2026-12-13 | [Prune](/studies/population/prune) |
-| Population | Fair competition between pools | 2026-12-11 | [Local pools](/studies/population/local-pools) |
+| Population | Fair competition between pools | 2026-12-11 | [Local pools](/studies/population/pools/local) |
 | Population | Frozen copies of what worked are read, not copied into recruits | 2026-12-13 | [Skills](/studies/population/skills) |
 | Population | Answers are shared between questions; own questions only while wrong | 2026-12-13 | [Questions](/studies/population/questions) |
 | Population | Choosers have weights per action | 2026-12-13 | [Module](/studies/population/module) |

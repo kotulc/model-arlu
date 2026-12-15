@@ -1,12 +1,12 @@
 ---
-title: Diversity, Followers, and Growth
+title: Diversity
 description: "Circuits must differ, but a small difference is enough. Circuits that hear their leader or the council grow alike and add nothing. Starting circuits anew too early costs more than it brings: circuits now change only when stuck, or when there are copies to build on."
 date: 2026-12-14
 level: [Circuit, Population]
 tags: [selection, self-organization, recruitment, circuits]
 ---
 
-# Diversity, followers, and growth
+# Diversity
 
 The [council](/studies/population/council) combines many opinions. How different must they be, does it help to feed the
 shared opinion back, and when should a circuit be replaced?

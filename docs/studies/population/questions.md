@@ -1,12 +1,12 @@
 ---
-title: Several Questions
+title: Questions
 description: "Some states can't be seen in one answer, and no number of circuits finds them. Populations that answer different questions about the same world, and read each other's last answers, do: machines with 6 hidden states go from about 2% passed to about 90%. If there is only one question, a population can add its own."
 date: 2026-12-13
 level: [Circuit, Population]
 tags: [memory, recruitment, self-organization, circuits]
 ---
 
-# Several questions about one world
+# Questions
 
 A circuit that predicts one on/off answer remembers that answer well, but not what it doesn't show. With three or
 more hidden states two of them look alike, and nothing tells the cells to keep them apart. Kept

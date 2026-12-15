@@ -1,12 +1,12 @@
 ---
-title: Leader and Council
+title: Council
 description: "A population that answers like a cell, by a learned weighted sum of its circuits, beats letting the most accurate circuit speak. It needs a leader only to set goals where the truth is its own forecast. Also: which rules carry over from cells to circuits, how circuits remember, and runs on the GPU."
 date: 2026-12-14
 level: [Circuit, Population, Agent]
 tags: [selection, self-organization, value, memory, circuits]
 ---
 
-# Leader and council
+# Council
 
 Is a population just a cell one level up? Follows [one circuit module](/studies/population/module), where the most
 accurate circuit spoke for all. Here the **council** speaks: one cell that reads every circuit's answer.

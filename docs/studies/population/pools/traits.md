@@ -1,16 +1,16 @@
 ---
-title: Random Connections and Traits
+title: Traits
 description: "Per-cell random index sets (in one pool and in a hidden pool) and per-cell η, ρ, θ sampled from ranges. On local worlds random reads only lose accuracy; on the long-range echo world a local patch plus 10 random reads recovers most of the reach gain (0.63 → 0.68, oracle 0.71). Sampled parameters are neutral; θ sets each cell's false-alarm rate (4% → 1%), η below about 0.5 slows learning, ρ has no effect."
 date: 2026-12-11
 level: Population
 tags: [population, connectivity, parameters]
 ---
 
-# Heterogeneous populations: random connectivity and per-cell parameters
+# Traits
 
 Until now every pool used one shared filter on fixed radius-2 patches and global parameters.
 Here each cell gets its own index set and, optionally, its own η, ρ, θ. Script:
-`scripts/hetero.py`; results: `results/estimator/hetero.json` (3 seeds).
+`archive/scripts/hetero.py`; results: `results/estimator/hetero.json` (3 seeds).
 
 ## Summary [#summary]
 
@@ -69,7 +69,7 @@ Terciles, local layout (bin median: R², false alarms):
 
 Input pool: local, reads this frame and its own last estimate, targets the next frame (alone:
 R² 0.62–0.66). Hidden pool: per-cell weights, reads the input pool's estimate and surprise
-through its own index set, targets the next frame. Script: `scripts/hidden_reads.py`; results:
+through its own index set, targets the next frame. Script: `archive/scripts/hidden_reads.py`; results:
 `results/estimator/hidden-reads.json`.
 
 | Hidden reads | As decoder (output) | As feedback to the input pool |
@@ -87,11 +87,11 @@ through its own index set, targets the next frame. Script: `scripts/hidden_reads
 
 ## Long-range world (echo) [#echo]
 
-[World](/studies/cell/world-benchmark) `echo`: a driver bump moves ±1 and flips direction with
+[World](/studies/cell/benchmark) `echo`: a driver bump moves ±1 and flips direction with
 probability 0.2; an echo bump half a ring away follows it one frame late. Near the echo the
 next frame is readable 16 pixels away and unpredictable locally when the driver flips. Cells
-read this and the last frame at their indices. Commands: `python scripts/hetero.py echo`,
-`python scripts/hidden_reads.py echo`.
+read this and the last frame at their indices. Commands: `python archive/scripts/hetero.py echo`,
+`python archive/scripts/hidden_reads.py echo`.
 
 | Reads | One pool | Hidden decoder | Hidden feedback |
 |---|---|---|---|

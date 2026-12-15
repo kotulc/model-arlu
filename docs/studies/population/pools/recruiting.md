@@ -6,11 +6,11 @@ level: Population
 tags: [population, surprise, unsupervised]
 ---
 
-# Recruiting per-dynamic pools without labels
+# Recruiting
 
 Follows [per-dynamic pools](/archive/studies/dynamics-pools), which needed a labelled control signal
 in training. Here pools are recruited and trained by surprise alone. Script:
-`scripts/recruit.py`; results: `results/estimator/recruit.json` (3 seeds).
+`archive/scripts/recruit.py`; results: `results/estimator/recruit.json` (3 seeds).
 
 ## Summary [#summary]
 

@@ -29,7 +29,7 @@ import torch
 import torch.nn.functional as F
 
 from crowd import BOUNDS, FAINT, R
-from suite import OUT, lower_priority
+from runs import OUT, lower_priority
 from worlds import ACTIONS, INPUTS, WORLDS, World
 
 

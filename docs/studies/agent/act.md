@@ -1,12 +1,12 @@
 ---
-title: Learning to Act
+title: Acting
 description: "One population of small random circuits learns which action pays in 13 of 14 tiny worlds with a single setting, two of them only in longer runs. Three parts matter most: scaling every signal automatically, valuing everything that follows, and keeping up random moves for a while. Every circuit learns from every step; pruning to one winner costs little if it is slow."
 date: 2026-12-13
 level: [Population, Agent]
 tags: [value, exploration, self-organization, selection, agent]
 ---
 
-# Learning to act: populations, scaling, and exploration in tiny worlds
+# Acting
 
 Follows [overproduce and prune](/studies/population/prune), where better predictions did not give better scores.
 Here circuits learn the value of actions directly, in worlds small enough to test an idea in minutes.

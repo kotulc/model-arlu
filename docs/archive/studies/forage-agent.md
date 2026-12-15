@@ -11,7 +11,7 @@ tags: [agent, world-model, value, planning]
 > **Archived.** The current model is described under [Models](/models).
 
 First closed loop toward the goal of growing an agent for any environment: every part is an
-[estimator layer](/studies/cell/estimator-layer), learning online from the first step. Script:
+[estimator layer](/studies/cell/layer), learning online from the first step. Script:
 `scripts/forage.py`; results: `results/estimator/forage.json` (3 seeds, 20k steps).
 
 ## Summary [#summary]
@@ -71,7 +71,7 @@ channel) and `leak` (default 0).
 
 | Piece | Status |
 |---|---|
-| Discover dynamics without labels | Done for pools ([recruitment](/studies/population/recruit-pools)); here the action is the control signal |
+| Discover dynamics without labels | Done for pools ([recruitment](/studies/population/pools/recruiting)); here the action is the control signal |
 | World model with recurrence | Works when learning is surprise-gated |
 | Value | TD on an estimator layer; needs context (which input is "self") for world-centred views |
 | Policy | Planning with the model; no separate policy yet |

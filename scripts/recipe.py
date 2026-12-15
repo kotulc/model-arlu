@@ -20,8 +20,8 @@ import numpy as np
 import torch
 
 import life
-import memory
-from circuits import ROOT, SIGMA, lower_priority
+from puzzles import LENGTH, TASKS, TESTS, stream
+from runs import ROOT, SIGMA, lower_priority
 from envs import Catch
 from problems import SKIP, answers, bits, machine, signals, tests
 from prune import land
@@ -33,7 +33,7 @@ from arlu.grid import Grids
 PUZZLE_STEPS, QUESTION_STEPS, PHASE, CATCH_STEPS, START = 12000, 24000, 12000, 8000, 1000
 WAYS = {"neither": dict(share=False), "copies": dict(share=False, room=24), "shared answers": {},
     "both": dict(room=24)}  # of the joint test
-STUDIES = {"puzzles": (list(memory.TASKS), 20), "life": (["life"], 60),
+STUDIES = {"puzzles": (list(TASKS), 20), "life": (["life"], 60),
     "questions": (list(product((4, 6, 8), (2, 3, 4))), 30), "joint": (list(WAYS), 30),
     "catch": ([8, 16, 24], 20)}  # cases, seeds
 SEED = 30000
@@ -67,8 +67,8 @@ def noisy(X, rng):
 def puzzles(task, seed):
     """Whether one puzzle is solved."""
     rng = np.random.default_rng(seed)
-    (X, T), (Xt, Tt) = (memory.stream(task, *size, rng) for size in ((PUZZLE_STEPS, 1),
-        (memory.LENGTH, memory.TESTS)))
+    (X, T), (Xt, Tt) = (stream(task, *size, rng) for size in ((PUZZLE_STEPS, 1),
+        (LENGTH, TESTS)))
     p = Population((X.shape[2], 1, 1), side=1, seed=seed)
     learn(p, noisy(X[:, 0].double().numpy(), rng), T[:, 0].double().numpy())
     return dict(passed=float(passed(p, *(v.transpose(0, 1).double().numpy() for v in (Xt, Tt)))[0]))

@@ -1,16 +1,16 @@
 ---
-title: Surprise Gating
+title: Holding
 description: "Surprise as a learning gate for estimator pools on a sequential shift world. Gating each cell's learning by its own surprise is too sparse to learn anything. Consolidating a pool when its surprise rate jumps, recruiting a second pool, and routing by the lower surprise rate keeps both regimes (R² 0.87 and 0.81; alternating 0.82 vs 0.37 for one pool)."
 date: 2026-12-11
 level: Population
 tags: [population, surprise, learning]
 ---
 
-# Surprise-gated learning between pools
+# Holding
 
 First study in the [propagation exploration area](/archive/models/candidates#exploration): can
-surprise decide *when* and *where* [estimator layers](/studies/cell/estimator-layer) learn, so a
-new regime doesn't overwrite an old one? Script: `scripts/surprise_gate.py`; results:
+surprise decide *when* and *where* [estimator layers](/studies/cell/layer) learn, so a
+new regime doesn't overwrite an old one? Script: `archive/scripts/surprise_gate.py`; results:
 `results/estimator/surprise-gate.json` (3 seeds).
 
 ## Summary [#summary]
@@ -34,7 +34,7 @@ Takeaways:
 
 | Item | Value |
 |---|---|
-| World | [Shift task](/studies/cell/world-benchmark), 32 pixels, σ 0.1 observation noise |
+| World | [Shift task](/studies/cell/benchmark), 32 pixels, σ 0.1 observation noise |
 | Schedule | Sequential: 10k frames at speed 1, then 10k at speed 2. Stationary: 20k at speed 1 |
 | Pools | `EstimatorLayer` defaults (K 4, signed, shared); input: 2 frames of a radius-2 patch |
 | Test | Learning off; 2k frames at speed 1, at speed 2, and alternating every 200 frames |

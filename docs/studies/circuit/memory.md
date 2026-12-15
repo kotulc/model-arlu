@@ -6,10 +6,10 @@ level: Circuit
 tags: [self-organization, recruitment, memory, circuits]
 ---
 
-# Memory circuits from identical cells
+# Memory
 
-Extends [circuits](/studies/circuit/circuits) to answers that depend on the past. Script:
-`scripts/memory.py`; 20 random starts, 20,000 steps. The rules were chosen on one set of starts;
+Extends [circuits](/studies/circuit/forming) to answers that depend on the past. Script:
+`archive/scripts/memory.py`; 20 random starts, 20,000 steps. The rules were chosen on one set of starts;
 the results below are from a fresh set.
 
 A smaller rule from the [next study](/studies/circuit/grow) replaces the ones here.
@@ -77,4 +77,4 @@ On the first set of starts, pools of 32.
 
 ## Reproduce [#reproduce]
 
-`python scripts/memory.py` → `results/estimator/memory.json`
+`python archive/scripts/memory.py` → `results/estimator/memory.json`

@@ -1,12 +1,12 @@
 ---
-title: Overproduce and Prune
+title: Pruning
 description: "Make many small circuits with random traits, let all learn, drop the ones that predict worst. One module with one set of bounds solves 96% of starts on twelve logic, state, and delay puzzles and finds catch's wiring by itself. Recruiting new circuits beats pruning when the world changes. As the agent's only world model it ties the pools in two of four environments."
 date: 2026-12-13
 level: [Circuit, Population]
 tags: [self-organization, recruitment, selection, memory, circuits]
 ---
 
-# Overproduce and prune: recruiting circuits from random populations
+# Pruning
 
 Follows [growing circuits](/studies/circuit/grow). The aim: fix no architecture in advance; apply the
 [estimator](/models/cell) and one recruitment strategy to any problem. Code:

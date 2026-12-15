@@ -1,12 +1,12 @@
 ---
-title: Sign of Use and Renewal
+title: Rules
 description: "Two local rules make circuits far more dependable: a cell hears an error with the sign of the output's weight on it, and the cell the output uses least starts anew while the answer is wrong. Single circuits solve 89% of starts on the twelve puzzles instead of 73%, and catch's ball rises from 0.72 to 0.83."
 date: 2026-12-13
 level: [Cell, Circuit]
 tags: [self-organization, memory, circuits, feedback]
 ---
 
-# Sign of use and renewal
+# Rules
 
 Two changes to how cells in a [circuit](/models/circuit) interact, after a search over about 25 variants. Code:
 `scripts/crowd.py`, `scripts/rules.py`.
@@ -21,7 +21,7 @@ Two changes to how cells in a [circuit](/models/circuit) interact, after a searc
 | When acting? | Sign of use: mean 0.79 → **0.81**, `hidden` 0.58 → 0.71 |
 | What is simpler now? | Two traits are fixed: 12 cells, delays up to 6 steps |
 
-## The rules [#rules]
+## The rules [#current]
 
 | Rule | Before | Now |
 |---|---|---|

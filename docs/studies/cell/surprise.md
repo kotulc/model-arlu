@@ -1,14 +1,14 @@
 ---
-title: Nonlinearity and Surprise
+title: Surprise
 description: "Which nonlinearity lets local estimator cells learn action-conditioned dynamics, and how it fits recurrent pools: dendritic branches win (R² 0.93, above an action-gated oracle). And a replacement for the resource R: surprise as a z-score against the error spread calibrated during learning cuts false alarms about 8× while keeping detection."
 date: 2026-12-10
 level: Cell
 tags: [population, benchmark, noise]
 ---
 
-# Estimator cells: nonlinearity and calibrated surprise
+# Surprise
 
-Follow-up to the [world benchmark](/studies/cell/world-benchmark), with `R` and hysteresis dropped
+Follow-up to the [world benchmark](/studies/cell/benchmark), with `R` and hysteresis dropped
 from the [estimator cell](/models/cell).
 
 ## Summary [#summary]
@@ -67,7 +67,7 @@ Shift task, neighbour estimates as input instead of the previous frame (R² at �
   unbounded estimates fed back through rectified branches. Communicated estimates need a
   bound, e.g. clipped to the target range.
 
-## 3. Calibrated surprise [#surprise]
+## 3. Calibrated surprise [#calibrated]
 
 Population firing per frame; AUC of novel against familiar segments, training noise varied
 0–0.3. Fixed threshold 0.25 against z-scores with the error spread `v` averaged only while
@@ -110,5 +110,5 @@ Adopted 2026-12-11: the calibrated z-score (θ 2) is the estimator cell's only s
 
 | Part | Command | Record |
 |---|---|---|
-| Nonlinearity, recurrence | `python scripts/nonlinear.py` | `results/estimator/nonlinear.json` |
-| Surprise | `python scripts/world.py 10 surprise`, with the fixed and scaled variants since removed | `results/estimator/surprise.json` (calibrated), `surprise-adapting.json` (spread averaged always) |
+| Nonlinearity, recurrence | `python archive/scripts/nonlinear.py` | `results/estimator/nonlinear.json` |
+| Surprise | `python archive/scripts/world.py 10 surprise`, with the fixed and scaled variants since removed | `results/estimator/surprise.json` (calibrated), `surprise-adapting.json` (spread averaged always) |

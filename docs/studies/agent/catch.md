@@ -1,15 +1,15 @@
 ---
-title: Limits on Catch
+title: Catch
 description: "Catch was held back by the world model: one pool per action can't represent a ball whose drift is hidden. Four shared pools that compete, a bias per branch, and learning from its own imagined frames raise catch from 0.47 to 0.74, level with a perfect world model at the same planning depth (0.75). Forage drops from 0.95 to 0.86. Planning deeper is limited partly by the learned reward map."
 date: 2026-12-11
 level: Agent
 tags: [agent, self-organization, planning]
 ---
 
-# What limits the agent on catch
+# Catch
 
-Uses the competition from [local specialization](/studies/population/local-pools) in the
-[agent](/models/agent). Code: `arlu/agent.py`; script: `scripts/limits.py`, 5 seeds,
+Uses the competition from [local specialization](/studies/population/pools/local) in the
+[agent](/models/agent). Code: `arlu/agent.py`; script: `archive/scripts/limits.py`, 5 seeds,
 16,000 steps, scored on the last quarter with exploration off (0 random, 1 hand-written policy).
 
 ## Summary [#summary]
@@ -73,5 +73,5 @@ new ball appears is drawn anew. Value and reward maps are still learned.
 
 ## Reproduce [#reproduce]
 
-`python scripts/limits.py catch` (also `forage`, `chase`, `avoid`) →
+`python archive/scripts/limits.py catch` (also `forage`, `chase`, `avoid`) →
 `results/agent/limits-<env>.json`

@@ -1,16 +1,16 @@
 ---
-title: Local Specialization
+title: Local
 description: "Two estimator pools with identical rules and no labels split two opposite local motions present at the same time. Plain local competition works in 3 of 10 seeds and collapses to one pool in most others; scaling a pool's error by its lifetime share of wins makes all 10 specialize (R² 0.85 vs 0.50 for one pool of equal compute, 0.93 with true labels). Cells where objects meet get worse."
 date: 2026-12-11
 level: Population
 tags: [population, self-organization, routing]
 ---
 
-# Local specialization: pools that organize around simultaneous dynamics
+# Local
 
-[Recruitment](/studies/population/recruit-pools) found one specialist per dynamic, but one dynamic governed
+[Recruitment](/studies/population/pools/recruiting) found one specialist per dynamic, but one dynamic governed
 the whole frame. Here both are present at once, in different places. Script:
-`scripts/local_pools.py`; 10 seeds.
+`archive/scripts/local_pools.py`; 10 seeds.
 
 ## Summary [#summary]
 
@@ -66,5 +66,5 @@ Cost: every read is local. From 2048 to 8192 pixels the time per pixel stays at 
 
 | Part | Command | Output |
 |---|---|---|
-| Rules | `python scripts/local_pools.py` | `results/estimator/local-pools.json` |
-| Cost | `python scripts/local_pools.py cost` | `local-pools-cost.json` |
+| Rules | `python archive/scripts/local_pools.py` | `results/estimator/local-pools.json` |
+| Cost | `python archive/scripts/local_pools.py cost` | `local-pools-cost.json` |

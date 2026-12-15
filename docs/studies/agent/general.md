@@ -1,17 +1,17 @@
 ---
-title: General Agent
+title: General
 description: "The estimator agent with one set of traits on four small environments: normalized scores 0.80 forage, 0.80 chase, 0.91 avoid, 0.41 catch (0 random, 1 a hand-written policy). Works when actions route the world model; a shared object pool and frame history add nothing. Cell ablations: bias, bound, and surprise pooling matter; power memory, leak, branch signs, and branches don't here."
 date: 2026-12-11
 level: Agent
 tags: [agent, world-model, selection, ablation]
 ---
 
-# General agent: one estimator agent on four environments
+# General
 
 The [estimator agent](/models/agent) with the same traits everywhere. It tests whether
 estimator pools can support control when the roles (world model, value, reward) are assigned by
 design; it is not evidence of self-organization (see [local
-specialization](/studies/population/local-pools)).
+specialization](/studies/population/pools/local)).
 
 ## Environments and scores [#scores]
 
@@ -91,6 +91,6 @@ between pools and branches inside a cell do the same job.
 
 | Part | Command | Output |
 |---|---|---|
-| Scores | `python scripts/suite.py objects` | `results/agent/objects.json` |
-| Selection | `python scripts/suite.py select` (now 5 seeds, wide traits) | `results/agent/select-before-spread.json`, `slots.json` |
-| Routing, ablations | `python scripts/mixture.py` | `results/estimator/mixture.json` |
+| Scores | `python archive/scripts/suite.py objects` | `results/agent/objects.json` |
+| Selection | `python archive/scripts/suite.py select` (now 5 seeds, wide traits) | `results/agent/select-before-spread.json`, `slots.json` |
+| Routing, ablations | `python archive/scripts/mixture.py` | `results/estimator/mixture.json` |

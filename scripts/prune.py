@@ -2,7 +2,7 @@
 
 Crowds of scripts/crowd.py with the same bounds everywhere; circuits are judged by recent squared
 error alone. Studies:
-- puzzles: the twelve of scripts/grow.py. Each start makes CROWD circuits on one stream and drops the
+- puzzles: the twelve of scripts/puzzles.py. Each start makes CROWD circuits on one stream and drops the
   worst every EVERY steps until KEEP remain; the best answers. (Dropped circuits are still
   simulated, for the comparisons, but can't be chosen.)
 - catch: paddle and ball under random actions, as many circuits per channel. Scores: the paddle
@@ -21,10 +21,8 @@ from multiprocessing import Pool
 import numpy as np
 import torch
 
-import grow  # noqa: F401 (adds its puzzles to memory.TASKS)
-import memory
-from circuits import ROOT, SIGMA, lower_priority
-from memory import LENGTH, SKIP, TESTS, stream
+from puzzles import LENGTH, SKIP, TASKS, TESTS, stream
+from runs import ROOT, SIGMA, lower_priority
 
 from crowd import Crowd
 from envs import Catch
@@ -138,7 +136,7 @@ def change(way, seed):
     return dict(order=order, middle=out[::2], end=out[1::2])
 
 
-STUDIES = {"puzzles": (puzzles, list(memory.TASKS), 1), "catch": (catch, ["both"], 10),
+STUDIES = {"puzzles": (puzzles, list(TASKS), 1), "catch": (catch, ["both"], 10),
     "change": (change, list(WAYS), 10)}  # what to run, on what, and on how many seeds
 
 

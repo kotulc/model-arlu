@@ -3,6 +3,7 @@ current cell, circuits, the archived v3 neuron), and circuits on the GPU with th
 
 Usage: python scripts/parity.py
 """
+import importlib.util
 import json
 import subprocess
 import sys
@@ -19,9 +20,14 @@ from crowd import BOUNDS  # noqa: E402
 from arlu import stimuli  # noqa: E402
 from arlu.circuit import FAR, PAST, SIZE, Population  # noqa: E402
 from arlu.grid import Grids  # noqa: E402
-from arlu.layer import EstimatorLayer  # noqa: E402
 from arlu.model import Params  # noqa: E402
 from arlu.simulate import run  # noqa: E402
+
+# The cell dashboard still shows the pools' cell, now archived: load it from there
+_spec = importlib.util.spec_from_file_location("layer", ROOT / "archive" / "arlu" / "layer.py")
+_layer = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_layer)
+EstimatorLayer = _layer.EstimatorLayer
 
 
 V3 = """

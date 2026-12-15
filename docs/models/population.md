@@ -81,12 +81,12 @@ Tested on pools of cells.
 
 | Mechanism | Rule | Evidence |
 |---|---|---|
-| Fair competition | At each place the least recent error wins. For learning, a pool's error is multiplied by its share of past wins, so one pool can't take everything | 10 of 10 seeds split two motions, against 3 of 10 ([study](/studies/population/local-pools)); four motions 0.75 against 0.30 for one pool ([study](/studies/population/template)) |
-| Recruiting on surprise | When every pool is surprised for a while, a new one learns; redundant ones are merged | Exactly 3 pools for 3 actions, without labels ([study](/studies/population/recruit-pools)) |
-| Holding | A pool whose surprise jumps stops learning, and another takes over | Both regimes kept: 0.82 against 0.36–0.39 ([study](/studies/population/surprise-gate)) |
-| Routing by surprise | The least surprised pool answers, which also says which situation this is | Right pool 95–99.6% of the time ([study](/studies/population/recruit-pools#compact)) |
-| Blending | A layer of cells reads all pools instead of picking one | Equal or better in most settings ([study](/studies/population/template)) |
-| Competition and depth | Pools compete on top of shared hidden layers | 0.70 where each alone fails ([study](/studies/population/combined)) |
+| Fair competition | At each place the least recent error wins. For learning, a pool's error is multiplied by its share of past wins, so one pool can't take everything | 10 of 10 seeds split two motions, against 3 of 10 ([study](/studies/population/pools/local)); four motions 0.75 against 0.30 for one pool ([study](/studies/population/pools/template)) |
+| Recruiting on surprise | When every pool is surprised for a while, a new one learns; redundant ones are merged | Exactly 3 pools for 3 actions, without labels ([study](/studies/population/pools/recruiting)) |
+| Holding | A pool whose surprise jumps stops learning, and another takes over | Both regimes kept: 0.82 against 0.36–0.39 ([study](/studies/population/pools/holding)) |
+| Routing by surprise | The least surprised pool answers, which also says which situation this is | Right pool 95–99.6% of the time ([study](/studies/population/pools/recruiting#compact)) |
+| Blending | A layer of cells reads all pools instead of picking one | Equal or better in most settings ([study](/studies/population/pools/template)) |
+| Competition and depth | Pools compete on top of shared hidden layers | 0.70 where each alone fails ([study](/studies/population/pools/competition)) |
 
 ## Banks of pools [#banks]
 
@@ -104,7 +104,7 @@ Tested on pools of cells.
 | File | Role |
 |---|---|
 | `arlu/circuit.py` | `Population`: `step`, `ask`, `correct`; kept skills and shared answers included ([study](/studies/population/module)) |
-| `arlu/bank.py`, `arlu/routed.py` | Pools, and their fair competition |
+| `archive/arlu/bank.py`, `routed.py` | Pools, and their fair competition (archived) |
 
 ## Open [#open]
 

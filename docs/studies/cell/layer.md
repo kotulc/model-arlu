@@ -1,16 +1,16 @@
 ---
-title: Estimator Layer
+title: Layer
 description: "The estimator cell as a batched torch layer with K dendritic branches, signed or positive branch sums, and shared (convolutional) or per-cell weights. K 4-8 gives most of the gain; shared weights match per-cell accuracy at 1/P the memory and up to 3.6x the speed; recurrence stays stable without a bound. 262k cells step in 3-10 ms on the GPU."
 date: 2026-12-11
 level: Cell
 tags: [population, benchmark, scaling]
 ---
 
-# Estimator layer: branches, signs, weight sharing, and cost at scale
+# Layer
 
 The [estimator cell](/models/cell) as a population layer (`arlu/layer.py`),
-on the [world benchmark](/studies/cell/world-benchmark). Follows [nonlinearity and
-surprise](/studies/cell/nonlinear-surprise).
+on the [world benchmark](/studies/cell/benchmark). Follows [nonlinearity and
+surprise](/studies/cell/surprise).
 
 ## Summary [#summary]
 
@@ -23,7 +23,7 @@ surprise](/studies/cell/nonlinear-surprise).
 | Surprise | False alarms 1–6% at the training noise. Detection improves with the model: novel speed AUC 0.996 on shift; 0.68 (K 1) → 0.83–0.85 (K 4–8) on action |
 | Cost | GPU: about 0.4 ms per step up to 16k cells (launch overhead), 3–10 ms at 262k cells. K 16 costs 2–3.6× K 1 on the GPU, not 16× |
 
-## Layer [#layer]
+## Layer [#design]
 
 | Item | Form |
 |---|---|
@@ -65,7 +65,7 @@ R² at σ 0.1:
 | 4 | 0.60 | 0.60 | 0.64 | 0.51 (one seed 0.23) |
 | 8 | 0.64 | 0.64 | **0.66** | 0.66 |
 
-- The divergence seen with positive branches ([earlier](/studies/cell/nonlinear-surprise#recurrence))
+- The divergence seen with positive branches ([earlier](/studies/cell/surprise#recurrence))
   does not occur with signed branches.
 - A shared layer has one set of weights, so one bad start affects every cell.
 
@@ -121,7 +121,7 @@ R² at σ 0.1 (σ 0 in brackets).
 
 | Part | Command | Record |
 |---|---|---|
-| Comparison | `python scripts/layer_bench.py` | `results/estimator/layer.json` |
-| Squash | `python scripts/layer_bench.py squash` | `layer-squash.json` |
-| CPU timing | `python scripts/layer_bench.py time cpu` | `layer-time-cpu.json` |
-| GPU timing | ROCm environment: `python scripts/layer_bench.py time cuda` | `layer-time-cuda.json` |
+| Comparison | `python archive/scripts/layer_bench.py` | `results/estimator/layer.json` |
+| Squash | `python archive/scripts/layer_bench.py squash` | `layer-squash.json` |
+| CPU timing | `python archive/scripts/layer_bench.py time cpu` | `layer-time-cpu.json` |
+| GPU timing | ROCm environment: `python archive/scripts/layer_bench.py time cuda` | `layer-time-cuda.json` |

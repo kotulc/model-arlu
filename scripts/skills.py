@@ -15,7 +15,7 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from circuits import ROOT, SIGMA, lower_priority
+from runs import ROOT, SIGMA, lower_priority
 from problems import (INPUTS, PAIRS, SKIP, Problem, answers, bits, combine, delay, flip, function,
     hold, logic, machine, signals, skill, tests)
 

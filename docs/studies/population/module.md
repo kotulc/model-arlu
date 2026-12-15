@@ -1,12 +1,12 @@
 ---
-title: One Circuit Module
+title: Module
 description: "Predicting, remembering, and acting with one module and one set of rules: an action's value is just another question. What each test was meant to teach, what it taught, and which principles to study next."
 date: 2026-12-13
 level: [Circuit, Population, Agent]
 tags: [circuits, recruitment, selection, value, self-organization]
 ---
 
-# One circuit module
+# Module
 
 The circuit existed three times: for predicting, for acting, and for populations that keep and share. Now there is
 one: `arlu/circuit.py`. Follows [skills](/studies/population/skills), [questions](/studies/population/questions), and
@@ -21,7 +21,7 @@ one: `arlu/circuit.py`. Follows [skills](/studies/population/skills), [questions
 | Do kept copies and shared answers work together? | Yes: three hidden-state machines that return: 0.99 passed with both, 0.94 with shared answers only, 0.26 with copies only |
 | Is one set of defaults enough? | Almost. Two settings belong to the **question**: how exact an answer must be, and whether it is used to choose |
 
-## The module [#module]
+## The module [#parts]
 
 | Call | Does |
 |---|---|

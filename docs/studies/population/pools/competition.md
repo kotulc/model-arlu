@@ -1,15 +1,15 @@
 ---
-title: Competition and Depth
+title: Competition
 description: "Objects whose motion is hidden and reaches past one layer need both mechanisms: competing pools (which motion?) and depth (how far?). Alone each fails (R² -0.52 and 0.33 on the far task); together 0.70, with no labels; with true labels 0.87. The same deep network trained by backprop without competition scores 0.21. Pools can share their hidden layers."
 date: 2026-12-11
 level: Population
 tags: [population, self-organization, depth, routing]
 ---
 
-# Competition and depth together: a network from one cell
+# Competition
 
-Combines the [minimal template](/studies/population/template) with [useful depth](/studies/circuit/depth). Code:
-`arlu/stack.py` (layers), `arlu/routed.py` (`Contest`); script: `scripts/combined.py`, 5 seeds.
+Combines the [minimal template](/studies/population/pools/template) with [useful depth](/studies/circuit/depth). Code:
+`arlu/stack.py` (layers), `arlu/routed.py` (`Contest`); script: `archive/scripts/combined.py`, 5 seeds.
 
 ## Summary [#summary]
 
@@ -58,7 +58,7 @@ overlap, which likely holds the labelled reference back.
 | Layers | Three; 12 hidden channels; every cell a bounded linear estimator |
 | Competition | Per cell, by recent error within the network's reach; fair share of wins when learning |
 | Requests | Only the winning pool's errors are sent down to the shared layers |
-| Pools | One per motion; spare pools were tested only in [one layer](/studies/population/template) |
+| Pools | One per motion; spare pools were tested only in [one layer](/studies/population/pools/template) |
 
 ## Limits [#limits]
 
@@ -68,4 +68,4 @@ overlap, which likely holds the labelled reference back.
 
 ## Reproduce [#reproduce]
 
-`python scripts/combined.py` → `results/estimator/combined.json`
+`python archive/scripts/combined.py` → `results/estimator/combined.json`

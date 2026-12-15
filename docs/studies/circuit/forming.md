@@ -1,15 +1,15 @@
 ---
-title: Circuits
+title: Forming
 description: "A pool of identical linear cells with no layers, where only the output cells get a target, forms circuits that solve logic puzzles. One broadcast error through fixed random weights is enough: as good as requests from readers, and better on 4-input parity in small pools. Waking cells only while the output stays wrong gives small circuits (XOR: 2 cells instead of 19) and solves deep puzzles more often."
 date: 2026-12-12
 level: Circuit
 tags: [self-organization, recruitment, depth, circuits]
 ---
 
-# Circuits from identical cells
+# Forming
 
 Looks for the simplest cell and interaction rule from which circuits grow, instead of fixing the
-larger pattern in advance. Script: `scripts/circuits.py`; 20 random starts per condition, 10,000
+larger pattern in advance. Script: `archive/scripts/circuits.py`; 20 random starts per condition, 10,000
 steps, about a minute per study.
 
 ## Summary [#summary]
@@ -39,7 +39,7 @@ steps, about a minute per study.
 | requests | Their readers' wishes ([depth study](/studies/circuit/depth)) |
 | feedback | The outputs' errors times fixed random weights |
 | recruit | As feedback, but only the output cells start awake; while the output's recent squared error stays above 0.1, a random cell wakes every 250 steps |
-| quiet | As recruit, and an output error below 0.3 counts as none (from the [memory study](/studies/circuit/circuit-memory)) |
+| quiet | As recruit, and an output error below 0.3 counts as none (from the [memory study](/studies/circuit/memory)) |
 
 ## Puzzles [#puzzles]
 
@@ -76,11 +76,11 @@ Recruiting takes longer: XOR over six columns needs about 5,000 steps against 1,
 ## Limits [#limits]
 
 - 20 starts: differences under about 25 points are uncertain.
-- Patterns and targets are static; for memory see [memory circuits](/studies/circuit/circuit-memory).
+- Patterns and targets are static; for memory see [memory circuits](/studies/circuit/memory).
 - Awake cells never go back to sleep. Deep strips end with most cells awake (20 of 24), though
   only 13 are needed.
 - Waking is random; a cell may wake where it is no use.
 
 ## Reproduce [#reproduce]
 
-`python scripts/circuits.py puzzles` and `depth` → `results/estimator/circuits-<study>.json`
+`python archive/scripts/circuits.py puzzles` and `depth` → `results/estimator/circuits-<study>.json`

@@ -1,12 +1,12 @@
 ---
-title: Keep and Reuse
+title: Library
 description: "A library of circuits that worked does not help on new puzzles, except where the new one needs the same pattern. On a puzzle that returns it helps a lot: a population that keeps frozen copies of its best is 90% right in its first 1,000 steps back, against 75% for recruiting alone."
 date: 2026-12-13
 level: Population
 tags: [selection, recruitment, memory, circuits, reuse]
 ---
 
-# Keep and reuse what worked
+# Library
 
 Tests the direction [keep and reuse](/ideas#reuse): nature preserves useful patterns, so should new
 populations start from circuits that worked instead of from chance? Code: `scripts/library.py`,
@@ -25,7 +25,7 @@ populations start from circuits that worked instead of from chance? Code: `scrip
 | Do kept circuits help when an **old** puzzle returns? | **Yes: 0.90 against 0.75** right in the first 1,000 steps, better in 20 of 20 runs |
 | Do kinds have to be named? | No. Recent error finds the right copy: 93% of the answers given by copies come from one kept on the same puzzle |
 
-## Library for new populations [#library]
+## Library for new populations [#new]
 
 The five puzzles that few random circuits solve; on the others nearly any circuit wins, so winning says
 nothing. 184 winners of 200 populations. Then new populations of 24, drawn from the winners of the *other*

@@ -1,16 +1,16 @@
 ---
-title: Minimal Template
+title: Template
 description: "Pools of bounded linear cells that compete locally do as well as four-branch cells (R² within 0.02 in 15 of 16 settings), tolerate more pools than dynamics without recruiting or pruning, and split four simultaneous dynamics. An estimator layer reading all pools blends them better than picking a winner, but cells where objects meet stay poorly predicted."
 date: 2026-12-11
 level: Population
 tags: [population, self-organization, routing, ablation]
 ---
 
-# Minimal template: single-branch cells under fair local competition
+# Template
 
-Follows [local specialization](/studies/population/local-pools). Template: a bounded linear
+Follows [local specialization](/studies/population/pools/local). Template: a bounded linear
 [estimator](/models/cell) (K 1), copied into pools that compete for cells
-(`arlu/routed.py`). Script: `scripts/template.py`; 6 seeds.
+(`arlu/routed.py`). Script: `archive/scripts/template.py`; 6 seeds.
 
 ## Summary [#summary]
 
@@ -49,9 +49,9 @@ R² on clean next frames, K 1, active cells compete:
 - Cells where bumps of different speeds meet are still predicted poorly (R² −0.5 to 0.1). Every pool
   moves everything in its patch, so no mix of outputs separates the objects; the input would have
   to be split.
-- Branches still help where nothing routes the pools ([layer study](/studies/cell/estimator-layer)), so
+- Branches still help where nothing routes the pools ([layer study](/studies/cell/layer)), so
   they stay available.
 
 ## Reproduce [#reproduce]
 
-`python scripts/template.py` → `results/estimator/template.json`
+`python archive/scripts/template.py` → `results/estimator/template.json`

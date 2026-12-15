@@ -16,9 +16,9 @@ from multiprocessing import Pool
 import numpy as np
 import torch
 
-import memory
 import prune
-from circuits import ROOT, SIGMA, lower_priority
+import puzzles
+from runs import ROOT, SIGMA, lower_priority
 from problems import INPUTS, answers, bits, combine, delay, function, logic, machine, signals, tests
 
 from crowd import Crowd
@@ -35,7 +35,7 @@ RANDOM = {  # problems on up to four inputs
         int(rng.integers(1, 5))), rng),
     "machine 3": lambda rng: machine(3, rng)[0], "machine 4": lambda rng: machine(4, rng)[0]}
 STEPS, CIRCUITS = 12000, 24
-STUDIES = {"puzzles": (list(memory.TASKS), 2), "random": (list(RANDOM), 20), "catch": (["both"], 10)}
+STUDIES = {"puzzles": (list(puzzles.TASKS), 2), "random": (list(RANDOM), 20), "catch": (["both"], 10)}
 SEED = 12000
 
 

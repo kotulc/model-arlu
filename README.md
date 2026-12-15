@@ -19,7 +19,6 @@ act in all 14 tiny worlds.
 ```bash
 python scripts/recipe.py puzzles # circuits that predict (also: life, questions, joint, catch)
 python scripts/act.py           # the same circuits that act in tiny worlds
-python scripts/suite.py         # the planning agent on four games
 python scripts/dashboard.py     # build the site if needed and open the cell dashboard
 ```
 

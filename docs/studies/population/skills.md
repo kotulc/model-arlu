@@ -1,12 +1,12 @@
 ---
-title: Skills as Building Blocks
+title: Skills
 description: "When new circuits can read the answers of frozen ones that worked, a population builds on what it knows. Over a life of mixed problems it passes 80% instead of 58%, and stacks six levels of skills with little loss (96% to 93%). Learning alone stops at the second level."
 date: 2026-12-13
 level: [Circuit, Population]
 tags: [reuse, recruitment, memory, depth, circuits]
 ---
 
-# Skills as building blocks
+# Skills
 
 Follows [keep and reuse](/studies/population/library): copying old circuits didn't help with new problems.
 Here they aren't copied but **read**: the answer of a kept circuit is one more input for the circuits that

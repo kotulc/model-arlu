@@ -19,9 +19,8 @@ from multiprocessing import Pool
 import numpy as np
 import torch
 
-import grow  # noqa: F401 (adds its puzzles to memory.TASKS)
-from circuits import ROOT, SIGMA, lower_priority
-from memory import LENGTH, TESTS, stream
+from puzzles import LENGTH, TESTS, stream
+from runs import ROOT, SIGMA, lower_priority
 from prune import solved
 
 from crowd import Crowd

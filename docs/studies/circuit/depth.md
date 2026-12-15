@@ -1,16 +1,16 @@
 ---
-title: Useful Depth
+title: Depth
 description: "Hidden estimator cells become useful when the layer above sends down the input it wished for. On a task needing pixels out of one layer's reach, three layers score R² 0.96 (untrained hidden layers 0.93, one layer -0.29); with 4 channels 0.85 vs 0.54. An encoder-decoder chain trained on reconstruction does worse than untrained layers. Backprop with Adam is still better and faster: 0.99."
 date: 2026-12-11
 level: Circuit
 tags: [population, depth, learning-rule]
 ---
 
-# Useful depth: layers that set each other's targets
+# Depth
 
 Earlier hidden pools added little ([configurations](/archive/studies/pool-configs)): each learned its own
 target, and nothing made it useful to the next. Here the layer above sets the target. Script:
-`scripts/depth.py`; 5 seeds.
+`archive/scripts/depth.py`; 5 seeds.
 
 ## Summary [#summary]
 
@@ -81,4 +81,4 @@ Routing solves the near task as well as a second layer does; only depth solves t
 
 ## Reproduce [#reproduce]
 
-`python scripts/depth.py` → `results/estimator/depth.json` (13 minutes, 10 workers)
+`python archive/scripts/depth.py` → `results/estimator/depth.json` (13 minutes, 10 workers)

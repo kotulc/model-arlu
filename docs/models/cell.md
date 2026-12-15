@@ -31,7 +31,7 @@ z = c + r\,\tanh\!\left(\frac{\tilde z - c}{r}\right)
 | `b` | Learned bias: the estimate without input |
 | Bound | Squash into the target range plus a margin: `c` is the range's centre, `r` its half-width times (1 + margin). Keeps estimates in range and makes cells in a circuit nonlinear |
 
-One cell is a linear unit: it can't solve XOR. Two can ([study](/studies/circuit/circuits)).
+One cell is a linear unit: it can't solve XOR. Two can ([study](/studies/circuit/forming)).
 
 ## Error, surprise, and learning [#learning]
 
@@ -121,7 +121,7 @@ with the error; the input power is multiplied by the number of learning branches
 
 | With branches | Evidence |
 |---|---|
-| A single cell is nonlinear | Action R² 0.93 with 16 branches against 0.50 linear ([nonlinearity](/studies/cell/nonlinear-surprise)) |
+| A single cell is nonlinear | Action R² 0.93 with 16 branches against 0.50 linear ([nonlinearity](/studies/cell/surprise)) |
 | No gain in the agent once pools compete | 4 → 1 branches: −0.01 to −0.02 ([ablation](/studies/agent/ablation)) |
 | Still useful without shared pools | Chase 0.90 with, 0.80 without ([ablation](/studies/agent/ablation)) |
 
@@ -131,15 +131,15 @@ The nonlinearity now comes from cells working together rather than from inside o
 
 | Capability | Result |
 |---|---|
-| Next-frame prediction, linear dynamics | R² 0.78; the best linear fit reaches 0.79 ([benchmark](/studies/cell/world-benchmark)) |
-| Surprise at a new speed | AUC 0.98; false alarms 2% ([study](/studies/cell/nonlinear-surprise#surprise)) |
-| Relearning a changed world | R² 0.15 → 0.73 within 2000 frames ([benchmark](/studies/cell/world-benchmark#relearning)) |
-| Bounded output | Better or equal on every task ([study](/studies/cell/estimator-layer#squash)) |
-| Speed | 262,000 cells step in 3–10 ms on the GPU ([study](/studies/cell/estimator-layer#cost)) |
+| Next-frame prediction, linear dynamics | R² 0.78; the best linear fit reaches 0.79 ([benchmark](/studies/cell/benchmark)) |
+| Surprise at a new speed | AUC 0.98; false alarms 2% ([study](/studies/cell/surprise#calibrated)) |
+| Relearning a changed world | R² 0.15 → 0.73 within 2000 frames ([benchmark](/studies/cell/benchmark#relearning)) |
+| Bounded output | Better or equal on every task ([study](/studies/cell/layer#squash)) |
+| Speed | 262,000 cells step in 3–10 ms on the GPU ([study](/studies/cell/layer#cost)) |
 
 ## Where circuits use a simpler cell [#differences]
 
-| Part | Pools (`arlu/layer.py`, the agent) | Circuits (`arlu/circuit.py`) |
+| Part | Pools (archived) | Circuits (`arlu/circuit.py`) |
 |---|---|---|
 | Surprise `y`, error spread `v` | Yes | None; a tolerance relative to the truth's typical jump ([study](/studies/circuit/tolerance)) |
 | Update weighted by surprise | Yes; the agent fails without it ([ablation](/studies/agent/ablation)) | No |
@@ -152,8 +152,8 @@ Surprise as a learning gate failed in circuits ([study](/studies/circuit/toleran
 
 | File | Role |
 |---|---|
-| `arlu/layer.py` | `EstimatorLayer`: many cells stepped together; the reference |
-| `arlu/estimator.py` | One unbounded cell in numpy; the layer matches it to rounding |
+| `archive/arlu/layer.py` | `EstimatorLayer`: many cells stepped together (archived) |
+| `archive/arlu/estimator.py` | One unbounded cell in numpy (archived) |
 
 Earlier cells ([v0 to v3](/archive/models), [competitive](/archive/models/competitive),
 [scratch](/archive/models/scratch)) are in the archive.
