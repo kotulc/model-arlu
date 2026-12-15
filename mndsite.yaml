@@ -1,7 +1,7 @@
 # MndSite config for the ARLU site. Build with python scripts/dashboard.py, or from this folder:
 #   npx github:kotulc/mndsite#v0.5.0 build
 title: Model-ARLU
-description: Adaptive Regulatory Learning Unit — single-neuron prototype
+description: One simple learning cell, grown into circuits, populations, and agents
 icon: /assets/neuron.svg
 icon_mono: true
 repo_url: https://github.com/kotulc/model-arlu
@@ -9,14 +9,22 @@ content: ./docs
 output: ./dist
 
 nav_order:
-  "": [introduction, dashboard, population, framework, models, studies, background]
-  framework: [overview, user-guide]
-  models: [v3, candidates, v2, v1, v0]
-  models/candidates: [circuits, estimator, agent, competitive, scratch]
-  models/v3: [approach, design-log, biology]
-  models/v2: [approach, design-log]
-  models/v1: [approach, design-log]
-  background: [hypothesis, resource-plasticity, roadmap, temporal-coordination, integration-and-cognition]
+  "": [introduction, principles, models, ideas, dashboards, studies, guide, archive]
+  models: [cell, circuit, population, agent]
+  dashboards: [cell, circuit, population]
+  studies: [cell, circuit, population, agent]
+  studies/cell: [world-benchmark, nonlinear-surprise, estimator-layer]
+  studies/circuit: [tolerance, rules, circuits, circuit-memory, grow, depth]
+  studies/population: [diversity, council, module, skills, questions, prune, library, surprise-gate, recruit-pools, local-pools, template, combined, heterogeneous]
+  studies/agent: [curiosity, act, general-agent, catch, ablation]
+  archive: [models, studies, dashboards, background, framework]
+  archive/models: [v3, v2, v1, v0, competitive, scratch, candidates]
+  archive/models/v3: [approach, design-log, biology]
+  archive/models/v2: [approach, design-log]
+  archive/models/v1: [approach, design-log]
+  archive/dashboards: [v3-cell, v3-population]
+  archive/background: [hypothesis, resource-plasticity, roadmap, temporal-coordination, integration-and-cognition]
+  archive/framework: [overview, user-guide]
 landing_page: /introduction/
 
 # Dated pages under studies/ form a feed; studies/index.md introduces it.
@@ -28,9 +36,10 @@ feed:
 rss:
   site_url: https://kotulc.github.io/model-arlu/
 
-# Studies and model pages name their model version; it shows as a label and a Browse filter.
+# Current pages name their level, archived ones their model version: labels and Browse filters.
 frontmatter:
   facets:
+    level: { key: level, label: Level, color: green }
     model: { key: model, label: Model, color: teal }
 
 display:

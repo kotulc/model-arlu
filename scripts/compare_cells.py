@@ -2,7 +2,7 @@
 
 Usage: python scripts/compare_cells.py PART [WORKERS]   (PART: regimes, traits, capacity, sweep,
 timestep, or all; WORKERS defaults to half the cores). Writes results/competitive/PART.json.
-See docs/studies/competitive.md.
+See docs/archive/studies/competitive.md.
 """
 import json
 import os

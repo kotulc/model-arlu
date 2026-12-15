@@ -3,6 +3,8 @@
  * arlu/model.py, arlu/stimuli.py, and arlu/simulate.py.
  * Keep in step with the Python package; scripts/parity.py checks that both agree.
  */
+import { seeded } from './random.js'
+
 
 export const DEFAULTS = { rho: 0.05, c_a: 0.1, tau: 3.0, beta: 0.05, b: 0.25, lam: 3e-3, kappa: 1e-4 }
 // Execution settings, not model parameters: timestep, initial weights drawn uniformly from
@@ -201,18 +203,6 @@ function record(run, i, s, x, P) {
   for (let j = 0; j < x.length; j++) d += s.m[j] * s.w[j] * s.u[j] * x[j]
   const c = x.map((v, j) => s.m[j] * v * s.u[j] * (s.R - d))
   run.c.set(c, at); run.cm[i] = mean(c, s.m)
-}
-
-
-/** Deterministic uniform random source (mulberry32), so noise runs repeat exactly. */
-function seeded(seed) {
-  let a = seed >>> 0
-  return () => {
-    a = (a + 0x6D2B79F5) >>> 0
-    let t = Math.imul(a ^ (a >>> 15), 1 | a)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
 }
 
 

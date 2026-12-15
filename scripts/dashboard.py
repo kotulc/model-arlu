@@ -27,7 +27,7 @@ def newest(paths):
 
 def stale():
     """True when the built site is missing or older than any source."""
-    page = DIST / "dashboard" / "index.html"
+    page = DIST / "dashboards" / "cell" / "index.html"
     return not page.exists() or page.stat().st_mtime < newest(SOURCES)
 
 
@@ -49,7 +49,7 @@ def build():
 def serve(port):
     """Serve dist/ and open the dashboard page."""
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(DIST))
-    url = f"http://localhost:{port}/dashboard/"
+    url = f"http://localhost:{port}/dashboards/cell/"
     with http.server.ThreadingHTTPServer(("localhost", port), handler) as server:
         print(f"Dashboard at {url} (Ctrl+C to stop)")
         webbrowser.open(url)

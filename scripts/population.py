@@ -1,4 +1,4 @@
-"""Record named population experiments for the replay page (docs/population.mdx).
+"""Record named population experiments for the replay page (docs/archive/dashboards/v3-population.mdx).
 
 Usage: python scripts/population.py NAME [NAME ...]   (or "all"; CPU threads: half the cores)
 Writes site/assets/populations/NAME.json and refreshes index.json there. Runs on the best

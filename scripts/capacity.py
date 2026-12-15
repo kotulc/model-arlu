@@ -1,7 +1,7 @@
 """Learning capacity of one v3 cell: how well it tells learned random patterns from new ones.
 
 Usage: python scripts/capacity.py PART [WORKERS]   (PART: curve, spacing, delay, overlap, interference,
-context, cells; WORKERS defaults to half the cores). Writes results/v3-capacity/PART.json. See docs/studies/v3-capacity.md.
+context, cells; WORKERS defaults to half the cores). Writes results/v3-capacity/PART.json. See docs/archive/studies/v3-capacity.md.
 """
 import json
 import os

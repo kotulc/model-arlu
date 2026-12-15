@@ -2,7 +2,7 @@
 
 Full: the agent with its default traits. The first ablation (2026-12-12) also covered
 parts since removed: branches, their signs, leak and bias, input-power memory, contest memory,
-and curiosity (results ablate-screen.json, ablate-confirm.json; docs/studies/ablation.md).
+and curiosity (results ablate-screen.json, ablate-confirm.json; docs/studies/agent/ablation.md).
 Each entry of CUTS is (traits, patch): traits override the full agent's; patch edits the built
 agent, for terms that have no trait. Cuts joined by " + " are made together.
 

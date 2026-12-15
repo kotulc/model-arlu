@@ -8,7 +8,7 @@ import { useMemo, useState } from 'react'
  * `faint` draws a light line.
  */
 export function Trace({ x, y, w, h, data, min = 0, max = 1, color, cursor, dt = 1, t0 = 0, onSeek,
-    clip, area, faint }) {
+    clip, area, faint, unit = 's' }) {
   const [hover, setHover] = useState(null)
   const n = data.length
   const px = i => x + w * i / Math.max(n - 1, 1)
@@ -41,7 +41,7 @@ export function Trace({ x, y, w, h, data, min = 0, max = 1, color, cursor, dt = 
           <circle cx={px(hover)} cy={py(data[hover])} r="3.5" fill={color} className="arlu-ring" />
           <text x={px(hover) + (hover > n / 2 ? -5 : 5)} y={y + 11}
             textAnchor={hover > n / 2 ? 'end' : 'start'} className="arlu-tip">
-            {fmt(data[hover])} · {(t0 + hover * dt).toFixed(1)} s
+            {fmt(data[hover])} · {(t0 + hover * dt).toFixed(dt < 1 ? 1 : 0)} {unit}
           </text>
         </g>
       )}
@@ -73,14 +73,15 @@ function envelope(data, w, px, py) {
 /**
  * Square grid of side * side cells; each cell's opacity encodes |value| / max, in `color` for
  * positive values and `neg` for negative ones (diverging maps).
- * With base=false empty cells are not drawn and filled cells get an opacity floor, so the grid
- * can overlay an illustration and stay legible.
+ * Cells without a value are left out. With base=false empty cells are not drawn and filled cells get
+ * an opacity floor, so the grid can overlay an illustration and stay legible.
  */
 export function Grid({ x, y, size, side, values, max = 1, color, neg, gap = 2, base = true }) {
   const cell = size / side, cells = []
 
   for (let r = 0; r < side; r++) {
     for (let c = 0; c < side; c++) {
+      if (values[r * side + c] === undefined) continue
       const raw = values[r * side + c] / (max || 1)
       const v = neg ? Math.abs(raw) : raw
       const box = { x: x + c * cell + gap / 2, y: y + r * cell + gap / 2,

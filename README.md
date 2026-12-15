@@ -1,65 +1,53 @@
 # model-arlu
 
-A minimal Adaptive Regulatory Learning Unit (ARLU): one neuron that keeps its activity and
-synapses sustainable. Novel input bursts; familiar input settles into steady rhythmic firing.
-Firing depresses the synapses that drove it and, with firing hysteresis, a rhythm emerges; the
-weights learn toward a target drive that rises with fresh input and is drained by firing. Current model: [v3](docs/models/v3/index.md) (draft, branch `model-v3`).
+One simple learning cell and one strategy for growing and selecting circuits, applied to any problem, with
+no architecture designed in advance.
 
-**Current focus:** what cells can compute rather than biological fidelity. Small random circuits of one
-simple cell learn side by side and the most accurate answers; see
-[circuits and populations](docs/models/candidates/circuits.md). The sections below describe the
-earlier single-neuron model unless noted.
+| Level | What it is | What it adds |
+|---|---|---|
+| [Cell](docs/models/cell.md) | One weighted sum with a bounded output | Learns toward a target; notices surprise |
+| [Circuit](docs/models/circuit.md) | 12 cells wired at random | Logic, state, memory |
+| [Population](docs/models/population.md) | Many members that all learn; the most accurate answers | Reliability, specialization, building on what is known |
+| [Agent](docs/models/agent.md) | Several populations, each with its own question | Predicts, values, acts |
 
-```bash
-python scripts/prune.py         # circuits that predict: puzzles (also: catch, change)
-python scripts/act.py           # circuits that act: tiny worlds
-python scripts/suite.py         # the agent on four environments
-```
+Circuits solve 98% of starts on twelve logic and memory puzzles, stack skills six levels deep, and learn to
+act in all 14 tiny worlds.
+[Where it stands and what's next](docs/introduction.md#status).
 
 ## Quick start
 
 ```bash
-python scripts/dashboard.py     # open the dashboard (builds the site when sources change)
-python -m arlu.checks           # property checks (v2; not yet ported to v3)
-python -m arlu.experiments      # single-unit experiments (v2; not yet ported to v3)
-python scripts/parity.py        # check the browser port matches the Python model
+python scripts/recipe.py puzzles # circuits that predict (also: life, questions, joint, catch)
+python scripts/act.py           # the same circuits that act in tiny worlds
+python scripts/suite.py         # the planning agent on four games
+python scripts/dashboard.py     # build the site if needed and open the cell dashboard
 ```
 
-The dashboard is a page of the static site, built with the pinned
-[mndsite](https://github.com/kotulc/mndsite) release via `npx` (Node required); set `MNDSITE`
-to a local checkout to build with that instead.
-The first launch, and any launch after editing `docs/`, `site/`, or `configs/`, rebuilds
-in about a minute; otherwise it opens immediately. Use `--build` to force a rebuild.
-
-## Layout
-
-| Path | Purpose |
-|---|---|
-| [arlu/](arlu/) | Python reference model, stimuli, simulation, checks, experiments |
-| [results/](results/) | Saved check and experiment records behind each study |
-| [notes/](notes/) | Source notes behind each model version (not published) |
-| [configs/default.json](configs/default.json) | Default parameters shared by Python and the dashboard |
-| [site/components/](site/components/) | Browser port of the model and the dashboard |
-| [scripts/dashboard.py](scripts/dashboard.py) | Build if needed, serve, and open the dashboard |
-| [scripts/parity.py](scripts/parity.py) | Python vs browser agreement check |
-| [docs/](docs/) | Site content (below) |
+The site is built with the pinned [mndsite](https://github.com/kotulc/mndsite) release via `npx` (Node
+required); set `MNDSITE` to a local checkout to use that instead. A rebuild takes about a minute.
 
 ## Documentation
 
 | Page | Contents |
 |---|---|
-| [Introduction](docs/introduction.md) | Overview, key concepts, definitions |
-| [Dashboard](docs/dashboard.mdx) | Run protocols on the neuron; experiment cards reproduce findings |
-| [Overview](docs/framework/overview.md) | Components of the framework and how they connect |
-| [User guide](docs/framework/user-guide.md) | How the framework fits together, inspecting runs, making changes |
-| [Models](docs/models/index.md) | Every model version: equations, rationale, design log, code tag |
-| [Studies](docs/studies/) | Dated experiment results, failure modes, open questions |
-| [Background](docs/background/index.md) | Research hypothesis, plasticity model, roadmap |
+| [Introduction](docs/introduction.md) | Goal, levels, status, next steps |
+| [Models](docs/models/index.md) | The four levels, shared rules, decisions |
+| [Ideas](docs/ideas.md) | What to reconsider, what is closed |
+| [Studies](docs/studies/index.md) | Experiments by level |
+| [Dashboards](docs/dashboards/index.md) | Interactive views |
+| [Guide](docs/guide.md) | Commands, code map, recording a study, GPU |
+| [Archive](docs/archive/index.md) | Single-neuron models v0 to v3, their studies, early background |
 
-## Status
+## Layout
 
-Circuits and populations are the active work ([state and open questions](docs/models/candidates/circuits.md)).
-The single-neuron model is paused at Phase 1, v3 (draft): a purely continuous rework with seven parameters.
-The model and dashboard are ported; checks, experiments, and a study are not yet. v2 is
-pinned at tag `model-v2` with its [baseline study](docs/studies/v2-baseline.md); earlier
-models are at tags `model-v0` and `model-v1`.
+| Path | Purpose |
+|---|---|
+| [arlu/](arlu/) | Cells, circuits, pools, agent |
+| [scripts/](scripts/) | Experiments, one per study |
+| [results/](results/) | Saved records behind each study |
+| [docs/](docs/) | Site content |
+| [site/components/](site/components/) | Dashboards |
+| [notes/](notes/) | Source notes of the early models (not published) |
+
+Earlier models are at tags `model-v0`, `model-v1`, and `model-v2`. `arlu.checks` and `arlu.experiments` target
+v2 and don't run on the current code.
