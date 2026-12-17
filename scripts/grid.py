@@ -1,0 +1,173 @@
+"""Grid study, stage 1: sign cells per pixel and horizon anticipate a straight ball (docs/studies/cell/grid.md).
+
+Variants: one or two frames as input, own or shared weights. Each run trains online with input noise drawn per
+episode, then is tested free-running (no noise, no learning) on fresh episodes: seen speeds, unseen fast speeds,
+and two balls at once. Scores per horizon: balanced accuracy of sign(y) and AUC of y; surprise: how well the mean
+surprise of a frame separates unseen from seen episodes (AUC). Yardstick: the best linear fit on the same inputs.
+"""
+import argparse
+import json
+import sys
+import time
+from itertools import product
+from pathlib import Path
+
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from arlu.balls import Straight
+from arlu.field import Own, Shared
+
+
+ROOT = Path(__file__).resolve().parents[1]
+TESTS = dict(seen=dict(), fast=dict(speed=(1.5, 2.0)), two=dict(balls=2))
+
+
+def auc(score, label):
+    """Area under the ROC curve: the chance a positive scores above a negative."""
+    rank = torch.empty_like(score)
+    rank[score.argsort()] = torch.arange(1, len(score) + 1, device=score.device, dtype=score.dtype)
+    pos = label.sum()
+    neg = len(label) - pos
+    return ((rank[label].sum() - pos * (pos + 1) / 2) / (pos * neg)).item()
+
+
+def balanced(y, t):
+    """Mean of the hit rates on +1 and -1 targets."""
+    hit = (y > 0) == (t > 0)
+    return ((hit & (t > 0)).sum() / (t > 0).sum() + (hit & (t < 0)).sum() / (t < 0).sum()).item() / 2
+
+
+def fit(gram, cross, lam=1e-3):
+    """Best linear fit (ridge) of all targets on the inputs: one solve per run."""
+    eye = torch.eye(gram.shape[-1], device=gram.device)
+    return torch.linalg.solve(gram + lam * gram.diagonal(dim1=1, dim2=2).mean(1)[:, None, None] * eye, cross)
+
+
+def feed(world, prev, frames, noisy):
+    """The cells' input: the frame (plus the previous one), with the run's noise while training."""
+    x = world.frame()
+    if noisy:
+        x = x + world.sigma[:, None, None] * torch.randn_like(x)
+    prev = x if prev is None else prev
+    return (torch.stack([x, prev], 1) if frames == 2 else x[:, None]), x
+
+
+def train(field, world, frames, steps, horizons, fit_best):
+    """Online learning, present only; also sums the statistics for the best linear fit."""
+    prev, gram, cross = None, 0, 0
+    for _ in range(steps):
+        x, prev = feed(world, prev, frames, noisy=True)
+        t = world.targets(horizons)
+        d = field.drive(x)
+        field.learn(x, d, t)
+        if fit_best:
+            flat = field.inputs(x)
+            gram = gram + torch.einsum("ri,rj->rij", flat, flat)
+            cross = cross + torch.einsum("ri,rc->ric", flat, t.flatten(1))
+        world.step()
+    return fit(gram, cross) if fit_best else None
+
+
+def test(field, frames, horizons, args, seed, best=None, **world):
+    """Free-running test on fresh episodes: estimates, surprises and targets."""
+    env = Straight(args.seeds, args.size, low=args.low, seed=seed, device=args.device, **world)
+    prev, ys, ss, ts, bs = None, [], [], [], []
+    for _ in range(args.test):
+        x, prev = feed(env, prev, frames, noisy=False)
+        d = field.drive(x)
+        y, s = field.outputs(d)
+        ys.append(y), ss.append(s), ts.append(env.targets(horizons))
+        if best is not None:
+            bs.append(torch.einsum("ri,ric->rc", field.inputs(x), best).view(d.shape))
+        env.step()
+    stack = lambda a: torch.stack(a, 1) if a else None  # (runs, steps, horizons, H, W)
+    return stack(ys), stack(ss), stack(ts), stack(bs)
+
+
+def scores(y, t, horizons):
+    """Per run and horizon: balanced accuracy and AUC."""
+    out = []
+    for r in range(y.shape[0]):
+        out.append({h: dict(bal=balanced(y[r, :, i], t[r, :, i]),
+            auc=auc(y[r, :, i].flatten(), t[r, :, i].flatten() > 0)) for i, h in enumerate(horizons)})
+    return out
+
+
+def run(frames, kind, args):
+    """Train one variant on all seeds at once and score it."""
+    torch.manual_seed(args.seed)
+    world = Straight(args.seeds, args.size, low=args.low, seed=args.seed, device=args.device)
+    cls = dict(own=Own, shared=Shared)[kind]
+    field = cls(args.seeds, frames, len(args.horizons), args.size, seed=args.seed, device=args.device,
+        eta=args.eta, kappa=args.kappa, balance=args.balance)
+    best = train(field, world, frames, args.steps, args.horizons, fit_best=kind == "own")
+
+    out = dict(frames=frames, kind=kind)
+    seen = test(field, frames, args.horizons, args, args.seed + 1000, best)
+    out["cells"] = scores(seen[0], seen[2], args.horizons)
+    if best is not None:
+        out["best"] = scores(seen[3], seen[2], args.horizons)
+
+    # Surprise: mean over a frame's cells, unseen test frames against seen ones
+    base = seen[1].mean((2, 3, 4))
+    out["surprise"] = dict(seen=base.mean().item())
+    for name in ("fast", "two"):
+        s = test(field, frames, args.horizons, args, args.seed + 2000, **TESTS[name])[1].mean((2, 3, 4))
+        both = torch.cat([base, s], 1)
+        label = torch.cat([torch.zeros_like(base), torch.ones_like(s)], 1) > 0
+        out["surprise"][name] = dict(mean=s.mean().item(),
+            auc=[auc(both[r], label[r]) for r in range(args.seeds)])
+    return out
+
+
+def mean(rows, h, key):
+    """Mean over runs of one score."""
+    return sum(r[h][key] for r in rows) / len(rows)
+
+
+def report(out, horizons):
+    """One line per variant."""
+    head = f"{'frames':>6} {'weights':>7} | " + " ".join(f"h{h} bal/auc  " for h in horizons)
+    print(head + "| best h1..  | surprise seen fast two (auc)")
+    for o in out:
+        cells = " ".join(f"{mean(o['cells'], h, 'bal'):.2f}/{mean(o['cells'], h, 'auc'):.2f}   "
+            for h in horizons)
+        best = " ".join(f"{mean(o['best'], h, 'bal'):.2f}/{mean(o['best'], h, 'auc'):.2f}" for h in horizons) if "best" in o else "-"
+        s = o["surprise"]
+        aucs = [sum(s[n]["auc"]) / len(s[n]["auc"]) for n in ("fast", "two")]
+        print(f"{o['frames']:>6} {o['kind']:>7} | {cells}| {best} | {s['seen']:.2f} {s['fast']['mean']:.2f} "
+            f"{s['two']['mean']:.2f} ({aucs[0]:.2f} {aucs[1]:.2f})")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--frames", type=int, nargs="+", default=[1, 2])
+    parser.add_argument("--weights", nargs="+", default=["own", "shared"])
+    parser.add_argument("--horizons", type=int, nargs="+", default=[1, 2, 4, 8])
+    parser.add_argument("--seeds", type=int, default=4)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--steps", type=int, default=20000)
+    parser.add_argument("--test", type=int, default=1000)
+    parser.add_argument("--size", type=int, default=16)
+    parser.add_argument("--low", type=float, default=-1.0, help="background pixel value")
+    parser.add_argument("--eta", type=float, default=0.1)
+    parser.add_argument("--kappa", type=float, default=0.02)
+    parser.add_argument("--balance", action="store_true", help="weight errors by sign rarity")
+    parser.add_argument("--name", default="stage1")
+    parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    args = parser.parse_args()
+
+    out = []
+    for frames, kind in product(args.frames, args.weights):
+        start = time.time()
+        out.append(run(frames, kind, args))
+        print(f"  {frames} frame(s), {kind}: {time.time() - start:.0f}s", flush=True)
+    report(out, args.horizons)
+    path = ROOT / "results" / "grid" / f"{args.name}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(dict(args=vars(args), runs=out), indent=1))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,12 +1,12 @@
 ---
-title: Ball worlds
+title: Grid study
 description: "A grid of sign cells, one per pixel and horizon, learns when a ball is about to enter its pixel. Plan and working assumptions for the new direction: pre-tanh learning toward fixed sign targets, familiarity bounds as an out-of-distribution signal, noise in training only, own weights per cell on the GPU."
 date: 2026-12-16
 level: [Cell]
 tags: [ball, surprise, novelty, gpu, plan]
 ---
 
-# Ball worlds
+# Grid study
 
 A new direction, and a fresh start. A grid of simple cells watches a ball cross a square world. Each cell learns to
 anticipate when the ball is about to enter its own pixel. It also signals when the input looks unfamiliar.
@@ -17,9 +17,10 @@ anticipate when the ball is about to enter its own pixel. It also signals when t
 
 | Item | State |
 |---|---|
-| Status | Planned; stage 1 being built |
-| Code | `arlu/balls.py` (worlds), `arlu/field.py` (cells, torch), `scripts/ball.py` (study) |
+| Status | Stage 1 screened (4 seeds); two fixes await approval |
+| Code | `arlu/balls.py` (worlds), `arlu/field.py` (cells, torch), `scripts/grid.py` (study) |
 | First question | Can one sign cell per pixel and horizon anticipate a straight ball, and does its surprise mark unseen inputs? |
+| First answer | Cells rank well (shared map: AUC 0.99 at h1, 0.86 at h8), but signs flip only at short horizons, and surprise misses unseen speeds |
 
 ## Working assumptions [#assumptions]
 
@@ -97,10 +98,52 @@ Straight world, 16 × 16 pixels, horizons 1, 2, 4 and 8.
 
 ## Results [#results]
 
-None yet.
+Stage 1 screen: straight world, 16 × 16, 20 000 training steps, 1 000 test steps, 4 seeds
+(`results/grid/stage1.json`). It needed two changes to the agreed cell, both still to be approved:
+
+| Change | Why | Effect (2 frames, own, h1) |
+|---|---|---|
+| Background 0 instead of −1 | A −1 background makes the input norm about 512, so each normalized step is tiny | AUC 0.66 → 0.94 |
+| Errors weighted by sign rarity (per cell, running) | +1 targets are rare; plain errors keep the drive below 0 everywhere | balanced accuracy 0.50 → 0.74 |
+
+Balanced accuracy / AUC of the estimate per horizon (chance 0.50 / 0.50):
+
+| Frames | Weights | h1 | h2 | h4 | h8 |
+|---|---|---|---|---|---|
+| 1 | own | 0.65 / 0.89 | 0.58 / 0.79 | 0.53 / 0.64 | 0.51 / 0.56 |
+| 1 | shared | 0.63 / 0.99 | 0.52 / 0.98 | 0.50 / 0.95 | 0.50 / 0.87 |
+| 2 | own | 0.71 / 0.94 | 0.62 / 0.86 | 0.55 / 0.71 | 0.52 / 0.59 |
+| 2 | shared | **0.81 / 0.99** | 0.67 / 0.98 | 0.50 / 0.95 | 0.50 / 0.86 |
+| 2 | best linear fit (unbalanced) | 0.50 / 0.96 | 0.50 / 0.91 | 0.50 / 0.81 | 0.50 / 0.70 |
+
+Surprise: AUC of a frame's mean surprise, unseen episodes against seen ones:
+
+| Frames | Weights | Fast balls | Two balls |
+|---|---|---|---|
+| 1 | own | 0.51 | 1.00 |
+| 1 | shared | 0.48 | 0.80 |
+| 2 | own | 0.48 | 0.99 |
+| 2 | shared | 0.50 | 0.86 |
+
+| Finding | Reading |
+|---|---|
+| Shared weights rank far better at every horizon | One map gets 256× the data; own cells see the ball pass only a few dozen times |
+| Own cells near the best fit at h1, behind it at h8 | Online learning is short of data, not of capacity, at short horizons |
+| Two frames help less than expected | A linear cell can only *add* the two frames; direction is an AND (there, then here) |
+| Good ranking, but no +1 answers at h4 and h8 | The threshold at 0 is off; open: calibration or slow bias learning |
+| Surprise catches two balls, not fast balls | Two balls double the input; a faster ball looks like a slow one to a linear projection |
+
+## Limits [#limits]
+
+- Screen only: 4 seeds, not confirmed on new seeds.
+- The target is computed from the known path, so cells learn at once instead of h steps later.
+- About 3 minutes per variant: the GPU waits on a Python loop of one step per world.
 
 ## Reproduce [#reproduce]
 
 ```bash
-python scripts/ball.py   # planned: stage 1 tests on the straight world
+python scripts/grid.py --low 0 --balance --name stage1   # stage 1 screen, all four variants
+python scripts/grid.py --frames 2 --weights own           # the agreed cell, unchanged
 ```
+
+Use the GPU environment's Python ([guide](/guide#gpu)).

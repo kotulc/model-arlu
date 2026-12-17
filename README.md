@@ -17,7 +17,7 @@ estimate and a surprise](docs/_assets/diagrams/ball-cell.svg)
 | Grids of cells | One cell per pixel and horizon, own weights, all updates as tensor operations |
 | Worlds that need sharing | Ball worlds of growing difficulty, from a straight crossing to a paddle |
 
-Plan and working assumptions: [Ball worlds](docs/studies/cell/ball.md).
+Plan and working assumptions: [Grid study](docs/studies/cell/grid.md).
 
 ## The cell
 
@@ -42,11 +42,11 @@ control-signal bias.
 
 ## Usage
 
-Planned; being built in stage 1:
+Stage 1 (run with the GPU environment's Python):
 
 ```bash
-python scripts/ball.py                          # stage 1 tests on the straight world
-python scripts/ball.py --frames 2 --horizons 1 2 4 8
+python scripts/grid.py --low 0 --balance          # stage 1 screen on the straight world
+python scripts/grid.py --frames 2 --horizons 1 2 4 8
 python scripts/dashboard.py                     # build the site and open the dashboards
 ```
 
@@ -57,7 +57,7 @@ GPU setup (ROCm, CUDA or DirectML): [guide](docs/guide.md#gpu). The site is buil
 
 | Page | Contents |
 |---|---|
-| [Ball worlds](docs/studies/cell/ball.md) | Current study: plan, assumptions, tests |
+| [Grid study](docs/studies/cell/grid.md) | Current study: plan, assumptions, tests |
 | [Introduction](docs/introduction.md) | Earlier goal, levels, status |
 | [Models](docs/models/index.md) | The earlier cell, circuit, population and agent |
 | [Ideas](docs/ideas.md) | What to reconsider, what is closed |

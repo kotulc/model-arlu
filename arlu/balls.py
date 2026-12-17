@@ -1,0 +1,77 @@
+"""Ball worlds on a square pixel grid, many runs at once as torch tensors.
+
+Frames are +1 where a ball is and low (-1 by default) elsewhere; targets are always -1 or +1. Each episode
+draws a ball's entry side, direction, speed and the run's training-noise scale; the path is then fixed until the ball leaves the grid.
+"""
+import math
+
+import torch
+
+
+class Straight:
+    """Balls cross the grid in straight lines; a ball that leaves starts a new episode."""
+
+    def __init__(self, runs, size=16, speed=(0.5, 1.0), noise=0.5, balls=1, low=-1.0, seed=0,
+        device="cpu"):
+        self.runs, self.size, self.speed, self.noise, self.device = runs, size, speed, noise, device
+        self.low = low
+        self.gen = torch.Generator(device).manual_seed(seed)
+        self.pos = torch.zeros(runs, balls, 2, device=device)
+        self.vel = torch.zeros(runs, balls, 2, device=device)
+        self.sigma = torch.zeros(runs, device=device)
+        self.reset(torch.ones(runs, balls, dtype=torch.bool, device=device))
+
+    def draw(self, *shape, low=0.0, high=1.0):
+        """Uniform draws in [low, high)."""
+        return low + (high - low) * torch.rand(*shape, generator=self.gen, device=self.device)
+
+    def frame(self):
+        """The clean frame (runs, size, size): the background is low."""
+        frame = self.paint(self.pos, torch.ones(self.pos.shape[:2], dtype=torch.bool, device=self.device))
+        return frame.clamp(min=self.low)
+
+    def paint(self, pos, mask):
+        """Frames with +1 at each masked ball's pixel; pos is (runs, balls, 2) as (x, y)."""
+        out = -torch.ones(self.runs, self.size, self.size, device=self.device)
+        cell = pos.floor().long().clamp(0, self.size - 1)
+        run = torch.arange(self.runs, device=self.device)[:, None].expand_as(mask)
+        out[run[mask], cell[..., 1][mask], cell[..., 0][mask]] = 1.0
+        return out
+
+    def reset(self, mask):
+        """New episodes for the masked balls: entry on a random side, heading inward within ±60°."""
+        shape, n = mask.shape, self.size
+        side = torch.randint(4, shape, generator=self.gen, device=self.device)
+        along = self.draw(*shape, high=n)
+        edge = torch.where(side % 2 == 0, torch.zeros_like(along), torch.full_like(along, n - 1e-3))
+
+        # Sides 0/1 are left/right (x fixed), 2/3 top/bottom (y fixed); the normal points inward
+        pos = torch.where((side < 2)[..., None], torch.stack([edge, along], -1),
+            torch.stack([along, edge], -1))
+        normal = torch.tensor([0.0, math.pi, math.pi / 2, -math.pi / 2], device=self.device)[side]
+        angle = normal + self.draw(*shape, low=-math.pi / 3, high=math.pi / 3)
+        speed = self.draw(*shape, low=self.speed[0], high=self.speed[1])
+        vel = speed[..., None] * torch.stack([angle.cos(), angle.sin()], -1)
+
+        self.pos = torch.where(mask[..., None], pos, self.pos)
+        self.vel = torch.where(mask[..., None], vel, self.vel)
+        self.sigma = torch.where(mask.any(1), self.draw(self.runs, high=self.noise), self.sigma)
+
+    def inside(self, pos):
+        """Which balls are still on the grid."""
+        return ((pos >= 0) & (pos < self.size)).all(-1)
+
+    def step(self):
+        """Move every ball one step; balls that left start new episodes."""
+        self.pos = self.pos + self.vel
+        self.reset(~self.inside(self.pos))
+
+    def targets(self, horizons):
+        """(runs, len(horizons), size, size): +1 where a ball of this episode will be within h steps."""
+        seen, out = -torch.ones(self.runs, self.size, self.size, device=self.device), []
+        for k in range(1, max(horizons) + 1):
+            ahead = self.pos + k * self.vel
+            seen = torch.maximum(seen, self.paint(ahead, self.inside(ahead)))
+            if k in horizons:
+                out.append(seen)
+        return torch.stack(out, 1)
