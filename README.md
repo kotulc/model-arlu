@@ -1,36 +1,65 @@
 # model-arlu
 
-One simple learning cell and one strategy for growing and selecting circuits, applied to any problem, with
-no architecture designed in advance.
+Grids of simple learning cells that anticipate a moving world and flag what they haven't seen. They are built to run
+as GPU tensors and to scale from pixel grids to volumes and stacked layers.
 
-| Level | What it is | What it adds |
+![A ball crosses the grid; target cells lie ahead of it; each cell sums the frames into a drive and outputs a graded
+estimate and a surprise](docs/_assets/diagrams/ball-cell.svg)
+
+## Direction
+
+| Principle | Detail |
+|---|---|
+| One simple cell | A weighted sum with fixed sign targets (−1 or +1), learned before the tanh |
+| Two outputs | A graded estimate, tanh(drive), and a surprise for inputs it hasn't seen |
+| Two time scales | Short term: familiarity bounds. Long term: weights |
+| Noise in training only | Fresh every step, scale drawn per episode |
+| Grids of cells | One cell per pixel and horizon, own weights, all updates as tensor operations |
+| Worlds that need sharing | Ball worlds of growing difficulty, from a straight crossing to a paddle |
+
+Plan and working assumptions: [Ball worlds](docs/studies/cell/ball.md).
+
+## The cell
+
+| Step | Rule |
+|---|---|
+| Drive | d = w · x + b over the frame(s), plus noise while training |
+| Estimate | y = tanh(d) |
+| Surprise | s = \| \|d\| − 1 \| / β; above 1 means unfamiliar |
+| Long term | w ← w + η (T − d) x, with T ∈ {−1, +1} |
+| Short term | β ← running mean of \| \|d\| − 1 \| on seen inputs |
+
+## Worlds
+
+| World | Tests | Stage |
 |---|---|---|
-| [Cell](docs/models/cell.md) | One weighted sum with a bounded output | Learns toward a target; notices surprise |
-| [Circuit](docs/models/circuit.md) | 12 cells wired at random | Logic, state, memory |
-| [Population](docs/models/population.md) | Many members that all learn; the most accurate answers | Reliability, specialization, building on what is known |
-| [Agent](docs/models/agent.md) | Several populations, each with its own question | Predicts, values, acts |
+| straight | Input → sign mapping; noise | 1 (now) |
+| bounce, wave, reversal | Horizons, memory, relearning | 2 |
+| 3D trajectory, paddle | Volumes, hidden state, acting | 3 |
 
-Circuits solve 98% of starts on twelve logic and memory puzzles, stack skills six levels deep, and learn to
-act in all 14 tiny worlds.
-[Where it stands and what's next](docs/introduction.md#status).
+Still to be specified: stacks of cells per input with wave-like selection, layers, pooling into larger cells, and a
+control-signal bias.
 
-## Quick start
+## Usage
+
+Planned; being built in stage 1:
 
 ```bash
-python scripts/recipe.py puzzles # circuits that predict (also: life, questions, joint, catch)
-python scripts/act.py           # the same circuits that act in tiny worlds
-python scripts/dashboard.py     # build the site if needed and open the cell dashboard
+python scripts/ball.py                          # stage 1 tests on the straight world
+python scripts/ball.py --frames 2 --horizons 1 2 4 8
+python scripts/dashboard.py                     # build the site and open the dashboards
 ```
 
-The site is built with the pinned [mndsite](https://github.com/kotulc/mndsite) release via `npx` (Node
-required); set `MNDSITE` to a local checkout to use that instead. A rebuild takes about a minute.
+GPU setup (ROCm, CUDA or DirectML): [guide](docs/guide.md#gpu). The site is built with the pinned
+[mndsite](https://github.com/kotulc/mndsite) release via `npx` (Node required).
 
 ## Documentation
 
 | Page | Contents |
 |---|---|
-| [Introduction](docs/introduction.md) | Goal, levels, status, next steps |
-| [Models](docs/models/index.md) | The four levels, shared rules, decisions |
+| [Ball worlds](docs/studies/cell/ball.md) | Current study: plan, assumptions, tests |
+| [Introduction](docs/introduction.md) | Earlier goal, levels, status |
+| [Models](docs/models/index.md) | The earlier cell, circuit, population and agent |
 | [Ideas](docs/ideas.md) | What to reconsider, what is closed |
 | [Studies](docs/studies/index.md) | Experiments by level |
 | [Dashboards](docs/dashboards/index.md) | Interactive views |
@@ -41,12 +70,14 @@ required); set `MNDSITE` to a local checkout to use that instead. A rebuild take
 
 | Path | Purpose |
 |---|---|
-| [arlu/](arlu/) | Cells, circuits, pools, agent |
+| [arlu/](arlu/) | Models: `balls.py` and `field.py` (new), earlier circuits and populations |
 | [scripts/](scripts/) | Experiments, one per study |
 | [results/](results/) | Saved records behind each study |
 | [docs/](docs/) | Site content |
 | [site/components/](site/components/) | Dashboards |
-| [notes/](notes/) | Source notes of the early models (not published) |
 
-Earlier models are at tags `model-v0`, `model-v1`, and `model-v2`. `arlu.checks` and `arlu.experiments` target
-v2 and don't run on the current code.
+## Earlier work
+
+The circuit, population and agent model (`arlu/circuit.py`, `arlu/grid.py`) solves 98% of starts on twelve logic
+and memory puzzles and acts in 14 tiny worlds; it stays as the yardstick. Older models are at tags `model-v0`,
+`model-v1` and `model-v2`.

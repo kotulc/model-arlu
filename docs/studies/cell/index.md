@@ -10,6 +10,7 @@ What one cell can learn, how it notices surprise, and what it costs at scale. Th
 
 | Study | Main result |
 |---|---|
+| [Ball worlds](/studies/cell/ball) | Plan: sign cells per pixel anticipate a ball and flag unfamiliar inputs |
 | [Cells working together](/studies/cell/collaboration) | Trajectories pass along a series; one local rule repeated; keepers at many time scales; values read from rollouts |
 | [Benchmark](/studies/cell/benchmark) | Cells predict a moving world nearly as well as the best linear fit |
 | [Surprise](/studies/cell/surprise) | Surprise measured against a cell's usual error: 8× fewer false alarms |
