@@ -1,0 +1,13 @@
+hold       0.00
+store      0.00
+toggle     0.00
+count 3    0.00
+delay 1    0.05
+change     0.05
+delay 2    0.00
+delay 3    0.00
+xor        0.00
+choose     0.00
+parity 4   0.00
+delay 5    0.00
+all        0.01

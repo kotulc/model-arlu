@@ -42,6 +42,7 @@ The pools' cell and the planning agent built on it are in `archive/` as they las
 | Step | Detail |
 |---|---|
 | Name the principle | Before running: what is tested, what we learn if yes, what if no |
+| Score without the truth | Truth only while learning. Score fresh tests run freely: from an empty memory, with the model's own answers where it learned from truths. Online scores only where the truth is something the model would see anyway (the next frame, a reward) |
 | Screen first | About 5 minutes on one problem; run everything only for winners |
 | Confirm | On seeds not used for choosing; a simplification against the earlier version on the **same** seeds |
 | Save | `results/<study>/*.json`, written as runs finish |

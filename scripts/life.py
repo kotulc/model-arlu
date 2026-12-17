@@ -9,6 +9,9 @@ CIRCUITS circuits learn all the time (scripts/fast.py); the one with the least r
 - recruit: every EVERY steps the worst circuit that is still wrong starts anew, at random or as a
   trainable copy of the kept one that errs least at present ("fitting").
 
+Scores: whether the answering circuit passes fresh tests, running freely without the truth, after
+START steps of a problem (early) and at its end (passed).
+
 Usage: python scripts/life.py [ways|parts|long] [WORKERS] -> results/estimator/life-<STUDY>.json
 """
 import json
@@ -26,7 +29,7 @@ from fast import TOL, answer, correct, create, draw, renew, rested
 
 
 CIRCUITS, EVERY, GRACE, STEPS = 8, 300, 1500, 6000
-START, SLOW = 1000, 0.002  # steps scored as the start; rate of the error that decides what is kept
+START, SLOW = 1000, 0.002  # steps until the early test; rate of the error that decides what is kept
 BEST = dict(keep=True, read=1.0, recruit=1)  # read: chance that a reading cell reads a copy
 OLD = dict(keep=False, read=0.0, recruit=1, signs=False, renewal=0)
 STUDIES = {  # ways, lives, problems per life, first seed
@@ -47,8 +50,8 @@ STUDIES = {  # ways, lives, problems per life, first seed
 
 @njit(cache=True)
 def live(X, T, Xt, Tt, steps, seed, keep, read, recruit, signs, renewal, room, circuits, readers):
-    """One life. Per step the answer and who gave it; per phase whether the tests Xt, Tt (phases,
-    tests, steps, ...) are passed; the number of copies."""
+    """One life. Per step who answered; per phase whether the tests Xt, Tt (phases, tests, steps, ...)
+    are passed early (after START steps) and at the end; the number of copies."""
     np.random.seed(seed)
     M, n = circuits, X.shape[1]
     C = n + room
@@ -57,7 +60,7 @@ def live(X, T, Xt, Tt, steps, seed, keep, read, recruit, signs, renewal, room, c
     chance[:, :n] = 1.0
     for m in range(M):
         draw(c, m, chance[m])
-    said, who, passed = np.zeros(len(X)), np.zeros(len(X), np.int64), np.zeros(len(Xt), np.bool_)
+    who, early, passed = np.zeros(len(X), np.int64), np.zeros(len(Xt), np.bool_), np.zeros(len(Xt), np.bool_)
     for t in range(len(X)):
         # Copies answer first, in the order they were kept: later ones may read earlier ones
         x[:n] = X[t]
@@ -69,7 +72,7 @@ def live(X, T, Xt, Tt, steps, seed, keep, read, recruit, signs, renewal, room, c
                 answer(c, m, t, x)
             if (m >= M or age[m] >= GRACE or t < GRACE) and (lead < 0 or c.error[m] < c.error[lead]):
                 lead = m
-        said[t], who[t] = c.z[lead, t % c.z.shape[1], 0], lead
+        who[t] = lead
         for m in range(M):
             e = T[t] - c.z[m, t % c.z.shape[1], 0]
             slow[m] += SLOW * (e * e - slow[m])
@@ -104,10 +107,14 @@ def live(X, T, Xt, Tt, steps, seed, keep, read, recruit, signs, renewal, room, c
                     copy(c, fit, worst)
                     c.born[worst], c.error[worst] = 0, 1.0
                 age[worst], slow[worst] = 0, 1.0
-        if (t + 1) % steps == 0:
+        if (t + 1) % steps in (START, 0):  # tests run freely, without the truth
             p = t // steps
-            passed[p] = solves(c, Xt[p], Tt[p], c.error[:M + kept].argmin(), M, kept)
-    return said, who, passed, kept
+            ok = solves(c, Xt[p], Tt[p], c.error[:M + kept].argmin(), M, kept)
+            if (t + 1) % steps:
+                early[p] = ok
+            else:
+                passed[p] = ok
+    return who, early, passed, kept
 
 
 @njit(cache=True)
@@ -166,10 +173,9 @@ def job(args):
     ways, _, phases, _ = STUDIES[study]
     way = dict(signs=True, renewal=250, room=24, circuits=CIRCUITS, readers=2) | ways[name]
     kinds, X, T, Xt, Tt = plot(phases, seed)
-    said, who, passed, kept = live(X, T, Xt, Tt, STEPS, seed, **way)
-    right = (np.abs(said - T) < 0.5).reshape(phases, STEPS)
-    return dict(name=name, seed=seed, kinds=kinds, start=right[:, :START].mean(1).round(4).tolist(),
-        all=right.mean(1).round(4).tolist(), passed=passed.astype(int).tolist(), kept=int(kept),
+    who, early, passed, kept = live(X, T, Xt, Tt, STEPS, seed, **way)
+    return dict(name=name, seed=seed, kinds=kinds, early=early.astype(int).tolist(),
+        passed=passed.astype(int).tolist(), kept=int(kept),
         copies=(who >= way["circuits"]).reshape(phases, STEPS).mean(1).round(3).tolist())
 
 
@@ -181,14 +187,14 @@ def main():
         rows = pool.map(job, product([study], ways, range(first, first + lives)), chunksize=1)
     (ROOT / "results" / "estimator" / f"life-{study}.json").write_text(json.dumps(rows) + "\n")
     groups = ("new", "combined", "returns", "all")
-    print(f"{'right at the start, in all; passed':34}", *(f"{g:>17}" for g in groups), "  copies")
+    print(f"{'passed early; at the end':34}", *(f"{g:>12}" for g in groups), "  copies")
     for name in ways:
         some, cells = [r for r in rows if r["name"] == name], []
         for g in groups:  # the first three problems are always new
-            v = [[r[k][p] for k in ("start", "all", "passed")] for r in some
+            v = [[r[k][p] for k in ("early", "passed")] for r in some
                 for p in range(3, len(r["kinds"])) if g in ("all", r["kinds"][p])]
-            cells.append("{:.3f} {:.3f} {:.2f}".format(*np.mean(v, 0)))
-        print(f"{name:34}", *(f"{v:>17}" for v in cells), f"{np.mean([r['kept'] for r in some]):7.1f}")
+            cells.append("{:.2f} {:.2f}".format(*np.mean(v, 0)))
+        print(f"{name:34}", *(f"{v:>12}" for v in cells), f"{np.mean([r['kept'] for r in some]):7.1f}")
 
 
 if __name__ == "__main__":

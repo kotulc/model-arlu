@@ -59,7 +59,7 @@ circuit happens to get.
 
 | Use | Result |
 |---|---|
-| Copies of the best, for a problem that returns | Works: 0.90 against 0.75 right in the first 1,000 steps |
+| Copies of the best, for a problem that returns | No gain once scored by fresh tests: 0.77 passed early either way (online it looked like 0.90 against 0.75) |
 | Winners as a start on new puzzles, drawn blindly | No gain; their learned weights hurt |
 | Winners of a related puzzle | Works where the pattern is shared: long delays, 66% → 100% on "3 steps ago" |
 

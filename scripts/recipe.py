@@ -6,6 +6,7 @@
 - joint: three machines with three questions each, then the same three again: do kept copies and
   shared answers work together?
 - catch: paddle and ball under random actions (scripts/prune.py), with 8, 16, and 24 circuits per channel.
+Scores are fresh tests run freely: from an empty memory, without the truth.
 Acting is in scripts/act.py. Run catch with a GPU build of torch (docs/guide.md): much faster.
 
 Usage: python scripts/recipe.py puzzles|life|questions|joint|catch [WORKERS]
@@ -40,17 +41,15 @@ SEED = 30000
 
 
 def learn(p, X, T):
-    """Run population p through inputs X (steps, n) and truths T (steps, questions); which answers were
-    right."""
-    right = np.zeros(T.shape, bool)
-    for t, (x, y) in enumerate(zip(X, T)):
-        right[t] = np.abs(p.step(x[:, None, None])[:, 0, 0] - y) < 0.5
+    """Run population p through inputs X (steps, n) and truths T (steps, questions)."""
+    for x, y in zip(X, T):
+        p.step(x[:, None, None])
         p.correct(y)
-    return right
 
 
 def passed(p, Xt, Tt):
-    """Which questions are answered right in all tests Xt (tests, steps, n), running freely."""
+    """Which questions are answered right in all tests Xt (tests, steps, n), running freely: from an
+    empty memory, without the truth."""
     good = np.ones(p.Q, bool)
     for X, T in zip(Xt, Tt):
         twin = p.twin(rest=True)
@@ -75,13 +74,16 @@ def puzzles(task, seed):
 
 
 def lives(_, seed):
-    """Scores over a life, from the fourth problem on."""
+    """Tests passed over a life, from the fourth problem on: early (after START steps), at the end."""
     kinds, X, T, Xt, Tt = life.plot(20, seed)
-    p, right, good = Population((X.shape[1], 1, 1), side=1, room=24, seed=seed), [], []
+    p, early, good = Population((X.shape[1], 1, 1), side=1, room=24, seed=seed), [], []
     for k, at in enumerate(range(0, len(X), life.STEPS)):
-        right.append(learn(p, X[at:at + life.STEPS], T[at:at + life.STEPS, None]))
-        good.append(passed(p, Xt[k], Tt[k][..., None])[0])
-    out = dict(start=np.mean([r[:START] for r in right[3:]]), all=np.mean(right[3:]))
+        test = Xt[k], Tt[k][..., None]
+        learn(p, X[at:at + START], T[at:at + START, None])
+        early.append(passed(p, *test)[0])
+        learn(p, X[at + START:at + life.STEPS], T[at + START:at + life.STEPS, None])
+        good.append(passed(p, *test)[0])
+    out = dict(early=np.mean(early[3:]))
     for kind in ("new", "combined", "returns"):
         some = [g for g, k in zip(good[3:], kinds[3:]) if k == kind]
         out[kind] = np.mean(some) if some else np.nan
@@ -107,17 +109,21 @@ def questions(case, seed):
 
 
 def joint(way, seed):
-    """Scores over the second visits to three machines of 4 states."""
+    """Tests passed on the first and second visits to three machines of 4 states: early (after START
+    steps), at the end."""
     rng = np.random.default_rng(seed)
     worlds = [world(4, 3, rng) for _ in range(3)]
     p, out = Population((2, 1, 1), 3, side=1, seed=seed, **WAYS[way]), []
     for stream, exam in worlds * 2:
         X, T = stream(PHASE)
-        right = learn(p, noisy(X, rng), T)
-        out.append([right[:START].mean(), right.mean(), passed(p, *exam()).mean()])
+        X, (Xt, Tt) = noisy(X, rng), exam()
+        learn(p, X[:START], T[:START])
+        early = passed(p, Xt, Tt).mean()
+        learn(p, X[START:], T[START:])
+        out.append([early, passed(p, Xt, Tt).mean()])
     first, second = np.mean(out[:3], 0), np.mean(out[3:], 0)
     return {f"{visit} {k}": float(v) for visit, some in (("first", first), ("second", second))
-        for k, v in zip(("start", "all", "passed"), some)} | dict(kept=p.kept)
+        for k, v in zip(("early", "passed"), some)} | dict(kept=p.kept)
 
 
 @torch.inference_mode()

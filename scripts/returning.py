@@ -8,6 +8,9 @@ the worst older than GRACE steps restarts (recruiting). Ways (WAYS), each with o
 - quick: the circuit that answers is the best of the last ~100 steps instead of ~500. Who is
   dropped, restarted, or copied still depends on ~500.
 
+Scores: whether the answering circuit passes fresh tests, running freely without the truth, after
+EARLY steps of a phase (early) and at its end (passes).
+
 Usage: python scripts/returning.py [SEEDS] [WORKERS] -> results/estimator/returning.json
 """
 import json
@@ -44,8 +47,8 @@ def freeze(crowd, i, j):
 
 @torch.inference_mode()
 def run(args):
-    """One way on one sequence: per phase, its puzzle, share right (whole, early), whether the answer
-    passes the test, and the share answered by copies kept during the same puzzle and another."""
+    """One way on one sequence: per phase, its puzzle, whether the answer passes the tests early and at
+    the end, and the share answered by copies kept during the same puzzle and another."""
     (way, seed), M = args, CROWD + SLOTS
     torch.set_num_threads(1)
     stay, recruits, keeps, window = WAYS[way]
@@ -59,13 +62,14 @@ def run(args):
 
     for task in three * 2:
         (X, T), (Xt, Tt) = stream(task, PHASE, 1, rng), stream(task, LENGTH, TESTS, rng)
-        X, Xt, right, by = spread(X, order[task]), spread(Xt, order[task]), [], []
+        X, Xt, by = spread(X, order[task]), spread(Xt, order[task]), []
         for t, (x, y) in enumerate(zip(X[:, 0, :, None, None], T.float()[..., None]), 1):
             lead = answers()
             z = crowd.learn(x + SIGMA * torch.randn(x.shape, generator=gen), 0, y)[:, 0, 0]
             quick += max(1 / window, 1 / t if not out else 0.0) * ((z - y.item()) ** 2 - quick)
-            right.append(abs(float(z[lead]) - y.item()) < 0.5)
             by.append(origin[lead])
+            if t == EARLY:
+                early = bool(solved(crowd, Xt, Tt)[answers()])
             if t % EVERY:
                 continue
 
@@ -82,15 +86,15 @@ def run(args):
                 live[torch.where(crew, score, -1.0).argmax()] = False
             elif recruits and old.sum() > 1:
                 crowd.draw(torch.where(old, score, -1.0).argmax()[None])
-        out.append(dict(task=task, right=float(np.mean(right)), early=float(np.mean(right[:EARLY])),
-            passes=bool(solved(crowd, Xt, Tt)[answers()]), own=float(np.mean([b == task for b in by])),
+        passes = bool(solved(crowd, Xt, Tt)[answers()])
+        out.append(dict(task=task, early=early, passes=passes, own=float(np.mean([b == task for b in by])),
             other=float(np.mean([b not in (task, None) for b in by])), kept=int(live[CROWD:].sum())))
     return dict(way=way, seed=seed, phases=out)
 
 
 def report(rows):
     """Means over the first and second visits, and the gain over recruiting alone, paired by seed."""
-    keys = ("early", "right", "passes", "own", "other")
+    keys = ("early", "passes", "own", "other")
     table = {way: np.array([[[p[k] for k in keys] for p in r["phases"]] for r in rows
         if r["way"] == way], float) for way in WAYS}  # (seeds, phases, keys)
     for visit, at in (("first", slice(0, 3)), ("second", slice(3, 6))):

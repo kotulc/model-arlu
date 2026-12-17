@@ -13,7 +13,7 @@ nav_order:
   models: [cell, circuit, population, agent]
   dashboards: [cell, circuit, population]
   studies: [cell, circuit, population, agent]
-  studies/cell: [benchmark, surprise, layer, hold]
+  studies/cell: [ball, collaboration, benchmark, surprise, layer, hold, traits]
   studies/circuit: [tolerance, rules, forming, memory, grow, depth]
   studies/population: [diversity, council, module, skills, questions, prune, library, pools]
   studies/population/pools: [holding, recruiting, local, template, competition, traits]

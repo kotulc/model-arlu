@@ -112,7 +112,7 @@ at once and by 0.46 after 1,000 steps, where guessing would miss by about 0.6.
 
 - `xgoal` is learned late: 0.35 to 0.44 after 10,000 steps (0.46 to 0.54 when the leader also chose), 0.88 after 30,000.
   Since then 0.75 after 10,000, with [patient growth](/studies/population/diversity).
-- Right at the start of a new problem the council is slightly behind in lives (−0.016 right in the first 1,000 steps).
+- An online score showed the council slightly behind at the start of a problem; with free-running tests this is unchecked.
 - The council asks every circuit about every action: acting takes about 1.5 times as long.
 - The GPU version has no kept copies and no shared answers.
 - The principles were screened in temporary scripts on other seeds; only the results table is confirmed.
