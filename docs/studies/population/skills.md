@@ -17,7 +17,7 @@ are still learning. Code: `scripts/life.py`, `scripts/skills.py`, `scripts/fast.
 | Question | Answer |
 |---|---|
 | Does reading kept circuits help with new problems? | **Yes, if they are built from known ones**: 71% passed against 36% |
-| And with unrelated ones? | No, at a small cost: 79% right at the start instead of 81% |
+| And with unrelated ones? | No, and at no cost: new problems pass early (after 1,000 steps) as often, 0.41 |
 | How deep can skills be stacked? | At least six levels: 92–96% passed at each. Alone: 96%, then 48%, then about 25% |
 | Should recruits be copies of the kept circuit that fits the present best? | No: slightly worse than random ones |
 | Which kinds are worth having? | Delays and two-input logic. Kept states (flip, hold) help nothing here |
@@ -35,19 +35,20 @@ Copies may read older copies. That is where depth comes from: nobody plans the l
 ## A life of mixed problems [#life]
 
 Four inputs, 8 learning circuits, 20 problems of 6,000 steps each, without notice: new skills (30%),
-random functions of two earlier problems (40%), and returns (30%). 60 unused lives. "Start" is the share
-right in the first 1,000 steps; "passed" needs all 1,760 test answers right.
+random functions of two earlier problems (40%), and returns (30%). 60 unused lives. Scores are fresh tests,
+running freely without the truth: "early" after 1,000 steps of a problem, "passed" at its end; both need all
+1,760 test answers right.
 
-| Population | New: start, passed | Combined: start, passed | Returning: start, passed | **All passed** | Copies |
+| Population | New: early, passed | Combined: early, passed | Returning: early, passed | **All passed** | Copies |
 |---|---|---|---|---|---|
-| Earlier cell rules, recruits | 0.72, 0.79 | 0.61, 0.32 | 0.73, 0.71 | 0.58 | |
-| [New cell rules](/studies/circuit/rules), recruits | 0.80, 0.89 | 0.65, 0.36 | 0.80, 0.78 | 0.64 | |
-| + keep | 0.81, 0.89 | 0.68, 0.36 | 0.89, 0.77 | 0.64 | 13 |
-| **+ keep and read** | 0.79, 0.86 | **0.88, 0.71** | **0.96, 0.86** | **0.80** | 18 |
+| Earlier cell rules, recruits | 0.35, 0.79 | 0.10, 0.32 | 0.31, 0.71 | 0.58 | |
+| [New cell rules](/studies/circuit/rules), recruits | 0.41, 0.89 | 0.15, 0.36 | 0.42, 0.78 | 0.64 | |
+| + keep | 0.41, 0.89 | 0.17, 0.36 | 0.60, 0.77 | 0.64 | 13 |
+| **+ keep and read** | 0.41, 0.86 | **0.37, 0.71** | **0.72, 0.86** | **0.80** | 18 |
 
 | Finding | Evidence |
 |---|---|
-| Reading is what pays | Passed +0.16 over keeping alone (s.e. 0.02). Share right over the whole life: better in 60 of 60 |
+| Reading is what pays | Passed +0.16 over keeping alone (s.e. 0.02); passed early +0.12 (0.02) |
 | Copies rarely answer themselves | They give 2–10% of the answers. Their use is as inputs |
 | Recruits still matter | Without them 0.75 passed, −0.05 (0.02) |
 | **Recruits that start from what fits now** | 0.76, −0.04 (0.02). This was the "next test" of the [library study](/studies/population/library): closed |
@@ -56,29 +57,29 @@ right in the first 1,000 steps; "passed" needs all 1,760 test answers right.
 
 60 other lives; difference to all parts (0.79 passed).
 
-| Change | Passed | Right at the start |
+| Change | Passed | Passed early |
 |---|---|---|
-| Random signs instead of the sign of use | −0.07 (0.02) | −0.034 |
-| No renewal | −0.06 (0.02) | −0.005 |
-| Neither | −0.12 (0.02) | −0.056 |
-| Every circuit reads the copies, none works from the inputs alone | −0.09 (0.02) | −0.011 |
-| A cell reads each copy with chance 0.5 | −0.01 (0.01) | −0.002 |
-| ... with chance 0.1 | −0.02 (0.02) | −0.025 |
-| Room for 12 copies | −0.01 (0.01) | −0.006 |
-| Room for 6 | −0.04 (0.02) | −0.027 |
-| 4 learning circuits; 16 | −0.02 (0.02); −0.01 (0.01) | −0.032; +0.014 |
+| Random signs instead of the sign of use | −0.07 (0.02) | −0.06 (0.02) |
+| No renewal | −0.06 (0.02) | −0.03 (0.02) |
+| Neither | −0.12 (0.02) | −0.12 (0.02) |
+| Every circuit reads the copies, none works from the inputs alone | −0.09 (0.02) | −0.01 (0.02) |
+| A cell reads each copy with chance 0.5 | −0.01 (0.01) | +0.02 (0.02) |
+| ... with chance 0.1 | −0.02 (0.02) | −0.03 (0.02) |
+| Room for 12 copies | −0.01 (0.01) | +0.02 (0.02) |
+| Room for 6 | −0.04 (0.02) | −0.03 (0.02) |
+| 4 learning circuits; 16 | −0.02 (0.02); −0.01 (0.01) | −0.02 (0.02); +0.02 (0.02) |
 
 ### Longer lives [#long]
 
 60 problems, 20 lives:
 
-| Population | Passed | Right |
+| Population | Passed | Passed early |
 |---|---|---|
-| New cell rules | 0.56 | 0.83 |
-| + keep | 0.56 | 0.84 |
-| + keep and read, room for 60 | **0.71** | **0.96** |
-| ... room for 24 | 0.68 | 0.95 |
-| ... room for 12 | 0.68 | 0.92 |
+| New cell rules | 0.56 | 0.28 |
+| + keep | 0.56 | 0.34 |
+| + keep and read, room for 60 | **0.71** | **0.37** |
+| ... room for 24 | 0.68 | 0.36 |
+| ... room for 12 | 0.68 | 0.37 |
 
 Copies pile up, about 50 in 60 problems, and more room keeps helping a little. A full library just stops
 growing; no rule drops a copy yet.

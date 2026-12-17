@@ -16,6 +16,6 @@ How many members share, split, and hand over the work. The level itself: [popula
 | **[Skills](/studies/population/skills)** | New circuits read frozen ones: six levels of skills with little loss |
 | **[Questions](/studies/population/questions)** | Answers to other questions reveal hidden states: 6 states, 0.01 → 0.93 |
 | [Pruning](/studies/population/prune) | Many random circuits, the best kept |
-| [Library](/studies/population/library) | Frozen copies of the best: 0.90 against 0.75 when a puzzle returns. No help on new puzzles |
+| [Library](/studies/population/library) | Neither frozen copies nor past winners make a puzzle pass sooner, returning or new |
 
 Earlier studies on pools of cells, the other kind of population: [pools](/studies/population/pools).

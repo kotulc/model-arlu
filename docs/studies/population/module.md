@@ -60,7 +60,7 @@ Unused seeds, one recipe.
 |---|---|---|
 | Twelve puzzles, share passed | 0.98 (other seeds) | 0.99 |
 | Lives of 20 problems, 60 lives: passed | **0.80** | 0.75 |
-| Right in the first 1,000 steps of a problem | 0.88 | 0.89 |
+| Passed after the first 1,000 steps of a problem (rerun with the current module) | — | 0.51 |
 | 14 tiny worlds, mean | 0.80 | 0.80 |
 | Same, rewards × 0.01 | 0.81 (other seeds) | 0.80 |
 | Catch: paddle, ball | 0.98, 0.84 (24 circuits) | 0.98, 0.83 (16 circuits) |
@@ -73,12 +73,12 @@ Unused seeds, one recipe.
 
 Three machines of 4 states with 3 questions each, then the same three again, without notice:
 
-| | First visit: passed | Second visit: right at the start | Passed |
+| Rerun with the current module | First visit: passed | Second visit: passed after 1,000 steps | Passed |
 |---|---|---|---|
-| Neither | 0.28 | 0.75 | 0.27 |
-| Kept copies | 0.27 | 0.88 | 0.26 |
-| Shared answers | 0.94 | 0.94 | 0.94 |
-| **Both** | **0.97** | **0.97** | **0.99** |
+| Neither | 0.26 | 0.03 | 0.27 |
+| Kept copies | 0.29 | 0.10 | 0.26 |
+| Shared answers | 1.00 | 0.77 | 0.95 |
+| **Both** | **1.00** | **0.92** | **1.00** |
 
 Acting, with parts changed (mean of 14 worlds, 24 agents each, 10,000 steps):
 

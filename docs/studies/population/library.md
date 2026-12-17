@@ -1,6 +1,6 @@
 ---
 title: Library
-description: "A library of circuits that worked does not help on new puzzles, except where the new one needs the same pattern. On a puzzle that returns it helps a lot: a population that keeps frozen copies of its best is 90% right in its first 1,000 steps back, against 75% for recruiting alone."
+description: "A library of circuits that worked does not help on new puzzles, except where the new one needs the same pattern. Nor do frozen copies of the best make a returning puzzle pass sooner: 77% pass the test after 1,000 steps back, with or without them. An earlier online score said 90% against 75%."
 date: 2026-12-13
 level: Population
 tags: [selection, recruitment, memory, circuits, reuse]
@@ -22,7 +22,7 @@ populations start from circuits that worked instead of from chance? Code: `scrip
 | Do past winners help on **other** puzzles? | On average no: −0.01 to +0.00. Their learned weights hurt (−0.09) |
 | Is anything passed on? | Yes, one pattern: a long delay. Winners of "5 steps ago" lift "3 steps ago" from 66% to 100% of circuits |
 | What is worth keeping? | Traits and delays for a related puzzle, learned weights for the same puzzle. First weights add nothing |
-| Do kept circuits help when an **old** puzzle returns? | **Yes: 0.90 against 0.75** right in the first 1,000 steps, better in 20 of 20 runs |
+| Do kept circuits help when an **old** puzzle returns? | **No**: 0.77 pass fresh tests after 1,000 steps, with or without copies. Scored online, while the truth was fed in, it looked like 0.90 against 0.75 |
 | Do kinds have to be named? | No. Recent error finds the right copy: 93% of the answers given by copies come from one kept on the same puzzle |
 
 ## Library for new populations [#new]
@@ -70,26 +70,27 @@ pruned to 8, then the worst restarts. 20 unused seeds.
 | Keep | When the best circuit's error falls below what it ignores, and no kept copy is that good, a copy is kept. It never learns again, but it may answer |
 | Quick judge | Who answers is decided by the last ~100 steps instead of ~500. Who is dropped or copied still depends on ~500 |
 
-| Second visit | Right, first 1,000 steps | Right, whole visit | Passes at the end | Gain, first 1,000 (s.e.) |
-|---|---|---|---|---|
-| Recruit | 0.75 | 0.90 | 0.82 | — |
-| Recruit, quick judge | 0.76 | 0.90 | 0.80 | +0.01 (0.00) |
-| All 16 stay | 0.85 | 0.93 | 0.80 | +0.10 (0.03) |
-| Keep | 0.81 | 0.94 | 0.85 | +0.06 (0.02) |
-| **Keep, quick judge** | **0.90** | **0.96** | 0.83 | **+0.15 (0.03)** |
+Rerun 2026-12-14 with the current circuits. "Passes" means fresh tests, running freely without the truth; "online" is
+the share right while learning, with the truth fed in, as this study first scored it.
+
+| Second visit | Passes after 1,000 steps | Passes at the end | Online, first 1,000 steps |
+|---|---|---|---|
+| Recruit | 0.77 | 0.93 | 0.83 |
+| Recruit, quick judge | 0.78 | 0.92 | 0.84 |
+| All 16 stay | 0.73 | 0.93 | 0.91 |
+| Keep | 0.72 | 0.90 | 0.84 |
+| Keep, quick judge | 0.77 | 0.92 | 0.90 |
 
 | Finding | Evidence |
 |---|---|
-| Both rules are needed | The quick judge alone does nothing. Without it a copy is noticed only after easy puzzles have been learned again |
-| About one copy per puzzle | 3.3 copies for three puzzles; 5.8 with the slow judge, which can't tell in time that a copy already fits |
-| Largest where learning is slow | "5 steps ago" 0.34 → 0.82, count to 3 0.57 → 0.84 |
-| The first visit is unchanged | 0.76 against 0.75: copies cost nothing there |
+| **Copies don't make a returning puzzle pass sooner** | 0.77 against 0.77; keep alone −0.05 (0.04) |
+| The online gain was real but partial | Copies answer most steps right at once (+0.06 online), but not every test sequence |
+| The first visit is unchanged | Passed early 0.65 against 0.67 |
 
 ## Limits [#limits]
 
-- It doesn't raise the share that passes the test at the end (0.83 against 0.82): a copy is as good as the
-  circuit was when kept. It saves time, not skill.
-- Less clear against keeping all 16 circuits: better in 12 of 20 runs.
+- Copies that are only answered, not read, help little: in [lives](/studies/population/skills#life), where
+  learning circuits read them, returning problems pass early 0.72 against 0.42.
 - Only three puzzles per run, so the number of copies never mattered. No rule drops a copy yet.
 - Puzzles only; untested in catch or the agent.
 - New numbers set by hand: 100 steps for the quick judge, 8 places for copies.
