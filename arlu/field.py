@@ -1,8 +1,8 @@
 """A field of sign cells, one per pixel and horizon, each reading every input; many runs at once.
 
 Each cell learns its drive d toward a fixed sign target T in {-1, +1} by the normalized delta rule on the
-drive itself (before the tanh), and keeps a short-term bound on how far |d| strays from 1. Outputs: the
-estimate y = tanh(d) and the surprise s = | |d| - 1 | / bound. Weights are each cell's own (Own), or one
+drive itself (before the tanh), errors weighted by each sign's rarity. Outputs: the estimate y = tanh(d)
+and the surprise s = max(0, |d| - 1), how far the drive overshoots what the cell learned. Weights are each cell's own (Own), or one
 map shifted to every position (Shared, the control).
 """
 import torch
@@ -10,11 +10,10 @@ from torch.nn.functional import conv2d
 
 
 class Field:
-    """Outputs and the familiarity bound shared by both weight kinds; maps are (runs, horizons, H, W)."""
+    """Outputs and errors shared by both weight kinds; maps are (runs, horizons, H, W)."""
 
     def __init__(self, runs, horizons, size, eta=0.1, kappa=0.02, balance=False, device="cpu"):
         self.eta, self.kappa, self.balance = eta, kappa, balance
-        self.bound = torch.ones(runs, horizons, size, size, device=device)
         self.rate = torch.full((runs, horizons, size, size), 0.5, device=device)
 
     def error(self, d, t):
@@ -27,11 +26,7 @@ class Field:
 
     def outputs(self, d):
         """Estimate and surprise."""
-        return torch.tanh(d), (d.abs() - 1).abs() / self.bound
-
-    def settle(self, d):
-        """Short-term learning: the bound follows the typical distance of |d| from 1 on seen inputs."""
-        self.bound += self.kappa * ((d.abs() - 1).abs() - self.bound)
+        return torch.tanh(d), (d.abs() - 1).clamp(min=0)
 
 
 class Own(Field):
@@ -57,7 +52,6 @@ class Own(Field):
         x = self.inputs(x)
         e = self.error(d, t).flatten(1)
         self.w += self.eta * x[:, :, None] * e[:, None, :] / (x * x).sum(1)[:, None, None]
-        self.settle(d)
 
 
 class Shared(Field):
@@ -88,4 +82,3 @@ class Shared(Field):
             self.k -= rate.repeat_interleave(k.shape[0] // self.runs)[:, None, None, None] * k.grad
             self.b -= rate[:, None, None, None] * b.grad
         self.k, self.b = k.detach(), b.detach()
-        self.settle(d)

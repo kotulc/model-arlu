@@ -32,10 +32,10 @@
   <rect x="396" y="47" width="138" height="30" rx="4" fill="#14b8a6" fill-opacity=".2" stroke="#14b8a6" stroke-width="1.5"/>
   <text x="465" y="66" font-size="10" text-anchor="middle">estimate y = tanh(d)</text>
   <rect x="396" y="107" width="138" height="30" rx="4" fill="#f59e0b" fill-opacity=".2" stroke="#f59e0b" stroke-width="1.5"/>
-  <text x="465" y="126" font-size="10" text-anchor="middle">surprise s = | |d| − 1 | / β</text>
+  <text x="465" y="126" font-size="10" text-anchor="middle">surprise s = max(0, |d| − 1)</text>
 
   <!-- Learning -->
-  <text x="365" y="170" font-size="10" text-anchor="middle">long term: w ← w + η (T − d) x,  T ∈ {−1, +1}</text>
-  <text x="365" y="187" font-size="10" text-anchor="middle">short term: β ← running mean of | |d| − 1 | on seen inputs</text>
-  <text x="365" y="210" font-size="10" text-anchor="middle">seen inputs settle at |d| ≈ 1; unfamiliar ones stray from it</text>
+  <text x="365" y="170" font-size="10" text-anchor="middle">learn: w ← w + η (T − d) x,  T ∈ {−1, +1}</text>
+  <text x="365" y="187" font-size="10" text-anchor="middle">errors weighted by each sign's rarity</text>
+  <text x="365" y="210" font-size="10" text-anchor="middle">seen inputs settle at |d| ≈ 1; overshoot = surprise</text>
 </svg>

@@ -17,7 +17,7 @@ anticipate when the ball is about to enter its own pixel. It also signals when t
 
 | Item | State |
 |---|---|
-| Status | Stage 1 screened (4 seeds); two fixes await approval |
+| Status | Stage 1 screened (4 seeds); background 0 and balanced errors adopted |
 | Code | `arlu/balls.py` (worlds), `arlu/field.py` (cells, torch), `scripts/grid.py` (study) |
 | First question | Can one sign cell per pixel and horizon anticipate a straight ball, and does its surprise mark unseen inputs? |
 | First answer | Cells rank well (shared map: AUC 0.99 at h1, 0.86 at h8), but signs flip only at short horizons, and surprise misses unseen speeds |
@@ -26,17 +26,18 @@ anticipate when the ball is about to enter its own pixel. It also signals when t
 
 | Assumption | Detail |
 |---|---|
+| Input | Background 0, ball +1 |
 | Noise | Gaussian input noise in training only; fresh every step and pixel; σ drawn per episode |
 | Targets | Fixed signs: T = +1 if the ball enters the cell's pixel within h steps, else −1 |
-| Learning | Error on the drive, before the tanh: e = T − d. It pulls the drive back on overshoot, so seen inputs settle at \|d\| ≈ 1 |
+| Learning | Error on the drive, before the tanh: e = T − d. It pulls the drive back on overshoot, so seen inputs settle at \|d\| ≈ 1. Errors are weighted by each sign's rarity (running, per cell) |
 | Estimate | Graded output y = tanh(d) |
-| Familiarity | Deviation δ = \| \|d\| − 1 \|; short-term bound β = running mean of δ on training inputs |
-| Surprise | s = δ / β, an output for downstream use; it does not gate learning. Above 1 means unfamiliar |
+| Surprise | s = max(0, \|d\| − 1): how far the drive overshoots what the cell learned. No extra learning; an output for downstream use, it does not gate learning |
+| Confidence | \|d\| below 1 means unsure, and shows in the estimate itself |
 | Weights | Own weights per cell; shared (translation) weights as the control |
 | Hardware | Tensors shaped (batch, channel, *space), so grids extend to volumes; GPU first |
 
-Known limit: the drive is one projection of the input. A cell sees novelty only along the directions its weights
-read, and an unseen input can land on \|d\| ≈ 1 by chance. Stacks of cells per input (later) give more projections.
+Known limits: an unseen input that falls *short* of \|d\| = 1 reads as unsure, not surprising. And the drive is one
+projection of the input: a cell sees novelty only along the directions its weights read. Stacks of cells per input (later) give more projections.
 
 ## The cell [#cell]
 
@@ -44,9 +45,8 @@ read, and an unseen input can land on \|d\| ≈ 1 by chance. Stacks of cells per
 |---|---|
 | Read | x = frame t (one-frame) or frames t and t−1 (two-frame), all pixels, plus noise while training |
 | Drive | d = w · x + b |
-| Outputs | Estimate y = tanh(d); surprise s = δ / β |
+| Outputs | Estimate y = tanh(d); surprise s = max(0, \|d\| − 1) |
 | Long-term learning | w ← w + η (T − d) x, once the target is known (h steps later) |
-| Short-term learning | β ← β + κ (δ − β), with κ ≫ η |
 
 One cell per pixel and horizon: horizons h ∈ {1, 2, 4, 8} are channels.
 
@@ -73,7 +73,7 @@ Straight world, 16 × 16 pixels, horizons 1, 2, 4 and 8.
 | One vs two frames | Direction needs two frames | Two frames win at every horizon; keep them | One frame suffices: speed and direction are guessable from position |
 | Own vs shared weights | Own weights learn as well as a shared map | Keep own weights (true cells) | Shared weights or more data per cell needed |
 | Horizons | Linear cells reach far ahead on a straight path | Scores stay high up to h = 8 | Find where they fall, and why |
-| Surprise | δ / β marks unseen inputs | Surprise higher on unseen speeds and on two balls than on seen episodes | Familiarity needs more than one projection |
+| Surprise | Overshoot marks unseen inputs | Surprise higher on unseen speeds and on two balls than on seen episodes | Familiarity needs more than one projection |
 | Rare targets | The delta rule copes with rare +1 targets | Positives are caught (balanced accuracy well above 0.5) | Weight the rare sign, or change the error |
 
 ## Scoring [#scoring]
@@ -85,6 +85,14 @@ Straight world, 16 × 16 pixels, horizons 1, 2, 4 and 8.
 | Surprise | Mean surprise on unseen episodes (unseen speed, second ball) over seen ones |
 | Yardsticks | Always −1 (balanced accuracy 0.5); best linear fit on the same inputs, offline |
 | Seeds | Screen on a few, confirm on new seeds |
+
+## Possible extensions [#extensions]
+
+Kept out for now, to keep the cell as simple as possible.
+
+| Extension | Idea | Dropped from stage 1 because |
+|---|---|---|
+| Short-term learning | A fast, per-cell bound on how far \|d\| usually strays from 1 (β ← running mean of \| \|d\| − 1 \|); surprise = deviation / β. Two time scales: bounds adapt fast, weights slow | The plain overshoot rule needs no learning. Same seeds: as good with own weights (two balls 1.00 both), worse with shared (0.85 → 0.52), whose drives stay below 1 |
 
 ## Plan [#plan]
 
@@ -99,7 +107,7 @@ Straight world, 16 × 16 pixels, horizons 1, 2, 4 and 8.
 ## Results [#results]
 
 Stage 1 screen: straight world, 16 × 16, 20 000 training steps, 1 000 test steps, 4 seeds
-(`results/grid/stage1.json`). It needed two changes to the agreed cell, both still to be approved:
+(`results/grid/stage1.json`). It needed two changes to the agreed cell, both adopted:
 
 | Change | Why | Effect (2 frames, own, h1) |
 |---|---|---|
@@ -116,14 +124,15 @@ Balanced accuracy / AUC of the estimate per horizon (chance 0.50 / 0.50):
 | 2 | shared | **0.81 / 0.99** | 0.67 / 0.98 | 0.50 / 0.95 | 0.50 / 0.86 |
 | 2 | best linear fit (unbalanced) | 0.50 / 0.96 | 0.50 / 0.91 | 0.50 / 0.81 | 0.50 / 0.70 |
 
-Surprise: AUC of a frame's mean surprise, unseen episodes against seen ones:
+Surprise, s = max(0, \|d\| − 1): AUC of a frame's mean surprise, unseen episodes against seen ones (ties count
+half). The removed bound rule on the same seeds (2 frames) for comparison:
 
-| Frames | Weights | Fast balls | Two balls |
-|---|---|---|---|
-| 1 | own | 0.51 | 1.00 |
-| 1 | shared | 0.48 | 0.80 |
-| 2 | own | 0.48 | 0.99 |
-| 2 | shared | 0.50 | 0.86 |
+| Frames | Weights | Fast balls | Two balls | Bound rule: fast / two |
+|---|---|---|---|---|
+| 1 | own | 0.49 | 1.00 | |
+| 1 | shared | 0.50 | 0.50 | |
+| 2 | own | 0.42 | 1.00 | 0.50 / 1.00 |
+| 2 | shared | 0.50 | 0.51 | 0.49 / 0.85 |
 
 | Finding | Reading |
 |---|---|
@@ -132,6 +141,7 @@ Surprise: AUC of a frame's mean surprise, unseen episodes against seen ones:
 | Two frames help less than expected | A linear cell can only *add* the two frames; direction is an AND (there, then here) |
 | Good ranking, but no +1 answers at h4 and h8 | The threshold at 0 is off; open: calibration or slow bias learning |
 | Surprise catches two balls, not fast balls | Two balls double the input; a faster ball looks like a slow one to a linear projection |
+| Shared cells never overshoot | Their drives stay below 1 on every test, so overshoot surprise is silent there |
 
 ## Limits [#limits]
 
@@ -142,8 +152,8 @@ Surprise: AUC of a frame's mean surprise, unseen episodes against seen ones:
 ## Reproduce [#reproduce]
 
 ```bash
-python scripts/grid.py --low 0 --balance --name stage1   # stage 1 screen, all four variants
-python scripts/grid.py --frames 2 --weights own           # the agreed cell, unchanged
+python scripts/grid.py --name stage1           # stage 1 screen, all four variants
+python scripts/grid.py --low -1 --plain        # the cell as first agreed
 ```
 
 Use the GPU environment's Python ([guide](/guide#gpu)).

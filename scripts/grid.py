@@ -6,6 +6,7 @@ and two balls at once. Scores per horizon: balanced accuracy of sign(y) and AUC 
 surprise of a frame separates unseen from seen episodes (AUC). Yardstick: the best linear fit on the same inputs.
 """
 import argparse
+import base64
 import json
 import sys
 import time
@@ -24,9 +25,9 @@ TESTS = dict(seen=dict(), fast=dict(speed=(1.5, 2.0)), two=dict(balls=2))
 
 
 def auc(score, label):
-    """Area under the ROC curve: the chance a positive scores above a negative."""
-    rank = torch.empty_like(score)
-    rank[score.argsort()] = torch.arange(1, len(score) + 1, device=score.device, dtype=score.dtype)
+    """Area under the ROC curve: the chance a positive scores above a negative, ties counting half."""
+    ordered = score.sort().values
+    rank = (torch.searchsorted(ordered, score) + torch.searchsorted(ordered, score, right=True) + 1) / 2
     pos = label.sum()
     neg = len(label) - pos
     return ((rank[label].sum() - pos * (pos + 1) / 2) / (pos * neg)).item()
@@ -70,19 +71,18 @@ def train(field, world, frames, steps, horizons, fit_best):
 
 
 def test(field, frames, horizons, args, seed, best=None, **world):
-    """Free-running test on fresh episodes: estimates, surprises and targets."""
+    """Free-running test on fresh episodes: frames x, estimates y, surprises s, targets t, best fit b."""
     env = Straight(args.seeds, args.size, low=args.low, seed=seed, device=args.device, **world)
-    prev, ys, ss, ts, bs = None, [], [], [], []
+    prev, out = None, dict(x=[], y=[], s=[], t=[], b=[])
     for _ in range(args.test):
         x, prev = feed(env, prev, frames, noisy=False)
         d = field.drive(x)
         y, s = field.outputs(d)
-        ys.append(y), ss.append(s), ts.append(env.targets(horizons))
+        out["x"].append(prev), out["y"].append(y), out["s"].append(s), out["t"].append(env.targets(horizons))
         if best is not None:
-            bs.append(torch.einsum("ri,ric->rc", field.inputs(x), best).view(d.shape))
+            out["b"].append(torch.einsum("ri,ric->rc", field.inputs(x), best).view(d.shape))
         env.step()
-    stack = lambda a: torch.stack(a, 1) if a else None  # (runs, steps, horizons, H, W)
-    return stack(ys), stack(ss), stack(ts), stack(bs)
+    return {k: torch.stack(v, 1) for k, v in out.items() if v}  # (runs, steps, ...)
 
 
 def scores(y, t, horizons):
@@ -105,20 +105,42 @@ def run(frames, kind, args):
 
     out = dict(frames=frames, kind=kind)
     seen = test(field, frames, args.horizons, args, args.seed + 1000, best)
-    out["cells"] = scores(seen[0], seen[2], args.horizons)
+    out["cells"] = scores(seen["y"], seen["t"], args.horizons)
     if best is not None:
-        out["best"] = scores(seen[3], seen[2], args.horizons)
+        out["best"] = scores(seen["b"], seen["t"], args.horizons)
 
     # Surprise: mean over a frame's cells, unseen test frames against seen ones
-    base = seen[1].mean((2, 3, 4))
+    runs = dict(seen=seen)
+    base = seen["s"].mean((2, 3, 4))
     out["surprise"] = dict(seen=base.mean().item())
     for name in ("fast", "two"):
-        s = test(field, frames, args.horizons, args, args.seed + 2000, **TESTS[name])[1].mean((2, 3, 4))
+        runs[name] = test(field, frames, args.horizons, args, args.seed + 2000, **TESTS[name])
+        s = runs[name]["s"].mean((2, 3, 4))
         both = torch.cat([base, s], 1)
         label = torch.cat([torch.zeros_like(base), torch.ones_like(s)], 1) > 0
         out["surprise"][name] = dict(mean=s.mean().item(),
             auc=[auc(both[r], label[r]) for r in range(args.seeds)])
+    if args.record:
+        for name, data in runs.items():
+            record(f"{frames}-{kind}-{name}", data, args)
     return out
+
+
+def pack(a, scale):
+    """Base64 of int8 values a * scale (clipped): compact arrays for the dashboard."""
+    q = (a * scale).round().clamp(-127, 127).to(torch.int8).cpu().numpy()
+    return base64.b64encode(q.tobytes()).decode()
+
+
+def record(name, data, args):
+    """Save the first run's first test steps for the dashboard replay (site/assets/grid)."""
+    n = args.record
+    rec = dict(name=name, steps=n, size=args.size, horizons=args.horizons, scale=100,
+        x=pack(data["x"][0, :n], 100), t=pack(data["t"][0, :n], 1),
+        y=pack(data["y"][0, :n], 100), s=pack(data["s"][0, :n], 100))
+    path = ROOT / "site" / "assets" / "grid" / f"{name}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(rec))
 
 
 def mean(rows, h, key):
@@ -150,11 +172,12 @@ def main():
     parser.add_argument("--steps", type=int, default=20000)
     parser.add_argument("--test", type=int, default=1000)
     parser.add_argument("--size", type=int, default=16)
-    parser.add_argument("--low", type=float, default=-1.0, help="background pixel value")
+    parser.add_argument("--low", type=float, default=0.0, help="background pixel value")
     parser.add_argument("--eta", type=float, default=0.1)
-    parser.add_argument("--kappa", type=float, default=0.02)
-    parser.add_argument("--balance", action="store_true", help="weight errors by sign rarity")
+    parser.add_argument("--kappa", type=float, default=0.02, help="rate of the running sign rarity")
+    parser.add_argument("--plain", dest="balance", action="store_false", help="unweighted errors")
     parser.add_argument("--name", default="stage1")
+    parser.add_argument("--record", type=int, default=0, help="test steps to save for the dashboard")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = parser.parse_args()
 
@@ -167,6 +190,9 @@ def main():
     path = ROOT / "results" / "grid" / f"{args.name}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(dict(args=vars(args), runs=out), indent=1))
+    if args.record:
+        index = [dict(frames=o["frames"], kind=o["kind"], cells=o["cells"], surprise=o["surprise"]) for o in out]
+        (ROOT / "site" / "assets" / "grid" / "index.json").write_text(json.dumps(index))
 
 
 if __name__ == "__main__":

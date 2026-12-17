@@ -7,6 +7,7 @@ description: "Interactive views, one per level: cell, circuit, and population. T
 
 | Level | Dashboard | Shows |
 |---|---|---|
+| Cell | [Grid](/dashboards/grid) | Replays of the grid study: input, target, estimate, surprise per horizon |
 | Cell | [Cell](/dashboards/cell) | One cell learning targets: estimate, error, surprise, weights |
 | Circuit | [Circuit](/dashboards/circuit) | One random circuit solving puzzles: wiring, outputs, memory |
 | Population | [Population](/dashboards/population) | Many circuits side by side: errors, who answers, who is dropped or recruited |
