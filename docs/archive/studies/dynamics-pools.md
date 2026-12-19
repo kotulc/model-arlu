@@ -1,5 +1,5 @@
 ---
-title: Per-Dynamic Pools - Control-Gated Learning and Surprise Routing
+title: Dynamics Pools
 description: "One pool per action or direction, learning only under its control signal. Pools fire on 2–7% of frames from their own dynamic and 53–64% from others. Without any control signal, picking the pool with the lowest recent surprise identifies the dynamic 90–96% of the time and predicts nearly as well as a single pool given full information (action 0.92–0.93 vs 0.91–0.95; shift 0.79–0.81 vs 0.87–0.89)."
 date: 2026-12-11
 model: v3

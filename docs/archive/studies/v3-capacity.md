@@ -1,5 +1,5 @@
 ---
-title: Model v3 Learning Capacity
+title: v3 Capacity
 description: "One v3 cell tells learned patterns from new ones for about 35–100 patterns at 100 synapses and 100–440 at 1000. The limit is proactive: new patterns come to look familiar. Memory does not decay over an hour."
 date: 2026-12-07
 model: v3

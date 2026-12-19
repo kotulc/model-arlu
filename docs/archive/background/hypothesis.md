@@ -1,5 +1,5 @@
 ---
-title: Research Hypothesis
+title: Hypothesis
 description: "Local regulation across scales and three kinds of scale invariance."
 ---
 

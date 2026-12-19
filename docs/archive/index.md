@@ -6,7 +6,7 @@ description: "Superseded models, studies, and background, kept as they were writ
 # Archive
 
 Kept as written; only links were updated. Moved here 2026-12-13. Ideas from these pages that deserve another
-look are collected in [Ideas](/ideas).
+look are collected in [Ideas](/archive/ideas).
 
 | Section | Contents |
 |---|---|
@@ -15,6 +15,7 @@ look are collected in [Ideas](/ideas).
 | [Background](/archive/background) | The original hypothesis: local regulation across scales |
 | [Framework](/archive/framework/overview) | The single-neuron simulator |
 | [Dashboards](/archive/dashboards) | One v3 cell, live, and recorded populations of v3 cells |
+| [Ideas](/archive/ideas) | Ideas to reconsider from the cell, circuit, and population levels, what is closed, and the echo-state media survey |
 
 ## How the model got here [#history]
 

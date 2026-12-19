@@ -1,5 +1,5 @@
 ---
-title: Archived Dashboards
+title: Dashboards
 folder_title: Dashboards
 description: "Dashboards of the last single-neuron model, v3."
 ---

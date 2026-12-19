@@ -58,7 +58,7 @@ GPU setup (ROCm, CUDA or DirectML): [guide](docs/guide.md#gpu). The site is buil
 | [Grid study](docs/studies/cell/grid.md) | Current study: plan, assumptions, tests |
 | [Introduction](docs/introduction.md) | Earlier goal, levels, status |
 | [Models](docs/models/index.md) | The earlier cell, circuit, population and agent |
-| [Ideas](docs/ideas.md) | What to reconsider, what is closed |
+| [Ideas](docs/archive/ideas.md) | What to reconsider, what is closed |
 | [Studies](docs/studies/index.md) | Experiments by level |
 | [Dashboards](docs/dashboards/index.md) | Interactive views |
 | [Guide](docs/guide.md) | Commands, code map, recording a study, GPU |

@@ -1,5 +1,5 @@
 ---
-title: Forage Agent - World Model, Value, and Planning from Estimator Layers
+title: Forage Agent
 description: "A complete agent built only from estimator layers learns to forage online: per-action world-model pools, a TD value, and planning by imagined rollouts. Surprise-gated (familiar-only) world-model learning makes the learned model as good as the true one and makes 4-step recurrent rollouts pay off (9.0–9.4 rewards per 100 steps; oracle 10.8, random 0.4). With a world-centred view the value needs the agent's position as context and shared weights (8.7–9.1 with the true model)."
 date: 2026-12-11
 model: v3

@@ -1,5 +1,5 @@
 ---
-title: Adaptive Regulatory Systems
+title: Background
 folder_title: Background
 description: "Research concept: local regulation under finite resources, from single units to cognition."
 ---

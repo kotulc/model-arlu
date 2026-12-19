@@ -689,6 +689,50 @@ activity (d2, e), a stay keeps its tag. Any angle, `results/grid/medium-order*.j
 | One-step tags keep improving with training too | 0.77 at 3 000 steps: much of the angle limit was under-training |
 | Noise costs two-step tags more | Lean +0.62 → +0.54 at rate 20; one-step tags barely change |
 
+New seed (7), same configs, `results/grid/medium-order*-s7.json`: one step, 3 000 steps: near h8 0.77, lean
++0.49; two steps, rate 20: 0.78, +0.64. The result holds.
+
+New worlds and blended tags (`--blend λ`: a move e retags activity λ · old mix + (1 − λ) · e, 9 channels). One
+step and blended at rate 5, 3 000 steps; two steps at rate 20, 1 000 steps. `results/grid/medium-{bounce,
+occluded,straight}-*.json`. Bounce: balls reflect off walls, episodes of 30–60 steps. Occluded: a band of 4
+columns hides the ball; "hidden" is the AUC of the hidden cells, where only memory can help.
+
+| World | Tags | Near h1 | Near h4 | Near h8 | Lean h4 | Hidden h4 | With noise: near h8, lean |
+|---|---|---|---|---|---|---|---|
+| Straight | Blended 0.25 | 0.93 | 0.80 | 0.79 | +0.57 | | 0.77, +0.56 |
+| Straight | Blended 0.5 | 0.93 | 0.80 | 0.79 | +0.64 | | 0.78, +0.62 |
+| Straight | Blended 0.75 | 0.93 | 0.80 | 0.79 | +0.68 | | 0.77, +0.65 |
+| Bounce | Uniform | 0.85 | 0.64 | 0.62 | 0.00 | | |
+| Bounce | One step | 0.93 | 0.78 | 0.76 | +0.46 | | 0.75, +0.45 |
+| Bounce | Two steps | 0.93 | 0.78 | 0.76 | +0.56 | | 0.74, +0.50 |
+| Bounce | Blended 0.75 | 0.93 | 0.79 | 0.76 | +0.65 | | 0.75, +0.62 |
+| Occluded | Uniform | 0.76 | 0.59 | 0.58 | +0.01 | 0.59 | |
+| Occluded | One step | 0.80 | 0.63 | 0.62 | +0.47 | 0.57 | |
+| Occluded | Two steps | 0.80 | 0.64 | 0.63 | +0.57 | 0.59 | |
+| Occluded | Blended 0.75 | 0.80 | 0.63 | 0.63 | +0.62 | 0.59 | |
+
+| Finding | Reading |
+|---|---|
+| Blended tags are the best tag rule | 9 channels match two steps' forecast (near h8 0.79) and beat its lean (+0.68 vs +0.62), and hold up better under noise |
+| Bounce costs almost nothing | Near h8 0.76 vs 0.79 straight; whether wall cells learn to reflect is not yet measured |
+| No memory through the occluder | Hidden AUC stays at the uniform level (0.59): activity dies where the frame is dark, as expected |
+
+A decaying echo (`--echo γ`): where the frame is dark, arriving activity carries on, × γ each step, instead of
+being cut off. Blended tags 0.75, rate 5, 3 000 steps, `results/grid/medium-{occluded,straight}-echo*.json`.
+
+| Echo γ | Occluded: hidden h1, h4, h8 | Occluded: near h4, lean h4 | Straight: near h8, lean h4 |
+|---|---|---|---|
+| 0 | 0.56, 0.59, 0.55 | 0.63, +0.62 | 0.79, +0.68 |
+| 0.5 | 0.76, 0.72, 0.64 | 0.61, +0.56 | 0.77, +0.66 |
+| 0.8 | 0.76, 0.71, 0.61 | 0.60, +0.36 | 0.73, +0.48 |
+| 0.95 | 0.76, 0.70, 0.60 | 0.59, +0.24 | 0.72, +0.40 |
+
+| Finding | Reading |
+|---|---|
+| A half-life of one step carries the ball through the occluder | Hidden AUC 0.59 → 0.72 at h4: the first memory without input |
+| Longer echoes smear | Activity left behind piles up: the lean falls (+0.66 → +0.40 straight) and h1 leans backward |
+| The echo costs little when nothing is hidden | Straight near h8 0.79 → 0.77 at γ = 0.5 |
+
 ## Limits [#limits]
 
 - Screen only: 4 seeds, not confirmed on new seeds.

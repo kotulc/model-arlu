@@ -1,7 +1,8 @@
 """Grid study, an adaptive medium: activity flows from cell to cell along learned, direction-tagged links.
 
 Each cell holds activity in 9 channels, one per direction it arrived from (8 neighbors, or fresh; with --order 2,
-81 channels, one per pair of last two moves), and has its
+81 channels, one per pair of last two moves; with --blend lam, 9 channels holding a mix that keeps lam of the
+old tag on each move), and has its
 own link weights W[d, e]: how much activity that arrived from direction d passes on toward neighbor e. One step:
 activity propagates along W = slow + fast, then the frame gates it (activity survives only where the frame is
 lit, plus a small fresh injection there), so the activity that survives is tagged with the way the ball came;
@@ -10,6 +11,7 @@ activity that stays in its cell keeps its tag, since the ball often takes more t
           fading each step and held to a budget per (cell, d)
     slow: across episodes, the delta rule on the one-step estimate: dS[d, e] = slow_rate * a_prev[d] * error at
           cell + e, the error = frame now - activity that arrived there; mean over worlds
+With --echo g, activity arriving where the frame is dark is not cut off but carries on, times g each step.
 A cell's estimate for horizon k: the most activity arriving at it within k propagation steps from now, with no
 frame gating. Training noise on the frames, none in the test; fast learning runs in the test too (it is the
 medium's dynamics), slow learning does not. Scores: near AUC per horizon and the line contrast, (ahead - behind)
@@ -25,11 +27,12 @@ import torch
 from torch.nn.functional import pad
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from arlu.balls import Straight
-from grid import ROOT, auc
+from arlu.balls import Bounce, Occluded, Straight
+from grid import ROOT, auc, pack
 from local import AHEAD, near, profile
 
 
+WORLDS = dict(straight=Straight, bounce=Bounce, occluded=Occluded)
 MOVES = [(dy, dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1)]  # direction e: offset to the neighbor
 STAY = 4  # the cell itself
 VARIANTS = dict(
@@ -56,6 +59,15 @@ def send(a, w):
     return moved + a * w[:, :, STAY]
 
 
+def blend(a, w, lam):
+    """Blended tags: activity moving toward e arrives tagged lam * its old tag mix + (1 - lam) * e; activity that
+    stays keeps its tag. lam 0 is send()."""
+    out = a[:, :, None] * w  # (R, d, e, H, W)
+    moved = torch.stack([shift(out[:, :, e], *MOVES[e]) for e in range(9)], 2)
+    moved[:, :, STAY] = 0
+    return lam * moved.sum(2) + (1 - lam) * moved.sum(1) + a * w[:, :, STAY]
+
+
 def send2(a, w):
     """Two-step tags: activity a (R, 81, H, W), tagged by its last two moves (d1, d2), through links w (R, 81, 9,
     H, W); a move e retags it (d2, e), and activity that stays keeps its tag."""
@@ -77,11 +89,11 @@ def snap(world, args):
         world.vel = (world.vel / world.vel.norm(dim=-1, keepdim=True)).round()
 
 
-def run(args, fast, slow, noise):
+def run(args, fast, slow, noise, record=None):
     """Train the medium on noisy frames, then test its estimates free-running on clean episodes."""
     G, W, n, dev, hs = args.seeds, args.worlds, args.size, args.device, args.horizons
     R = G * W
-    C, go = (81, send2) if args.order == 2 else (9, send)
+    C, go = (81, send2) if args.order == 2 else (9, lambda a, w: blend(a, w, args.blend))
     S = torch.full((G, C, 9, n, n), 1 / 9, device=dev)
     F = torch.zeros(R, C, 9, n, n, device=dev)
     a = torch.zeros(R, C, n, n, device=dev)
@@ -107,6 +119,7 @@ def run(args, fast, slow, noise):
         a = x[:, None] * (arrived + args.inject / C)
         if args.unit:
             a = a / a.sum(1, keepdim=True).clamp(min=1e-9) * x[:, None]
+        a = a + (1 - x[:, None]) * args.echo * arrived  # where the frame is dark, an echo carries on
 
         # Estimates: roll the medium forward without frames
         r, best, ys = a, torch.zeros_like(x), []
@@ -118,7 +131,7 @@ def run(args, fast, slow, noise):
         return torch.stack(ys, 1)
 
     torch.manual_seed(args.seed)
-    world = Straight(R, n, seed=args.seed, device=dev)
+    world = WORLDS[args.world](R, n, seed=args.seed, device=dev)
     for _ in range(args.steps):
         snap(world, args)
         live(world, True)
@@ -127,21 +140,53 @@ def run(args, fast, slow, noise):
     if slow:
         m = S.mean((0, 3, 4)).view(-1, 9, 9).mean(0)  # (last move, next move)
         print(f"  slow links: straight-on {m.diagonal().mean():.3f}, others {(m.sum() - m.trace()) / 72:.3f}", flush=True)
-    env = Straight(R, n, seed=args.seed + 1000, device=dev)
+    env = WORLDS[args.world](R, n, seed=args.seed + 1000, device=dev)
     a.zero_(), F.zero_()
     sums, counts = torch.zeros(1, len(hs), len(AHEAD), device=dev), torch.zeros(len(AHEAD), device=dev)
     ys, ts, ms = [], [], []
-    for _ in range(args.test):
+    frames = []
+    for i in range(args.test):
         snap(env, args)
         y = live(env, False)
         ys.append(y), ts.append(env.targets(hs)), ms.append(near(env))
         profile(env, y, sums, counts)
+        if i < args.record:
+            frames.append((env.frame()[0].clamp(0, 1), ts[-1][0], y[0], by_move(a[0])))
         env.step()
-    return score(ys, ts, ms, sums, counts, args)
+    out = score(ys, ts, ms, sums, counts, args, getattr(env, "hidden", None))
+    if frames and record:
+        save(record, frames, by_move(S[0]) / (S.shape[1] // 9), env, out, args)
+    return out
 
 
-def score(ys, ts, ms, sums, counts, args):
-    """Near AUC per horizon (mean over seeds) and the ahead-behind line contrast."""
+def by_move(a):
+    """Activity or links by last move: two-step channels (81) summed over the move before."""
+    return a.view(9, 9, *a.shape[1:]).sum(0) if a.shape[0] == 81 else a
+
+
+def save(name, frames, links, env, out, args):
+    """Save one world's test steps for the dashboard (site/assets/medium): frame, targets, estimates (scaled
+    to the step's largest), channels, and the cells' slow links; and list it in index.json."""
+    x, t, y, a = (torch.stack(v) for v in zip(*frames))
+    y = y / y.flatten(2).amax(-1).clamp(min=1e-9)[..., None, None]
+    n = args.size
+    rec = dict(name=name, steps=len(frames), size=n, horizons=args.horizons, scale=100, x=pack(x, 100),
+        t=pack(t, 1), y=pack(y, 100), a=pack(a.clamp(0, 1.27), 100),
+        links=pack(links.permute(2, 3, 0, 1).reshape(n * n, 81).clamp(0, 1.27), 100),
+        hidden=env.hidden.flatten().int().tolist() if hasattr(env, "hidden") else None)
+    folder = ROOT / "site" / "assets" / "medium"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{name}.json").write_text(json.dumps(rec))
+    index = json.loads((folder / "index.json").read_text()) if (folder / "index.json").exists() else []
+    entry = dict(name=name, label=f"{args.label or args.name}, {name.split('-')[-1]} links", world=args.world,
+        scores=out)
+    index = [e for e in index if e["name"] != name] + [entry]
+    (folder / "index.json").write_text(json.dumps(index, indent=1))
+
+
+def score(ys, ts, ms, sums, counts, args, hidden=None):
+    """Near AUC per horizon (mean over seeds) and the ahead-behind line contrast; with an occluder, also the AUC
+    of the cells it hides, where any estimate must come from the medium's memory."""
     G, W, hs = args.seeds, args.worlds, args.horizons
     y = torch.stack(ys).view(args.test, G, W, len(hs), -1).permute(1, 3, 0, 2, 4).flatten(2)
     t = torch.stack(ts).view(args.test, G, W, len(hs), -1).permute(1, 3, 0, 2, 4).flatten(2)
@@ -153,6 +198,9 @@ def score(ys, ts, ms, sums, counts, args):
         near_auc = sum(auc(y[g, k][m[g]], t[g, k][m[g]] > 0) for g in range(G)) / G
         ahead, behind = at(k, 2) + at(k, 3), at(k, -2) + at(k, -3)
         out[h] = dict(near_auc=near_auc, contrast=((ahead - behind) / (ahead + behind).clamp(min=1e-9)).item())
+        if hidden is not None:
+            cells = hidden.flatten().repeat(args.test * W)
+            out[h]["hidden_auc"] = sum(auc(y[g, k][cells], t[g, k][cells] > 0) for g in range(G)) / G
     return out
 
 
@@ -164,7 +212,10 @@ def main():
     parser.add_argument("--budget", type=float, default=1.0, help="most outgoing fast weight per (cell, in)")
     parser.add_argument("--slow-rate", type=float, default=0.1)
     parser.add_argument("--inject", type=float, default=0.1, help="fresh activity where the frame is lit")
+    parser.add_argument("--world", choices=list(WORLDS), default="straight")
     parser.add_argument("--order", type=int, choices=[1, 2], default=1, help="moves in each direction tag")
+    parser.add_argument("--blend", type=float, default=0.0, help="share of the old tag kept on a move (order 1)")
+    parser.add_argument("--echo", type=float, default=0.0, help="share of arriving activity kept where dark")
     parser.add_argument("--snap", action="store_true", help="balls move along the 8 grid directions only")
     parser.add_argument("--unit", action="store_true", help="each lit cell holds activity 1 in all")
     parser.add_argument("--horizons", type=int, nargs="+", default=[1, 2, 4, 8])
@@ -175,6 +226,8 @@ def main():
     parser.add_argument("--test", type=int, default=100)
     parser.add_argument("--size", type=int, default=16)
     parser.add_argument("--name", default="medium")
+    parser.add_argument("--record", type=int, default=0, help="test steps of one world to save for the dashboard")
+    parser.add_argument("--label", default="", help="the recording's name on the dashboard")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = parser.parse_args()
 
@@ -182,9 +235,11 @@ def main():
     for noise in (0, 1):
         for name in args.variants:
             start = time.time()
-            out = run(args, noise=noise, **VARIANTS[name])
+            record = f"{args.name}-{name}" if args.record and noise else None
+            out = run(args, noise=noise, record=record, **VARIANTS[name])
             results.append(dict(variant=name, noise=noise, scores=out))
-            cells = "  ".join(f"h{h} {s['near_auc']:.2f} {s['contrast']:+.2f}" for h, s in out.items())
+            cells = "  ".join(f"h{h} {s['near_auc']:.2f} {s['contrast']:+.2f}"
+                + (f" hid {s['hidden_auc']:.2f}" if "hidden_auc" in s else "") for h, s in out.items())
             print(f"{name:8s} noise {noise}: {cells}   ({time.time() - start:.0f}s)", flush=True)
     path = ROOT / "results" / "grid" / f"{args.name}.json"
     path.write_text(json.dumps(dict(args=vars(args), runs=results), indent=1))

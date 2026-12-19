@@ -57,6 +57,11 @@ class Straight:
         self.vel = torch.where(mask[..., None], vel, self.vel)
         self.sigma = torch.where(mask.any(1), self.draw(self.runs, high=self.noise), self.sigma)
 
+    def ahead(self, steps):
+        """Where each ball will be after each of `steps` (runs, balls, steps, 2), and whether it is on the grid."""
+        ahead = self.pos[:, :, None] + steps[:, None] * self.vel[:, :, None]
+        return ahead, self.inside(ahead)
+
     def inside(self, pos):
         """Which balls are still on the grid."""
         return ((pos >= 0) & (pos < self.size)).all(-1)
@@ -69,8 +74,7 @@ class Straight:
     def targets(self, horizons):
         """(runs, len(horizons), size, size): +1 where a ball of this episode will be within h steps."""
         n, steps = self.size, torch.arange(1, max(horizons) + 1, device=self.device)
-        ahead = self.pos[:, :, None] + steps[:, None] * self.vel[:, :, None]  # (runs, balls, steps, 2)
-        inside = self.inside(ahead)
+        ahead, inside = self.ahead(steps)
         cell = ahead.floor().long().clamp(0, n - 1)
         run = torch.arange(self.runs, device=self.device)[:, None, None].expand_as(inside)
         index = (run * n + cell[..., 1]) * n + cell[..., 0]
@@ -80,3 +84,49 @@ class Straight:
         first.scatter_reduce_(0, index[inside], steps.expand_as(inside)[inside], "amin")
         h = torch.tensor(horizons, device=self.device)
         return torch.where(first.view(self.runs, 1, n, n) <= h[:, None, None], 1.0, -1.0)
+
+
+class Bounce(Straight):
+    """Balls bounce off the walls; an episode ends after a drawn number of steps (`life`)."""
+
+    def __init__(self, *args, life=(30, 60), **kwargs):
+        self.life = life
+        super().__init__(*args, **kwargs)
+
+    def reset(self, mask):
+        """New episodes as in Straight, each with a fresh life."""
+        super().reset(mask)
+        left = torch.randint(*self.life, mask.shape, generator=self.gen, device=self.device).float()
+        self.left = torch.where(mask, left, getattr(self, "left", left))
+
+    def fold(self, pos):
+        """Reflect positions into the grid: walls act as mirrors."""
+        n = self.size
+        m = pos % (2 * n)
+        return torch.where(m < n, m, 2 * n - m).clamp(0, n - 1e-3)
+
+    def ahead(self, steps):
+        """Future positions with bounces; steps past the episode's end do not count."""
+        ahead = self.fold(self.pos[:, :, None] + steps[:, None] * self.vel[:, :, None])
+        return ahead, steps <= self.left[..., None]
+
+    def step(self):
+        """Move and bounce every ball; balls whose life is over start new episodes."""
+        n, pos = self.size, self.pos + self.vel
+        out = (pos < 0) | (pos >= n)
+        self.vel = torch.where(out, -self.vel, self.vel)
+        self.pos, self.left = self.fold(pos), self.left - 1
+        self.reset(self.left <= 0)
+
+
+class Occluded(Straight):
+    """Straight balls, hidden while inside a band of columns (the occluder); targets still count there."""
+
+    def __init__(self, *args, band=(6, 10), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.hidden = torch.zeros(self.size, self.size, dtype=torch.bool, device=self.device)
+        self.hidden[:, band[0]:band[1]] = True
+
+    def frame(self):
+        """The clean frame with the occluder's pixels at the background level."""
+        return super().frame().masked_fill(self.hidden, self.low)

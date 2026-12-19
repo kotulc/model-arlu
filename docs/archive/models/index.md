@@ -1,5 +1,5 @@
 ---
-title: Model Versions
+title: Models
 folder_title: Models
 description: "Every version of the ARLU model, its status, code tag, and the studies run on it."
 ---

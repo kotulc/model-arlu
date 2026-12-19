@@ -1,5 +1,5 @@
 ---
-title: Resource-Mediated Plasticity
+title: Resource Plasticity
 description: "The minimal regulatory unit and its three plasticity processes."
 ---
 

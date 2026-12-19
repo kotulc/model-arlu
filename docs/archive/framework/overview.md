@@ -1,10 +1,9 @@
 ---
-title: Overview
+title: Framework
 description: What the framework contains, the principles behind it, and the research loop it supports.
 ---
 
-# Overview
-
+# Framework
 > **Archived.** The current model is described under [Models](/models).
 
 The framework is a small, readable simulator for one ARLU neuron, plus the tools to run
