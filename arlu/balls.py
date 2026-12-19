@@ -68,10 +68,15 @@ class Straight:
 
     def targets(self, horizons):
         """(runs, len(horizons), size, size): +1 where a ball of this episode will be within h steps."""
-        seen, out = -torch.ones(self.runs, self.size, self.size, device=self.device), []
-        for k in range(1, max(horizons) + 1):
-            ahead = self.pos + k * self.vel
-            seen = torch.maximum(seen, self.paint(ahead, self.inside(ahead)))
-            if k in horizons:
-                out.append(seen)
-        return torch.stack(out, 1)
+        n, steps = self.size, torch.arange(1, max(horizons) + 1, device=self.device)
+        ahead = self.pos[:, :, None] + steps[:, None] * self.vel[:, :, None]  # (runs, balls, steps, 2)
+        inside = self.inside(ahead)
+        cell = ahead.floor().long().clamp(0, n - 1)
+        run = torch.arange(self.runs, device=self.device)[:, None, None].expand_as(inside)
+        index = (run * n + cell[..., 1]) * n + cell[..., 0]
+
+        # The first step at which a ball reaches each pixel, then +1 wherever that is within h
+        first = torch.full((self.runs * n * n,), len(steps) + 1, device=self.device)
+        first.scatter_reduce_(0, index[inside], steps.expand_as(inside)[inside], "amin")
+        h = torch.tensor(horizons, device=self.device)
+        return torch.where(first.view(self.runs, 1, n, n) <= h[:, None, None], 1.0, -1.0)

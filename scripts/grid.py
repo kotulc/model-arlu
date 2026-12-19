@@ -17,7 +17,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from arlu.balls import Straight
-from arlu.field import Own, Shared
+from arlu.field import Hidden, Own, Shared
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,20 +45,22 @@ def fit(gram, cross, lam=1e-3):
     return torch.linalg.solve(gram + lam * gram.diagonal(dim1=1, dim2=2).mean(1)[:, None, None] * eye, cross)
 
 
-def feed(world, prev, frames, noisy):
-    """The cells' input: the frame (plus the previous one), with the run's noise while training."""
+def feed(world, prev, frames, noisy, hidden=None):
+    """The cells' input: the frame (plus the previous one), with the run's noise while training, read
+    through the hidden cells if there are any. Also returns the frame, the next step's previous one."""
     x = world.frame()
     if noisy:
         x = x + world.sigma[:, None, None] * torch.randn_like(x)
     prev = x if prev is None else prev
-    return (torch.stack([x, prev], 1) if frames == 2 else x[:, None]), x
+    seen = torch.stack([x, prev], 1) if frames == 2 else x[:, None]
+    return (hidden(seen) if hidden else seen), x
 
 
-def train(field, world, frames, steps, horizons, fit_best):
+def train(field, world, frames, steps, horizons, fit_best, hidden=None):
     """Online learning, present only; also sums the statistics for the best linear fit."""
     prev, gram, cross = None, 0, 0
     for _ in range(steps):
-        x, prev = feed(world, prev, frames, noisy=True)
+        x, prev = feed(world, prev, frames, noisy=True, hidden=hidden)
         t = world.targets(horizons)
         d = field.drive(x)
         field.learn(x, d, t)
@@ -70,12 +72,12 @@ def train(field, world, frames, steps, horizons, fit_best):
     return fit(gram, cross) if fit_best else None
 
 
-def test(field, frames, horizons, args, seed, best=None, **world):
+def test(field, frames, horizons, args, seed, best=None, hidden=None, **world):
     """Free-running test on fresh episodes: frames x, estimates y, surprises s, targets t, best fit b."""
     env = Straight(args.seeds, args.size, low=args.low, seed=seed, device=args.device, **world)
     prev, out = None, dict(x=[], y=[], s=[], t=[], b=[])
     for _ in range(args.test):
-        x, prev = feed(env, prev, frames, noisy=False)
+        x, prev = feed(env, prev, frames, noisy=False, hidden=hidden)
         d = field.drive(x)
         y, s = field.outputs(d)
         out["x"].append(prev), out["y"].append(y), out["s"].append(s), out["t"].append(env.targets(horizons))
@@ -99,12 +101,13 @@ def run(frames, kind, args):
     torch.manual_seed(args.seed)
     world = Straight(args.seeds, args.size, low=args.low, seed=args.seed, device=args.device)
     cls = dict(own=Own, shared=Shared)[kind]
-    field = cls(args.seeds, frames, len(args.horizons), args.size, seed=args.seed, device=args.device,
-        eta=args.eta, kappa=args.kappa, balance=args.balance)
-    best = train(field, world, frames, args.steps, args.horizons, fit_best=kind == "own")
+    hidden = Hidden(args.seeds, frames, args.hidden, seed=args.seed, device=args.device) if args.hidden else None
+    field = cls(args.seeds, args.hidden or frames, len(args.horizons), args.size, seed=args.seed,
+        device=args.device, eta=args.eta, kappa=args.kappa, balance=args.balance)
+    best = train(field, world, frames, args.steps, args.horizons, kind == "own" and not hidden, hidden)
 
-    out = dict(frames=frames, kind=kind)
-    seen = test(field, frames, args.horizons, args, args.seed + 1000, best)
+    out = dict(frames=frames, kind=kind, hidden=args.hidden)
+    seen = test(field, frames, args.horizons, args, args.seed + 1000, best, hidden)
     out["cells"] = scores(seen["y"], seen["t"], args.horizons)
     if best is not None:
         out["best"] = scores(seen["b"], seen["t"], args.horizons)
@@ -114,7 +117,7 @@ def run(frames, kind, args):
     base = seen["s"].mean((2, 3, 4))
     out["surprise"] = dict(seen=base.mean().item())
     for name in ("fast", "two"):
-        runs[name] = test(field, frames, args.horizons, args, args.seed + 2000, **TESTS[name])
+        runs[name] = test(field, frames, args.horizons, args, args.seed + 2000, hidden=hidden, **TESTS[name])
         s = runs[name]["s"].mean((2, 3, 4))
         both = torch.cat([base, s], 1)
         label = torch.cat([torch.zeros_like(base), torch.ones_like(s)], 1) > 0
@@ -176,6 +179,7 @@ def main():
     parser.add_argument("--eta", type=float, default=0.1)
     parser.add_argument("--kappa", type=float, default=0.02, help="rate of the running sign rarity")
     parser.add_argument("--plain", dest="balance", action="store_false", help="unweighted errors")
+    parser.add_argument("--hidden", type=int, default=0, help="fixed random hidden cells per pixel (0: none)")
     parser.add_argument("--name", default="stage1")
     parser.add_argument("--record", type=int, default=0, help="test steps to save for the dashboard")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")

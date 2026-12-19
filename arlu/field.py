@@ -3,7 +3,8 @@
 Each cell learns its drive d toward a fixed sign target T in {-1, +1} by the normalized delta rule on the
 drive itself (before the tanh), errors weighted by each sign's rarity. Outputs: the estimate y = tanh(d)
 and the surprise s = max(0, |d| - 1), how far the drive overshoots what the cell learned. Weights are each cell's own (Own), or one
-map shifted to every position (Shared, the control).
+map shifted to every position (Shared, the control). Optional hidden cells (Hidden) sit between the frames
+and the field: fixed random cells per pixel, each a tanh of a weighted sum over a small patch of every frame.
 """
 import torch
 from torch.nn.functional import conv2d
@@ -82,3 +83,18 @@ class Shared(Field):
             self.k -= rate.repeat_interleave(k.shape[0] // self.runs)[:, None, None, None] * k.grad
             self.b -= rate[:, None, None, None] * b.grad
         self.k, self.b = k.detach(), b.detach()
+
+
+class Hidden:
+    """Fixed random hidden cells: `cells` per pixel, each tanh(w . patch) over a patch of all frames, no bias."""
+
+    def __init__(self, runs, frames, cells, patch=3, gain=2.0, seed=0, device="cpu"):
+        gen = torch.Generator(device).manual_seed(seed + 1)
+        self.runs, self.patch = runs, patch
+        self.k = gain * torch.randn(runs * cells, frames, patch, patch, generator=gen, device=device)
+
+    def __call__(self, x):
+        """x (runs, frames, H, W) -> (runs, cells, H, W)."""
+        size = x.shape[-1]
+        h = conv2d(x.reshape(1, -1, size, size), self.k, padding=self.patch // 2, groups=self.runs)
+        return torch.tanh(h).view(self.runs, -1, size, size)

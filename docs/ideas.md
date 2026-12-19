@@ -70,6 +70,38 @@ So patterns are best reused whole, as building blocks, not as a starting point. 
 
 This fits the goal of no hand-made architecture: the patterns are found by selection, not designed.
 
+## Direction: echo-state media [#media]
+
+Recorded 2026-12-18 from the [grid study](/studies/cell/grid#memory). A shared memory that is only written
+never formed structure (flat h, or a trail, or a haze). Media that carry structure by their own dynamics are
+the alternative. Not yet tested.
+
+| Work | Dynamic | Use for the grid |
+|---|---|---|
+| Echo-state networks, reservoirs ([edge of stability](https://arxiv.org/pdf/2308.02902)) | A fixed recurrent medium holds a fading echo; only a readout learns; best near the edge of instability | Measure a medium's information with a cheap readout first |
+| [Wave physics as an RNN](https://arxiv.org/abs/1904.12831v2) (Hughes 2019) | A wave equation is a recurrent net; only the wave speed per place learns | A second-order medium with very few parameters |
+| [Wave-RNN](https://arxiv.org/abs/2309.08045v2) (Keller et al. 2024) | Traveling waves in the hidden state encode the recent past; beat wave-free "bump" RNNs | Waves, not static bumps, carry history across a field |
+| [Cortical traveling waves](https://pmc.ncbi.nlm.nih.gov/articles/PMC5933075) (Muller et al. 2018) | Waves carry temporal context across an area | One medium shared by local populations |
+| Excitable media (FitzHugh–Nagumo type) | Fast excitation, slow recovery; a refractory tail makes waves one-way | +/− instability with built-in asymmetry |
+| [Anticipative tracking](https://proceedings.neurips.cc/paper/2014/hash/2f2b265625d76a6704b08093c652fd79-Abstract.html) (Mi et al. 2014) | Slow adaptation makes activity lead a moving input | A forward lean from the same two-variable medium |
+| [SORN](https://www.frontiersin.org/articles/10.3389/neuro.10.023.2009/full) (Lazar et al. 2009) | Spike-timing plasticity, a threshold held to a target rate, weight normalization: only all three together learned and stayed healthy | Resource limits and local learning in combination |
+| Intrinsic plasticity ([Steil 2007](https://pub.uni-bielefeld.de/record/2142131), [ESN study](https://arxiv.org/pdf/2101.05848v1.pdf)) | A local gain rule toward a target output distribution; can also push into chaos | A homeostatic gain, with a stability check |
+| [FORCE](https://pmc.ncbi.nlm.nih.gov/articles/PMC2756108) (Sussillo & Abbott 2009) | Readout fed back into a chaotic reservoir; fast learning tames the chaos | Feedback from populations into the medium |
+
+Quick-test harness (seconds a run): a fixed medium over ~300 steps × 512 worlds; a local readout per pixel (3 × 3
+patch of [frame, medium], shared weights) solved by least squares; near AUC, lean, and gain over the frame-only
+and two-frame readouts. Media, simplest first:
+
+| Medium | Parameters | Tests |
+|---|---|---|
+| Leaky trace in its own channel | Leak | Plain memory |
+| Wave equation driven by the frame | Speed, damping | Propagating echo |
+| Excitable: fast u, slow refractory v | Coupling, recovery | +/− instability, a directional tail |
+| Resource depletion: activity uses a slowly recovering resource | Use, recovery | Competition for resources |
+| Random 3 × 3 recurrent kernels | Gain across the edge of stability | Generic echo state |
+
+Then populations that read and write the medium in competition, and local learning (homeostatic gain).
+
 ## Later [#second]
 
 | Idea | Level | Evidence | When it would matter |
