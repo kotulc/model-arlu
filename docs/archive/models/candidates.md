@@ -1,5 +1,5 @@
 ---
-title: Drive-Tracking Candidates
+title: Cell Candidates
 folder_title: Candidates · Drive tracking
 description: "Direction for the next model: capture the computational capabilities of neurons and networks, not biological fidelity. Cells map noisy input to a target drive; populations predict the state of a dynamical system; firing signals surprise. Active candidate: the estimator cell."
 status: experimental

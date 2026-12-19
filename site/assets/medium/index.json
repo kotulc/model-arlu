@@ -1,0 +1,125 @@
+[
+ {
+  "name": "straight-slow",
+  "label": "Straight, slow links",
+  "world": "straight",
+  "scores": {
+   "1": {
+    "near_auc": 0.931407168507576,
+    "contrast": 0.0
+   },
+   "2": {
+    "near_auc": 0.8765179514884949,
+    "contrast": 0.6512088775634766
+   },
+   "4": {
+    "near_auc": 0.7846075296401978,
+    "contrast": 0.6506180763244629
+   },
+   "8": {
+    "near_auc": 0.7718402743339539,
+    "contrast": 0.649177610874176
+   }
+  }
+ },
+ {
+  "name": "straight-diffuse",
+  "label": "Straight, diffuse links",
+  "world": "straight",
+  "scores": {
+   "1": {
+    "near_auc": 0.8393165767192841,
+    "contrast": 0.0
+   },
+   "2": {
+    "near_auc": 0.7959373593330383,
+    "contrast": 0.0011125700548291206
+   },
+   "4": {
+    "near_auc": 0.655116930603981,
+    "contrast": 0.0005716474843211472
+   },
+   "8": {
+    "near_auc": 0.6313094943761826,
+    "contrast": 0.00022679667745251209
+   }
+  }
+ },
+ {
+  "name": "bounce-slow",
+  "label": "Bounce, slow links",
+  "world": "bounce",
+  "scores": {
+   "1": {
+    "near_auc": 0.9273839890956879,
+    "contrast": 0.0
+   },
+   "2": {
+    "near_auc": 0.8673285245895386,
+    "contrast": 0.6157214045524597
+   },
+   "4": {
+    "near_auc": 0.7723384201526642,
+    "contrast": 0.6181027293205261
+   },
+   "8": {
+    "near_auc": 0.7479643374681473,
+    "contrast": 0.6154282689094543
+   }
+  }
+ },
+ {
+  "name": "occluded-slow",
+  "label": "Occluded, no echo, slow links",
+  "world": "occluded",
+  "scores": {
+   "1": {
+    "near_auc": 0.7980426400899887,
+    "contrast": 0.0,
+    "hidden_auc": 0.5562232136726379
+   },
+   "2": {
+    "near_auc": 0.7008094638586044,
+    "contrast": 0.5823090076446533,
+    "hidden_auc": 0.5765098929405212
+   },
+   "4": {
+    "near_auc": 0.6255728453397751,
+    "contrast": 0.5792220830917358,
+    "hidden_auc": 0.5875807255506516
+   },
+   "8": {
+    "near_auc": 0.6183742135763168,
+    "contrast": 0.5773475170135498,
+    "hidden_auc": 0.5480567812919617
+   }
+  }
+ },
+ {
+  "name": "occluded-echo-slow",
+  "label": "Occluded, echo 0.5, slow links",
+  "world": "occluded",
+  "scores": {
+   "1": {
+    "near_auc": 0.739679604768753,
+    "contrast": -0.38724809885025024,
+    "hidden_auc": 0.7399550676345825
+   },
+   "2": {
+    "near_auc": 0.678543820977211,
+    "contrast": 0.4130697548389435,
+    "hidden_auc": 0.7303198426961899
+   },
+   "4": {
+    "near_auc": 0.6084233969449997,
+    "contrast": 0.5323280692100525,
+    "hidden_auc": 0.7095652371644974
+   },
+   "8": {
+    "near_auc": 0.5997294187545776,
+    "contrast": 0.5324187278747559,
+    "hidden_auc": 0.6566783338785172
+   }
+  }
+ }
+]

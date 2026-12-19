@@ -1,0 +1,121 @@
+{
+ "args": {
+  "variants": [
+   "diffuse",
+   "slow"
+  ],
+  "fast_rate": 0.5,
+  "fade": 0.1,
+  "budget": 1.0,
+  "slow_rate": 5.0,
+  "inject": 0.1,
+  "world": "bounce",
+  "order": 1,
+  "snap": false,
+  "unit": true,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 16,
+  "name": "medium-bounce-order1",
+  "device": "cuda"
+ },
+ "runs": [
+  {
+   "variant": "diffuse",
+   "noise": 0,
+   "scores": {
+    "1": {
+     "near_auc": 0.8476706594228745,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.7867465913295746,
+     "contrast": -0.0009044172475114465
+    },
+    "4": {
+     "near_auc": 0.644967570900917,
+     "contrast": -0.0003976136213168502
+    },
+    "8": {
+     "near_auc": 0.6173115670681,
+     "contrast": -0.0003977981104981154
+    }
+   }
+  },
+  {
+   "variant": "slow",
+   "noise": 0,
+   "scores": {
+    "1": {
+     "near_auc": 0.9256252944469452,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.8663329184055328,
+     "contrast": 0.5276796221733093
+    },
+    "4": {
+     "near_auc": 0.7807421535253525,
+     "contrast": 0.4565510153770447
+    },
+    "8": {
+     "near_auc": 0.7608045786619186,
+     "contrast": 0.435604453086853
+    }
+   }
+  },
+  {
+   "variant": "diffuse",
+   "noise": 1,
+   "scores": {
+    "1": {
+     "near_auc": 0.8476706594228745,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.7867465913295746,
+     "contrast": -0.0009044172475114465
+    },
+    "4": {
+     "near_auc": 0.644967570900917,
+     "contrast": -0.0003975667350459844
+    },
+    "8": {
+     "near_auc": 0.6173115670681,
+     "contrast": -0.0003976606822106987
+    }
+   }
+  },
+  {
+   "variant": "slow",
+   "noise": 1,
+   "scores": {
+    "1": {
+     "near_auc": 0.9246090650558472,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.862508237361908,
+     "contrast": 0.511703372001648
+    },
+    "4": {
+     "near_auc": 0.7685742527246475,
+     "contrast": 0.4470309317111969
+    },
+    "8": {
+     "near_auc": 0.7470994740724564,
+     "contrast": 0.4349035620689392
+    }
+   }
+  }
+ ]
+}

@@ -52,7 +52,7 @@ As of 2026-12-14.
 | Step | Why |
 |---|---|
 | A cell that holds its own value | Fills the gap between one step and forever |
-| Test the top [ideas worth reconsidering](/ideas) | Several proven parts were never tried in circuits |
+| Test the top [ideas worth reconsidering](/archive/ideas) | Several proven parts were never tried in circuits |
 | A world model and values from circuits, with planning | Joins the two agents |
 | Own questions with many inputs | Random conditions work with two inputs; larger worlds need a better way to pick them |
 | Larger environments | Atari-like games are the long-term benchmark |
@@ -63,7 +63,7 @@ As of 2026-12-14.
 |---|---|
 | [Principles](/principles) | The findings distilled: one pattern at every level, eight principles |
 | [Models](/models) | The four levels, shared rules, decisions |
-| [Ideas](/ideas) | Promising ideas to reconsider, and those that are closed |
+| [Ideas](/archive/ideas) | Promising ideas to reconsider, and those that are closed |
 | [Studies](/studies) | Experiments by level, with results |
 | [Dashboards](/dashboards) | Watch a cell, a circuit, or a population learn |
 | [Guide](/guide) | Commands, code map, how to record a study |

@@ -1,5 +1,5 @@
 ---
-title: Competitive Neuron v2 - Hysteresis, Power Memory, and Learning a Target Drive
+title: Competitive v2
 description: "Hysteresis and a remembered input power fix the first version's chatter and noise learning. Moving the target from the fatigued drive to the intended drive turns the cell into an accurate learner of control signals (tracking R² 0.99) and restores stimulus-specific novelty. Temporal association through a hidden layer of self-regulating cells reaches about 4 s."
 date: 2026-12-09
 model: v3

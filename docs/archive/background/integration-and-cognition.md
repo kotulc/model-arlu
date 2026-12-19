@@ -1,5 +1,5 @@
 ---
-title: Integration and Cognition
+title: Integration
 description: "Differentiated processing, unified reference frames, and awareness."
 ---
 

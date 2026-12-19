@@ -8,7 +8,7 @@ tags: [selection, recruitment, memory, circuits, reuse]
 
 # Library
 
-Tests the direction [keep and reuse](/ideas#reuse): nature preserves useful patterns, so should new
+Tests the direction [keep and reuse](/archive/ideas#reuse): nature preserves useful patterns, so should new
 populations start from circuits that worked instead of from chance? Code: `scripts/library.py`,
 `scripts/returning.py`.
 

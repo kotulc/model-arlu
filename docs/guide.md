@@ -48,7 +48,7 @@ The pools' cell and the planning agent built on it are in `archive/` as they las
 | Save | `results/<study>/*.json`, written as runs finish |
 | Write | `docs/studies/<level>/<name>.md` with `date`, `level`, `tags`; sections Summary, Results, Limits, Reproduce |
 | Link | Add it to the [list of studies](/studies) and to its level's page |
-| Update | [Decisions](/models#decisions) and [ideas](/ideas), if it changes them |
+| Update | [Decisions](/models#decisions) and [ideas](/archive/ideas), if it changes them |
 | Reflect | General insights, where they fit in the model, and which principle to study next ([example](/studies/population/module#insights)) |
 
 `level` is Cell, Circuit, Population, or Agent, and may be a list; the folder is the main one. Archived studies name a `model`
@@ -80,5 +80,5 @@ silences the warnings of AMD's library.
 |---|---|
 | `docs/models/` | One page per level; edit in place |
 | `docs/studies/<level>/` | Studies behind the current model, in a folder per level |
-| `docs/ideas.md` | What to reconsider, what is closed |
+| `docs/archive/ideas.md` | What to reconsider, what is closed |
 | `docs/archive/` | Superseded pages, with their original content |

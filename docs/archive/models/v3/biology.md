@@ -1,5 +1,5 @@
 ---
-title: Biological Comparison
+title: Biology
 description: "How the v3 cell compares to a biological neuron on standard measures: what it reproduces, what it abstracts away, and what is missing."
 date: 2026-12-08
 model: v3

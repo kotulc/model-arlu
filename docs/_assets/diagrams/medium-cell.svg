@@ -1,0 +1,62 @@
+<svg font-family="-apple-system-body, ui-sans-serif, -apple-system, system-ui, Segoe UI, Helvetica, Arial, sans-serif" font-weight="400" fill="#6e7781" viewBox="0 0 640 250" width="720" xmlns="http://www.w3.org/2000/svg">
+  <!-- Mid-tone colors only: readable on light and dark backgrounds -->
+
+  <!-- Left: a cell and its 8 neighbors -->
+  <text x="100" y="20" font-size="12" font-weight="600" text-anchor="middle">A cell and its neighbors</text>
+  <rect x="25" y="40" width="150" height="150" fill="none" stroke="#6e7781"/>
+  <path d="M75 40v150M125 40v150M25 90h150M25 140h150" stroke="#6e7781" stroke-opacity=".5"/>
+  <rect x="75" y="90" width="50" height="50" fill="#14b8a6" fill-opacity=".35" stroke="#14b8a6"/>
+  <path d="M100 115 L58 73 M100 115 L100 63 M100 115 L142 73 M100 115 L48 115 M100 115 L152 115 M100 115 L58 157 M100 115 L100 167 M100 115 L142 157" stroke="#14b8a6" stroke-width="1.5"/>
+  <circle cx="100" cy="115" r="4" fill="#14b8a6"/>
+  <text x="100" y="208" font-size="10" text-anchor="middle">links to 8 neighbors, plus stay</text>
+  <text x="100" y="222" font-size="10" text-anchor="middle">every cell has its own links</text>
+
+  <!-- Middle: the cell's channels (activity by tag) -->
+  <text x="300" y="20" font-size="12" font-weight="600" text-anchor="middle">Channels: activity by tag</text>
+  <g font-size="12" text-anchor="end">
+    <text x="252" y="50">↖</text><text x="252" y="68">↑</text><text x="252" y="86">↗</text>
+    <text x="252" y="104">←</text><text x="252" y="122">·</text><text x="252" y="140">→</text>
+    <text x="252" y="158">↙</text><text x="252" y="176">↓</text><text x="252" y="194">↘</text>
+  </g>
+  <g fill="#f59e0b">
+    <rect x="260" y="41" width="4" height="11"/><rect x="260" y="59" width="30" height="11"/>
+    <rect x="260" y="77" width="80" height="11"/><rect x="260" y="95" width="4" height="11"/>
+    <rect x="260" y="113" width="8" height="11"/><rect x="260" y="131" width="12" height="11"/>
+    <rect x="260" y="149" width="2" height="11"/><rect x="260" y="167" width="2" height="11"/>
+    <rect x="260" y="185" width="2" height="11"/>
+  </g>
+  <path d="M258 38v160" stroke="#6e7781"/>
+  <text x="300" y="214" font-size="10" text-anchor="middle">tag = the move that brought it here</text>
+  <text x="300" y="228" font-size="10" text-anchor="middle">state: changes every step</text>
+
+  <!-- Arrow between -->
+  <path d="M352 118 h40 m-6 -4 l6 4 l-6 4" fill="none" stroke="#6e7781" stroke-width="1.5"/>
+  <text x="372" y="108" font-size="10" text-anchor="middle">× links</text>
+
+  <!-- Right: the link matrix W[d, e] -->
+  <text x="520" y="20" font-size="12" font-weight="600" text-anchor="middle">Links W[d, e]: weights</text>
+  <g fill="#14b8a6" fill-opacity=".12">
+    <rect x="440" y="44" width="153" height="153"/>
+  </g>
+  <g fill="#14b8a6" fill-opacity=".6">
+    <rect x="440" y="44" width="17" height="17"/><rect x="457" y="61" width="17" height="17"/>
+    <rect x="474" y="78" width="17" height="17"/><rect x="491" y="95" width="17" height="17"/>
+    <rect x="508" y="112" width="17" height="17"/><rect x="525" y="129" width="17" height="17"/>
+    <rect x="542" y="146" width="17" height="17"/><rect x="559" y="163" width="17" height="17"/>
+    <rect x="576" y="180" width="17" height="17"/>
+  </g>
+  <rect x="440" y="44" width="153" height="153" fill="none" stroke="#6e7781"/>
+  <g font-size="10" text-anchor="end">
+    <text x="434" y="56">↖</text><text x="434" y="73">↑</text><text x="434" y="90">↗</text>
+    <text x="434" y="107">←</text><text x="434" y="124">·</text><text x="434" y="141">→</text>
+    <text x="434" y="158">↙</text><text x="434" y="175">↓</text><text x="434" y="192">↘</text>
+  </g>
+  <g font-size="10" text-anchor="middle">
+    <text x="448" y="40">↖</text><text x="465" y="40">↑</text><text x="482" y="40">↗</text>
+    <text x="499" y="40">←</text><text x="516" y="40">·</text><text x="533" y="40">→</text>
+    <text x="550" y="40">↙</text><text x="567" y="40">↓</text><text x="584" y="40">↘</text>
+  </g>
+  <text x="608" y="124" font-size="10" text-anchor="middle" transform="rotate(90 608 124)">row d: tag in</text>
+  <text x="516" y="214" font-size="10" text-anchor="middle">column e: neighbor it is sent to</text>
+  <text x="516" y="228" font-size="10" text-anchor="middle">learned slowly; dark: "keep going" after training</text>
+</svg>

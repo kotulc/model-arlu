@@ -9,6 +9,7 @@ One cell, built up in four levels. Each level has its own page, and each adds so
 
 | Level | What it is | Adds | Status |
 |---|---|---|---|
+| [Medium](/models/medium) | A grid of cells with own links; activity flows, tagged by its recent moves | Forecasting moving signals from the next frame alone | New, grid study |
 | [Cell](/models/cell) | One weighted sum, a bias, a bounded output | Learning toward a target; surprise | Settled |
 | [Circuit](/models/circuit) | 12 cells wired at random | Logic, state, memory | Working |
 | [Population](/models/population) | Many members asked the same question; the most accurate answers | Reliability, specialization, building on what is known | Working; two kinds to unite |

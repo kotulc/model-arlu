@@ -1,5 +1,5 @@
 ---
-title: Competitive Cell - Bias and Decay Options
+title: Competitive Bias
 description: "No bias, a fixed random bias, or a learned bias, and weight decay in the scratch cell's form (the scratch cell moved to a z target with normalization), compared on control, temporal association, traits, regimes, and populations. A learned bias wins everywhere it matters; decay only hurts."
 date: 2026-12-09
 model: v3

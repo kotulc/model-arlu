@@ -1,5 +1,5 @@
 ---
-title: Resource-Modulated Competitive Neuron vs v3 and the Scratch Cell
+title: Competitive vs v3
 description: "At its provisional parameters the competitive neuron keeps its weights bounded on steady input but does not support the central hypothesis: weights do not differentiate, the cell slowly learns background noise, and its firing is chatter at threshold rather than a rhythm. Population-level differences between the three models are small: in every model, feedforward cells converge on one shared receptive field."
 date: 2026-12-09
 model: v3

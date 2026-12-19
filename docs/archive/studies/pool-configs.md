@@ -1,5 +1,5 @@
 ---
-title: Pool Configurations - Feedback, Hidden Pools, and Decoders
+title: Pool Configurations
 description: "First wiring study with arlu/network.py on the shift world. A decoder pool improves a recurrent input pool (R² 0.61–0.66 → 0.68–0.69); a hidden pool predicting its inputs ahead adds nothing yet; nothing beats reading the raw previous frame (0.87–0.89). The bottleneck is history: estimates of the next frame are a poor memory, and pools learn only their own targets (no credit flows from the decoder)."
 date: 2026-12-11
 model: v3

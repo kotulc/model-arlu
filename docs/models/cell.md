@@ -146,7 +146,7 @@ The nonlinearity now comes from cells working together rather than from inside o
 | Output range | 0 to 1 | −1 to +1 |
 | Slope of the bound | Ignored | Ignored for the output cell, used for the others |
 
-Surprise as a learning gate failed in circuits ([study](/studies/circuit/tolerance#principles)); updates weighted by surprise are still an [idea to reconsider](/ideas#first).
+Surprise as a learning gate failed in circuits ([study](/studies/circuit/tolerance#principles)); updates weighted by surprise are still an [idea to reconsider](/archive/ideas#first).
 
 ## Code [#code]
 

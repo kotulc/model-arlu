@@ -1,0 +1,75 @@
+{
+ "args": {
+  "variants": [
+   "slow"
+  ],
+  "fast_rate": 0.5,
+  "fade": 0.1,
+  "budget": 1.0,
+  "slow_rate": 20.0,
+  "inject": 0.1,
+  "order": 2,
+  "snap": false,
+  "unit": true,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 7,
+  "worlds": 32,
+  "steps": 1000,
+  "test": 100,
+  "size": 16,
+  "name": "medium-order2-s7",
+  "device": "cuda"
+ },
+ "runs": [
+  {
+   "variant": "slow",
+   "noise": 0,
+   "scores": {
+    "1": {
+     "near_auc": 0.9317943006753922,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.8793913722038269,
+     "contrast": 0.6161529421806335
+    },
+    "4": {
+     "near_auc": 0.7886753231287003,
+     "contrast": 0.6366196870803833
+    },
+    "8": {
+     "near_auc": 0.777642160654068,
+     "contrast": 0.6334452629089355
+    }
+   }
+  },
+  {
+   "variant": "slow",
+   "noise": 1,
+   "scores": {
+    "1": {
+     "near_auc": 0.9297942370176315,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.8731817007064819,
+     "contrast": 0.5472546219825745
+    },
+    "4": {
+     "near_auc": 0.7687259167432785,
+     "contrast": 0.5750371813774109
+    },
+    "8": {
+     "near_auc": 0.7545181959867477,
+     "contrast": 0.5730763077735901
+    }
+   }
+  }
+ ]
+}

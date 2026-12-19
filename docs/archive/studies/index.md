@@ -1,5 +1,5 @@
 ---
-title: Archived Studies
+title: Studies
 folder_title: Studies
 description: "Studies of the single-neuron models, and early studies of the current cell that later ones replaced."
 ---
