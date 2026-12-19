@@ -12,7 +12,9 @@ activity that stays in its cell keeps its tag, since the ball often takes more t
     slow: across episodes, the delta rule on the one-step estimate: dS[d, e] = slow_rate * a_prev[d] * error at
           cell + e, the error = frame now - activity that arrived there; mean over worlds
 With --echo g, activity arriving where the frame is dark is not cut off but carries on, times g each step.
-A cell's estimate for horizon k: the most activity arriving at it within k propagation steps from now, with no
+With --signal, every cell also gets the world's mode (one-hot, e.g. the joystick's action): its links become
+W + B_m, B a learned offset per mode (bias, both learn), or W_m, its own links per mode (select, only the
+active mode's learn). The forecast holds the current mode. A cell's estimate for horizon k: the most activity arriving at it within k propagation steps from now, with no
 frame gating. Training noise on the frames, none in the test; fast learning runs in the test too (it is the
 medium's dynamics), slow learning does not. Scores: near AUC per horizon and the line contrast, (ahead - behind)
 / (ahead + behind) at 2-3 px.
@@ -27,12 +29,15 @@ import torch
 from torch.nn.functional import pad
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from arlu.balls import Bounce, Occluded, Straight
+from functools import partial
+
+from arlu.balls import Bounce, Brake, Joystick, Gravity, Occluded, Reverse, Straight, Wave
 from grid import ROOT, auc, pack
 from local import AHEAD, near, profile
 
 
-WORLDS = dict(straight=Straight, bounce=Bounce, occluded=Occluded)
+WORLDS = dict(straight=Straight, bounce=Bounce, occluded=Occluded, two=partial(Straight, balls=2),
+    joystick=Joystick, gravity=Gravity, wave=Wave, reverse=Reverse, brake=Brake, fast=partial(Straight, speed=(1.0, 2.0)))
 MOVES = [(dy, dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1)]  # direction e: offset to the neighbor
 STAY = 4  # the cell itself
 VARIANTS = dict(
@@ -97,15 +102,26 @@ def run(args, fast, slow, noise, record=None):
     S = torch.full((G, C, 9, n, n), 1 / 9, device=dev)
     F = torch.zeros(R, C, 9, n, n, device=dev)
     a = torch.zeros(R, C, n, n, device=dev)
+    B = torch.full((G, args.modes, C, 9, n, n), 1 / 9 if args.signal == "select" else 0.0, device=dev)
+    last = {}  # the mode applied since the last step
+
+    def links_for(mode):
+        """Each world's links under its mode: shared links plus the mode's offset (bias), the mode's own links
+        (select), or the shared links alone (none)."""
+        if args.signal == "none" or mode is None:
+            return S.repeat_interleave(W, 0) + F
+        own = B.repeat_interleave(W, 0)[torch.arange(R, device=dev), mode]
+        return (own if args.signal == "select" else S.repeat_interleave(W, 0) + own).clamp(min=0) + F
 
     def live(world, learn):
         """One world step: propagate, learn the links from the new frame, gate by the frame, estimate."""
-        nonlocal a, S, F
+        nonlocal a, S, F, B
+        mode = getattr(world, "mode", None)
         x = world.frame()
         if learn and noise:
             x = x + world.sigma[:, None, None] * torch.randn_like(x)
         x = x.clamp(0, 1)
-        links = S.repeat_interleave(W, 0) + F
+        links = links_for(last.get("mode", mode))
         arrived = go(a, links)
         ahead = back(x)
         if fast:
@@ -114,14 +130,20 @@ def run(args, fast, slow, noise, record=None):
         if slow and learn:
             error = back(x - arrived.sum(1))
             norm = (a ** 2).sum(1, keepdim=True)[:, :, None] + 1
-            grad = (a[:, :, None] * error[:, None] / norm).view(G, W, C, 9, n, n).mean(1)
-            S = (S + args.slow_rate * grad).clamp(min=0)
+            grads = (a[:, :, None] * error[:, None] / norm).view(G, W, C, 9, n, n)
+            if args.signal != "select":
+                S = (S + args.slow_rate * grads.mean(1)).clamp(min=0)
+            if args.signal != "none" and mode is not None:
+                hot = torch.nn.functional.one_hot(last.get("mode", mode), args.modes).float().view(G, W, -1)
+                share = hot / hot.sum(1, keepdim=True).clamp(min=1)
+                B = B + args.slow_rate * torch.einsum("gwm,gwcexy->gmcexy", share, grads)
         a = x[:, None] * (arrived + args.inject / C)
         if args.unit:
             a = a / a.sum(1, keepdim=True).clamp(min=1e-9) * x[:, None]
         a = a + (1 - x[:, None]) * args.echo * arrived  # where the frame is dark, an echo carries on
 
-        # Estimates: roll the medium forward without frames
+        # Estimates: roll the medium forward without frames, holding the current mode
+        last["mode"], links = mode, links_for(mode)
         r, best, ys = a, torch.zeros_like(x), []
         for k in range(1, max(hs) + 1):
             r = go(r, links)
@@ -141,7 +163,7 @@ def run(args, fast, slow, noise, record=None):
         m = S.mean((0, 3, 4)).view(-1, 9, 9).mean(0)  # (last move, next move)
         print(f"  slow links: straight-on {m.diagonal().mean():.3f}, others {(m.sum() - m.trace()) / 72:.3f}", flush=True)
     env = WORLDS[args.world](R, n, seed=args.seed + 1000, device=dev)
-    a.zero_(), F.zero_()
+    a.zero_(), F.zero_(), last.clear()
     sums, counts = torch.zeros(1, len(hs), len(AHEAD), device=dev), torch.zeros(len(AHEAD), device=dev)
     ys, ts, ms = [], [], []
     frames = []
@@ -213,6 +235,9 @@ def main():
     parser.add_argument("--slow-rate", type=float, default=0.1)
     parser.add_argument("--inject", type=float, default=0.1, help="fresh activity where the frame is lit")
     parser.add_argument("--world", choices=list(WORLDS), default="straight")
+    parser.add_argument("--signal", choices=["none", "bias", "select"], default="none",
+        help="per-cell mode input: none, link offsets per mode (bias), own links per mode (select)")
+    parser.add_argument("--modes", type=int, default=5, help="modes of the signal (joystick: 5)")
     parser.add_argument("--order", type=int, choices=[1, 2], default=1, help="moves in each direction tag")
     parser.add_argument("--blend", type=float, default=0.0, help="share of the old tag kept on a move (order 1)")
     parser.add_argument("--echo", type=float, default=0.0, help="share of arriving activity kept where dark")

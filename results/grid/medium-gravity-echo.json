@@ -1,0 +1,80 @@
+{
+ "args": {
+  "variants": [
+   "slow"
+  ],
+  "fast_rate": 0.5,
+  "fade": 0.1,
+  "budget": 1.0,
+  "slow_rate": 5.0,
+  "inject": 0.1,
+  "world": "gravity",
+  "order": 1,
+  "blend": 0.75,
+  "echo": 0.5,
+  "snap": false,
+  "unit": true,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 16,
+  "name": "medium-gravity-echo",
+  "record": 0,
+  "label": "",
+  "device": "cuda"
+ },
+ "runs": [
+  {
+   "variant": "slow",
+   "noise": 0,
+   "scores": {
+    "1": {
+     "near_auc": 0.9251774400472641,
+     "contrast": -0.15212537348270416
+    },
+    "2": {
+     "near_auc": 0.8773159980773926,
+     "contrast": 0.6031057834625244
+    },
+    "4": {
+     "near_auc": 0.8117015659809113,
+     "contrast": 0.680026113986969
+    },
+    "8": {
+     "near_auc": 0.7866584956645966,
+     "contrast": 0.6805983185768127
+    }
+   }
+  },
+  {
+   "variant": "slow",
+   "noise": 1,
+   "scores": {
+    "1": {
+     "near_auc": 0.9242211580276489,
+     "contrast": -0.18770429491996765
+    },
+    "2": {
+     "near_auc": 0.8732650876045227,
+     "contrast": 0.5840685367584229
+    },
+    "4": {
+     "near_auc": 0.8035904169082642,
+     "contrast": 0.6658858060836792
+    },
+    "8": {
+     "near_auc": 0.7785392701625824,
+     "contrast": 0.6665464639663696
+    }
+   }
+  }
+ ]
+}

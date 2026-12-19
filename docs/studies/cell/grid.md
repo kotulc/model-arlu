@@ -733,6 +733,53 @@ being cut off. Blended tags 0.75, rate 5, 3 000 steps, `results/grid/medium-{occ
 | Longer echoes smear | Activity left behind piles up: the lean falls (+0.66 → +0.40 straight) and h1 leans backward |
 | The echo costs little when nothing is hidden | Straight near h8 0.79 → 0.77 at γ = 0.5 |
 
+More worlds, 2026-12-19. Blended tags 0.75, rate 5, 3 000 steps, training noise (test clean),
+`results/grid/medium-{two,gravity,wave,reverse,brake,fast}*.json`. Two: two balls at once (near score and lean
+around the first). Gravity: a constant downward pull, curved paths. Wave: a sine of 1.5 px across the line,
+period 12 steps. Reverse: a sudden turn back after 4–13 steps. Brake: a steady pull against the first
+direction, stopping after 6–13 steps, then speeding back. Fast: 1–2 px a step.
+
+| World | Uniform: near h1, h8 | Learned: near h1, h4, h8 | Lean h4 | With echo 0.5: near h8, lean h4 |
+|---|---|---|---|---|
+| Straight (reference) | 0.84, 0.63 | 0.93, 0.78, 0.77 | +0.65 | 0.75, +0.65 |
+| Two balls | 0.83, 0.63 | 0.93, 0.79, 0.77 | +0.62 | 0.74, +0.55 |
+| Gravity | 0.83, 0.64 | 0.93, 0.82, 0.80 | +0.75 | 0.78, +0.67 |
+| Wave | 0.84, 0.59 | 0.93, 0.78, 0.77 | +0.59 | 0.76, +0.58 |
+| Reverse (sudden) | 0.83, 0.68 | 0.92, 0.76, 0.74 | +0.32 | 0.73, +0.21 |
+| Brake (gradual) | 0.83, 0.75 | 0.96, 0.88, 0.83 | +0.05 | 0.81, −0.31 |
+| Fast | 0.72, 0.59 | 0.78, 0.76, 0.76 | +0.50 | 0.75, +0.50 |
+
+| Finding | Reading |
+|---|---|
+| Two balls, gravity and wave cost nothing | Separate signals travel side by side; curved and weaving paths are learned as well as straight ones (gravity best: a shared pull makes directions alike) |
+| A sudden reversal halves the lean | Forecasts are right until the turn and wrong after it; the tags follow the new direction within a step or two |
+| A gradual stop and return leaves no lean | The medium has no speed: activity always moves 1 px a step, so a slowing ball is passed by its own forecast; scores are high only because a slow ball stays near |
+| Fast balls lose the next step | A ball that skips pixels lands where little activity arrived (h1 0.78); far horizons still hold |
+| The echo only pays under occlusion | Everywhere else it leaves a trail: lower lean, a backward h1 |
+| Speed is the gap | Brake and fast both point to it: tags hold direction, nothing holds speed |
+
+### A control signal [#signal]
+
+Every cell also gets a mode signal (one-hot): its links become W + B_m, B a learned offset per mode, with W
+and B_m both learning from the same error (bias), or W_m, separate links per mode of which only the active
+one learns (select). The forecast holds the current mode. World: a joystick ball, steered by 5 modes (stop,
+up, down, left, right) that switch at random (15 % a step), stopping at walls, episodes of 40–80 steps.
+Blended tags 0.75, rate 5, 3 000 steps, `results/grid/medium-joystick-*.json`.
+
+| Signal | Near h1 | Near h2 | Near h4 | Near h8 | Lean h4 |
+|---|---|---|---|---|---|
+| Uniform links | 0.85 | 0.81 | 0.69 | 0.64 | 0.00 |
+| None (links alone) | 0.98 | 0.96 | 0.90 | 0.85 | +0.76 |
+| Bias: W + B_m | 1.00 | 0.99 | 0.96 | 0.88 | +1.00 |
+| Select: W_m | 1.00 | 0.99 | 0.95 | 0.88 | +1.00 |
+
+| Finding | Reading |
+|---|---|
+| The signal is used | Each cell learns how a mode moves activity: the next step becomes exact (1.00) and nothing is forecast behind |
+| Far horizons are limited by the world | A mode switch every ~7 steps is unknowable in advance; h8 gains least |
+| Bias and select tie | Separate links per mode need no shared part; offsets share what holds in every mode, which may matter when modes combine |
+| The lean is shakier here | A stopped ball has no direction to measure ahead and behind from |
+
 ## Limits [#limits]
 
 - Screen only: 4 seeds, not confirmed on new seeds.

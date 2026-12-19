@@ -58,7 +58,7 @@ def profile(world, y, sums, counts):
     grid = torch.stack(torch.meshgrid(torch.arange(n), torch.arange(n), indexing="xy"), -1)
     centers = grid.reshape(-1, 2).to(y.device) + 0.5
     pos, vel = world.pos[:, 0], world.vel[:, 0]
-    u = vel / vel.norm(dim=-1, keepdim=True)
+    u = vel / vel.norm(dim=-1, keepdim=True).clamp(min=1e-6)
     rel = centers[None] - (pos.floor() + 0.5)[:, None]  # from the center of the ball's pixel
     along = (rel * u[:, None]).sum(-1)
     across = (rel[..., 0] * u[:, None, 1] - rel[..., 1] * u[:, None, 0]).abs()
