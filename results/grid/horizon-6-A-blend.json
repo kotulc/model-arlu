@@ -1,0 +1,52 @@
+{
+ "args": {
+  "mode": "A",
+  "slots": 8,
+  "ramp": 6,
+  "dip": 0.0,
+  "tail": 2,
+  "carry": 0.5,
+  "per_slot": true,
+  "threshold": false,
+  "theta_rate": 0.05,
+  "rate": 5.0,
+  "blend": 0.75,
+  "inject": 0.1,
+  "world": "straight",
+  "signal": "none",
+  "modes": 5,
+  "noise": 1,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 16,
+  "name": "horizon-6-A-blend",
+  "device": "cuda"
+ },
+ "scores": {
+  "1": {
+   "near_auc": 0.8609535992145538,
+   "contrast": -0.9334345459938049
+  },
+  "2": {
+   "near_auc": 0.7799007743597031,
+   "contrast": -0.6861221194267273
+  },
+  "4": {
+   "near_auc": 0.6851593554019928,
+   "contrast": -0.19805419445037842
+  },
+  "8": {
+   "near_auc": 0.7117251306772232,
+   "contrast": 0.2437494397163391
+  }
+ }
+}

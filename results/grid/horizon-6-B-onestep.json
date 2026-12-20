@@ -1,0 +1,52 @@
+{
+ "args": {
+  "mode": "B",
+  "slots": 8,
+  "ramp": 6,
+  "dip": 0.0,
+  "tail": 2,
+  "carry": 0.5,
+  "per_slot": true,
+  "threshold": false,
+  "theta_rate": 0.05,
+  "rate": 5.0,
+  "blend": 0.0,
+  "inject": 0.1,
+  "world": "straight",
+  "signal": "none",
+  "modes": 5,
+  "noise": 1,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 16,
+  "name": "horizon-6-B-onestep",
+  "device": "cuda"
+ },
+ "scores": {
+  "1": {
+   "near_auc": 0.9282641112804413,
+   "contrast": 0.2538754343986511
+  },
+  "2": {
+   "near_auc": 0.8886059075593948,
+   "contrast": 0.5917830467224121
+  },
+  "4": {
+   "near_auc": 0.8273527473211288,
+   "contrast": 0.6052982807159424
+  },
+  "8": {
+   "near_auc": 0.8175557106733322,
+   "contrast": 0.6047058701515198
+  }
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "args": {
+  "mode": "B",
+  "slots": 8,
+  "ramp": 1,
+  "dip": 0.0,
+  "tail": 2,
+  "carry": 0.0,
+  "per_slot": false,
+  "threshold": false,
+  "theta_rate": 0.05,
+  "rate": 5.0,
+  "blend": 0.0,
+  "inject": 0.1,
+  "world": "straight",
+  "signal": "none",
+  "modes": 5,
+  "noise": 1,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 16,
+  "name": "horizon-1-shared",
+  "device": "cuda"
+ },
+ "scores": {
+  "1": {
+   "near_auc": 0.9269151091575623,
+   "contrast": 0.0
+  },
+  "2": {
+   "near_auc": 0.8596665412187576,
+   "contrast": 0.2790852189064026
+  },
+  "4": {
+   "near_auc": 0.7264867871999741,
+   "contrast": 0.23778963088989258
+  },
+  "8": {
+   "near_auc": 0.7043514996767044,
+   "contrast": 0.23597262799739838
+  }
+ }
+}

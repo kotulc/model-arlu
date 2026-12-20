@@ -1,0 +1,52 @@
+{
+ "args": {
+  "mode": "B",
+  "slots": 8,
+  "ramp": 6,
+  "dip": 0.0,
+  "tail": 2,
+  "carry": 0.5,
+  "per_slot": true,
+  "threshold": true,
+  "theta_rate": 0.05,
+  "rate": 5.0,
+  "blend": 0.75,
+  "inject": 0.1,
+  "world": "joystick",
+  "signal": "bias",
+  "modes": 5,
+  "noise": 1,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 16,
+  "name": "horizon-7-joystick",
+  "device": "cuda"
+ },
+ "scores": {
+  "1": {
+   "near_auc": 0.9902845770120621,
+   "contrast": 0.953252911567688
+  },
+  "2": {
+   "near_auc": 0.9811351746320724,
+   "contrast": 0.989159345626831
+  },
+  "4": {
+   "near_auc": 0.948456421494484,
+   "contrast": 0.9903114438056946
+  },
+  "8": {
+   "near_auc": 0.8858786821365356,
+   "contrast": 0.9852513670921326
+  }
+ }
+}

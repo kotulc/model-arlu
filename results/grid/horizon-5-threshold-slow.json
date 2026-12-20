@@ -1,0 +1,52 @@
+{
+ "args": {
+  "mode": "B",
+  "slots": 8,
+  "ramp": 6,
+  "dip": 0.0,
+  "tail": 2,
+  "carry": 0.5,
+  "per_slot": true,
+  "threshold": true,
+  "theta_rate": 0.01,
+  "rate": 5.0,
+  "blend": 0.75,
+  "inject": 0.1,
+  "world": "straight",
+  "signal": "none",
+  "modes": 5,
+  "noise": 1,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 16,
+  "name": "horizon-5-threshold-slow",
+  "device": "cuda"
+ },
+ "scores": {
+  "1": {
+   "near_auc": 0.9381329417228699,
+   "contrast": 0.6168109774589539
+  },
+  "2": {
+   "near_auc": 0.9071035087108612,
+   "contrast": 0.845964252948761
+  },
+  "4": {
+   "near_auc": 0.8703775256872177,
+   "contrast": 0.8716572523117065
+  },
+  "8": {
+   "near_auc": 0.8644058853387833,
+   "contrast": 0.871283233165741
+  }
+ }
+}

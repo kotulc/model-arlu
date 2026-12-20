@@ -1,0 +1,52 @@
+{
+ "args": {
+  "mode": "B",
+  "slots": 8,
+  "ramp": 4,
+  "dip": 0.0,
+  "tail": 2,
+  "carry": 0.5,
+  "per_slot": true,
+  "threshold": false,
+  "theta_rate": 0.05,
+  "rate": 5.0,
+  "blend": 0.75,
+  "inject": 0.1,
+  "world": "straight",
+  "signal": "none",
+  "modes": 5,
+  "noise": 1,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 16,
+  "name": "horizon-4-ramp4-carry0.5",
+  "device": "cuda"
+ },
+ "scores": {
+  "1": {
+   "near_auc": 0.9406774938106537,
+   "contrast": 0.35273319482803345
+  },
+  "2": {
+   "near_auc": 0.9101900905370712,
+   "contrast": 0.7086314558982849
+  },
+  "4": {
+   "near_auc": 0.8615488559007645,
+   "contrast": 0.7447450160980225
+  },
+  "8": {
+   "near_auc": 0.8532926291227341,
+   "contrast": 0.7447432279586792
+  }
+ }
+}

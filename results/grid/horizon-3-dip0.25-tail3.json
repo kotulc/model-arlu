@@ -1,0 +1,52 @@
+{
+ "args": {
+  "mode": "B",
+  "slots": 8,
+  "ramp": 1,
+  "dip": 0.25,
+  "tail": 3,
+  "carry": 0.0,
+  "per_slot": true,
+  "threshold": false,
+  "theta_rate": 0.05,
+  "rate": 5.0,
+  "blend": 0.75,
+  "inject": 0.1,
+  "world": "straight",
+  "signal": "none",
+  "modes": 5,
+  "noise": 1,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 16,
+  "name": "horizon-3-dip0.25-tail3",
+  "device": "cuda"
+ },
+ "scores": {
+  "1": {
+   "near_auc": 0.9011927843093872,
+   "contrast": 0.0
+  },
+  "2": {
+   "near_auc": 0.8540074378252029,
+   "contrast": 0.4909417927265167
+  },
+  "4": {
+   "near_auc": 0.7539747655391693,
+   "contrast": 0.4950401782989502
+  },
+  "8": {
+   "near_auc": 0.7370108366012573,
+   "contrast": 0.49501246213912964
+  }
+ }
+}
