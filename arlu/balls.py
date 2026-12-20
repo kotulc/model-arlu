@@ -304,3 +304,59 @@ class Joystick(Straight):
         self.plan = torch.cat([self.plan[:, 1:], self.next_modes(self.plan[:, -1])[:, None]], 1)
         self.vel, self.left = self.velocity(self.mode), self.left - 1
         self.reset((self.left <= 0)[:, None])
+
+
+class Paddle(Straight):
+    """A ball falls from the top, bouncing off the side walls, to a paddle on the bottom row that a mode moves:
+    stay, left, right (1 px a step). Ball and paddle share the frame. When the ball reaches the bottom row it shows
+    there one step, the landing counts as caught if the paddle (`width` px) is under it, and a new ball starts.
+    With `auto`, the mode switches at random (`switch` per step), for training; else a policy sets `mode`."""
+
+    MOVES = [0, -1, 1]  # paddle x step per mode
+
+    def __init__(self, *args, width=3, switch=0.15, auto=True, **kwargs):
+        self.width, self.switch, self.auto = width, switch, auto
+        super().__init__(*args, **kwargs)
+        self.paddle = torch.randint(self.size, (self.runs,), generator=self.gen, device=self.device)
+        self.mode = torch.zeros(self.runs, dtype=torch.long, device=self.device)
+        self.landed = torch.zeros(self.runs, dtype=torch.bool, device=self.device)
+        self.caught = torch.zeros_like(self.landed)
+
+    def frame(self):
+        """The ball's pixel and the paddle's pixels on the bottom row; the background is low."""
+        out = super().frame()
+        cols = torch.arange(self.size, device=self.device)
+        under = (cols - self.paddle[:, None]).abs() <= self.width // 2
+        out[:, -1] = torch.where(under, 1.0, out[:, -1])
+        return out
+
+    def reset(self, mask):
+        """New balls at a random spot on the top row, heading down within ±45°."""
+        shape = mask.shape
+        pos = torch.stack([self.draw(*shape, high=self.size), torch.zeros(shape, device=self.device)], -1)
+        angle = math.pi / 2 + self.draw(*shape, low=-math.pi / 4, high=math.pi / 4)
+        speed = self.draw(*shape, low=self.speed[0], high=self.speed[1])
+        vel = speed[..., None] * torch.stack([angle.cos(), angle.sin()], -1)
+        self.pos = torch.where(mask[..., None], pos, self.pos)
+        self.vel = torch.where(mask[..., None], vel, self.vel)
+        self.sigma = torch.where(mask.any(1), self.draw(self.runs, high=self.noise), self.sigma)
+
+    def step(self):
+        """Move the paddle by its mode and the ball (bouncing off the sides); score and replace landed balls."""
+        n = self.size
+        move = torch.tensor(self.MOVES, device=self.device)[self.mode]
+        self.paddle = (self.paddle + move).clamp(0, n - 1)
+        if self.auto:
+            new = torch.randint(3, (self.runs,), generator=self.gen, device=self.device)
+            self.mode = torch.where(self.draw(self.runs) < self.switch, new, self.mode)
+        gone = self.landed.clone()
+        pos = self.pos + self.vel
+        x = pos[..., 0]
+        self.vel[..., 0] = torch.where((x < 0) | (x >= n), -self.vel[..., 0], self.vel[..., 0])
+        x = torch.where(x < 0, -x, torch.where(x >= n, 2 * n - 1e-3 - x, x))
+        y = pos[..., 1].clamp(max=n - 0.5)
+        self.pos = torch.stack([x, y], -1)
+        self.landed = (y >= n - 1).any(1) & ~gone
+        hit = (self.pos[:, 0, 0].floor().long() - self.paddle).abs() <= self.width // 2
+        self.caught = self.landed & hit
+        self.reset(gone[:, None].expand(-1, self.pos.shape[1]))

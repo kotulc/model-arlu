@@ -1,0 +1,69 @@
+{
+ "args": {
+  "variants": [
+   "slow"
+  ],
+  "fast_rate": 0.5,
+  "fade": 0.1,
+  "budget": 1.0,
+  "slow_rate": 5.0,
+  "inject": 0.1,
+  "world": "paddle",
+  "signal": "bias",
+  "modes": 3,
+  "order": 1,
+  "blend": 0.75,
+  "squash": "coin",
+  "echo": 0.0,
+  "snap": false,
+  "unit": true,
+  "policies": [
+   "plan",
+   "learned",
+   "known"
+  ],
+  "reach": 16,
+  "crisp": true,
+  "own": 4,
+  "play": 400,
+  "learn_steps": 2000,
+  "policy_rate": 0.05,
+  "trace": 0.9,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 16,
+  "name": "medium-paddle-bias-coin",
+  "record": 0,
+  "label": "",
+  "device": "cuda"
+ },
+ "runs": [
+  {
+   "variant": "slow",
+   "noise": 0,
+   "scores": {
+    "plan": 0.5024728775024414,
+    "learned": 0.1662309616804123,
+    "known": 0.9031643867492676
+   }
+  },
+  {
+   "variant": "slow",
+   "noise": 1,
+   "scores": {
+    "plan": 0.5381952524185181,
+    "learned": 0.18022432923316956,
+    "known": 0.8657386302947998
+   }
+  }
+ ]
+}

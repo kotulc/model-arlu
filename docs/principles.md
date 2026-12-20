@@ -1,14 +1,32 @@
 ---
 title: Principles
-description: "The findings so far, distilled: one pattern repeated at the cell, circuit, population, and agent level, eight principles that hold across them, what failed, and what is still set by hand."
+description: "The findings so far, distilled: the adaptive medium (current direction), then one pattern repeated at the cell, circuit, population, and agent level, eight principles that hold across them, what failed, and what is still set by hand."
 ---
 
 # Principles
 
-Distilled on 2026-12-14 from the [studies](/studies). Each level is a whole made of parts like itself one level down.
-The same few rules keep coming back, and the ones that don't are listed as open.
+Distilled from the [studies](/studies). The medium section is from 2026-12-20, the levels below from 2026-12-14.
+
+## The medium [#medium]
+
+The current direction: a grid of cells as an adaptive medium ([model](/models/medium),
+[study](/studies/cell/grid)).
+
+| # | Principle | Evidence | What failed instead |
+|---|---|---|---|
+| 1 | **Information travels; it is not read from a patch** | Medium near h8 0.79, lean +0.68 | Local fields stop at the backprop ceiling (0.71, +0.08) |
+| 2 | **Learn routing from the next frame, forecast by running forward** | Delta rule on links; one rollout gives every horizon | Sign targets per horizon; rollouts of rules trained on real frames only |
+| 3 | **State and knowledge apart: tags record, links remember** | Blended tags (9 channels) beat 81 two-step channels | Wakes and fading memories in the input: read as a fainter ball |
+| 4 | **A resource limit keeps state readable** | Each lit cell holding activity 1 made the links learn | Unbounded injection swamped the tags |
+| 5 | **Control enters as link offsets** | Joystick h4 0.90 → 0.96, next step exact | — |
+| 6 | **Acting needs interaction** | Plans catch 95 % only when own vs world is given | Every outside split, readout and value: streams that only add can't meet |
+
+Open: speed, memory without input, interaction, reward as a learned signal.
 
 ## One pattern, four levels [#pattern]
+
+From the circuit direction, 2026-12-14. Each level is a whole made of parts like itself one level down. The same
+few rules keep coming back, and the ones that don't are listed as open.
 
 | Level | Parts | Combined by | Learns from | Holds over time | Changes a part when |
 |---|---|---|---|---|---|

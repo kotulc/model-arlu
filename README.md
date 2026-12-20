@@ -1,51 +1,32 @@
 # model-arlu
 
-Grids of simple learning cells that anticipate a moving world and flag what they haven't seen. They are built to run
-as GPU tensors and to scale from pixel grids to volumes and stacked layers.
+A grid of cells as an adaptive medium: activity flows from cell to cell along learned, direction-tagged links,
+and the links learn from the next frame alone. Running the medium forward forecasts a moving world; a control
+signal offsets the links, so the medium can forecast what each action does. Built as GPU tensors.
 
-![A ball crosses the grid; target cells lie ahead of it; each cell sums the frames into a drive and outputs a graded
-estimate and a surprise](docs/_assets/diagrams/ball-cell.svg)
+![One world step of the medium](docs/_assets/diagrams/medium-step.svg)
 
-## Direction
+## Where it stands
 
-| Principle | Detail |
+| Question | Result |
 |---|---|
-| One simple cell | A weighted sum with fixed sign targets (−1 or +1), learned before the tanh |
-| Two outputs | A graded estimate, tanh(drive), and a surprise when the drive overshoots ±1 |
-| Noise in training only | Fresh every step, scale drawn per episode |
-| Grids of cells | One cell per pixel and horizon, own weights, all updates as tensor operations |
-| Worlds that need sharing | Ball worlds of growing difficulty, from a straight crossing to a paddle |
+| Forecast a moving ball? | Near AUC h8 0.79, leaning ahead (+0.68), in seconds, across nine worlds |
+| Use a control signal? | Mode offsets on the links: next step exact, h4 0.90 → 0.96 |
+| Act? | Plans catch 95 % of balls when told which activity is its own; telling own from world is open |
+| Next | Interaction between streams (co-activity), reward as a signal the cells learn to predict |
 
-Plan and working assumptions: [Grid study](docs/studies/cell/grid.md).
-
-## The cell
-
-| Step | Rule |
-|---|---|
-| Drive | d = w · x + b over the frame(s), plus noise while training |
-| Estimate | y = tanh(d) |
-| Surprise | s = max(0, \|d\| − 1): overshoot beyond what the cell learned |
-| Learning | w ← w + η (T − d) x, with T ∈ {−1, +1}; errors weighted by each sign's rarity |
-
-## Worlds
-
-| World | Tests | Stage |
-|---|---|---|
-| straight | Input → sign mapping; noise | 1 (now) |
-| bounce, wave, reversal | Horizons, memory, relearning | 2 |
-| 3D trajectory, paddle | Volumes, hidden state, acting | 3 |
-
-Still to be specified: stacks of cells per input with wave-like selection, layers, pooling into larger cells, and a
-control-signal bias.
+Model: [Medium](docs/models/medium.md). Study: [Grid study](docs/studies/cell/grid.md).
 
 ## Usage
 
-Stage 1 (run with the GPU environment's Python):
+Run with the GPU environment's Python:
 
 ```bash
-python scripts/grid.py                          # stage 1 screen on the straight world
-python scripts/grid.py --frames 2 --horizons 1 2 4 8
-python scripts/dashboard.py                     # build the site and open the dashboards
+python scripts/medium.py --unit --blend 0.75 --slow-rate 5 --steps 3000        # straight ball
+python scripts/medium.py --world joystick --signal bias --unit --blend 0.75 --slow-rate 5 --steps 3000
+python scripts/medium.py --world paddle --signal select --modes 3 --unit --blend 0.75 --slow-rate 5 \
+    --steps 3000 --crisp --noise 0                                               # acting
+python scripts/dashboard.py                                                      # build the site
 ```
 
 GPU setup (ROCm, CUDA or DirectML): [guide](docs/guide.md#gpu). The site is built with the pinned
@@ -55,7 +36,8 @@ GPU setup (ROCm, CUDA or DirectML): [guide](docs/guide.md#gpu). The site is buil
 
 | Page | Contents |
 |---|---|
-| [Grid study](docs/studies/cell/grid.md) | Current study: plan, assumptions, tests |
+| [Medium](docs/models/medium.md) | The current model |
+| [Grid study](docs/studies/cell/grid.md) | Current study, distilled; full log in the archive |
 | [Introduction](docs/introduction.md) | Earlier goal, levels, status |
 | [Models](docs/models/index.md) | The earlier cell, circuit, population and agent |
 | [Ideas](docs/archive/ideas.md) | What to reconsider, what is closed |
@@ -68,7 +50,7 @@ GPU setup (ROCm, CUDA or DirectML): [guide](docs/guide.md#gpu). The site is buil
 
 | Path | Purpose |
 |---|---|
-| [arlu/](arlu/) | Models: `balls.py` and `field.py` (new), earlier circuits and populations |
+| [arlu/](arlu/) | `balls.py` (ball worlds), `field.py`, earlier circuits and populations |
 | [scripts/](scripts/) | Experiments, one per study |
 | [results/](results/) | Saved records behind each study |
 | [docs/](docs/) | Site content |

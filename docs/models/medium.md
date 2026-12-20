@@ -1,6 +1,6 @@
 ---
 title: Medium
-description: "The grid as an adaptive medium: activity moves from cell to cell along learned links, tagged by the moves that brought it, and the links learn from the next frame alone."
+description: "The grid as an adaptive medium: activity moves from cell to cell along learned links, tagged by the moves that brought it, and the links learn from the next frame alone. A control signal offsets the links; interaction and reward are next."
 level: Cell
 ---
 
@@ -18,6 +18,7 @@ study](/studies/cell/grid#medium); code: `scripts/medium.py`.
 | A step | Propagate along the links, keep only what lands on the lit frame, hold 1 per lit cell |
 | Learns from | The next frame: no labels, no backprop |
 | Forecast | Run the medium k steps ahead without frames; the activity that reaches a cell |
+| Control | A one-hot mode offsets every cell's links: the medium learns what each action does |
 
 ## Three words to keep apart [#words]
 
@@ -90,6 +91,44 @@ been, behind it, and nothing flows back along them. Dropped for simplicity.
 For horizon k, the medium runs 1 … k more steps without frames; a cell's estimate is the most activity that
 reaches it within k steps. In the test, frames are clean and links are frozen; the truth only scores.
 
+## Control signal [#signal]
+
+Every cell also receives a mode (one-hot, e.g. an action). Its links become
+
+```math
+L_c = S_c + B_{c,m}
+```
+
+S shared across modes, B_m an offset per mode; both learn by the same delta rule, B only while its mode is on
+(bias). The alternative, separate links per mode (select), scores the same. A forecast holds the current mode,
+so rolling out under each mode answers "what happens if I do this?" ([results](/studies/cell/grid#signal)).
+
+## Acting and its limit [#acting]
+
+Planning on the medium works: roll out each plan, take the best. With the paddle known as own, plans catch 95 %
+of balls. What is missing is inside the medium: activity only adds, so a ball's stream and a paddle's stream pass
+through each other. "The ball meets the paddle" never happens in the medium, and every way of acting so far had to
+rebuild it outside, by splitting activity into own and world ([results](/studies/cell/grid#paddle)).
+
+| Tried | Result |
+|---|---|
+| Split by lone-cell rollouts, by a learned body map | Works when the split is exact; any leak parks the paddle |
+| Linear readouts, values on single-channel features | At chance: the meeting isn't linear in the forecast |
+| tanh or coincidence per step (depth in time) | Forecasts intact; breaks the split |
+
+## Next: interaction and reward [#next]
+
+Proposed 2026-12-19: cells learn to predict their future state (links) and reward from the current state and
+control signal, by one rule.
+
+| Part | Rule |
+|---|---|
+| Co-activity | Products of a cell's tagged activity, a_d · a_d′: two streams present at once |
+| Reward weights | V_c[d, d′] on co-activity, delta rule toward the next reward; predicted reward = Σ_c V_c · (a_c ⊗ a_c) |
+| Further ahead | Roll out under a mode and sum predicted reward; no TD |
+| Acting | The plan whose rollout predicts the most reward |
+| Stage 2 | Co-activity changes the outflow: L = S + B_m + Σ_d′ a_d′ Q[d′, d, e] |
+
 ## Relation to the cell [#relation]
 
 The medium does not contain the [estimator cell](/models/cell); it shares its learning rule. Earlier grid
@@ -108,6 +147,7 @@ stages used the cell itself (one per pixel and horizon, tanh estimate, sign targ
 | Fixed (design) | Learned |
 |---|---|
 | The 8-neighbor layout, one cell per pixel | Every cell's links W[d, e] |
+| The mode signal's form (offsets) | The offsets B_m per mode |
 | The tag rule: how a move retags activity, stays keep their tag | |
 | Gating by the frame, the fresh ε, holding 1 per lit cell | |
 | The forecast readout: activity reaching a cell | |
@@ -119,3 +159,5 @@ stages used the cell itself (one per pixel and horizon, tanh estimate, sign targ
   ([results](/studies/cell/grid#medium)); longer echoes smear.
 - Tags suit moving things: other dynamics may need other tag rules.
 - Forecasts are activity levels: they rank well (AUC) but are not ±1 decisions.
+- No speed: activity moves one pixel a step, so slowing or fast balls are passed or missed.
+- No interaction: streams superpose, so collisions, catches and bounces can't be forecast yet.

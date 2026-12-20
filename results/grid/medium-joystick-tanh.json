@@ -1,0 +1,97 @@
+{
+ "args": {
+  "variants": [
+   "slow"
+  ],
+  "fast_rate": 0.5,
+  "fade": 0.1,
+  "budget": 1.0,
+  "slow_rate": 5.0,
+  "inject": 0.1,
+  "world": "joystick",
+  "signal": "bias",
+  "modes": 5,
+  "order": 1,
+  "blend": 0.75,
+  "squash": "tanh",
+  "echo": 0.0,
+  "snap": false,
+  "unit": true,
+  "policies": [
+   "plan",
+   "learned",
+   "random",
+   "stay",
+   "chase"
+  ],
+  "reach": 16,
+  "crisp": false,
+  "own": 4,
+  "play": 400,
+  "learn_steps": 2000,
+  "policy_rate": 0.05,
+  "trace": 0.9,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 16,
+  "name": "medium-joystick-tanh",
+  "record": 0,
+  "label": "",
+  "device": "cuda"
+ },
+ "runs": [
+  {
+   "variant": "slow",
+   "noise": 0,
+   "scores": {
+    "1": {
+     "near_auc": 0.9956632405519485,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.9894696325063705,
+     "contrast": 0.996483564376831
+    },
+    "4": {
+     "near_auc": 0.9565354734659195,
+     "contrast": 0.9981854557991028
+    },
+    "8": {
+     "near_auc": 0.8891137987375259,
+     "contrast": 0.9981935024261475
+    }
+   }
+  },
+  {
+   "variant": "slow",
+   "noise": 1,
+   "scores": {
+    "1": {
+     "near_auc": 0.99550960958004,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.9888911247253418,
+     "contrast": 0.9980001449584961
+    },
+    "4": {
+     "near_auc": 0.9539547264575958,
+     "contrast": 0.998981237411499
+    },
+    "8": {
+     "near_auc": 0.8844690918922424,
+     "contrast": 0.9989908933639526
+    }
+   }
+  }
+ ]
+}

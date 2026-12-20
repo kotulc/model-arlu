@@ -1,0 +1,97 @@
+{
+ "args": {
+  "variants": [
+   "slow"
+  ],
+  "fast_rate": 0.5,
+  "fade": 0.1,
+  "budget": 1.0,
+  "slow_rate": 5.0,
+  "inject": 0.1,
+  "world": "joystick",
+  "signal": "bias",
+  "modes": 5,
+  "order": 1,
+  "blend": 0.75,
+  "squash": "coin",
+  "echo": 0.0,
+  "snap": false,
+  "unit": true,
+  "policies": [
+   "plan",
+   "learned",
+   "random",
+   "stay",
+   "chase"
+  ],
+  "reach": 16,
+  "crisp": false,
+  "own": 4,
+  "play": 400,
+  "learn_steps": 2000,
+  "policy_rate": 0.05,
+  "trace": 0.9,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 16,
+  "name": "medium-joystick-coin",
+  "record": 0,
+  "label": "",
+  "device": "cuda"
+ },
+ "runs": [
+  {
+   "variant": "slow",
+   "noise": 0,
+   "scores": {
+    "1": {
+     "near_auc": 0.9955757260322571,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.9895745068788528,
+     "contrast": 0.9972149133682251
+    },
+    "4": {
+     "near_auc": 0.9560224711894989,
+     "contrast": 0.998521089553833
+    },
+    "8": {
+     "near_auc": 0.8893239051103592,
+     "contrast": 0.9985300302505493
+    }
+   }
+  },
+  {
+   "variant": "slow",
+   "noise": 1,
+   "scores": {
+    "1": {
+     "near_auc": 0.995444193482399,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.9888982027769089,
+     "contrast": 0.9984389543533325
+    },
+    "4": {
+     "near_auc": 0.9535019397735596,
+     "contrast": 0.9991795420646667
+    },
+    "8": {
+     "near_auc": 0.8796263486146927,
+     "contrast": 0.9991875290870667
+    }
+   }
+  }
+ ]
+}
