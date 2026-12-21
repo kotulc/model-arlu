@@ -322,6 +322,11 @@ class Paddle(Straight):
         self.landed = torch.zeros(self.runs, dtype=torch.bool, device=self.device)
         self.caught = torch.zeros_like(self.landed)
 
+    @property
+    def reward(self):
+        """The last step's reward: +1 for a catch, -1 for a miss, else 0."""
+        return self.caught.float() - (self.landed & ~self.caught).float()
+
     def frame(self):
         """The ball's pixel and the paddle's pixels on the bottom row; the background is low."""
         out = super().frame()
@@ -340,6 +345,11 @@ class Paddle(Straight):
         self.pos = torch.where(mask[..., None], pos, self.pos)
         self.vel = torch.where(mask[..., None], vel, self.vel)
         self.sigma = torch.where(mask.any(1), self.draw(self.runs, high=self.noise), self.sigma)
+
+    def expert(self):
+        """The reference policy from the truth: move toward the ball's column."""
+        col = self.pos[:, 0, 0].floor().long()
+        return torch.where(self.paddle > col, 1, torch.where(self.paddle < col, 2, 0))
 
     def step(self):
         """Move the paddle by its mode and the ball (bouncing off the sides); score and replace landed balls."""
@@ -360,3 +370,73 @@ class Paddle(Straight):
         hit = (self.pos[:, 0, 0].floor().long() - self.paddle).abs() <= self.width // 2
         self.caught = self.landed & hit
         self.reset(gone[:, None].expand(-1, self.pos.shape[1]))
+
+
+class Dodge(Paddle):
+    """The paddle world with the opposite goal: a ball that hits the paddle scores -1, a miss nothing."""
+
+    @property
+    def reward(self):
+        """The last step's reward: -1 for a hit."""
+        return -self.caught.float()
+
+    def expert(self):
+        """The reference policy from the truth: move away from the ball's column."""
+        col = self.pos[:, 0, 0].floor().long()
+        return torch.where(self.paddle > col, 2, 1)
+
+
+class Reach(Straight):
+    """A ball steered by a mode (stop, up, down, left, right; 1 px a step, stopping at walls) toward a goal
+    pixel; reaching it scores +1 and the goal moves elsewhere. Ball and goal share the frame. With `auto`, the
+    mode switches at random (`switch` per step), for training; else a policy sets `mode`."""
+
+    DIRS = Joystick.DIRS
+
+    def __init__(self, *args, switch=0.15, auto=True, **kwargs):
+        self.switch, self.auto = switch, auto
+        super().__init__(*args, **kwargs)
+        self.mode = torch.zeros(self.runs, dtype=torch.long, device=self.device)
+        self.goal = torch.randint(self.size, (self.runs, 2), generator=self.gen, device=self.device)
+        self.hit = torch.zeros(self.runs, dtype=torch.bool, device=self.device)
+
+    def reset(self, mask):
+        """The ball starts at a random pixel, at rest."""
+        super().reset(mask)
+        start = torch.randint(self.size, mask.shape + (2,), generator=self.gen, device=self.device).float() + 0.5
+        self.pos = torch.where(mask[..., None], start, self.pos)
+        self.vel = torch.zeros_like(self.vel)
+
+    def frame(self):
+        """The ball's pixel and the goal's pixel; the background is low."""
+        out = super().frame()
+        out[torch.arange(self.runs, device=self.device), self.goal[:, 1], self.goal[:, 0]] = 1.0
+        return out
+
+    @property
+    def reward(self):
+        """The last step's reward: +1 where the ball reached the goal."""
+        return self.hit.float()
+
+    def ahead(self, steps):
+        """Future positions under the held mode, stopping at walls."""
+        d = torch.tensor(self.DIRS, device=self.device)[self.mode][:, None, None]
+        ahead = (self.pos[:, :, None] + steps[:, None].float() * d).clamp(0, self.size - 1e-3)
+        return ahead, self.inside(ahead)
+
+    def expert(self):
+        """The reference policy from the truth: toward the goal, across first."""
+        cell = self.pos[:, 0].floor().long()
+        dx, dy = self.goal[:, 0] - cell[:, 0], self.goal[:, 1] - cell[:, 1]
+        return torch.where(dx > 0, 4, torch.where(dx < 0, 3, torch.where(dy > 0, 2, torch.where(dy < 0, 1, 0))))
+
+    def step(self):
+        """Move the ball by its mode; score and move reached goals; with `auto`, maybe switch the mode."""
+        d = torch.tensor(self.DIRS, device=self.device)[self.mode]
+        self.pos = (self.pos + d[:, None]).clamp(0, self.size - 1e-3)
+        self.hit = (self.pos[:, 0].floor().long() == self.goal).all(1)
+        new = torch.randint(self.size, (self.runs, 2), generator=self.gen, device=self.device)
+        self.goal = torch.where(self.hit[:, None], new, self.goal)
+        if self.auto:
+            switch = torch.randint(5, (self.runs,), generator=self.gen, device=self.device)
+            self.mode = torch.where(self.draw(self.runs) < self.switch, switch, self.mode)

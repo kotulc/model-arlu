@@ -33,13 +33,13 @@ from torch.nn.functional import pad
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from functools import partial
 
-from arlu.balls import Bounce, Brake, Joystick, Gravity, Occluded, Paddle, Reverse, Straight, Wave
+from arlu.balls import Bounce, Brake, Dodge, Joystick, Gravity, Occluded, Paddle, Reach, Reverse, Straight, Wave
 from grid import ROOT, auc, pack
 from local import AHEAD, near, profile
 
 
 WORLDS = dict(straight=Straight, bounce=Bounce, occluded=Occluded, two=partial(Straight, balls=2),
-    joystick=Joystick, paddle=Paddle, gravity=Gravity, wave=Wave, reverse=Reverse, brake=Brake, fast=partial(Straight, speed=(1.0, 2.0)))
+    joystick=Joystick, paddle=Paddle, dodge=Dodge, reach=Reach, gravity=Gravity, wave=Wave, reverse=Reverse, brake=Brake, fast=partial(Straight, speed=(1.0, 2.0)))
 MOVES = [(dy, dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1)]  # direction e: offset to the neighbor
 STAY = 4  # the cell itself
 VARIANTS = dict(

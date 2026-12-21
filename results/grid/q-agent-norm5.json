@@ -1,0 +1,57 @@
+{
+ "args": {
+  "slots": 8,
+  "layers": "base",
+  "reach": 1,
+  "ramp": 6,
+  "dip": 0.0,
+  "tail": 2,
+  "carry": 0.5,
+  "threshold": 0,
+  "theta_rate": 0.05,
+  "rate": 20.0,
+  "blend": 0.75,
+  "inject": 0.1,
+  "snap": false,
+  "world": "paddle",
+  "signal": "bias",
+  "modes": 3,
+  "noise": 1,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 600,
+  "test": 100,
+  "size": 16,
+  "name": "q-agent-norm5",
+  "device": "cuda",
+  "reward_rate": 5.0,
+  "reward_leak": 0.1,
+  "play": 300,
+  "policies": [
+   "plan",
+   "stay",
+   "random"
+  ]
+ },
+ "scores": {
+  "plan": {
+   "catch": 0.14988099038600922,
+   "corr": NaN
+  },
+  "stay": {
+   "catch": 0.16843731701374054,
+   "corr": NaN
+  },
+  "random": {
+   "catch": 0.1840280443429947,
+   "corr": NaN
+  }
+ }
+}
