@@ -1,0 +1,38 @@
+{
+ "args": {
+  "past": 4,
+  "filters": "random",
+  "channels": 64,
+  "recur": 0,
+  "weights": "offset",
+  "decay": 0.01,
+  "rate": 0.5,
+  "texture": 0.5,
+  "scroll": 0,
+  "snap": true,
+  "world": "straight",
+  "noise": 0,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 600,
+  "test": 100,
+  "size": 16,
+  "name": "st-offset-snap",
+  "device": "cuda"
+ },
+ "train": 0.09526729583740234,
+ "test": 0.1557074785232544,
+ "rollout": {
+  "1": 0.5752531290054321,
+  "2": 0.44955265522003174,
+  "4": 0.3408024311065674,
+  "8": 0.23727566003799438
+ }
+}

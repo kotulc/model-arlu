@@ -1,0 +1,38 @@
+{
+ "args": {
+  "past": 4,
+  "filters": "random",
+  "channels": 64,
+  "recur": 0,
+  "weights": "offset",
+  "decay": 0.01,
+  "rate": 0.5,
+  "texture": 0.5,
+  "scroll": 0,
+  "snap": false,
+  "world": "straight",
+  "noise": 0,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 600,
+  "test": 100,
+  "size": 16,
+  "name": "st-offset",
+  "device": "cuda"
+ },
+ "train": 0.054198503494262695,
+ "test": 0.08284401893615723,
+ "rollout": {
+  "1": 0.4843659996986389,
+  "2": 0.4498656094074249,
+  "4": 0.34891146421432495,
+  "8": 0.2599545121192932
+ }
+}

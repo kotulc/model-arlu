@@ -1,0 +1,38 @@
+{
+ "args": {
+  "past": 4,
+  "filters": "random",
+  "channels": 64,
+  "recur": 0,
+  "weights": "offset",
+  "decay": 0.01,
+  "rate": 0.5,
+  "texture": 0.5,
+  "scroll": 0,
+  "snap": false,
+  "world": "straight",
+  "noise": 0,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 100,
+  "test": 40,
+  "size": 16,
+  "name": "st-smoke",
+  "device": "cuda"
+ },
+ "train": 0.012631118297576904,
+ "test": 0.03476196527481079,
+ "rollout": {
+  "1": 0.2853092849254608,
+  "2": 0.26526159048080444,
+  "4": 0.2119632512331009,
+  "8": 0.18005304038524628
+ }
+}
