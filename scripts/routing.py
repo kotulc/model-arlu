@@ -6,6 +6,7 @@ the last round (all zero in the first). Two maps, shared by all cells: F turns t
 (relu), W turns state and features into scores for the 9 moves. A softmax turns scores into shares that sum
 to 1. The same goes for color: shares over the --colors channels say what a value turns into. Cells repeat
 this --rounds times, hearing each other's new move shares, then every value moves and turns by its shares.
+A cell that sees no change around it keeps its value: still regions neither decide nor learn.
 Learning, every round, from the next frame only: each cell compares truth / forecast at the places it sent to
 (the likelihood's gradient for conserved mass) and corrects its scores (W) and features (F). Nothing travels
 back between cells, rounds or steps.
@@ -102,12 +103,17 @@ class Router:
             parts.append(gather(x[:, self.Z:]))
         fixed = torch.cat(parts + [torch.ones_like(x[:, :1])], 1)
         P, tape = torch.zeros_like(carry), []
+        # A cell that sees no change around it keeps its value: it neither decides nor learns
+        act = (gather(past).amax(1, keepdim=True) > 0)[:, None]
+        stay = torch.eye(9, device=x.device)[4].view(1, 1, 9, 1, 1)
+        keep = torch.eye(self.K, device=x.device).view(1, self.K, self.K, 1, 1)
         for _ in range(self.args.rounds + 1):
             s = torch.cat([fixed, gather(P.reshape(R, -1, n, n))], 1)
             h = relu(self.read(s, self.F))
             where, what = self.read(torch.cat([s, h], 1), self.W).split([9 * self.L, self.K ** 2], 1)
             P = where.view(R, self.L, 9, n, n).softmax(2)
             Q = what.view(R, self.K, self.K, n, n).softmax(2)
+            P, Q = torch.where(act, P, stay), torch.where(act, Q, keep)
             tape.append((s, h, P, Q))
         return tape
 

@@ -106,8 +106,14 @@ function round(m, base, last) {
   const { N, L, K, C, mix, out: D, F, W, fixed } = m
   const P = new Float32Array(9 * L * N), Q = new Float32Array(K * K * N)
   const s = new Float32Array(C), h = new Float32Array(mix), score = new Float32Array(D)
+  const seen = 18 * m.Z * m.slots  // the past changes around the cell lead its state
   for (let j = 0; j < N; j++) {
     s.set(base.subarray(j * fixed, (j + 1) * fixed))
+    if (!s.subarray(0, seen).some(v => v > 0)) {  // no change around: keep the value, do not decide
+      for (let l = 0; l < L; l++) P[(l * 9 + 4) * N + j] = 1
+      for (let a = 0; a < K; a++) Q[(a * K + a) * N + j] = 1
+      continue
+    }
     for (let c = 0; c < 9 * L; c++) for (let e = 0; e < 9; e++) {
       const i = near(m, j, e)
       s[fixed + c * 9 + e] = i < 0 ? 0 : last[c * N + i]
