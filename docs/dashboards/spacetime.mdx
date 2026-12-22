@@ -1,0 +1,16 @@
+---
+title: Space-time Dashboard
+description: "Run the space-time medium on a scene: where every cell sends its value, how cells listen before they move, and what happens when the model runs blind."
+level: Cell
+---
+
+import SpacetimeDashboard from '@site/SpacetimeDashboard'
+
+# Space-time dashboard
+
+Every pixel is a cell of the [space-time medium](/models/spacetime). Each step a cell decides where its value
+goes, listens to its neighbors, and decides again; then every value moves. Pick an experiment card below the
+figure, or edit the protocol and parameters: every change reruns the whole protocol with weights trained in
+Python.
+
+<SpacetimeDashboard />
