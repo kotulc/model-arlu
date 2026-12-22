@@ -1,0 +1,76 @@
+{
+ "args": {
+  "slots": 8,
+  "layers": "base",
+  "reach": 1,
+  "ramp": 6,
+  "dip": 0.0,
+  "tail": 2,
+  "carry": 0.5,
+  "conserve": 1,
+  "threshold": 0,
+  "theta_rate": 0.05,
+  "rate": 20.0,
+  "blend": 0.75,
+  "inject": 0.1,
+  "snap": false,
+  "world": "reach",
+  "signal": "bias",
+  "modes": 5,
+  "noise": 1,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 8,
+  "name": "agent-reach8-agency",
+  "device": "cuda",
+  "reward_rate": 1.5,
+  "own": "agency",
+  "agency": 0.25,
+  "group": 3,
+  "agency_rate": 0.3,
+  "play": 300,
+  "policies": [
+   "plan",
+   "contact",
+   "random",
+   "stay",
+   "expert"
+  ]
+ },
+ "scores": {
+  "plan": {
+   "reward": 0.0442708347691223,
+   "catch": null,
+   "corr": 0.0189394298940897
+  },
+  "contact": {
+   "reward": 0.07291666697710752,
+   "catch": null,
+   "corr": 0.05794461816549301
+  },
+  "random": {
+   "reward": 0.5390624981373549,
+   "catch": null,
+   "corr": 0.026217924430966377
+  },
+  "stay": {
+   "reward": 0.007812499825377017,
+   "catch": null,
+   "corr": 1.987890209420584e-05
+  },
+  "expert": {
+   "reward": 18.937499821186066,
+   "catch": null,
+   "corr": 0.11072559654712677
+  }
+ }
+}

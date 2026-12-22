@@ -1,0 +1,50 @@
+<svg font-family="-apple-system-body, ui-sans-serif, -apple-system, system-ui, Segoe UI, Helvetica, Arial, sans-serif" font-weight="400" fill="#6e7781" viewBox="0 0 640 262" width="720" xmlns="http://www.w3.org/2000/svg">
+<text x="320" y="18" font-size="12" text-anchor="middle" font-weight="600">One step, seen from every cell at once</text>
+<rect x="14" y="48" width="137" height="62" rx="5" fill="#14b8a6" fill-opacity="0.12" stroke="#14b8a6" stroke-opacity="1.0"/>
+<text x="82.5" y="65" font-size="11" text-anchor="middle" font-weight="600">1. Notice</text>
+<text x="82.5" y="80" font-size="10" text-anchor="middle">what lit up (ON),</text>
+<text x="82.5" y="93" font-size="10" text-anchor="middle">what went dark (OFF)</text>
+<path d="M151 79L169 79" stroke="#6e7781" stroke-width="1.5" fill="none"/>
+<path d="M163.0 83.0L169 79L163.0 75.0" stroke="#6e7781" stroke-width="1.5" fill="none"/>
+<rect x="171" y="48" width="137" height="62" rx="5" fill="#14b8a6" fill-opacity="0.12" stroke="#14b8a6" stroke-opacity="1.0"/>
+<text x="239.5" y="65" font-size="11" text-anchor="middle" font-weight="600">2. Remember</text>
+<text x="239.5" y="80" font-size="10" text-anchor="middle">the last 4 steps of</text>
+<text x="239.5" y="93" font-size="10" text-anchor="middle">change around me</text>
+<path d="M308 79L326 79" stroke="#6e7781" stroke-width="1.5" fill="none"/>
+<path d="M320.0 83.0L326 79L320.0 75.0" stroke="#6e7781" stroke-width="1.5" fill="none"/>
+<rect x="328" y="48" width="137" height="62" rx="5" fill="#14b8a6" fill-opacity="0.12" stroke="#14b8a6" stroke-opacity="1.0"/>
+<text x="396.5" y="65" font-size="11" text-anchor="middle" font-weight="600">3. Decide</text>
+<text x="396.5" y="80" font-size="10" text-anchor="middle">features → scores →</text>
+<text x="396.5" y="93" font-size="10" text-anchor="middle">shares for my 9 moves</text>
+<path d="M465 73L483 73" stroke="#6e7781" stroke-width="1.5" fill="none"/>
+<path d="M477.0 77.0L483 73L477.0 69.0" stroke="#6e7781" stroke-width="1.5" fill="none"/>
+<rect x="485" y="48" width="137" height="62" rx="5" fill="#14b8a6" fill-opacity="0.12" stroke="#14b8a6" stroke-opacity="1.0"/>
+<text x="553.5" y="65" font-size="11" text-anchor="middle" font-weight="600">4. Listen</text>
+<text x="553.5" y="80" font-size="10" text-anchor="middle">hear what my</text>
+<text x="553.5" y="93" font-size="10" text-anchor="middle">neighbors now intend</text>
+<path d="M485 87L467 87" stroke="#6e7781" stroke-width="1.5" fill="none"/>
+<path d="M473.0 83.0L467 87L473.0 91.0" stroke="#6e7781" stroke-width="1.5" fill="none"/>
+<text x="475" y="40" font-size="10" text-anchor="middle">2 more rounds</text>
+<path d="M396 110L396 140" stroke="#6e7781" stroke-width="1.5" fill="none"/>
+<path d="M392.0 134.0L396 140L400.0 134.0" stroke="#6e7781" stroke-width="1.5" fill="none"/>
+<rect x="328" y="142" width="137" height="62" rx="5" fill="#14b8a6" fill-opacity="0.12" stroke="#14b8a6" stroke-opacity="1.0"/>
+<text x="396.5" y="159" font-size="11" text-anchor="middle" font-weight="600">5. Move</text>
+<text x="396.5" y="174" font-size="10" text-anchor="middle">my value travels to my</text>
+<text x="396.5" y="187" font-size="10" text-anchor="middle">neighbors by share</text>
+<path d="M328 173L310 173" stroke="#6e7781" stroke-width="1.5" fill="none"/>
+<path d="M316.0 169.0L310 173L316.0 177.0" stroke="#6e7781" stroke-width="1.5" fill="none"/>
+<rect x="171" y="142" width="137" height="62" rx="5" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-opacity="1.0"/>
+<text x="239.5" y="159" font-size="11" text-anchor="middle" font-weight="600">Estimate</text>
+<text x="239.5" y="174" font-size="10" text-anchor="middle">what arrives in each</text>
+<text x="239.5" y="187" font-size="10" text-anchor="middle">cell = the next frame</text>
+<path d="M171 173L153 173" stroke="#6e7781" stroke-width="1.5" fill="none"/>
+<path d="M159.0 169.0L153 173L159.0 177.0" stroke="#6e7781" stroke-width="1.5" fill="none"/>
+<rect x="14" y="142" width="137" height="62" rx="5" fill="#ef4444" fill-opacity="0.12" stroke="#ef4444" stroke-opacity="1.0"/>
+<text x="82.5" y="159" font-size="11" text-anchor="middle" font-weight="600">6. Learn</text>
+<text x="82.5" y="174" font-size="10" text-anchor="middle">should have sent</text>
+<text x="82.5" y="187" font-size="10" text-anchor="middle">− did send</text>
+<path d="M350 142V126H240V114" stroke="#f59e0b" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>
+<path d="M236 120L240 114L244 120" stroke="#f59e0b" stroke-width="1.5" fill="none"/>
+<text x="320" y="228" font-size="10" text-anchor="middle" fill="#f59e0b">Dashed = carry: the shares travel with the value and join the next step’s memory</text>
+<text x="320" y="248" font-size="10" text-anchor="middle">Rollout: skip step 6 and feed the estimate back in as if it were the next frame</text>
+</svg>

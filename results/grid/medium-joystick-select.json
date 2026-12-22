@@ -1,0 +1,82 @@
+{
+ "args": {
+  "variants": [
+   "slow"
+  ],
+  "fast_rate": 0.5,
+  "fade": 0.1,
+  "budget": 1.0,
+  "slow_rate": 5.0,
+  "inject": 0.1,
+  "world": "joystick",
+  "signal": "select",
+  "modes": 5,
+  "order": 1,
+  "blend": 0.75,
+  "echo": 0.0,
+  "snap": false,
+  "unit": true,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 16,
+  "name": "medium-joystick-select",
+  "record": 0,
+  "label": "",
+  "device": "cuda"
+ },
+ "runs": [
+  {
+   "variant": "slow",
+   "noise": 0,
+   "scores": {
+    "1": {
+     "near_auc": 0.9953458905220032,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.9884047210216522,
+     "contrast": 0.9957761764526367
+    },
+    "4": {
+     "near_auc": 0.9529881924390793,
+     "contrast": 0.9977271556854248
+    },
+    "8": {
+     "near_auc": 0.8768055737018585,
+     "contrast": 0.9979064464569092
+    }
+   }
+  },
+  {
+   "variant": "slow",
+   "noise": 1,
+   "scores": {
+    "1": {
+     "near_auc": 0.9951629638671875,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.9877461344003677,
+     "contrast": 0.9969543218612671
+    },
+    "4": {
+     "near_auc": 0.9504491984844208,
+     "contrast": 0.9983915090560913
+    },
+    "8": {
+     "near_auc": 0.8704924583435059,
+     "contrast": 0.9985045790672302
+    }
+   }
+  }
+ ]
+}

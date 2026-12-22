@@ -1,0 +1,38 @@
+{
+ "args": {
+  "past": 4,
+  "filters": "random",
+  "channels": 64,
+  "recur": 0,
+  "weights": "shared",
+  "decay": 0.01,
+  "rate": 0.5,
+  "texture": 0.5,
+  "scroll": 0,
+  "snap": false,
+  "world": "straight",
+  "noise": 0,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 600,
+  "test": 100,
+  "size": 16,
+  "name": "st-shared",
+  "device": "cuda"
+ },
+ "train": 0.05458986759185791,
+ "test": 0.08289766311645508,
+ "rollout": {
+  "1": 0.558322548866272,
+  "2": 0.5246066451072693,
+  "4": 0.42423978447914124,
+  "8": 0.32444044947624207
+ }
+}

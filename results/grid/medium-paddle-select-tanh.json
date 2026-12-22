@@ -1,0 +1,69 @@
+{
+ "args": {
+  "variants": [
+   "slow"
+  ],
+  "fast_rate": 0.5,
+  "fade": 0.1,
+  "budget": 1.0,
+  "slow_rate": 5.0,
+  "inject": 0.1,
+  "world": "paddle",
+  "signal": "select",
+  "modes": 3,
+  "order": 1,
+  "blend": 0.75,
+  "squash": "tanh",
+  "echo": 0.0,
+  "snap": false,
+  "unit": true,
+  "policies": [
+   "plan",
+   "learned",
+   "known"
+  ],
+  "reach": 16,
+  "crisp": true,
+  "own": 4,
+  "play": 400,
+  "learn_steps": 2000,
+  "policy_rate": 0.05,
+  "trace": 0.9,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 16,
+  "name": "medium-paddle-select-tanh",
+  "record": 0,
+  "label": "",
+  "device": "cuda"
+ },
+ "runs": [
+  {
+   "variant": "slow",
+   "noise": 0,
+   "scores": {
+    "plan": 0.45159560441970825,
+    "learned": 0.17265823483467102,
+    "known": 0.9480001330375671
+   }
+  },
+  {
+   "variant": "slow",
+   "noise": 1,
+   "scores": {
+    "plan": 0.6060228943824768,
+    "learned": 0.17217741906642914,
+    "known": 0.8831787109375
+   }
+  }
+ ]
+}

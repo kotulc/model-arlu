@@ -16,3 +16,4 @@ description: "Studies of the single-neuron models, and early studies of the curr
 | [Per-dynamic pools](/archive/studies/dynamics-pools) | Estimator | Surprise tells which pool fits; replaced by [recruiting](/studies/population/pools/recruiting) |
 | [Pool configurations](/archive/studies/pool-configs) | Estimator | Hidden pools without a useful target add nothing; see [depth](/studies/circuit/depth) |
 | [Forage agent](/archive/studies/forage-agent) | Estimator | First complete agent; replaced by the [general agent](/studies/agent/general) |
+| [Grid log](/archive/studies/grid-log) | Grid, medium | Every run of the grid study (2026-12-16 to 12-19); distilled in the [grid study](/studies/cell/grid) |

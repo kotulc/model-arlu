@@ -1,0 +1,52 @@
+{
+ "args": {
+  "mode": "B",
+  "slots": 8,
+  "ramp": 1,
+  "dip": 0.0,
+  "tail": 2,
+  "carry": 0.0,
+  "per_slot": true,
+  "threshold": false,
+  "theta_rate": 0.05,
+  "rate": 5.0,
+  "blend": 0.0,
+  "inject": 0.1,
+  "world": "joystick",
+  "signal": "bias",
+  "modes": 5,
+  "noise": 1,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 200,
+  "test": 30,
+  "size": 16,
+  "name": "smoke-j",
+  "device": "cuda"
+ },
+ "scores": {
+  "1": {
+   "near_auc": 0.9806343913078308,
+   "contrast": 0.0
+  },
+  "2": {
+   "near_auc": 0.9587575942277908,
+   "contrast": 0.8250389099121094
+  },
+  "4": {
+   "near_auc": 0.8699670732021332,
+   "contrast": 0.8383338451385498
+  },
+  "8": {
+   "near_auc": 0.789930060505867,
+   "contrast": 0.8131486773490906
+  }
+ }
+}

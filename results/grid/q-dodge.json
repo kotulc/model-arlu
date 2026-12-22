@@ -1,0 +1,76 @@
+{
+ "args": {
+  "slots": 8,
+  "layers": "base",
+  "reach": 1,
+  "ramp": 6,
+  "dip": 0.0,
+  "tail": 2,
+  "carry": 0.5,
+  "conserve": 1,
+  "threshold": 0,
+  "theta_rate": 0.05,
+  "rate": 20.0,
+  "blend": 0.75,
+  "inject": 0.1,
+  "snap": false,
+  "world": "dodge",
+  "signal": "bias",
+  "modes": 3,
+  "noise": 1,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 600,
+  "test": 100,
+  "size": 16,
+  "name": "q-dodge",
+  "device": "cuda",
+  "reward_rate": 1.5,
+  "own": "agency",
+  "agency": 0.25,
+  "group": 3,
+  "agency_rate": 0.3,
+  "play": 300,
+  "policies": [
+   "plan",
+   "contact",
+   "random",
+   "stay",
+   "expert"
+  ]
+ },
+ "scores": {
+  "plan": {
+   "reward": -0.03645833348855376,
+   "catch": 0.009214498102664948,
+   "corr": 0.11547551304101944
+  },
+  "contact": {
+   "reward": -2.5468749925494194,
+   "catch": 0.6503771543502808,
+   "corr": 0.2885490953922272
+  },
+  "random": {
+   "reward": -0.7213541772216558,
+   "catch": 0.1840280443429947,
+   "corr": 0.19774870574474335
+  },
+  "stay": {
+   "reward": -0.6588541902601719,
+   "catch": 0.16843731701374054,
+   "corr": 0.19678770005702972
+  },
+  "expert": {
+   "reward": -0.3932291641831398,
+   "catch": 0.10023811459541321,
+   "corr": 0.24927477538585663
+  }
+ }
+}

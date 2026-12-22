@@ -1,0 +1,70 @@
+{
+ "args": {
+  "variants": [
+   "slow"
+  ],
+  "fast_rate": 0.5,
+  "fade": 0.1,
+  "budget": 1.0,
+  "slow_rate": 5.0,
+  "inject": 0.1,
+  "world": "paddle",
+  "signal": "select",
+  "modes": 3,
+  "order": 1,
+  "blend": 0.75,
+  "squash": "none",
+  "echo": 0.0,
+  "snap": false,
+  "unit": true,
+  "policies": [
+   "body"
+  ],
+  "reach": 16,
+  "crisp": 0.1,
+  "body_rate": 0.01,
+  "own": 4,
+  "play": 200,
+  "learn_steps": 1000,
+  "policy_rate": 0.05,
+  "gamma": 0.95,
+  "explore": 0.2,
+  "trace": 0.9,
+  "noise": [
+   0,
+   1
+  ],
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 16,
+  "name": "medium-paddle-body-select",
+  "record": 0,
+  "label": "",
+  "device": "cuda"
+ },
+ "runs": [
+  {
+   "variant": "slow",
+   "noise": 0,
+   "scores": {
+    "body": 0.7843251824378967
+   }
+  },
+  {
+   "variant": "slow",
+   "noise": 1,
+   "scores": {
+    "body": 0.25403812527656555
+   }
+  }
+ ]
+}

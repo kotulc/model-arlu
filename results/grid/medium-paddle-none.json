@@ -1,0 +1,74 @@
+{
+ "args": {
+  "variants": [
+   "slow"
+  ],
+  "fast_rate": 0.5,
+  "fade": 0.1,
+  "budget": 1.0,
+  "slow_rate": 5.0,
+  "inject": 0.1,
+  "world": "paddle",
+  "signal": "none",
+  "modes": 3,
+  "order": 1,
+  "blend": 0.75,
+  "echo": 0.0,
+  "snap": false,
+  "unit": true,
+  "policies": [
+   "plan",
+   "learned",
+   "random",
+   "stay",
+   "chase"
+  ],
+  "reach": 16,
+  "crisp": true,
+  "own": 4,
+  "play": 400,
+  "learn_steps": 2000,
+  "policy_rate": 0.05,
+  "trace": 0.9,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 16,
+  "name": "medium-paddle-none",
+  "record": 0,
+  "label": "",
+  "device": "cuda"
+ },
+ "runs": [
+  {
+   "variant": "slow",
+   "noise": 0,
+   "scores": {
+    "plan": 0.17231401801109314,
+    "learned": 0.16036266088485718,
+    "random": 0.1800728440284729,
+    "stay": 0.17231401801109314,
+    "chase": 1.0
+   }
+  },
+  {
+   "variant": "slow",
+   "noise": 1,
+   "scores": {
+    "plan": 0.17231401801109314,
+    "learned": 0.1992415189743042,
+    "random": 0.19064688682556152,
+    "stay": 0.17231401801109314,
+    "chase": 1.0
+   }
+  }
+ ]
+}

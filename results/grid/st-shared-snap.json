@@ -1,0 +1,38 @@
+{
+ "args": {
+  "past": 4,
+  "filters": "random",
+  "channels": 64,
+  "recur": 0,
+  "weights": "shared",
+  "decay": 0.01,
+  "rate": 0.5,
+  "texture": 0.5,
+  "scroll": 0,
+  "snap": true,
+  "world": "straight",
+  "noise": 0,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 600,
+  "test": 100,
+  "size": 16,
+  "name": "st-shared-snap",
+  "device": "cuda"
+ },
+ "train": 0.09525960683822632,
+ "test": 0.15429818630218506,
+ "rollout": {
+  "1": 0.6099098324775696,
+  "2": 0.4945472478866577,
+  "4": 0.3805196285247803,
+  "8": 0.2617855668067932
+ }
+}

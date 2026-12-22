@@ -72,7 +72,7 @@ This fits the goal of no hand-made architecture: the patterns are found by selec
 
 ## Direction: echo-state media [#media]
 
-Recorded 2026-12-18 from the [grid study](/studies/cell/grid#memory). A shared memory that is only written
+Recorded 2026-12-18 from the [grid study](/archive/studies/grid-log#memory). A shared memory that is only written
 never formed structure (flat h, or a trail, or a haze). Media that carry structure by their own dynamics are
 the alternative. Not yet tested.
 

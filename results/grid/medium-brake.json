@@ -1,0 +1,125 @@
+{
+ "args": {
+  "variants": [
+   "diffuse",
+   "slow"
+  ],
+  "fast_rate": 0.5,
+  "fade": 0.1,
+  "budget": 1.0,
+  "slow_rate": 5.0,
+  "inject": 0.1,
+  "world": "brake",
+  "order": 1,
+  "blend": 0.75,
+  "echo": 0.0,
+  "snap": false,
+  "unit": true,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 16,
+  "name": "medium-brake",
+  "record": 0,
+  "label": "",
+  "device": "cuda"
+ },
+ "runs": [
+  {
+   "variant": "diffuse",
+   "noise": 0,
+   "scores": {
+    "1": {
+     "near_auc": 0.8287861347198486,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.8438666015863419,
+     "contrast": 7.507765985792503e-05
+    },
+    "4": {
+     "near_auc": 0.8027163743972778,
+     "contrast": -0.00022839529265183955
+    },
+    "8": {
+     "near_auc": 0.7533289939165115,
+     "contrast": -0.00016237079398706555
+    }
+   }
+  },
+  {
+   "variant": "slow",
+   "noise": 0,
+   "scores": {
+    "1": {
+     "near_auc": 0.9617528319358826,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.9375675320625305,
+     "contrast": 0.06499999761581421
+    },
+    "4": {
+     "near_auc": 0.8805179595947266,
+     "contrast": 0.05580192059278488
+    },
+    "8": {
+     "near_auc": 0.8326317518949509,
+     "contrast": 0.04225125536322594
+    }
+   }
+  },
+  {
+   "variant": "diffuse",
+   "noise": 1,
+   "scores": {
+    "1": {
+     "near_auc": 0.8287861347198486,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.8438666015863419,
+     "contrast": 7.502108928747475e-05
+    },
+    "4": {
+     "near_auc": 0.8027163743972778,
+     "contrast": -0.00022844181512482464
+    },
+    "8": {
+     "near_auc": 0.7533289939165115,
+     "contrast": -0.00016241629782598466
+    }
+   }
+  },
+  {
+   "variant": "slow",
+   "noise": 1,
+   "scores": {
+    "1": {
+     "near_auc": 0.961468830704689,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.9370555728673935,
+     "contrast": 0.05594608932733536
+    },
+    "4": {
+     "near_auc": 0.879794642329216,
+     "contrast": 0.04821399971842766
+    },
+    "8": {
+     "near_auc": 0.8319825828075409,
+     "contrast": 0.03805334493517876
+    }
+   }
+  }
+ ]
+}

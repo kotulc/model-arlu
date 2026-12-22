@@ -1,0 +1,38 @@
+{
+ "args": {
+  "past": 4,
+  "filters": "random",
+  "channels": 64,
+  "recur": 0,
+  "weights": "cell",
+  "decay": 0.01,
+  "rate": 0.5,
+  "texture": 0.5,
+  "scroll": 0,
+  "snap": true,
+  "world": "straight",
+  "noise": 0,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 600,
+  "test": 100,
+  "size": 16,
+  "name": "st-cell-snap",
+  "device": "cuda"
+ },
+ "train": 0.08748096227645874,
+ "test": 0.15504193305969238,
+ "rollout": {
+  "1": 0.5425122380256653,
+  "2": 0.4093641936779022,
+  "4": 0.30504804849624634,
+  "8": 0.21744276583194733
+ }
+}

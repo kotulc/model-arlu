@@ -1,0 +1,60 @@
+{
+ "args": {
+  "past": 4,
+  "filters": "raw",
+  "channels": 64,
+  "frame": 0,
+  "recur": 0,
+  "control": "none",
+  "modes": 5,
+  "conserve": 1,
+  "stay": 6.0,
+  "carry": 0,
+  "agree": "shuffled",
+  "rounds": 2,
+  "agree_rate": 100.0,
+  "closed": -3.0,
+  "layers": 1,
+  "sigma": 0.1,
+  "appear": 0.01,
+  "absorb": 0.1,
+  "source": 0,
+  "source_rate": 2.0,
+  "rate": 5.0,
+  "texture": 0.5,
+  "scroll": 0,
+  "snap": false,
+  "world": "shapes",
+  "noise": 0,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 2,
+  "worlds": 32,
+  "steps": 600,
+  "test": 100,
+  "size": 16,
+  "name": "st14",
+  "device": "cuda"
+ },
+ "train": 0.5999102592468262,
+ "test": 0.6262330412864685,
+ "near": 1.0,
+ "split": 0.6758712530136108,
+ "rollout": {
+  "1": 0.7942111492156982,
+  "2": 0.7421591877937317,
+  "4": 0.6498634815216064,
+  "8": 0.611301064491272
+ },
+ "erase": {
+  "1": 0.5389593243598938,
+  "2": 0.6316803097724915,
+  "4": 0.6656219363212585,
+  "8": 0.6657369136810303
+ }
+}

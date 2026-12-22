@@ -1,0 +1,125 @@
+{
+ "args": {
+  "variants": [
+   "diffuse",
+   "slow"
+  ],
+  "fast_rate": 0.5,
+  "fade": 0.1,
+  "budget": 1.0,
+  "slow_rate": 5.0,
+  "inject": 0.1,
+  "world": "fast",
+  "order": 1,
+  "blend": 0.75,
+  "echo": 0.0,
+  "snap": false,
+  "unit": true,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 16,
+  "name": "medium-fast",
+  "record": 0,
+  "label": "",
+  "device": "cuda"
+ },
+ "runs": [
+  {
+   "variant": "diffuse",
+   "noise": 0,
+   "scores": {
+    "1": {
+     "near_auc": 0.7154842615127563,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.6087248921394348,
+     "contrast": 0.0018756313947960734
+    },
+    "4": {
+     "near_auc": 0.5862210690975189,
+     "contrast": 0.0006008091731928289
+    },
+    "8": {
+     "near_auc": 0.5859834104776382,
+     "contrast": 0.0003201373037882149
+    }
+   }
+  },
+  {
+   "variant": "slow",
+   "noise": 0,
+   "scores": {
+    "1": {
+     "near_auc": 0.784715935587883,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.7794052362442017,
+     "contrast": 0.565452516078949
+    },
+    "4": {
+     "near_auc": 0.7842617332935333,
+     "contrast": 0.5492907166481018
+    },
+    "8": {
+     "near_auc": 0.7842617332935333,
+     "contrast": 0.5492907762527466
+    }
+   }
+  },
+  {
+   "variant": "diffuse",
+   "noise": 1,
+   "scores": {
+    "1": {
+     "near_auc": 0.7154842615127563,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.6087248921394348,
+     "contrast": 0.0018755742348730564
+    },
+    "4": {
+     "near_auc": 0.5862210690975189,
+     "contrast": 0.0006008091731928289
+    },
+    "8": {
+     "near_auc": 0.5859834104776382,
+     "contrast": 0.0003201373037882149
+    }
+   }
+  },
+  {
+   "variant": "slow",
+   "noise": 1,
+   "scores": {
+    "1": {
+     "near_auc": 0.7813517600297928,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.7585749924182892,
+     "contrast": 0.508425235748291
+    },
+    "4": {
+     "near_auc": 0.7561614364385605,
+     "contrast": 0.4950259327888489
+    },
+    "8": {
+     "near_auc": 0.7561614364385605,
+     "contrast": 0.4950258731842041
+    }
+   }
+  }
+ ]
+}

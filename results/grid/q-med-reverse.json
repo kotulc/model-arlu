@@ -1,0 +1,84 @@
+{
+ "args": {
+  "variants": [
+   "slow"
+  ],
+  "fast_rate": 0.5,
+  "fade": 0.1,
+  "budget": 1.0,
+  "slow_rate": 20.0,
+  "inject": 0.1,
+  "world": "reverse",
+  "signal": "none",
+  "modes": 5,
+  "order": 1,
+  "blend": 0.75,
+  "squash": "none",
+  "echo": 0.0,
+  "snap": false,
+  "unit": true,
+  "policies": [
+   "plan",
+   "weigh",
+   "learned",
+   "random",
+   "stay",
+   "chase"
+  ],
+  "reach": 16,
+  "crisp": 0.0,
+  "source": false,
+  "world_plan": false,
+  "body_rate": 0.01,
+  "own": 4,
+  "play": 200,
+  "learn_steps": 1000,
+  "policy_rate": 0.05,
+  "gamma": 0.95,
+  "explore": 0.2,
+  "trace": 0.9,
+  "noise": [
+   1
+  ],
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 600,
+  "test": 100,
+  "size": 16,
+  "name": "q-med-reverse",
+  "record": 0,
+  "label": "",
+  "device": "cuda"
+ },
+ "runs": [
+  {
+   "variant": "slow",
+   "noise": 1,
+   "scores": {
+    "1": {
+     "near_auc": 0.9015098810195923,
+     "contrast": 0.0
+    },
+    "2": {
+     "near_auc": 0.8317146897315979,
+     "contrast": 0.24133822321891785
+    },
+    "4": {
+     "near_auc": 0.7356876581907272,
+     "contrast": 0.23798932135105133
+    },
+    "8": {
+     "near_auc": 0.7254055440425873,
+     "contrast": 0.23336179554462433
+    }
+   }
+  }
+ ]
+}

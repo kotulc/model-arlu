@@ -1,0 +1,65 @@
+{
+ "args": {
+  "slots": 8,
+  "layers": "base",
+  "reach": 1,
+  "ramp": 6,
+  "dip": 0.0,
+  "tail": 2,
+  "carry": 0.5,
+  "conserve": 1,
+  "threshold": 0,
+  "theta_rate": 0.05,
+  "rate": 20.0,
+  "blend": 0.75,
+  "inject": 0.1,
+  "snap": false,
+  "world": "reach",
+  "signal": "bias",
+  "modes": 5,
+  "noise": 1,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 600,
+  "test": 100,
+  "size": 8,
+  "name": "q-reach-g0",
+  "device": "cuda",
+  "reward_rate": 1.5,
+  "own": "agency",
+  "agency": 0.25,
+  "sharpen": 1.0,
+  "group": 0,
+  "agency_rate": 0.05,
+  "play": 300,
+  "policies": [
+   "plan",
+   "contact",
+   "random"
+  ]
+ },
+ "scores": {
+  "plan": {
+   "reward": 1.0416666977107525,
+   "catch": null,
+   "corr": -0.06527843326330185
+  },
+  "contact": {
+   "reward": 2.695312537252903,
+   "catch": null,
+   "corr": -0.028438784182071686
+  },
+  "random": {
+   "reward": 0.5807291716337204,
+   "catch": null,
+   "corr": 0.050919756293296814
+  }
+ }
+}

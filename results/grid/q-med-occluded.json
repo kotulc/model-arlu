@@ -1,0 +1,88 @@
+{
+ "args": {
+  "variants": [
+   "slow"
+  ],
+  "fast_rate": 0.5,
+  "fade": 0.1,
+  "budget": 1.0,
+  "slow_rate": 20.0,
+  "inject": 0.1,
+  "world": "occluded",
+  "signal": "none",
+  "modes": 5,
+  "order": 1,
+  "blend": 0.75,
+  "squash": "none",
+  "echo": 0.0,
+  "snap": false,
+  "unit": true,
+  "policies": [
+   "plan",
+   "weigh",
+   "learned",
+   "random",
+   "stay",
+   "chase"
+  ],
+  "reach": 16,
+  "crisp": 0.0,
+  "source": false,
+  "world_plan": false,
+  "body_rate": 0.01,
+  "own": 4,
+  "play": 200,
+  "learn_steps": 1000,
+  "policy_rate": 0.05,
+  "gamma": 0.95,
+  "explore": 0.2,
+  "trace": 0.9,
+  "noise": [
+   1
+  ],
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 600,
+  "test": 100,
+  "size": 16,
+  "name": "q-med-occluded",
+  "record": 0,
+  "label": "",
+  "device": "cuda"
+ },
+ "runs": [
+  {
+   "variant": "slow",
+   "noise": 1,
+   "scores": {
+    "1": {
+     "near_auc": 0.7893465012311935,
+     "contrast": 0.0,
+     "hidden_auc": 0.5562676191329956
+    },
+    "2": {
+     "near_auc": 0.6893021166324615,
+     "contrast": 0.42901164293289185,
+     "hidden_auc": 0.5766033381223679
+    },
+    "4": {
+     "near_auc": 0.6069711744785309,
+     "contrast": 0.42247629165649414,
+     "hidden_auc": 0.5882319360971451
+    },
+    "8": {
+     "near_auc": 0.5994597226381302,
+     "contrast": 0.4197039008140564,
+     "hidden_auc": 0.5508237928152084
+    }
+   }
+  }
+ ]
+}

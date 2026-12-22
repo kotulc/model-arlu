@@ -1,0 +1,50 @@
+{
+ "args": {
+  "past": 4,
+  "filters": "raw",
+  "channels": 64,
+  "frame": 0,
+  "recur": 0,
+  "control": "filters",
+  "modes": 5,
+  "conserve": 1,
+  "stay": 6.0,
+  "source": 0,
+  "source_rate": 2.0,
+  "rate": 5.0,
+  "texture": 0.0,
+  "scroll": 0,
+  "snap": false,
+  "world": "steer",
+  "noise": 0,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 1500,
+  "test": 100,
+  "size": 16,
+  "name": "st6-steer-filters-t0",
+  "device": "cuda"
+ },
+ "train": 0.8108778595924377,
+ "test": 0.8652043342590332,
+ "near": 1.0,
+ "rollout": {
+  "1": 0.9894577860832214,
+  "2": 0.9369418621063232,
+  "4": 0.860846996307373,
+  "8": 0.7795163989067078
+ },
+ "erase": {
+  "1": 0.7071067094802856,
+  "2": 0.7071067094802856,
+  "4": 0.7071068286895752,
+  "8": 0.7071067690849304
+ }
+}

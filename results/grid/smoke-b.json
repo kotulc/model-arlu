@@ -1,0 +1,52 @@
+{
+ "args": {
+  "mode": "B",
+  "slots": 8,
+  "ramp": 1,
+  "dip": 0.0,
+  "tail": 2,
+  "carry": 0.0,
+  "per_slot": false,
+  "threshold": false,
+  "theta_rate": 0.05,
+  "rate": 5.0,
+  "blend": 0.0,
+  "inject": 0.1,
+  "world": "straight",
+  "signal": "none",
+  "modes": 5,
+  "noise": 1,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 200,
+  "test": 30,
+  "size": 16,
+  "name": "smoke-b",
+  "device": "cuda"
+ },
+ "scores": {
+  "1": {
+   "near_auc": 0.898382693529129,
+   "contrast": 0.0
+  },
+  "2": {
+   "near_auc": 0.8333261013031006,
+   "contrast": 0.021888243034482002
+  },
+  "4": {
+   "near_auc": 0.681130900979042,
+   "contrast": 0.02154242806136608
+  },
+  "8": {
+   "near_auc": 0.6602271050214767,
+   "contrast": 0.02100360579788685
+  }
+ }
+}

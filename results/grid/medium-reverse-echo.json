@@ -1,0 +1,80 @@
+{
+ "args": {
+  "variants": [
+   "slow"
+  ],
+  "fast_rate": 0.5,
+  "fade": 0.1,
+  "budget": 1.0,
+  "slow_rate": 5.0,
+  "inject": 0.1,
+  "world": "reverse",
+  "order": 1,
+  "blend": 0.75,
+  "echo": 0.5,
+  "snap": false,
+  "unit": true,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "size": 16,
+  "name": "medium-reverse-echo",
+  "record": 0,
+  "label": "",
+  "device": "cuda"
+ },
+ "runs": [
+  {
+   "variant": "slow",
+   "noise": 0,
+   "scores": {
+    "1": {
+     "near_auc": 0.9143476784229279,
+     "contrast": -0.6004570126533508
+    },
+    "2": {
+     "near_auc": 0.8426916003227234,
+     "contrast": 0.13037541508674622
+    },
+    "4": {
+     "near_auc": 0.7455903738737106,
+     "contrast": 0.25928837060928345
+    },
+    "8": {
+     "near_auc": 0.7313714474439621,
+     "contrast": 0.2593762278556824
+    }
+   }
+  },
+  {
+   "variant": "slow",
+   "noise": 1,
+   "scores": {
+    "1": {
+     "near_auc": 0.9130270034074783,
+     "contrast": -0.63616544008255
+    },
+    "2": {
+     "near_auc": 0.839464396238327,
+     "contrast": 0.08478172868490219
+    },
+    "4": {
+     "near_auc": 0.7389909625053406,
+     "contrast": 0.20776455104351044
+    },
+    "8": {
+     "near_auc": 0.726911723613739,
+     "contrast": 0.2077997624874115
+    }
+   }
+  }
+ ]
+}

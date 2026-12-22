@@ -26,6 +26,7 @@ From the repository root. Runs use up to 10 workers at low priority. Circuits ne
 
 | Level | Code | Experiments |
 |---|---|---|
+| Medium (current) | `arlu/balls.py` (ball worlds) | `scripts/medium.py` (medium, signal, paddle); earlier grid stages `grid.py`, `local.py`, `pair.py`, `push.py`, `memory.py` |
 | Cell | `arlu/circuit.py` | `scripts/rules.py` |
 | Circuit | `arlu/circuit.py`, `arlu/grid.py` (GPU) | `scripts/rules.py`, `crowd.py`, `fast.py`, `puzzles.py` |
 | Population | `arlu/circuit.py` | `scripts/recipe.py`, `life.py`, `skills.py`, `questions.py`, `problems.py`, `prune.py`, `library.py`, `returning.py` |

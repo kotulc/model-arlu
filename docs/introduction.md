@@ -12,6 +12,19 @@ Networks are usually designed first and trained second. Here cells are wired at 
 circuits, many circuits learn side by side from the same experience, and the ones that predict best
 speak for the group. What they compute matters; matching biology does not.
 
+## Current direction: the medium [#direction]
+
+Since 2026-12-16 the work has centered on a grid of cells as an adaptive [medium](/models/medium): activity flows
+from cell to cell along learned, direction-tagged links, and the links learn from the next frame alone
+([grid study](/studies/cell/grid)).
+
+| Question | Result, 2026-12-20 |
+|---|---|
+| Can a medium learn to forecast a moving ball? | Yes: near AUC h8 0.79, leaning ahead (+0.68), in seconds, across nine worlds |
+| Can it take a control signal? | Yes: mode offsets on the links; next step exact, h4 0.90 → 0.96 |
+| Can it act? | It plans catches at 95 % when told which activity is its own; it can't yet tell own from world itself |
+| What is missing? | Interaction between streams, reward as a learned signal, speed |
+
 ## The model in four levels [#levels]
 
 | Level | What it is | What it adds |
@@ -23,7 +36,7 @@ speak for the group. What they compute matters; matching biology does not.
 
 ## Where it stands [#status]
 
-As of 2026-12-14.
+The circuit direction, as of 2026-12-14.
 
 | Question | Result |
 |---|---|
@@ -51,10 +64,10 @@ As of 2026-12-14.
 
 | Step | Why |
 |---|---|
-| A cell that holds its own value | Fills the gap between one step and forever |
-| Test the top [ideas worth reconsidering](/archive/ideas) | Several proven parts were never tried in circuits |
-| A world model and values from circuits, with planning | Joins the two agents |
-| Own questions with many inputs | Random conditions work with two inputs; larger worlds need a better way to pick them |
+| Refine and distill the medium's working concepts | Settle what the base model is before adding to it |
+| Interaction in the medium: co-activity terms | Streams that only add can't meet: no catches, collisions or bounces ([next](/studies/cell/grid#next)) |
+| Reward as a signal the cells learn to predict | Acting by rollout with a goal from the world, not from the design |
+| Speed in the medium | Activity moves one pixel a step; slowing and fast balls escape it |
 | Larger environments | Atari-like games are the long-term benchmark |
 
 ## Find your way [#map]
