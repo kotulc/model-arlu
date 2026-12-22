@@ -1,0 +1,59 @@
+{
+ "args": {
+  "past": 4,
+  "filters": "raw",
+  "channels": 64,
+  "frame": 0,
+  "recur": 0,
+  "control": "none",
+  "modes": 5,
+  "conserve": 1,
+  "stay": 6.0,
+  "carry": 0,
+  "agree": "shuffled",
+  "rounds": 2,
+  "agree_rate": 1.0,
+  "layers": 1,
+  "sigma": 0.1,
+  "appear": 0.01,
+  "absorb": 0.1,
+  "source": 0,
+  "source_rate": 2.0,
+  "rate": 5.0,
+  "texture": 0.5,
+  "scroll": 0,
+  "snap": false,
+  "world": "shapes",
+  "noise": 0,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 600,
+  "test": 100,
+  "size": 16,
+  "name": "st11-shuffled",
+  "device": "cuda"
+ },
+ "train": 0.3851153254508972,
+ "test": 0.4297628402709961,
+ "near": 1.0,
+ "split": 0.6095541715621948,
+ "rollout": {
+  "1": 0.7164594531059265,
+  "2": 0.6481590270996094,
+  "4": 0.5892359018325806,
+  "8": 0.5560392737388611
+ },
+ "erase": {
+  "1": 0.5343866348266602,
+  "2": 0.6236275434494019,
+  "4": 0.6616964936256409,
+  "8": 0.6635757088661194
+ }
+}

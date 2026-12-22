@@ -1,0 +1,54 @@
+{
+ "args": {
+  "past": 4,
+  "filters": "raw",
+  "channels": 64,
+  "frame": 0,
+  "recur": 0,
+  "control": "none",
+  "modes": 5,
+  "conserve": 1,
+  "stay": 6.0,
+  "layers": 2,
+  "sigma": 0.1,
+  "appear": 0.01,
+  "absorb": 0.1,
+  "source": 0,
+  "source_rate": 2.0,
+  "rate": 5.0,
+  "texture": 0.5,
+  "scroll": 0,
+  "snap": true,
+  "world": "straight",
+  "noise": 0,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 600,
+  "test": 100,
+  "size": 16,
+  "name": "st7-smoke",
+  "device": "cuda"
+ },
+ "train": 0.8198602795600891,
+ "test": 0.8712806105613708,
+ "near": 1.0,
+ "rollout": {
+  "1": 0.8965093493461609,
+  "2": 0.8663710951805115,
+  "4": 0.77686607837677,
+  "8": 0.6522879600524902
+ },
+ "erase": {
+  "1": 0.697483241558075,
+  "2": 0.697478711605072,
+  "4": 0.7007367610931396,
+  "8": 0.7010208368301392
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "args": {
+  "past": 4,
+  "filters": "raw",
+  "channels": 64,
+  "frame": 0,
+  "recur": 0,
+  "control": "none",
+  "modes": 5,
+  "conserve": 1,
+  "stay": 6.0,
+  "carry": 0,
+  "layers": 2,
+  "sigma": 0.1,
+  "appear": 0.01,
+  "absorb": 0.1,
+  "source": 0,
+  "source_rate": 2.0,
+  "rate": 5.0,
+  "texture": 0.5,
+  "scroll": 0,
+  "snap": true,
+  "world": "straight",
+  "noise": 0,
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "seeds": 4,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 600,
+  "test": 100,
+  "size": 16,
+  "name": "st9",
+  "device": "cuda"
+ },
+ "train": 0.8291518092155457,
+ "test": 0.886925995349884,
+ "near": 1.0,
+ "rollout": {
+  "1": 0.9434730410575867,
+  "2": 0.8986309170722961,
+  "4": 0.7805379629135132,
+  "8": 0.6169970631599426
+ },
+ "erase": {
+  "1": 0.697483241558075,
+  "2": 0.697478711605072,
+  "4": 0.7007367610931396,
+  "8": 0.7010208368301392
+ }
+}

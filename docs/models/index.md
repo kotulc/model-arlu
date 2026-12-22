@@ -9,6 +9,7 @@ One cell, built up in four levels. Each level has its own page, and each adds so
 
 | Level | What it is | Adds | Status |
 |---|---|---|---|
+| [Space-time medium](/models/spacetime) | A grid of cells sharing two weight maps; values move by learned shares, after cells hear each other | Moving whole objects from recent change alone | New, in progress |
 | [Medium](/models/medium) | A grid of cells with own links; activity flows, tagged by its recent moves | Forecasting moving signals from the next frame alone | New, grid study |
 | [Cell](/models/cell) | One weighted sum, a bias, a bounded output | Learning toward a target; surprise | Settled |
 | [Circuit](/models/circuit) | 12 cells wired at random | Logic, state, memory | Working |
