@@ -168,6 +168,7 @@ def main():
     err, hit = score(net, args, test)
     row = {f"mse{k}": round(err[k - 1].item()) for k in (1, 5, 10)}
     row.update({f"hit{k}": round(hit[k - 1].item(), 3) for k in (1, 5, 10)})
+    row.update(dict(grown=net.grown()) if args.kind == "flow" else {})
     print(json.dumps(dict(domain="video", kind=args.kind, **row, seconds=round(time.time() - start))), flush=True)
 
 

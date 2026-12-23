@@ -1,9 +1,6 @@
-"""Cora node classification (2708 papers, 7 topics, citation links; 20 labeled papers per topic).
-The flow medium colors each paper's unit of ink by its topic: the truth is known only on labeled papers
-(NaN elsewhere), papers read their words and their neighbors' through edge moments and agree by hearing
-what their neighbors turn into. Positions are made up: a regularized spectral layout of the citation graph.
-Baselines on the same split: GCN and MLP (backprop) and label propagation.
-Usage: python cora.py flow|gcn|mlp|prop [--steps S] [--levels L] ... ; prints the test accuracy."""
+"""Cora node classification (2708 papers, 7 topics, citation links; 20 labeled papers per topic) for match.py. Baselines on
+the same split: GCN and MLP (backprop) and label propagation.
+Usage: python cora.py gcn|mlp|prop [--split S] ... ; prints the test accuracy."""
 import json
 import time
 from pathlib import Path
@@ -36,39 +33,6 @@ def split(topic, seed, per=20, test=1000):
     train = torch.cat([order[topic[order] == c][:per] for c in range(int(topic.max()) + 1)])
     rest = order[~torch.isin(order, train)]
     return train, rest[:test]
-
-
-def layout(link, N):
-    """Made-up positions: the 2 leading nontrivial eigenvectors of the regularized normalized adjacency
-    (A + mean degree / N), scaled to one paper per unit area."""
-    A = torch.zeros(N, N, device=link.device)
-    A[link[0], link[1]] = 1
-    A = A + A.sum() / N / N
-    d = A.sum(1) ** -0.5
-    vals, vecs = torch.linalg.eigh(d[:, None] * A * d[None])
-    pos = vecs[:, -3:-1]
-    span = (pos.amax(0) - pos.amin(0)).prod()
-    return (pos - pos.amin(0)) * (N / span) ** 0.5
-
-
-def run_flow(args, words, topic, link, train, test):
-    N, K = len(topic), int(topic.max()) + 1
-    args.colors, R = K + 1, args.seeds * args.worlds
-    loops = torch.arange(N, device=args.device)
-    src, dst = torch.cat([link[0], loops]), torch.cat([link[1], loops])
-    attr = (words / words.sum(1, keepdim=True).clamp(min=1)).T  # each paper's word shares
-    net = fl.Medium(args, fl.Graph(layout(link, N), src, dst, attr))
-    x = torch.zeros(R, K + 1, N, device=args.device)
-    x[:, 0] = 1.0  # a unit of ink on every paper
-    true = torch.full_like(x, torch.nan)
-    true[:, :, train] = 0.0
-    true[:, 1 + topic[train], train] = 1.0
-    for _ in range(args.steps):
-        out, _, tape = net.step(net.see(net.start(torch.zeros_like(x)), x))
-        net.learn(tape, None, true)
-    out, _, _ = net.step(net.see(net.start(torch.zeros_like(x)), x))
-    hit = (out[:, 1:, test].argmax(1) == topic[test]).float().mean(1)
-    return hit.view(args.seeds, -1).mean(1)
 
 
 def run_backprop(kind, args, words, topic, link, train, test):
@@ -111,10 +75,9 @@ def run_prop(args, topic, link, train, test, steps=50):
 
 
 def parser():
-    """The medium's command line, with Cora's defaults (one world per seed group, 60 steps)."""
+    """The command line shared with the medium."""
     p = fl.parser()
-    p.set_defaults(worlds=1, steps=60, levels=1)
-    p.add_argument("kind", choices=["flow", "gcn", "mlp", "prop"])
+    p.add_argument("kind", choices=["gcn", "mlp", "prop"])
     p.add_argument("--split", type=int, default=0, help="seed of the labeled / test split")
     return p
 
@@ -124,10 +87,7 @@ def main():
     start = time.time()
     words, topic, link = load(args.device)
     train, test = split(topic, args.split)
-    if args.kind == "flow":
-        with torch.no_grad():
-            acc = run_flow(args, words, topic, link, train, test)
-    elif args.kind == "prop":
+    if args.kind == "prop":
         acc = run_prop(args, topic, link, train, test)
     else:
         acc = run_backprop(args.kind, args, words, topic, link, train, test)

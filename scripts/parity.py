@@ -71,7 +71,7 @@ frames.forEach((x, t) => {
   const r = step(m, mem)
   mem = r.mem
   out = r.out
-  outs.push({ out: Array.from(r.out), codes: r.wins.map(w => Array.from(w)) })
+  outs.push(Array.from(r.out))
 })
 output(outs)
 """
@@ -157,7 +157,7 @@ def flow_medium(steps=30):
     ok = True
     for title, extra in dict(plain=[], colors=["--colors", "2", "--sight", "1", "--switch", "hit"]).items():
         args = flow.parser().parse_args(["--seeds", "1", "--worlds", "2", "--device", "cpu", "--steps", "40",
-            "--protos", "32"] + extra)
+            "--levels", "2", "--grow", "0"] + extra)
         torch.manual_seed(0)
         net = flow.Medium(args, flow.grid(args.size, "cpu"))
         flow.train(net, args)
@@ -166,22 +166,20 @@ def flow_medium(steps=30):
             level.F, level.W = level.F.half().float(), level.W.half().float()
             level = level.up and level.up[0]
         args.worlds, world = 1, Scene(1, args, 7)
-        frames, blind, outs, codes = [], [t >= 20 for t in range(steps)], [], []
+        frames, blind, outs = [], [t >= 20 for t in range(steps)], []
         x = world.frame()
         mem, out = net.start(x), x
         for t in range(steps):
             frames.append(x[0].flatten().tolist())
             mem = net.see(mem, out.clamp(0, 1) if blind[t] else x)
-            out, mem, tape = net.step(mem)
+            out, mem, _ = net.step(mem)
             outs.append(out[0].flatten().numpy())
-            codes.append([torch.where(y[0].sum(0) > 0, y[0].argmax(0), -1).tolist() for _, _, y, _ in tape[4]])
             world.step()
             x = world.frame()
         js = node("flow.js", FLOW, dict(spec=flow.spec(net, args), n=args.size, frames=frames, blind=blind))
-        err = max(np.abs(a - np.array(b["out"])).max() for a, b in zip(outs, js))
-        same = np.mean(np.array(codes) == np.array([b["codes"] for b in js]))
-        ok &= bool(err < 1e-2 and same > 0.999)
-        print(f"flow {title:8s} max |py - js| = {err:.2e}; same codes: {same:.2%}")
+        err = max(np.abs(a - np.array(b)).max() for a, b in zip(outs, js))
+        ok &= bool(err < 1e-2)
+        print(f"flow {title:8s} max |py - js| = {err:.2e}")
     return ok
 
 

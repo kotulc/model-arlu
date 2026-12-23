@@ -1,0 +1,96 @@
+{
+ "options": {
+  "seeds": 3,
+  "steps": 1000,
+  "runs": 32,
+  "rounds": 3,
+  "later": 0,
+  "side": 5,
+  "big": 0,
+  "delay": 5,
+  "wire": 0,
+  "lr": 0.02
+ },
+ "rows": [
+  {
+   "problem": "chase",
+   "parts": "rkm",
+   "mode": "local",
+   "scores": [
+    0.516,
+    0.495,
+    0.475
+   ]
+  },
+  {
+   "problem": "asked",
+   "parts": "rkm",
+   "mode": "local",
+   "scores": [
+    0.995,
+    1.0,
+    0.995
+   ]
+  },
+  {
+   "problem": "row",
+   "parts": "rkm",
+   "mode": "local",
+   "scores": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "problem": "line",
+   "parts": "rkm",
+   "mode": "local",
+   "scores": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "problem": "chase",
+   "parts": "rkm",
+   "mode": "bp",
+   "scores": [
+    0.533,
+    0.5,
+    0.499
+   ]
+  },
+  {
+   "problem": "asked",
+   "parts": "rkm",
+   "mode": "bp",
+   "scores": [
+    1.0,
+    1.0,
+    0.601
+   ]
+  },
+  {
+   "problem": "row",
+   "parts": "rkm",
+   "mode": "bp",
+   "scores": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "problem": "line",
+   "parts": "rkm",
+   "mode": "bp",
+   "scores": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}

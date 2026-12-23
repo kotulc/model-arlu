@@ -7,7 +7,7 @@ description: "Interactive views, one per level: the flow medium, cell, circuit, 
 
 | Level | Dashboard | Shows |
 |---|---|---|
-| Cell | [Flow](/dashboards/flow) | The medium on a scene: where values go, clusters, shared codes, running blind |
+| Cell | [Flow](/dashboards/flow) | The medium on a scene: where values go, clusters, running blind |
 | Cell | [Cell](/dashboards/cell) | One cell learning targets: estimate, error, surprise, weights |
 | Circuit | [Circuit](/dashboards/circuit) | One random circuit solving puzzles: wiring, outputs, memory |
 | Population | [Population](/dashboards/population) | Many circuits side by side: errors, who answers, who is dropped or recruited |

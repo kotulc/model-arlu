@@ -1,0 +1,16 @@
+{"domain": "sound", "kind": "reader", "inputs": "codes", "still": 0, "acc": [0.963, 0.99], "clips": 2700, "seconds": 70}
+{"domain": "sound", "kind": "reader", "inputs": "codes", "still": 0, "acc": [0.987, 0.983], "clips": 2700, "seconds": 70}
+{"domain": "sound", "kind": "reader", "inputs": "codes", "still": 1, "acc": [0.967, 0.99], "clips": 2700, "seconds": 69}
+{"domain": "sound", "kind": "reader", "inputs": "codes", "still": 1, "acc": [0.983, 0.99], "clips": 2700, "seconds": 68}
+{"domain": "sound", "kind": "reader", "inputs": "random", "still": 0, "acc": [0.933, 0.917], "clips": 2700, "seconds": 2}
+{"domain": "sound", "kind": "reader", "inputs": "random", "still": 0, "acc": [0.937, 0.937], "clips": 2700, "seconds": 2}
+{"domain": "sound", "kind": "reader", "inputs": "raw", "still": 0, "acc": [0.733, 0.73], "clips": 2700, "seconds": 2}
+{"domain": "sound", "kind": "reader", "inputs": "raw", "still": 0, "acc": [0.743, 0.853], "clips": 2700, "seconds": 2}
+{"domain": "digits", "kind": "reader", "inputs": "codes", "still": 0, "acc": [0.917, 0.914], "clips": 6400, "seconds": 47}
+{"domain": "digits", "kind": "reader", "inputs": "codes", "still": 0, "acc": [0.913, 0.915], "clips": 6400, "seconds": 47}
+{"domain": "digits", "kind": "reader", "inputs": "codes", "still": 1, "acc": [0.907, 0.915], "clips": 6400, "seconds": 47}
+{"domain": "digits", "kind": "reader", "inputs": "codes", "still": 1, "acc": [0.911, 0.912], "clips": 6400, "seconds": 47}
+{"domain": "digits", "kind": "reader", "inputs": "random", "still": 0, "acc": [0.88, 0.874], "clips": 6400, "seconds": 6}
+{"domain": "digits", "kind": "reader", "inputs": "random", "still": 0, "acc": [0.891, 0.893], "clips": 6400, "seconds": 6}
+{"domain": "digits", "kind": "reader", "inputs": "raw", "still": 0, "acc": [0.854, 0.828], "clips": 6400, "seconds": 3}
+{"domain": "digits", "kind": "reader", "inputs": "raw", "still": 0, "acc": [0.861, 0.861], "clips": 6400, "seconds": 3}

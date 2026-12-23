@@ -12,18 +12,17 @@ Networks are usually designed first and trained second. Here cells are wired at 
 circuits, many circuits learn side by side from the same experience, and the ones that predict best
 speak for the group. What they compute matters; matching biology does not.
 
-## Current direction: the medium [#direction]
+## Current direction: one model for many domains [#direction]
 
-Since 2026-12-16 the work has centered on a grid of cells as an adaptive [medium](/models/medium): activity flows
-from cell to cell along learned, direction-tagged links, and the links learn from the next frame alone
-([grid study](/studies/cell/grid)).
+Since 2026-12-16 the work has centered on a [medium](/models/medium) of cells that learn from the next frame alone. Its
+latest form, the [flow medium](/models/flow), runs on any graph whose nodes have positions.
 
-| Question | Result, 2026-12-20 |
+| Question | Result, 2026-12-23 |
 |---|---|
-| Can a medium learn to forecast a moving ball? | Yes: near AUC h8 0.79, leaning ahead (+0.68), in seconds, across nine worlds |
-| Can it take a control signal? | Yes: mode offsets on the links; next step exact, h4 0.90 → 0.96 |
-| Can it act? | It plans catches at 95 % when told which activity is its own; it can't yet tell own from world itself |
-| What is missing? | Interaction between streams, reward as a learned signal, speed |
+| Can one local model run in many domains? | Yes, twelve: shapes, graphs, video, digits, spoken digits, citations, three memory puzzles, two tasks in turn, two lookup puzzles |
+| With one configuration? | Yes, since [readers](/models/flow#readers) and a [match](/models/flow#matching) answer for the nodes: digits 0.91, spoken digits 0.98, citations 0.77. Before that, a domain it had never seen went badly: 0.29 ([study](/studies/cell/frozen)) |
+| Can it size itself? | Yes, its levels and memory: a part stays only if it [pays twice](/plan#step3) |
+| What is missing? | Long forecasts, looking things up while forecasting, acting |
 
 ## The model in four levels [#levels]
 
@@ -62,18 +61,14 @@ The circuit direction, as of 2026-12-14.
 
 ## What comes next [#next]
 
-| Step | Why |
-|---|---|
-| Refine and distill the medium's working concepts | Settle what the base model is before adding to it |
-| Interaction in the medium: co-activity terms | Streams that only add can't meet: no catches, collisions or bounces ([next](/studies/cell/grid#next)) |
-| Reward as a signal the cells learn to predict | Acting by rollout with a goal from the world, not from the design |
-| Speed in the medium | Activity moves one pixel a step; slowing and fast balls escape it |
-| Larger environments | Atari-like games are the long-term benchmark |
+The next iteration: **keep** samples and copies, **learn** features and how to combine them, **grow** only what pays. Steps
+and how each is judged: [plan](/plan).
 
 ## Find your way [#map]
 
 | Page | Contents |
 |---|---|
+| [Plan](/plan) | The next iteration, step by step |
 | [Principles](/principles) | The findings distilled: one pattern at every level, eight principles |
 | [Models](/models) | The four levels, shared rules, decisions |
 | [Ideas](/archive/ideas) | Promising ideas to reconsider, and those that are closed |

@@ -1,0 +1,35 @@
+448:    mem, blind = net.start(x), torch.zeros(len(x), dtype=torch.bool, device=x.device)
+452:        blind = (torch.rand(len(x), generator=gen, device=x.device) < args.blind) & ~(blind & (args.twice == 0))
+453:        mem = net.see(mem, torch.where(blind.view(-1, *[1] * (x.dim() - 1)), said.clamp(0, 1), x))
+480:    p.add_argument("--blind", type=float, default=0.0)
+grid 20x20 runs 64 grow 0 29 ms/step, 1.15 us/node-step [0.559, 0.235, 0.104] {} weights 53057 0.6 GB
+grid 40x40 runs 16 grow 0 43 ms/step, 1.66 us/node-step [0.719, 0.49, 0.307] {} weights 82161 0.6 GB
+grid 80x80 runs 4 grow 0 50 ms/step, 1.97 us/node-step [0.733, 0.498, 0.317] {} weights 96713 1.5 GB
+grid 160x160 runs 1 grow 0 61 ms/step, 2.40 us/node-step [0.775, 0.58, 0.394] {} weights 111265 23.3 GB
+grid 80x80 runs 16 grow 1 121 ms/step, 1.18 us/node-step [0.747, 0.492, 0.284] {'levels': 0, 'copies': 0} weights 96713 2.1 GB
+graph 20x20 runs 64 grow 0 25 ms/step, 0.96 us/node-step [0.377, 0.202, 0.073] {} weights 53057 0.6 GB
+graph 40x40 runs 16 grow 0 59 ms/step, 2.29 us/node-step [0.393, 0.226, 0.089] {} weights 82161 0.6 GB
+graph 80x80 runs 4 grow 0 46 ms/step, 1.79 us/node-step [0.381, 0.207, 0.079] {} weights 96713 1.1 GB
+graph 160x160 runs 1 grow 0 68 ms/step, 2.67 us/node-step [0.365, 0.188, 0.071] {} weights 111265 15.7 GB
+graph 80x80 runs 16 grow 1 125 ms/step, 1.22 us/node-step [0.429, 0.252, 0.096] {'levels': 2, 'copies': 0} weights 96713 2.1 GB
+scenes   |  flow: k1 0.69 k4 0.407 k8 0.215
+graphs   |  flow: k1 0.372 k4 0.197 k8 0.071  |  mpnn: k1 0.31 k4 0.042 k8 0.002
+video    |  flow: mse1 67 mse10 193 hit1 0.547 hit5 0.216  |  copy: mse1 128 mse10 295 hit1 0.0 hit5 0.0  |  blank: mse1 170 mse10 169 hit1 0.0 hit5 0.0  |  convlstm: mse1 122 mse10 156 hit1 0.102 hit5 0.1
+digits   |  flow: acc 0.911  |  logistic: acc 0.805  |  mlp: acc 0.866
+sound    |  flow: acc 0.98  |  gru: acc 0.668  |  logistic: acc 0.843  |  mlp: acc 0.886
+cora     |  flow: acc 0.777  |  gcn: acc 0.806  |  mlp: acc 0.545  |  prop: acc 0.698
+hold     |  flow: acc 0.892  |  window: acc 0.537  |  gru: acc 1.0
+delay5   |  flow: acc 1.0  |  gru: acc 0.973  |  window: acc 0.493
+recall   |  flow: acc 1.0  |  window: acc 0.529  |  gru: acc 1.0
+again    |  flow: first 1.0 kept 0.872 new 1.0 back 1.0 both 1.0  |  window: first 1.0 kept 0.493 new 1.0 back 0.493 both 1.0  |  gru: first 1.0 kept 0.51 new 1.0 back 1.0 both 1.0
+chain    |  flow: acc 1.0
+noisy    |  flow: acc 0.972
+(665s, medium options: defaults)
+video seed 1 blind 0 {"domain": "video", "kind": "flow", "mse1": 62, "mse5": 162, "mse10": 189, "hit1": 0.555, "hit5": 0.226, "hit10": 0.113, "grown": {}, "seconds": 28}
+video seed 1 blind 0.33 {"domain": "video", "kind": "flow", "mse1": 63, "mse5": 161, "mse10": 192, "hit1": 0.561, "hit5": 0.241, "hit10": 0.123, "grown": {}, "seconds": 30}
+video seed 2 blind 0 {"domain": "video", "kind": "flow", "mse1": 68, "mse5": 155, "mse10": 179, "hit1": 0.524, "hit5": 0.215, "hit10": 0.119, "grown": {}, "seconds": 30}
+video seed 2 blind 0.33 {"domain": "video", "kind": "flow", "mse1": 61, "mse5": 147, "mse10": 171, "hit1": 0.544, "hit5": 0.221, "hit10": 0.117, "grown": {}, "seconds": 28}
+video seed 3 blind 0 {"domain": "video", "kind": "flow", "mse1": 64, "mse5": 158, "mse10": 183, "hit1": 0.527, "hit5": 0.209, "hit10": 0.113, "grown": {}, "seconds": 29}
+video seed 3 blind 0.33 {"domain": "video", "kind": "flow", "mse1": 68, "mse5": 162, "mse10": 184, "hit1": 0.506, "hit5": 0.196, "hit10": 0.108, "grown": {}, "seconds": 29}
+
+[exited with code 0]

@@ -1,7 +1,7 @@
 /**
  * The flow medium in the browser: a port of scripts/flow.py for one run on a grid, with weights trained in
  * Python (site/assets/flow). Two levels: the pixels' nodes, and clusters of 2 x 2 of them running the same
- * model. Each step a node reads the moments of its neighborhood, finds its codes, and decides over a few
+ * model. Each step a node reads the moments of its neighborhood and decides over a few
  * rounds where its value goes (shares over its edges, or with its cluster) and what it turns into. Arrays are
  * channel-major: index = channel × nodes + node. Checked against Python by scripts/parity.py.
  */
@@ -75,8 +75,8 @@ function halves(b64) {
 export function create(spec, n) {
   const Z = spec.colors, H = 3 + Z, S = 2 * Z * spec.slots, half = n / 2
   const levels = spec.levels.map((v, k) => ({ g: k ? graph(half, 2) : graph(n, 1), C: v.C, D: v.out, Z, H, S,
-    F: halves(v.F), W: halves(v.W), codes: v.codes.map(c => ({ ...c, unit: halves(c.unit), bias: halves(c.bias) })),
-    slots: spec.slots, mix: spec.mix, protos: spec.protos, sight: spec.sight, rounds: spec.rounds }))
+    F: halves(v.F), W: halves(v.W),
+    copies: spec.copies, mix: spec.mix, sight: spec.sight, rounds: spec.rounds }))
   const [fine, coarse] = levels, N = fine.g.N
   fine.up = coarse
   fine.parent = Int32Array.from({ length: N }, (_, j) => Math.floor(Math.floor(j / n) / 2) * half + Math.floor(j % n / 2))
@@ -96,24 +96,33 @@ function pool(fine, v) {
 }
 
 
-/** A blank memory per level: past changes, value, carry, last frame. */
+/** A blank memory per level: past changes, value, carry, last frame, copies (copies × Z × N), last forecast. */
 export function start(m, x) {
   const blank = (level, v) => ({ past: new Float32Array(level.S * level.g.N), value: v,
-    carry: new Float32Array(2 * B * level.g.N), last: v })
+    carry: new Float32Array(2 * B * level.g.N), last: v,
+    copies: new Float32Array(level.copies * level.Z * level.g.N), said: v })
   return [blank(m.fine, x), blank(m.coarse, pool(m.fine, x))]
 }
 
 
-/** Take in a frame: the newest change enters memory, the oldest leaves; clusters see their mean. */
+/** Take in a frame: the newest change enters memory, the oldest leaves, and every copy takes over
+ * what the one before it held, unless that is empty; clusters see their mean. */
 export function see(m, mem, x) {
-  const take = (level, { past, carry, last }, v) => {
+  const take = (level, { past, carry, last, copies, value }, v) => {
     const K = level.Z * level.g.N, out = new Float32Array(past.length), end = past.length - 2 * K
     out.set(past.subarray(2 * K))
     for (let k = 0; k < K; k++) {
       out[end + k] = Math.max(v[k] - last[k], 0)
       out[end + K + k] = Math.max(last[k] - v[k], 0)
     }
-    return { past: out, value: v, carry, last: v }
+    const chain = copies.slice(), N = level.g.N
+    for (let c = 0; c < level.copies; c++) for (let j = 0; j < N; j++) {
+      const from = z => (c ? copies[((c - 1) * level.Z + z) * N + j] : last[z * N + j])
+      let any = false
+      for (let z = 0; z < level.Z; z++) any ||= from(z) > 0
+      if (any) for (let z = 0; z < level.Z; z++) chain[(c * level.Z + z) * N + j] = from(z)
+    }
+    return { past: out, value: v, carry, last: v, copies: chain, said: value }
   }
   return [take(m.fine, mem[0], x), take(m.coarse, mem[1], pool(m.fine, x))]
 }
@@ -142,59 +151,36 @@ function moments(g, v, channels, j, s, k) {
 }
 
 
-/** What each node observes, without carry, parents and children: the first `S B` numbers are past change. */
+/** What each node observes, without carry, parents and children. */
 function observe(level, mem) {
-  const { g, S, Z, sight } = level, size = B * (S + (Z + 1) * sight), out = new Float32Array(size * g.N)
+  const { g, S, Z, sight, copies } = level, size = B * (S + (Z + 1) * sight + Z * (copies + 1)), out = new Float32Array(size * g.N)
   const ones = new Float32Array(g.N).fill(1)
   for (let j = 0; j < g.N; j++) {
-    const s = out.subarray(j * size, (j + 1) * size), k = moments(g, mem.past, S, j, s, 0)
-    if (sight) moments(g, ones, 1, j, s, moments(g, mem.value, Z, j, s, k))
+    const s = out.subarray(j * size, (j + 1) * size), seen = moments(g, mem.past, S, j, s, 0)
+    const k = sight ? moments(g, ones, 1, j, s, moments(g, mem.value, Z, j, s, seen)) : seen
+    moments(g, mem.said, Z, j, s, moments(g, mem.copies, copies * Z, j, s, k))
   }
   return { size, out }
 }
 
 
-/** The winning prototype of every node in each code layer (layers × N), -1 where nothing changes. Layer 1
- * matches what the node observes, layer k the moments of its neighbors' codes one layer below. */
-function winners(level, obs, act) {
-  const { g, codes, protos } = level, wins = codes.map(() => new Int16Array(g.N).fill(-1))
-  codes.forEach(({ count, unit, bias }, k) => {
-    const size = k ? protos * B : obs.size
-    for (let j = 0; j < g.N; j++) {
-      if (!act[j]) continue
-      const match = Float32Array.from(bias, v => -v)
-      const add = (d, v) => { for (let p = 0; p < count; p++) match[p] += v * unit[p * size + d] }
-      if (!k) for (let d = 0; d < size; d++) add(d, obs.out[j * size + d])
-      else for (let e = g.at[j]; e < g.at[j + 1]; e++) {
-        const code = wins[k - 1][g.dst[e]]
-        if (code >= 0) for (let b = 0; b < B; b++) add(code * B + b, g.read[e * B + b])
-      }
-      wins[k][j] = match.indexOf(Math.max(...match))
-    }
-  })
-  return wins
-}
-
-
 /** All rounds of deciding: per round the shares over edges P (E), with the cluster U (N) and over colors Q
  * (Z × Z × N); and the last round's features h (mix × N). `above`: the cluster's intention per node,
- * `below`: the children's mean features and codes. */
-function route(level, mem, obs, act, wins, above, below, rounds) {
-  const { g, C, D, Z, H, S, F, W, mix, protos, up } = level, N = g.N, late = C - H * B  // what is heard comes last
+ * `below`: the children's mean features. */
+function route(level, mem, obs, act, above, below, rounds) {
+  const { g, C, D, Z, H, F, W, mix, up } = level, N = g.N, late = C - H * B  // what is heard comes last
   const add = (to, from, width, row, v) => { for (let i = 0; i < width; i++) to[i] += v * from[row * width + i] }
 
   // What stays the same every round, summed once per node: features before relu, and scores
   const h_base = new Float64Array(mix * N), a_base = new Float64Array(D * N), s = new Float32Array(late)
   for (let j = 0; j < N; j++) {
-    let k = S * B
-    s.set(obs.out.subarray(j * obs.size, j * obs.size + k))
+    let k = obs.size
+    s.set(obs.out.subarray(j * k, (j + 1) * k))
     for (let c = 0; c < 2 * B; c++) s[k++] = mem.carry[c * N + j]
-    for (let c = S * B; c < obs.size; c++) s[k++] = obs.out[j * obs.size + c]
     for (const more of [below, above]) if (more) for (let c = 0; c < more.length / N; c++) s[k++] = more[c * N + j]
     s[k] = 1
     const h = h_base.subarray(j * mix, (j + 1) * mix), a = a_base.subarray(j * D, (j + 1) * D)
     for (let c = 0; c < late; c++) if (s[c] !== 0) { add(h, F, mix, c, s[c]); add(a, W, D, c, s[c]) }
-    if (act[j]) wins.forEach((w, k) => add(a, W, D, C + mix + k * protos + w[j], 1))
   }
 
   const tape = [], h_all = new Float32Array(mix * N), told = new Float32Array(H * B)
@@ -216,7 +202,7 @@ function route(level, mem, obs, act, wins, above, below, rounds) {
         continue
       }
 
-      // Scores from state, features and codes; then shares
+      // Scores from state and features; then shares
       a.set(a_base.subarray(j * D, (j + 1) * D))
       told.forEach((v, c) => add(a, W, D, late + c, v))
       for (let f = 0; f < mix; f++) if (h[f] > 0) add(a, W, D, C + f, h[f])
@@ -306,31 +292,26 @@ function advance(level, mem, last, Pc) {
     for (let z = 0; z < Z; z++) total += out[z * N + j]
     for (let c = 0; c < 2 * B; c++) carry[c * N + j] /= total
   }
-  return { out, mem: { past: mem.past, value: out, carry, last: mem.last } }
+  return { out, mem: { ...mem, value: out, carry } }
 }
 
 
 /** One step. The nodes decide once without their clusters; the clusters read what the nodes found and
- * decide; the nodes decide again, hearing their cluster. Returns the forecast, memory, rounds and codes. */
+ * decide; the nodes decide again, hearing their cluster. Returns the forecast, memory and rounds. */
 export function step(m, mem, rounds = m.rounds) {
   const { fine, coarse } = m, N = m.N, [low, high] = mem
-  const act = awake(fine, low.past), obs = observe(fine, low), wins = winners(fine, obs, act)
-  const first = route(fine, low, obs, act, wins, new Float32Array(fine.H * N), null, rounds)
+  const act = awake(fine, low.past), obs = observe(fine, low)
+  const first = route(fine, low, obs, act, new Float32Array(fine.H * N), null, rounds)
 
-  // Clusters read the mean features and codes of their nodes
-  const M = coarse.g.N, feed = new Float32Array((m.mix + wins.length * m.protos) * M)
-  feed.set(pool(fine, first.h))
-  wins.forEach((w, k) => w.forEach((code, j) => {
-    if (code >= 0) feed[(m.mix + k * m.protos + code) * M + fine.parent[j]] += 0.25
-  }))
-  const act_up = awake(coarse, high.past), obs_up = observe(coarse, high)
-  const above = route(coarse, high, obs_up, act_up, winners(coarse, obs_up, act_up), null, feed, rounds).tape.at(-1)
+  // Clusters read the mean features of their nodes
+  const M = coarse.g.N, feed = pool(fine, first.h)
+  const above = route(coarse, high, observe(coarse, high), awake(coarse, high.past), null, feed, rounds).tape.at(-1)
   const wish = intent(coarse, above.P, above.Q, high.value), told = new Float32Array(fine.H * N)
   for (let c = 0; c < fine.H; c++) for (let j = 0; j < N; j++) told[c * N + j] = wish[c * M + fine.parent[j]]
 
-  const { tape } = route(fine, low, obs, act, wins, told, null, rounds)
+  const { tape } = route(fine, low, obs, act, told, null, rounds)
   const a = advance(fine, low, tape.at(-1), above.P), b = advance(coarse, high, above, null)
-  return { out: a.out, mem: [a.mem, b.mem], rounds: tape, above, wins }
+  return { out: a.out, mem: [a.mem, b.mem], rounds: tape, above }
 }
 
 
@@ -381,14 +362,14 @@ function squares(g, P) {
 
 /** A protocol run: blocks of { mode: 'see' | 'blind', length } on one scene. Seeing, the model takes in the
  * frame; blind, its own forecast. Returns per step the frame, what the model took in, its forecast, every
- * round's shares, the clusters' value and shares, codes, the lesson, and traces. */
+ * round's shares, the clusters' value and shares, the lesson, and traces. */
 export function simulate(spec, world, blocks, { rounds, seed }) {
-  const m = create(spec, world.size), { N, Z, fine, coarse } = m, M = coarse.g.N, L = spec.depth
+  const m = create(spec, world.size), { N, Z, fine, coarse } = m, M = coarse.g.N
   const sc = scene(world, seed), T = blocks.reduce((s, b) => s + b.length, 0), many = c => new Float32Array(T * c)
   const log = { frame: many(Z * N), view: many(Z * N), forecast: many(Z * N), shares: many((rounds + 1) * 9 * N),
-    group: many(N), turn: many(Z * Z * N), above: many(9 * M), held: many(M), codes: new Int16Array(T * L * N),
+    group: many(N), turn: many(Z * Z * N), above: many(9 * M), held: many(M),
     lessons: many(9 * N), group_lesson: many(N), changed: many(N) }
-  const trace = { overlap: many(1), sure: many(1), alone: many(1), joined: many(1), kinds: many(1), moving: many(1),
+  const trace = { overlap: many(1), sure: many(1), alone: many(1), joined: many(1), moving: many(1),
     miss: many(1), blind: new Uint8Array(T) }
   const modes = blocks.flatMap(b => Array(b.length).fill(b.mode))
 
@@ -414,7 +395,6 @@ export function simulate(spec, world, blocks, { rounds, seed }) {
     put('turn', Q)
     put('above', squares(coarse.g, run.above.P))
     for (let z = 0; z < Z; z++) for (let c = 0; c < M; c++) log.held[t * M + c] += before[1].value[z * M + c]
-    run.wins.forEach((w, k) => put('codes', w, k * N))
     put('lessons', taught.moves)
     put('group_lesson', taught.group)
 
@@ -439,8 +419,8 @@ export function simulate(spec, world, blocks, { rounds, seed }) {
     }
     for (let j = 0; j < Z * N; j++) miss += Math.abs(next[j] - Math.min(hat[j], 1)) / N
     const mean = v => (moving ? v / moving : 0)
-    Object.entries({ overlap: score, sure: mean(sure), alone: mean(alone), joined: mean(joined), moving, miss, blind,
-      kinds: new Set(run.wins.at(-1).filter(v => v >= 0)).size }).forEach(([k, v]) => { trace[k][t] = v })
+    Object.entries({ overlap: score, sure: mean(sure), alone: mean(alone), joined: mean(joined), moving, miss, blind })
+      .forEach(([k, v]) => { trace[k][t] = v })
     x = next
   }
   return { n: T, m, ...log, ...trace }

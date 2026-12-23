@@ -1,6 +1,6 @@
 /**
  * Dashboard of the flow medium: a protocol of seeing and running blind on one scene, rerun whole on any
- * change with weights trained in Python, and played back on the medium with its clusters, its codes, and the
+ * change with weights trained in Python, and played back on the medium with its clusters and the
  * chosen cell's decision: what it sees, its shares round by round, its cluster's, and its lesson.
  */
 import { useEffect, useState } from 'react'
@@ -38,12 +38,10 @@ const GUIDE = [
     + 'Two colors show as blue and amber. Lines point where each cell sends its value; longer is farther'],
   ['Clusters', 'the coarser level: every 2 × 2 cells form one cluster, which runs the same model on their mean. '
     + 'Lines point where it sends its value'],
-  ['Codes', 'three layers of learned patterns. Green cells have the same code as the chosen cell: they see the '
-    + 'same pattern. Gray cells have another; empty ones see no change and have none'],
   ['Cell', 'the chosen cell, outlined: click the medium to choose one; until then the figure follows the '
     + 'busiest cell'],
   ['Sees', 'the change around the cell in the last step: lit up (green) or went dark (orange). Change, not '
-    + 'brightness, is what the cell reads, with 3 more steps of it'],
+    + 'brightness, is what the cell reads, with 3 more steps of it and 6 older copies of its value'],
   ['Rounds', 'the cell’s shares over its 9 moves: alone first, then after hearing where its neighbors and its '
     + 'cluster want to go'],
   ['Cluster', 'the number is the share of its value the cell hands to its cluster; the square shows where the '
@@ -178,19 +176,16 @@ function aim(shares, j, N) {
 }
 
 
-/** The medium, clusters and codes, the chosen cell's decision, and two traces. */
+/** The medium, its clusters, the chosen cell's decision, and two traces. */
 function Figure({ run, player, i, cell, onPick }) {
   const { m } = run, { N, n, Z } = m, half = n / 2, M = half * half, R = run.shares.length / (run.n * 9 * N)
-  const shares = at(run, 'shares', i), above = at(run, 'above', i), codes = at(run, 'codes', i)
+  const shares = at(run, 'shares', i), above = at(run, 'above', i)
   const parent = m.fine.parent[cell], group = at(run, 'group', i)
   const pick = [...new Set([0, Math.min(1, R - 1), R - 1])]
   const lesson = MOVES.map((_, e) => at(run, 'lessons', i)[e * N + cell])
   const now = plane(run, 'view', i), before = i ? plane(run, 'view', i - 1) : now
   const sees = around(m, now.map((v, j) => v - before[j]), cell)
 
-  // Codes: 1 where a cell shares the chosen cell's code, faintly negative where it has another
-  const same = k => Array.from(codes.subarray(k * N, (k + 1) * N), (c, _, all) =>
-    (c < 0 ? 0 : c === codes[k * N + cell] ? 1 : -0.4))
   const upper = [['sees', 34, 'Sees: change', sees, 'var(--arlu-c)', 1],
     ...pick.map((k, a) => [`r${k}`, 134 + 80 * a, k ? `Round ${k}` : 'Alone',
       MOVES.map((_, e) => shares[(k * 9 + e) * N + cell]), 'var(--arlu-R)', 1])]
@@ -202,7 +197,7 @@ function Figure({ run, player, i, cell, onPick }) {
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="arlu-figure" role="img"
-      aria-label="The medium, its clusters and codes, the chosen cell's decision, overlap and sureness traces">
+      aria-label="The medium, its clusters, the chosen cell's decision, overlap and sureness traces">
       <text x={MAP.x} y={MAP.y - 12} className="arlu-label">
         x · {run.blind[i] ? 'runs blind on its own forecast' : 'sees the frame'}</text>
       <Medium run={run} i={i} cell={cell} onPick={onPick} />
@@ -213,14 +208,6 @@ function Figure({ run, player, i, cell, onPick }) {
         to={j => aim(above, j, M)} width={1} />
       <rect x={place(0) + (parent % half) * SMALL / half} y={row - 8 + Math.floor(parent / half) * SMALL / half}
         width={SMALL / half} height={SMALL / half} fill="none" stroke="var(--arlu-d)" strokeWidth="1.5" />
-      {Array.from({ length: m.depth }, (_, k) => (
-        <g key={k}>
-          <text x={place(k + 1)} y={row - 14} className="arlu-label">Codes {k + 1}</text>
-          <Grid x={place(k + 1)} y={row - 8} size={SMALL} side={n} values={same(k)} color="var(--arlu-R)"
-            neg="var(--arlu-ink)" gap={0.4} />
-        </g>
-      ))}
-
       <text x={34} y={436} className="arlu-label">
         Cell ({Math.floor(cell / n)}, {cell % n}) · decides where its value goes</text>
       {[...upper, ...lower].map(([key, x, label, values, color, max], a) => (
@@ -298,7 +285,7 @@ function Paint({ n, values, color }) {
 /** State readouts: maps at the playhead beside traces over the run. */
 function State({ run, player, i }) {
   const { n } = run.m, next = plane(run, 'frame', Math.min(i + 1, run.n - 1)), hat = plane(run, 'forecast', i)
-  const error = next.map((v, j) => v - Math.min(hat[j], 1)), top = Math.max(...run.kinds, 1)
+  const error = next.map((v, j) => v - Math.min(hat[j], 1))
   return <>
     <Panel player={player} side={n} name="ŷ" title="forecast of the next frame, overlap"
       color="var(--arlu-R)" values={hat} data={run.overlap} lo={0} hi={1} />
@@ -308,8 +295,6 @@ function State({ run, player, i }) {
       color="var(--arlu-u)" values={at(run, 'changed', i)} data={run.moving} lo={0} hi={Math.max(...run.moving, 1)} top={1} />
     <Panel player={player} side={n} name="u" title="share handed to the cluster" color="var(--arlu-w)"
       values={at(run, 'group', i)} data={run.joined} lo={0} hi={1} note="trace: mean where change is seen" />
-    <Panel player={player} name="k" title={`different codes in use, layer ${run.m.depth}`} color="var(--arlu-y)"
-      data={run.kinds} lo={0} hi={top} />
   </>
 }
 
@@ -317,16 +302,14 @@ function State({ run, player, i }) {
 /** Model and scene controls. */
 function Parameters({ params, spec, set, reset }) {
   const sum = f => spec.levels.reduce((s, v) => s + f(v), 0)
-  const weights = sum(v => v.C * spec.mix + (v.C + spec.mix + spec.depth * spec.protos) * v.out)
-  const numbers = sum(v => v.codes.reduce((s, c) => s + Math.floor(c.unit.length * 3 / 8), 0))  // base64 of halves
+  const weights = sum(v => v.C * spec.mix + (v.C + spec.mix) * v.out)
   return <>
     <fieldset className="arlu-group">
       <legend>Weights</legend>
       <label>Trained on <select value={params.model} onChange={e => set('model', e.target.value)}>
         {Object.entries(MODELS).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
       </select></label>
-      <p>Two levels, {spec.depth} code layers each: {weights.toLocaleString()} weights and {numbers.toLocaleString()}
-        {' '}prototype numbers shared by all cells, trained for {spec.steps} steps.</p>
+      <p>Two levels: {weights.toLocaleString()} weights shared by all cells, trained for {spec.steps} steps.</p>
     </fieldset>
     {GROUPS.map(([title, specs]) => (
       <ParamGroup key={title} title={title} specs={specs} values={params} onChange={set} />))}

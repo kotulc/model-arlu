@@ -2,7 +2,7 @@
 Tasks: hold (was "on" or "off" last?), delay5 (the input 5 steps ago), recall (a cue shown once, asked for 6 to
 10 steps later), again (task A, then B, then A: what is kept?). delay3 is a control: it fits in the medium's
 memory of --slots changes. Memory tasks score only the questions whose evidence is older than that (chance 0.5).
-As in digits.py the answer is a coloring: the answer node holds neutral ink, and learns the color it turns
+The answer is a coloring: the answer node holds neutral ink, and learns the color it turns
 into. The answer is never shown as an input. A clock node changes at every step, as quiet nodes don't decide.
 Baselines (backprop): a GRU, and a window net that sees exactly the steps the medium's memory covers.
 Usage: python streams.py flow|gru|window --task hold|delay5|delay3|recall|again [--steps S] ..."""
@@ -163,7 +163,7 @@ def retention(make, args):
 def parser():
     """The medium's command line; tiny graphs run faster on the CPU."""
     p = fl.parser()
-    p.set_defaults(levels=1, colors=3, sight=1, worlds=8, steps=300, test=100, device="cpu")
+    p.set_defaults(colors=3, worlds=8, steps=300, test=100, device="cpu")
     p.add_argument("kind", choices=["flow", "gru", "window"])
     p.add_argument("--task", choices=["hold", "delay5", "delay3", "recall", "again"], default="hold")
     return p

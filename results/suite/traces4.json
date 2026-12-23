@@ -1,0 +1,82 @@
+{
+ "options": [
+  "--traces",
+  "4"
+ ],
+ "rows": {
+  "scenes": {
+   "domain": "scenes",
+   "kind": "flow",
+   "k1": 0.668,
+   "k4": 0.377,
+   "k8": 0.168,
+   "seconds": 66
+  },
+  "graphs": {
+   "domain": "graphs",
+   "kind": "flow",
+   "k1": 0.355,
+   "k4": 0.174,
+   "k8": 0.065,
+   "seconds": 65
+  },
+  "video": {
+   "domain": "video",
+   "kind": "flow",
+   "mse1": 63,
+   "mse5": 159,
+   "mse10": 179,
+   "hit1": 0.547,
+   "hit5": 0.227,
+   "hit10": 0.128,
+   "seconds": 171
+  },
+  "digits": {
+   "domain": "digits",
+   "kind": "flow",
+   "acc": 0.708,
+   "std": 0.032,
+   "images": 6400,
+   "seconds": 315
+  },
+  "cora": {
+   "domain": "cora",
+   "kind": "flow",
+   "acc": 0.748,
+   "std": 0.004,
+   "seconds": 20
+  },
+  "hold": {
+   "domain": "hold",
+   "kind": "flow",
+   "acc": 0.706,
+   "std": 0.1,
+   "seconds": 39
+  },
+  "delay5": {
+   "domain": "delay5",
+   "kind": "flow",
+   "acc": 0.569,
+   "std": 0.039,
+   "seconds": 53
+  },
+  "recall": {
+   "domain": "recall",
+   "kind": "flow",
+   "acc": 0.983,
+   "std": 0.022,
+   "seconds": 45
+  },
+  "again": {
+   "domain": "again",
+   "kind": "flow",
+   "first": 0.995,
+   "kept": 0.824,
+   "new": 0.983,
+   "back": 0.977,
+   "both": 0.996,
+   "std": 0.193,
+   "seconds": 142
+  }
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "options": {
+  "seeds": 2,
+  "steps": 400,
+  "runs": 32,
+  "rounds": 3,
+  "later": 0,
+  "side": 5,
+  "big": 0,
+  "delay": 6,
+  "wire": 0,
+  "lr": 0.02
+ },
+ "rows": [
+  {
+   "problem": "spare0",
+   "parts": "km",
+   "mode": "local",
+   "scores": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "problem": "spare",
+   "parts": "km",
+   "mode": "local",
+   "scores": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "problem": "spare0",
+   "parts": "km",
+   "mode": "bp",
+   "scores": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "problem": "spare",
+   "parts": "km",
+   "mode": "bp",
+   "scores": [
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}

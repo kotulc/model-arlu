@@ -1,0 +1,190 @@
+{
+ "options": [],
+ "rows": {
+  "scenes": {
+   "domain": "scenes",
+   "kind": "flow",
+   "k1": 0.69,
+   "k4": 0.407,
+   "k8": 0.215,
+   "grown": {
+    "levels": 0,
+    "copies": 0
+   },
+   "seconds": 53
+  },
+  "graphs": {
+   "domain": "graphs",
+   "kind": "flow",
+   "k1": 0.372,
+   "k4": 0.197,
+   "k8": 0.071,
+   "grown": {
+    "levels": 3,
+    "copies": 0
+   },
+   "seconds": 40
+  },
+  "video": {
+   "domain": "video",
+   "kind": "flow",
+   "mse1": 67,
+   "mse5": 166,
+   "mse10": 193,
+   "hit1": 0.547,
+   "hit5": 0.216,
+   "hit10": 0.109,
+   "grown": {
+    "levels": 0,
+    "copies": 0
+   },
+   "seconds": 403
+  },
+  "digits": {
+   "domain": "digits",
+   "kind": "reader",
+   "codes": [
+    0.908,
+    0.914
+   ],
+   "seen": [
+    0.864,
+    0.86
+   ],
+   "acc": 0.911,
+   "each": [
+    0.908,
+    0.914
+   ],
+   "picked": [
+    "codes",
+    "codes"
+   ],
+   "seconds": 24
+  },
+  "sound": {
+   "domain": "sound",
+   "kind": "reader",
+   "codes": [
+    0.987,
+    0.973
+   ],
+   "seen": [
+    0.43,
+    0.237
+   ],
+   "acc": 0.98,
+   "each": [
+    0.987,
+    0.973
+   ],
+   "picked": [
+    "codes",
+    "codes"
+   ],
+   "seconds": 45
+  },
+  "cora": {
+   "domain": "cora",
+   "kind": "match",
+   "acc": 0.777,
+   "each": [
+    [
+     0.777
+    ],
+    [
+     0.777
+    ]
+   ],
+   "seconds": 8
+  },
+  "hold": {
+   "domain": "hold",
+   "kind": "flow",
+   "acc": 0.892,
+   "std": 0.216,
+   "seconds": 3
+  },
+  "delay5": {
+   "domain": "delay5",
+   "kind": "flow",
+   "acc": 1.0,
+   "std": 0.0,
+   "seconds": 3
+  },
+  "recall": {
+   "domain": "recall",
+   "kind": "flow",
+   "acc": 1.0,
+   "std": 0.0,
+   "seconds": 3
+  },
+  "again": {
+   "domain": "again",
+   "kind": "flow",
+   "first": 1.0,
+   "kept": 0.872,
+   "new": 1.0,
+   "back": 1.0,
+   "both": 1.0,
+   "std": 0.257,
+   "seconds": 11
+  },
+  "chain": {
+   "domain": "chain",
+   "kind": "match",
+   "acc": 1.0,
+   "each": [
+    [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   ],
+   "seconds": 2
+  },
+  "noisy": {
+   "domain": "noisy",
+   "kind": "match",
+   "acc": 0.972,
+   "each": [
+    [
+     0.998,
+     0.995,
+     0.99,
+     0.986,
+     0.987,
+     0.977,
+     0.981,
+     0.977
+    ],
+    [
+     0.999,
+     0.995,
+     0.978,
+     0.982,
+     0.981,
+     0.967,
+     0.97,
+     0.973
+    ]
+   ],
+   "seconds": 2
+  }
+ }
+}

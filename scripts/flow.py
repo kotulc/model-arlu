@@ -2,19 +2,19 @@
 
 Every node holds a value per color. Each step it reads its neighborhood through moments over its edges (sum,
 centre and spread of each signal), hears its neighbors' intentions the same way (where they send and what their
-value turns into), and carries the moments of what brought its value here. Two maps shared by all nodes of a level (F: features, W: scores) give
-coefficients on each edge's geometry (self, dy, dx, dy², dx², dy dx; whitened over the graph's edges); a softmax
-over the node's edges gives its shares. Shares over colors say what a value turns into. Nodes repeat this
---rounds times, hearing each other's new intentions, then every value moves and turns. A node that sees no
+value turns into), and carries the moments of what brought its value here. Two maps shared by all nodes of a level
+(F: features, W: scores) give coefficients on each edge's geometry (self, dy, dx, dy², dx², dy dx; whitened over the
+graph's edges); a softmax over the node's edges gives its shares. Shares over colors say what a value turns into. Nodes
+repeat this --rounds times, hearing each other's new intentions, then every value moves and turns. A node that sees no
 change around it keeps its value: it neither decides nor learns.
-Levels: nodes are grouped into clusters (about 4 nodes each) that form a coarser graph; it runs the
-same model on the clusters' mean value and its children's mean features and codes, and learns from their next mean
-value. A fine node hears its cluster's intention and has one more move, "go with my cluster": that share
-travels by the cluster's shares, to the node nearest to where its cluster sends it.
-Codes (--depth L): layers of competitive features under the decisions. Layer 1 matches what a node observes
-against its prototypes (the nearest wins); layer k matches the moments of its neighbors' layer k-1 codes,
-so codes compose over space. Each prototype is the running mean of the inputs it won: local, unsupervised.
-Prototypes grow on demand: each step a random active input becomes a new one, until --protos are in use.
+Levels: nodes are grouped into clusters (about 4 nodes each) that form a coarser graph; it runs the same model on the
+clusters' mean value and its children's mean features, and learns from their next mean value. A fine node hears its
+cluster's intention and has one more move, "go with my cluster": that share travels by the cluster's shares, to the
+node nearest to where its cluster sends it.
+Memory: each node keeps its last --slots changes and a chain of --copies copies. The first shows the node's value a step
+ago, each other one what the copy before it showed a step ago; while there is nothing to copy (all colors empty), a copy
+keeps what it has. Nodes also read what they and their neighbors forecast a step ago for now. None of this is learned.
+Growth (--grow 1): a medium starts with one level and no copies, and keeps a part only if it pays (see Trial).
 Messages (--talk M): every round a node also says M values in 0..1; its neighbors hear their moments next round.
 What a listener's lesson asks of what it heard goes one hop back and teaches the speaker.
 Learning, every round, from the next frame only: truth / forecast where each value landed gives each node what
@@ -27,7 +27,7 @@ import json
 import time
 
 import torch
-from torch.nn.functional import relu
+from torch.nn.functional import pad, relu
 
 from grid import ROOT
 from scenes import MODES, Scene, test
@@ -44,45 +44,44 @@ def whiten(phi):
 
 class Graph:
     """Nodes with positions pos (N, 2) and directed edges src -> dst (self loops included), their offsets, and the
-    edge bases: for reading moments (a constant first) and for scores (the self edge first). Optional static
-    node signals attr (D, N), read like every other signal."""
+    edge bases: for reading moments (a constant first) and for scores (the self edge first)."""
 
-    def __init__(self, pos, src, dst, attr=None):
-        self.pos, self.src, self.dst, self.N, self.attr = pos, src, dst, pos.shape[0], attr
+    def __init__(self, pos, src, dst):
+        self.pos, self.src, self.dst, self.N = pos, src, dst, pos.shape[0]
         self.rel = pos[dst] - pos[src]
         self.own = (src == dst).float()
         dy, dx = self.rel.unbind(1)
         shape = [dy, dx, dy * dy, dx * dx, dy * dx]
         self.read = whiten(torch.stack([torch.ones_like(dy)] + shape, 1))
         self.score = whiten(torch.stack([self.own] + shape, 1))
-        self.dense = None  # graphs up to 4096 nodes read moments with one matmul: (B N, N)
-        if self.N <= 4096:
-            B = self.read.shape[1]
-            self.dense = pos.new_zeros(B, self.N, self.N)
-            for k in range(B):
-                self.dense[k].index_put_((src, dst), self.read[:, k], accumulate=True)
-            self.dense = self.dense.view(B * self.N, self.N)
+        self.out, self.come = self.table(src), self.table(dst)  # each node's edges, out and in
+        self.near = torch.cat([dst, dst[:1]])[self.out]  # (N, K), any node where there is no edge: it weighs 0
+        self.weigh = torch.cat([self.read, 0 * self.read[:1]])[self.out]  # (N, K, B)
+
+    def table(self, ends):
+        """The edges at each node (N, most edges at a node), filled up with E, an edge that isn't there."""
+        count = torch.bincount(ends, minlength=self.N)
+        order = torch.argsort(ends, stable=True)
+        slot = torch.arange(len(ends), device=ends.device) - (count.cumsum(0) - count)[ends[order]]
+        table = torch.full((self.N, int(count.max())), len(ends), device=ends.device)
+        table[ends[order], slot] = order
+        return table
 
     def over(self, v):
         """Sum of per-edge values (..., E) over each edge's source node: (..., N)."""
-        return v.new_zeros(*v.shape[:-1], self.N).index_add_(v.dim() - 1, self.src, v)
+        return pad(v, (0, 1))[..., self.out].sum(-1)
 
     def into(self, v):
         """Sum of per-edge values (..., E) over each edge's destination node: (..., N)."""
-        return v.new_zeros(*v.shape[:-1], self.N).index_add_(v.dim() - 1, self.dst, v)
+        return pad(v, (0, 1))[..., self.come].sum(-1)
 
     def moments(self, v):
         """(R, C, N) -> (R, B C, N): each channel's B moments over each node's edges."""
-        R, C, _ = v.shape
-        if self.dense is not None:
-            return (v.reshape(R * C, self.N) @ self.dense.T).view(R, C * self.read.shape[1], self.N)
-        out = self.over((v[:, :, self.dst, None] * self.read).transpose(2, 3))
-        return out.reshape(R, C * self.read.shape[1], self.N)
+        return torch.einsum("rcnk,nkb->rcbn", v[:, :, self.near], self.weigh).flatten(1, 2)
 
     def softmax(self, score, extra=None):
         """Shares over each node's edges (R, E), and over one extra option per node (R, N) if given."""
-        top = score.new_full((score.shape[0], self.N), -1e9)
-        top = top.scatter_reduce(1, self.src.expand_as(score), score, "amax")
+        top = pad(score, (0, 1), value=-1e9)[:, self.out].amax(2)
         top = top if extra is None else torch.maximum(top, extra)
         ex = (score - top[:, self.src]).exp()
         more = 0 if extra is None else (extra - top).exp()
@@ -90,10 +89,11 @@ class Graph:
         return ex / total[:, self.src], None if extra is None else more / total
 
     def coarse(self):
-        """Clusters of about 4 nodes (squares of twice the mean node spacing): the coarser graph (an edge
-        between clusters wherever one of their nodes links to the other), each node's cluster, and the jumps:
-        for each node and each edge of its cluster, the node nearest to where that edge sends it."""
-        side = 2 * ((self.pos.amax(0) - self.pos.amin(0) + 1).prod() / self.N) ** 0.5
+        """Clusters twice the mean node spacing wide (about 4 nodes on a plane, 2 on a line): the coarser graph
+        (an edge between clusters wherever one of their nodes links to the other), each node's cluster, and the
+        jumps: for each node and each edge of its cluster, the node nearest to where that edge sends it."""
+        size = self.pos.amax(0) - self.pos.amin(0)
+        side = 2 * ((size + 1).prod() / self.N) ** (1 / max((size > 0).sum().item(), 1))
         cell = torch.floor(self.pos / side).long()
         keys, parent = torch.unique(cell, dim=0, return_inverse=True)
         count = torch.bincount(parent).float()
@@ -104,7 +104,7 @@ class Graph:
         edge = torch.arange(len(src), device=self.pos.device)
         pairs = (parent[:, None] == src[None]).nonzero(as_tuple=True)  # (node, cluster edge)
         aim = self.pos[pairs[0]] + up.rel[pairs[1]]
-        land = torch.cdist(aim, self.pos).argmin(1)
+        land = torch.cat([torch.cdist(a, self.pos).argmin(1) for a in aim.split(4096)])  # in parts: less memory
         return up, parent, count, (pairs[0], land, edge[pairs[1]])
 
 
@@ -123,27 +123,24 @@ class Level:
 
     def __init__(self, args, g, parent=None, child=False):
         self.args, self.g, self.G, self.Z = args, g, args.seeds, args.colors
+        self.link = self.look = None  # (R,), (R, copies): which runs use the parent, the copies; None: all
         self.up = parent  # (Level, cluster of each node, cluster sizes, jumps) or None
         S = 2 * self.Z * args.slots  # change channels
         B = self.B = g.score.shape[1]  # terms of the edge basis
         H = self.H = 3 + self.Z  # a node's intention: where (dy, dx, stay) and what (colors it turns into)
         M = self.M = args.talk  # message channels
         extra = MODES * args.steer + B * (self.Z + 1) * args.sight + H * (parent is not None)
-        extra += (args.mix + args.depth * args.protos) * child  # the children's features and codes, pooled
-        extra += 0 if g.attr is None else B * len(g.attr)
+        extra += args.mix * child  # the children's features, pooled
+        extra += B * self.Z * (args.copies + 1)
         self.C = B * S + 2 * B + extra + 1 + B * H + B * M
         self.out = B + self.Z ** 2 + (parent is not None)
-        L, P = args.depth, args.protos
-        self.K = L * P  # code features the decisions read
-        self.protos, self.wins, self.usual, self.seen = [None] * L, [None] * L, [None] * L, [None] * L
-        self.alive = [None] * L  # prototypes in use per seed group
         gen = torch.Generator(args.device).manual_seed(args.seed + len(g.pos))
         self.F = torch.randn(self.G, self.C, args.mix, generator=gen, device=args.device) / self.C ** 0.5
-        self.W = torch.zeros(self.G, self.C + args.mix + self.K, self.out, device=args.device)
+        self.W = torch.zeros(self.G, self.C + args.mix, self.out, device=args.device)
         self.Fm = torch.randn(self.G, self.C, M, generator=gen, device=args.device) / self.C ** 0.5
         # The constant starts each node at even odds: half its value stays, half keeps its color
         odds = lambda k: torch.log(torch.tensor(max(k - 1.0, 1.0))).item()
-        stay = torch.linalg.lstsq(g.score, odds(len(g.src) / g.N) * g.own[:, None]).solution[:, 0]
+        stay = odds(len(g.src) / g.N) * torch.linalg.pinv(g.score, rtol=1e-4) @ g.own  # also for nodes on a line
         one = self.C - B * (H + M) - 1  # the constant input
         self.W[:, one, :B] = stay
         self.W[:, one, B:B + self.Z ** 2:self.Z + 1] = odds(self.Z)
@@ -164,16 +161,19 @@ class Level:
         use = (a.pow(2) / size).sum(1)[:, :, None]
         return self.args.rate * a.transpose(1, 2) @ (b / size) / (use + 1)
 
-    # Memory: (past changes, value, carry, last frame)
+    # Memory: (past changes, value, carry, last frame, copies (R, K, Z, N), last forecast)
     def start(self, x):
         R = x.shape[0]
         zero = x.new_zeros(R, 2 * self.Z * self.args.slots, self.g.N)
-        return zero, x, x.new_zeros(R, 2 * self.B, self.g.N), x
+        return zero, x, x.new_zeros(R, 2 * self.B, self.g.N), x, x.new_zeros(R, self.args.copies, self.Z, self.g.N), x
 
     def see(self, mem, x):
-        past, _, carry, last = mem
+        past, said, carry, last, copies, _ = mem
         change = torch.cat([relu(x - last), relu(last - x)], 1)
-        return torch.cat([past[:, 2 * self.Z:], change], 1), x, carry, x
+        if self.args.copies:
+            source = torch.cat([last[:, None], copies[:, :-1]], 1)
+            copies = torch.where(source.amax(2, keepdim=True) > 0, source, copies)
+        return torch.cat([past[:, 2 * self.Z:], change], 1), x, carry, x, copies, said
 
     def intent(self, P, Q, x):
         """Each node's intention (R, H, N): where (displacement and stay share) and what (the colors its
@@ -183,90 +183,27 @@ class Level:
         what = (x[:, :, None] * Q).sum(1) / (x.sum(1, keepdim=True) + 1e-3)
         return torch.cat([where, what], 1)
 
-    def code(self, obs, act):
-        """Each layer's one-hot code (R, P, N), from its input centered on the usual input and normalized:
-        layer 1 reads what a node observes, layer k the moments of its neighbors' layer k-1 codes. Quiet
-        nodes have no code."""
-        layers, inp = [], obs
-        for k in range(self.args.depth):
-            if self.protos[k] is None and act.any():
-                self.start_codes(k, inp, act)
-            if self.protos[k] is None:  # nothing has changed yet: no codes
-                zero = inp.new_zeros(inp.shape[0], self.args.protos, inp.shape[2])
-                layers.append((inp, inp, zero, act))
-                inp = self.g.moments(zero)
-                continue
-            a = inp - self.usual[k].repeat_interleave(inp.shape[0] // self.G, 0)[:, :, None]
-            a = a / (a.norm(dim=1, keepdim=True) + 1e-6)
-            unit = self.protos[k] / (self.protos[k].norm(dim=2, keepdim=True) + 1e-6)
-            match = self.read(a, unit.transpose(1, 2))  # (R, P, N)
-            dead = torch.arange(self.args.protos, device=a.device)[None] >= self.alive[k][:, None]  # (G, P)
-            match = match.masked_fill(dead.repeat_interleave(a.shape[0] // self.G, 0)[:, :, None], -2.0)
-            y = torch.nn.functional.one_hot(match.argmax(1), self.args.protos).transpose(1, 2).float() * act[:, None]
-            layers.append((inp, a, y, act))
-            inp = self.g.moments(y)
-        return layers
-
-    def flat(self, v):
-        """(R, D, N) -> (G, runs x nodes, D): every node of a seed group as one row."""
-        return v.view(self.G, -1, v.shape[1], v.shape[2]).transpose(2, 3).reshape(self.G, -1, v.shape[1])
-
-    def start_codes(self, k, inp, act):
-        """The usual input starts as the mean over active nodes; the first prototype is a random
-        active node's centered input."""
-        X, live = self.flat(inp), self.flat(act[:, None].float())
-        self.seen[k] = live.sum(1)
-        self.usual[k] = (X * live).sum(1) / self.seen[k].clamp(min=1)
-        A = X - self.usual[k][:, None]
-        A = A / (A.norm(dim=2, keepdim=True) + 1e-6)
-        shape = (self.G, self.args.protos)
-        self.protos[k] = A.new_zeros(*shape, A.shape[2])
-        self.protos[k][:, 0] = self.draw(A, live)
-        self.wins[k] = torch.ones(shape, device=inp.device)
-        self.alive[k] = torch.ones(self.G, dtype=torch.long, device=inp.device)
-
-    def draw(self, A, live):
-        """One random active row per seed group: (G, rows, D), (G, rows, 1) -> (G, D)."""
-        pick = torch.multinomial(live[:, :, 0] + 1e-9, 1)[:, 0]
-        return A[torch.arange(self.G, device=A.device), pick]
-
-    def learn_codes(self, layers):
-        """Each prototype moves to the running mean of the (centered) inputs it won; the usual input to the
-        running mean over active nodes. One random active input joins as a new prototype while there is
-        room."""
-        for k, (inp, a, y, act) in enumerate(layers):
-            if self.protos[k] is None:
-                continue
-            live = self.flat(act[:, None].float())
-            self.seen[k] += live.sum(1)
-            self.usual[k] += ((self.flat(inp) - self.usual[k][:, None]) * live).sum(1) / self.seen[k].clamp(min=1)
-            A, Y = self.flat(a), self.flat(y)
-            won = Y.sum(1)  # (G, P)
-            self.wins[k] += won
-            self.protos[k] += (Y.transpose(1, 2) @ A - won[:, :, None] * self.protos[k]) / self.wins[k][:, :, None]
-            room = (self.alive[k] < self.args.protos) & (live.sum((1, 2)) > 0)
-            g = torch.arange(self.G, device=A.device)[room]
-            self.protos[k][g, self.alive[k][room]] = self.draw(A, live)[room]
-            self.alive[k] += room.long()
-
-    def route(self, mem, mode=None, above=None, below=None, codes=None):
-        """Every round: state, features, shares over edges P (R, E), over the cluster move U (R, N), over
-        colors Q (R, Z, Z, N), and messages m (R, M, N). `above`: the parent's intention per node (R, H, N);
-        `below`: the children's mean features."""
-        g, (past, x, carry, _) = self.g, mem
-        R = x.shape[0]
-        mp = g.moments(past)
-        parts = [mp, carry]
-        act = g.over(past.amax(1)[:, g.dst]) > 0  # any change around the node (R, N)
+    def observe(self, mem, mode=None):
+        """What each node can see for itself (R, D, N), its changes' moments first, and where anything changed
+        around it (R, N)."""
+        g, (past, x, _, _, copies, said) = self.g, mem
+        R, parts = x.shape[0], [g.moments(past)]
         if mode is not None:
             parts.append(torch.nn.functional.one_hot(mode, MODES).float()[:, :, None].expand(-1, -1, g.N))
         if self.args.sight:
             parts.append(g.moments(torch.cat([x, torch.ones_like(x[:, :1])], 1)))
-        if g.attr is not None:
-            parts.append(g.moments(g.attr[None]).expand(R, -1, -1))
-        obs = torch.cat([mp] + parts[2:], 1)  # what the node observes
-        codes = self.code(obs, act) if codes is None else codes
-        Y = torch.cat([c[2] for c in codes], 1) if codes else obs[:, :0]
+        if self.args.copies:
+            seen = copies if self.look is None else copies * self.look[:, :, None, None]
+            parts.append(g.moments(seen.flatten(1, 2)))
+        return torch.cat(parts + [g.moments(said)], 1), g.over(past.amax(1)[:, g.dst]) > 0
+
+    def route(self, mem, mode=None, above=None, below=None):
+        """Every round: state, features, shares over edges P (R, E), over the cluster move U (R, N), over
+        colors Q (R, Z, Z, N), and messages m (R, M, N). `above`: the parent's intention per node (R, H, N);
+        `below`: the children's mean features."""
+        g, (_, x, carry, *_) = self.g, mem
+        R, (obs, act) = x.shape[0], self.observe(mem, mode)
+        parts = [obs, carry]
         if below is not None:
             parts.append(below)
         if above is not None:
@@ -277,16 +214,19 @@ class Level:
             s = torch.cat([base, g.moments(heard), g.moments(m)], 1)
             m = self.read(s, self.Fm).clamp(0, 1)
             h = relu(self.read(s, self.F))
-            a = self.read(torch.cat([s, h, Y], 1), self.W)
+            a = self.read(torch.cat([s, h], 1), self.W)
             score = (a[:, :self.B, g.src] * g.score.T).sum(1)
-            P, U = g.softmax(score, a[:, -1] if self.up else None)
+            with_up = a[:, -1] if self.up else None
+            if self.up and self.link is not None:
+                with_up = with_up.masked_fill(self.link[:, None] == 0, -1e9)
+            P, U = g.softmax(score, with_up)
             Q = a[:, self.B:self.B + self.Z ** 2].view(R, self.Z, self.Z, g.N).softmax(2)
             P = torch.where(act[:, g.src], P, g.own)
             U = None if U is None else torch.where(act, U, 0.0)
             Q = torch.where(act[:, None, None], Q, torch.eye(self.Z, device=x.device)[None, :, :, None])
             heard = self.intent(P, Q, x)
-            tape.append((s, h, P, U, Q, m, Y))
-        return tape, codes
+            tape.append((s, h, P, U, Q, m))
+        return tape
 
     def forecast(self, x, P, U, Q, Pc):
         """What arrives (R, Z, N): values turn by Q, then move along edges by P, or with the cluster by U."""
@@ -300,39 +240,37 @@ class Level:
     def step(self, mem, mode=None, below=None):
         """Move and turn every value; with a parent level, it decides first, after reading this level's
         features from a first pass. Returns the forecast (R, Z, N), the new memory, and the tape for learning."""
-        g, (past, x, _, last) = self.g, mem[0] if self.up else mem
-        above = Pc = top = codes = None
+        g, (past, x, _, last, copies, said) = self.g, mem[0] if self.up else mem
+        above = Pc = top = None
         if self.up:
             level, parent, count, _ = self.up
             blank = x.new_zeros(x.shape[0], self.H, g.N)
-            first, codes = self.route(mem[0], mode, blank, below)
-            first = first[-1]
-            h = torch.cat([first[1], first[6]], 1)
+            h = self.route(mem[0], mode, blank, below)[-1][1]
             feed = h.new_zeros(*h.shape[:2], level.g.N).index_add_(2, parent, h) / count
             _, top, ptape = level.step(mem[1], mode, feed)
             Pc = ptape[0][-1][2]
             above = level.intent(Pc, ptape[0][-1][4], ptape[1])[:, :, parent]
-        tape, codes = self.route(mem[0] if self.up else mem, mode, above, below, codes)
-        _, _, P, U, Q, _, _ = tape[-1]
+            above = above if self.link is None else above * self.link[:, None, None]
+        tape = self.route(mem[0] if self.up else mem, mode, above, below)
+        _, _, P, U, Q, _ = tape[-1]
         out = self.forecast(x, P, U, Q, Pc)
         # Carry: the moments of the sender's intention and of the arrival direction, mass-weighted
         flow = (x[:, :, None] * Q).sum((1, 2))[:, g.src] * P
         shape = g.over(P[:, None] * g.score.T[None])[:, :, g.src]
         carry = torch.cat([g.into(flow[:, None] * shape), g.into(flow[:, None] * g.score.T[None])], 1)
         carry = carry / (out.sum(1, keepdim=True) + 1e-3)
-        own = (past, out, carry, last)
-        tape = (tape, x, Pc, ptape if self.up else None, codes)
+        own = (past, out, carry, last, copies, said)
+        tape = (tape, x, Pc, ptape if self.up else None)
         return out, ((own, top) if self.up else own), tape
 
     def learn(self, tape, true):
         """Teach every round with the next frame (R, Z, N); the parent level with its clusters' mean."""
-        rounds, x, Pc, ptape, codes = tape
-        self.learn_codes(codes)
+        rounds, x, Pc, ptape = tape
         g, dW, dF, dM, M = self.g, 0, 0, 0, self.M
         if self.up:
             level, parent, count, (i, land, e) = self.up
             level.learn(ptape, pool(true, parent, count))
-        for r, (s, h, P, U, Q, _, Y) in enumerate(rounds):
+        for r, (s, h, P, U, Q, _) in enumerate(rounds):
             ratio = true / (self.forecast(x, P, U, Q, Pc) + 1e-2)  # (R, Z, N): > 1, more should have come
             ratio = ratio.nan_to_num(1.0)  # truth not observed here: nothing to learn
             turned = (x[:, :, None] * Q)  # (R, Z from, Z to, N)
@@ -353,7 +291,7 @@ class Level:
             parts = [g.over(d[:, None] * g.score.T[None]), dq.flatten(1, 2)]  # (R, B, N), (R, Z Z, N)
             da = torch.cat(parts + ([(U * (gu - mean))[:, None]] if U is not None else []), 1)
             back = (h > 0) * self.read(da, self.W[:, self.C:self.C + h.shape[1]].transpose(1, 2))
-            dW = dW + self.write(torch.cat([s, h, Y], 1), da)
+            dW = dW + self.write(torch.cat([s, h], 1), da)
             dF = dF + self.write(s, back)
             if M and r:  # the listeners tell last round's speakers what they should have said
                 lo = self.C - self.B * M
@@ -376,6 +314,51 @@ def pool(v, parent, count):
     return torch.where(seen > 0, total / seen.clamp(min=1), torch.nan)
 
 
+class Trial:
+    """How many parts of one kind to use, out of `most`. The next ones are on trial: each step they work in a random
+    half of the runs. They stay if, twice in a row, the runs with them erred less by two standard errors over the
+    second half of `span` steps. If not, twice as many are tried; when all have been, one again, twice as long."""
+
+    def __init__(self, most, span, seed, device):
+        self.most, self.span, self.kept, self.on = most, span, 0, None
+        self.gen = torch.Generator(device).manual_seed(seed)
+        self.begin(1, span)
+
+    def begin(self, extra, now, paid=False):
+        self.extra, self.now, self.paid, self.t, self.errs = min(extra, self.most - self.kept), now, paid, 0, ([], [])
+
+    def draw(self, R):
+        """Which runs use which parts (R, most)."""
+        self.on = torch.rand(R, generator=self.gen, device=self.gen.device) < 0.5
+        rank = torch.arange(self.most, device=self.gen.device)
+        return ((rank < self.kept) | (self.on[:, None] & (rank < self.kept + self.extra))).float()
+
+    def fixed(self):
+        """The kept parts only, for every run: (1, most)."""
+        self.on = None
+        return (torch.arange(self.most, device=self.gen.device) < self.kept).float()[None]
+
+    def judge(self, err):
+        """err (R,): this step's error per run, NaN where nothing was asked."""
+        self.t += 1
+        if self.t > self.now // 2:
+            for k, on in enumerate((self.on, ~self.on)):
+                self.errs[k].append(err[on & ~err.isnan()])
+        if self.t < self.now or not self.extra:
+            return
+        a, b = (torch.cat(e) for e in self.errs)
+        less, noise = (b.mean() - a.mean()).item(), (a.var() / len(a) + b.var() / len(b)).sqrt().item()
+        if less > 2 * noise and not self.paid:
+            self.begin(self.extra, self.now, True)
+        elif less > 2 * noise:
+            self.kept += self.extra
+            self.begin(1, self.span)
+        elif self.kept + self.extra < self.most:
+            self.begin(2 * self.extra, self.now)
+        else:
+            self.begin(1, 2 * self.now)
+
+
 class Medium:
     """The levels of the medium on graph g, finest first, as the scenes' train and test use them:
     frames are (R, Z, n, n) on a grid or (R, Z, N) on any graph."""
@@ -383,12 +366,42 @@ class Medium:
     def __init__(self, args, g):
         self.n, graphs, links = None, [g], []
         for _ in range(args.levels - 1):
+            if graphs[-1].N <= 9:  # one neighborhood: nothing left to group
+                break
             up, *link = graphs[-1].coarse()
             graphs.append(up)
             links.append(link)
         self.top = Level(args, graphs[-1], child=len(links) > 0)
         for k in range(len(links) - 1, -1, -1):
             self.top = Level(args, graphs[k], (self.top, *links[k]), child=k > 0)
+        most = dict(levels=len(links), copies=args.copies) if args.grow else {}
+        self.grow = {k: Trial(n, args.span, args.seed + i, args.device) for i, (k, n) in enumerate(most.items()) if n}
+
+    def grown(self):
+        """Parts in use beyond one level without copies, by kind."""
+        return {kind: trial.kept for kind, trial in self.grow.items()}
+
+    def judge(self, tape, true):
+        """Every kind's trial hears each run's error."""
+        x, Pc, (_, _, P, U, Q, _) = tape[1], tape[2], tape[0][-1]
+        known = ~true.isnan()
+        err = ((self.top.forecast(x, P, U, Q, Pc) - true.nan_to_num(0.0)).abs() * known).sum((1, 2))
+        err = torch.where(known.flatten(1).any(1), err, torch.nan)
+        for trial in self.grow.values():
+            if trial.on is not None:  # the first step after a start has nothing on trial
+                trial.judge(err)
+
+    def use(self, R=None):
+        """Set the parts in use: the kept ones and, given a number of runs R, the ones on trial."""
+        for kind, trial in self.grow.items():
+            mask = trial.draw(R) if R else trial.fixed()
+            level, k = self.top, 0
+            while level:
+                if kind == "copies":
+                    level.look = mask
+                elif level.up:
+                    level.link = mask[:, k]
+                level, k = level.up and level.up[0], k + 1
 
     def flat(self, x):
         if x.dim() == 4:
@@ -398,6 +411,7 @@ class Medium:
 
     def start(self, x):
         x = self.flat(x)
+        self.use()
         return self._start(self.top, x)
 
     def _start(self, level, x):
@@ -422,6 +436,9 @@ class Medium:
 
     def learn(self, tape, value, true):
         self.top.learn(tape, self.flat(true))
+        if self.grow:
+            self.judge(tape, self.flat(true))
+            self.use(len(true))
 
 
 def train(net, args, world=None):
@@ -438,30 +455,25 @@ def train(net, args, world=None):
 
 
 def spec(net, args):
-    """The first seed group's model as plain data, for the dashboard. Numbers are half precision, base64. Of
-    the codes only what picks the winner: unit prototypes, and their match with the usual input."""
+    """The first seed group's model as plain data, for the dashboard. Numbers are half precision, base64."""
     pack = lambda a: base64.b64encode(a.half().cpu().numpy().tobytes()).decode()
     levels, level = [], net.top
     while level:
-        codes = []
-        for k in range(args.depth):
-            unit = level.protos[k][0, :level.alive[k][0]]
-            unit = unit / (unit.norm(dim=1, keepdim=True) + 1e-6)
-            codes.append(dict(count=len(unit), unit=pack(unit), bias=pack(unit @ level.usual[k][0])))
-        levels.append(dict(C=level.C, out=level.out, F=pack(level.F[0]), W=pack(level.W[0]), codes=codes))
+        levels.append(dict(C=level.C, out=level.out, F=pack(level.F[0]), W=pack(level.W[0])))
         level = level.up and level.up[0]
-    keys = ("slots", "mix", "rounds", "colors", "sight", "depth", "protos", "steps")
+    keys = ("slots", "copies", "mix", "rounds", "colors", "sight", "steps")
     return dict({k: getattr(args, k) for k in keys}, levels=levels)
 
 
 def parser():
     """The command line: the model, then the scenes it is tried on."""
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--levels", type=int, default=2, help="levels of nodes, finest first")
-    p.add_argument("--depth", type=int, default=3, help="layers of competitive codes")
-    p.add_argument("--protos", type=int, default=128, help="most prototypes a code layer keeps")
+    p.add_argument("--levels", type=int, default=9, help="most levels of nodes, finest first")
     p.add_argument("--talk", type=int, default=0, help="message channels a node says each round")
     p.add_argument("--slots", type=int, default=4, help="steps of change in memory")
+    p.add_argument("--copies", type=int, default=6, help="chained copies of its value a node keeps")
+    p.add_argument("--grow", type=int, default=1, help="use levels and copies only where they pay (0: use all)")
+    p.add_argument("--span", type=int, default=50, help="steps of a first trial")
     p.add_argument("--mix", type=int, default=64, help="features per node")
     p.add_argument("--rounds", type=int, default=2, help="times the nodes hear each other before moving")
     p.add_argument("--rate", type=float, default=2.0, help="step size")
@@ -502,7 +514,8 @@ def main():
         path = ROOT / "site" / "assets" / "flow" / f"{args.export}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(spec(net, args)))
-    print(json.dumps(dict(domain="scenes", kind="flow", **row, seconds=round(time.time() - start))), flush=True)
+    print(json.dumps(dict(domain="scenes", kind="flow", **row, grown=net.grown(),
+        seconds=round(time.time() - start))), flush=True)
 
 
 if __name__ == "__main__":

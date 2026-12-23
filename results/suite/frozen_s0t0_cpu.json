@@ -1,0 +1,44 @@
+{
+ "options": [
+  "--levels",
+  "9",
+  "--sight",
+  "0",
+  "--traces",
+  "0"
+ ],
+ "rows": {
+  "hold": {
+   "domain": "hold",
+   "kind": "flow",
+   "acc": 0.558,
+   "std": 0.177,
+   "seconds": 44
+  },
+  "delay5": {
+   "domain": "delay5",
+   "kind": "flow",
+   "acc": 0.505,
+   "std": 0.038,
+   "seconds": 36
+  },
+  "recall": {
+   "domain": "recall",
+   "kind": "flow",
+   "acc": 0.48,
+   "std": 0.037,
+   "seconds": 26
+  },
+  "again": {
+   "domain": "again",
+   "kind": "flow",
+   "first": 0.994,
+   "kept": 0.866,
+   "new": 0.963,
+   "back": 0.981,
+   "both": 0.964,
+   "std": 0.253,
+   "seconds": 108
+  }
+ }
+}

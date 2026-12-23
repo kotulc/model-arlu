@@ -1,0 +1,214 @@
+{
+ "options": {
+  "worlds": [
+   "sense",
+   "skill"
+  ],
+  "puzzles": [
+   "value",
+   "next"
+  ],
+  "seen": 0.03,
+  "flip": 0.0,
+  "seeds": 8,
+  "first": 200,
+  "senses": 9,
+  "steps": 2500,
+  "runs": 16,
+  "lr": 1.0
+ },
+ "rows": [
+  {
+   "world": "sense",
+   "puzzle": "value",
+   "seed": 200,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "value",
+   "seed": 201,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "value",
+   "seed": 202,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "value",
+   "seed": 203,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "value",
+   "seed": 204,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "value",
+   "seed": 205,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "value",
+   "seed": 206,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "value",
+   "seed": 207,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "next",
+   "seed": 200,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "next",
+   "seed": 201,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "next",
+   "seed": 202,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "next",
+   "seed": 203,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "next",
+   "seed": 204,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "next",
+   "seed": 205,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "next",
+   "seed": 206,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "next",
+   "seed": 207,
+   "score": 1.0
+  },
+  {
+   "world": "skill",
+   "puzzle": "value",
+   "seed": 200,
+   "score": 1.0
+  },
+  {
+   "world": "skill",
+   "puzzle": "value",
+   "seed": 201,
+   "score": 1.0
+  },
+  {
+   "world": "skill",
+   "puzzle": "value",
+   "seed": 202,
+   "score": 1.0
+  },
+  {
+   "world": "skill",
+   "puzzle": "value",
+   "seed": 203,
+   "score": 1.0
+  },
+  {
+   "world": "skill",
+   "puzzle": "value",
+   "seed": 204,
+   "score": 1.0
+  },
+  {
+   "world": "skill",
+   "puzzle": "value",
+   "seed": 205,
+   "score": 1.0
+  },
+  {
+   "world": "skill",
+   "puzzle": "value",
+   "seed": 206,
+   "score": 1.0
+  },
+  {
+   "world": "skill",
+   "puzzle": "value",
+   "seed": 207,
+   "score": 1.0
+  },
+  {
+   "world": "skill",
+   "puzzle": "next",
+   "seed": 200,
+   "score": 1.0
+  },
+  {
+   "world": "skill",
+   "puzzle": "next",
+   "seed": 201,
+   "score": 1.0
+  },
+  {
+   "world": "skill",
+   "puzzle": "next",
+   "seed": 202,
+   "score": 1.0
+  },
+  {
+   "world": "skill",
+   "puzzle": "next",
+   "seed": 203,
+   "score": 1.0
+  },
+  {
+   "world": "skill",
+   "puzzle": "next",
+   "seed": 204,
+   "score": 1.0
+  },
+  {
+   "world": "skill",
+   "puzzle": "next",
+   "seed": 205,
+   "score": 1.0
+  },
+  {
+   "world": "skill",
+   "puzzle": "next",
+   "seed": 206,
+   "score": 1.0
+  },
+  {
+   "world": "skill",
+   "puzzle": "next",
+   "seed": 207,
+   "score": 1.0
+  }
+ ]
+}

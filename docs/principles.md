@@ -23,6 +23,15 @@ The current direction: a grid of cells as an adaptive medium ([model](/models/me
 
 Open: speed, memory without input, interaction, reward as a learned signal.
 
+From the [flow medium](/models/flow) and the [survey](/studies/cell/survey), 2026-12-23:
+
+| # | Principle | Evidence | What failed instead |
+|---|---|---|---|
+| 7 | **Keep without learning, learn the combination** | Stored samples match learned prototypes; plain copies solve delays and recall | Fixed features: moving shapes 0.74 → 0.51 |
+| 8 | **Let a reader answer for the whole** | Sound 0.29 → 0.98, digits 0.71 → 0.91 ([study](/studies/cell/frozen#reader)) | Each node naming its own part |
+| 9 | **A part must pay twice** | Grown media match full ones with fewer parts; the second trial tells use from luck ([plan](/plan#step3)) | One trial, strict or generous |
+| 10 | **One rule for every round; short cases replace deep credit** | Shown one and two steps, a shared match answers eight ([study](/studies/cell/composition#depth)) | A rule per round; showing only one step |
+
 ## One pattern, four levels [#pattern]
 
 From the circuit direction, 2026-12-14. Each level is a whole made of parts like itself one level down. The same

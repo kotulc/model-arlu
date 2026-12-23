@@ -1,0 +1,39 @@
+{
+ "options": {
+  "seeds": 3,
+  "steps": 400,
+  "runs": 32,
+  "rounds": 3,
+  "later": 0,
+  "side": 5,
+  "big": 0,
+  "delay": 6,
+  "wait": 11,
+  "long": 0,
+  "teacher": "copy",
+  "wire": 1,
+  "lr": 0.02
+ },
+ "rows": [
+  {
+   "problem": "spare",
+   "parts": "km",
+   "mode": "local",
+   "scores": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "problem": "spare",
+   "parts": "kw",
+   "mode": "local",
+   "scores": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}

@@ -133,7 +133,7 @@ def main():
         fl.train(net, args, world)
     out = test(net, g, args).mean(1)
     print(json.dumps(dict(domain="graphs", kind=args.kind, k1=round(out[0].item(), 3), k4=round(out[3].item(), 3),
-        k8=round(out[7].item(), 3), seconds=round(time.time() - start))), flush=True)
+        k8=round(out[7].item(), 3), **(dict(grown=net.grown()) if args.kind == "flow" else {}), seconds=round(time.time() - start))), flush=True)
 
 
 if __name__ == "__main__":

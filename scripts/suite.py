@@ -1,7 +1,8 @@
-"""The cross-domain suite: rapid screens of the flow medium on nine domains, run in parallel, one table.
+"""The cross-domain suite: rapid screens of the model on twelve domains, one table.
 Every change to the medium is judged on all of them. Domains: scenes (moving shapes), graphs (discs on a
-random graph), video (Moving MNIST), digits (MNIST as coloring), cora (citation node classes); on the CPU,
-streams (streams.py): hold, delay5 and recall need memory beyond --slots, again tests what is kept.
+random graph), video (Moving MNIST), digits and sound (answered by reader.py), cora (match.py); on the CPU,
+streams (streams.py): hold, delay5 and recall need memory beyond --slots, again tests what is kept; chain and noisy
+(match.py): lookups in up to 8 steps, scored at the worst depth.
 Usage: python suite.py [--baselines] [--name N] [--jobs J] [-- medium options, e.g. --talk 8]
 Baselines (backprop and simple rules at the same budgets) are run with --baselines and kept in
 results/suite/baselines.json; their rows are shown beside the medium's."""
@@ -22,12 +23,15 @@ DOMAINS = {
     "graphs": ("graphs.py", ["flow", "--steps", "300"], [["mpnn", "--steps", "300"]], ["k1", "k4", "k8"]),
     "video": ("video.py", ["flow", "--steps", "150"], [["convlstm", "--updates", "300"], ["copy"], ["blank"]],
         ["mse1", "mse10", "hit1", "hit5"]),
-    "digits": ("digits.py", ["flow", "--steps", "200", "--tests", "2000"],
-        [["logistic", "--steps", "200", "--tests", "2000"], ["mlp", "--steps", "200", "--tests", "2000"]], ["acc"]),
-    "cora": ("cora.py", ["flow"], [["gcn"], ["mlp"], ["prop"]], ["acc"]),
+    "digits": ("reader.py", ["digits"],
+        [["digits.py", "logistic", "--steps", "200", "--tests", "2000"], ["digits.py", "mlp", "--steps", "200", "--tests", "2000"]], ["acc"]),
+    "sound": ("reader.py", ["sound"], [["sound.py", "gru"], ["sound.py", "logistic"], ["sound.py", "mlp"]], ["acc"]),
+    "cora": ("match.py", ["cora"], [["cora.py", "gcn"], ["cora.py", "mlp"], ["cora.py", "prop"]], ["acc"]),
     **{task: ("streams.py", ["flow", "--task", task], [[k, "--task", task] for k in ("gru", "window")], keys)
         for task, keys in (("hold", ["acc"]), ("delay5", ["acc"]), ("recall", ["acc"]),
             ("again", ["first", "kept", "new", "back", "both"]))},
+    "chain": ("match.py", ["chain"], [], ["acc"]),
+    "noisy": ("match.py", ["noisy"], [], ["acc"]),
 }
 
 
@@ -80,9 +84,12 @@ def main():
     args, extra = p.parse_known_args()
     extra = [a for a in extra if a != "--"]
     start = time.time()
-    jobs = [(name, DOMAINS[name][0], DOMAINS[name][1] + extra) for name in args.only]
+    jobs = [(name, DOMAINS[name][0], DOMAINS[name][1] + extra * (DOMAINS[name][0] != "match.py")) for name in args.only]
     if args.baselines:
-        jobs += [(f"{name}:{b[0]}", DOMAINS[name][0], b) for name in args.only for b in DOMAINS[name][2]]
+        for name in args.only:
+            for b in DOMAINS[name][2]:  # a baseline names its script if it isn't the medium's
+                script, b = (b[0], b[1:]) if b[0].endswith(".py") else (DOMAINS[name][0], b)
+                jobs.append((f"{name}:{b[0]}", script, b))
     rows = run(jobs, args.jobs)
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / "baselines.json"

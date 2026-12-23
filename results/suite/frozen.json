@@ -1,0 +1,4 @@
+{"options": ["--levels", "9", "--depth", "3", "--protos", "128", "--sight", "0", "--traces", "4"],
+ "rule": "mean over nine domains of score / best candidate's score; under 0.02 apart is a tie, the simpler wins",
+ "candidates": {"sight 0 traces 0": 0.878, "sight 0 traces 4": 0.953, "sight 1 traces 0": 0.851, "sight 1 traces 4": 0.942},
+ "chosen before any sound score": "2026-12-22"}

@@ -140,5 +140,29 @@
   "both": 1.0,
   "std": 0.014,
   "seconds": 11
+ },
+ "sound:gru": {
+  "domain": "sound",
+  "kind": "gru",
+  "acc": 0.668,
+  "std": 0.048,
+  "clips": 2700,
+  "seconds": 44
+ },
+ "sound:logistic": {
+  "domain": "sound",
+  "kind": "logistic",
+  "acc": 0.843,
+  "std": 0.01,
+  "clips": 2700,
+  "seconds": 3
+ },
+ "sound:mlp": {
+  "domain": "sound",
+  "kind": "mlp",
+  "acc": 0.886,
+  "std": 0.009,
+  "clips": 2700,
+  "seconds": 3
  }
 }

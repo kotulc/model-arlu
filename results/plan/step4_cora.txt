@@ -1,0 +1,11 @@
+T=tasks
+for i in $(seq 250); do grep -q "exited with code" $T/b2hmyaaqd.output && break; sleep 5; done; sleep 3
+for s in 0 1 2; do echo "cora rate 5 split $s $(timeout -s KILL 200 $P match.py cora --split $s --rate 5 </dev/null 2>&1 | tail -1)"; echo "gcn split $s $(timeout -s KILL 100 $P cora.py gcn --split $s </dev/null 2>&1 | tail -1)"; done
+cora rate 5 split 0 {"domain": "cora", "kind": "match", "acc": 0.777, "each": [[0.777], [0.777]], "seconds": 8}
+gcn split 0 {"domain": "cora", "kind": "gcn", "acc": 0.806, "std": 0.0, "seconds": 3}
+cora rate 5 split 1 {"domain": "cora", "kind": "match", "acc": 0.737, "each": [[0.73], [0.744]], "seconds": 8}
+gcn split 1 {"domain": "cora", "kind": "gcn", "acc": 0.759, "std": 0.0, "seconds": 3}
+cora rate 5 split 2 {"domain": "cora", "kind": "match", "acc": 0.804, "each": [[0.802], [0.806]], "seconds": 7}
+gcn split 2 {"domain": "cora", "kind": "gcn", "acc": 0.834, "std": 0.0, "seconds": 3}
+
+[exited with code 0]

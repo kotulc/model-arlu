@@ -1,0 +1,77 @@
+{
+ "options": {
+  "ways": [
+   "label"
+  ],
+  "wrong": [
+   0.0,
+   2.0
+  ],
+  "splits": 4,
+  "first": 10,
+  "rounds": 2,
+  "rate": 2.0,
+  "passes": 12,
+  "steps": 600,
+  "pace": 50.0,
+  "sharp": 10.0
+ },
+ "rows": [
+  {
+   "way": "label",
+   "wrong": 0.0,
+   "split": 10,
+   "acc": 0.808,
+   "true": 1.0
+  },
+  {
+   "way": "label",
+   "wrong": 0.0,
+   "split": 11,
+   "acc": 0.771,
+   "true": 1.0
+  },
+  {
+   "way": "label",
+   "wrong": 0.0,
+   "split": 12,
+   "acc": 0.78,
+   "true": 1.0
+  },
+  {
+   "way": "label",
+   "wrong": 0.0,
+   "split": 13,
+   "acc": 0.792,
+   "true": 1.0
+  },
+  {
+   "way": "label",
+   "wrong": 2.0,
+   "split": 10,
+   "acc": 0.552,
+   "true": 0.315
+  },
+  {
+   "way": "label",
+   "wrong": 2.0,
+   "split": 11,
+   "acc": 0.568,
+   "true": 0.316
+  },
+  {
+   "way": "label",
+   "wrong": 2.0,
+   "split": 12,
+   "acc": 0.557,
+   "true": 0.318
+  },
+  {
+   "way": "label",
+   "wrong": 2.0,
+   "split": 13,
+   "acc": 0.546,
+   "true": 0.315
+  }
+ ]
+}

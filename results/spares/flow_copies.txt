@@ -1,0 +1,24 @@
+flow.py seed 0 [--copies 6] {"domain": "scenes", "kind": "flow", "k1": 0.698, "k4": 0.431, "k8": 0.234, "seconds": 29}
+graphs.py flow seed 0 [--copies 6] {"domain": "graphs", "kind": "flow", "k1": 0.363, "k4": 0.197, "k8": 0.07, "seconds": 27}
+flow.py seed 0 [--echo 1] {"domain": "scenes", "kind": "flow", "k1": 0.674, "k4": 0.401, "k8": 0.217, "seconds": 26}
+graphs.py flow seed 0 [--echo 1] {"domain": "graphs", "kind": "flow", "k1": 0.373, "k4": 0.194, "k8": 0.072, "seconds": 24}
+flow.py seed 0 [--copies 6 --echo 1] {"domain": "scenes", "kind": "flow", "k1": 0.678, "k4": 0.396, "k8": 0.202, "seconds": 28}
+graphs.py flow seed 0 [--copies 6 --echo 1] {"domain": "graphs", "kind": "flow", "k1": 0.369, "k4": 0.203, "k8": 0.075, "seconds": 26}
+flow.py seed 1 [--copies 6] {"domain": "scenes", "kind": "flow", "k1": 0.668, "k4": 0.382, "k8": 0.187, "seconds": 28}
+graphs.py flow seed 1 [--copies 6] {"domain": "graphs", "kind": "flow", "k1": 0.355, "k4": 0.204, "k8": 0.078, "seconds": 27}
+flow.py seed 1 [--echo 1] {"domain": "scenes", "kind": "flow", "k1": 0.699, "k4": 0.419, "k8": 0.212, "seconds": 25}
+graphs.py flow seed 1 [--echo 1] {"domain": "graphs", "kind": "flow", "k1": 0.368, "k4": 0.204, "k8": 0.078, "seconds": 24}
+flow.py seed 1 [--copies 6 --echo 1] {"domain": "scenes", "kind": "flow", "k1": 0.667, "k4": 0.377, "k8": 0.185, "seconds": 29}
+graphs.py flow seed 1 [--copies 6 --echo 1] {"domain": "graphs", "kind": "flow", "k1": 0.348, "k4": 0.19, "k8": 0.072, "seconds": 27}
+flow.py seed 2 [--copies 6] {"domain": "scenes", "kind": "flow", "k1": 0.691, "k4": 0.395, "k8": 0.188, "seconds": 28}
+graphs.py flow seed 2 [--copies 6] {"domain": "graphs", "kind": "flow", "k1": 0.361, "k4": 0.181, "k8": 0.067, "seconds": 26}
+flow.py seed 2 [--echo 1] {"domain": "scenes", "kind": "flow", "k1": 0.7, "k4": 0.411, "k8": 0.208, "seconds": 25}
+graphs.py flow seed 2 [--echo 1] {"domain": "graphs", "kind": "flow", "k1": 0.391, "k4": 0.197, "k8": 0.072, "seconds": 24}
+flow.py seed 2 [--copies 6 --echo 1] {"domain": "scenes", "kind": "flow", "k1": 0.691, "k4": 0.397, "k8": 0.198, "seconds": 28}
+graphs.py flow seed 2 [--copies 6 --echo 1] {"domain": "graphs", "kind": "flow", "k1": 0.364, "k4": 0.183, "k8": 0.069, "seconds": 27}
+flow.py seed 3 [--copies 6] {"domain": "scenes", "kind": "flow", "k1": 0.688, "k4": 0.405, "k8": 0.212, "seconds": 28}
+graphs.py flow seed 3 [--copies 6] {"domain": "graphs", "kind": "flow", "k1": 0.361, "k4": 0.189, "k8": 0.068, "seconds": 27}
+flow.py seed 3 [--echo 1] {"domain": "scenes", "kind": "flow", "k1": 0.672, "k4": 0.372, "k8": 0.189, "seconds": 25}
+graphs.py flow seed 3 [--echo 1] {"domain": "graphs", "kind": "flow", "k1": 0.375, "k4": 0.19, "k8": 0.069, "seconds": 25}
+flow.py seed 3 [--copies 6 --echo 1] {"domain": "scenes", "kind": "flow", "k1": 0.693, "k4": 0.41, "k8": 0.218, "seconds": 28}
+graphs.py flow seed 3 [--copies 6 --echo 1] {"domain": "graphs", "kind": "flow", "k1": 0.36, "k4": 0.184, "k8": 0.068, "seconds": 28}

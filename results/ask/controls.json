@@ -1,0 +1,531 @@
+{
+ "options": {
+  "puzzles": [
+   "value",
+   "next"
+  ],
+  "rules": [
+   "none",
+   "keep",
+   "hand"
+  ],
+  "seeds": 12,
+  "first": 300,
+  "heads": 4,
+  "steps": 2000,
+  "turn": 400,
+  "fresh": 0,
+  "floor": 0.05,
+  "twins": 0,
+  "runs": 32,
+  "worth": 0.01,
+  "adam": 1,
+  "lr": 0.02
+ },
+ "rows": [
+  {
+   "rule": "none",
+   "puzzle": "value",
+   "seed": 300,
+   "score": 0.517,
+   "found": -1
+  },
+  {
+   "rule": "none",
+   "puzzle": "value",
+   "seed": 301,
+   "score": 0.499,
+   "found": -1
+  },
+  {
+   "rule": "none",
+   "puzzle": "value",
+   "seed": 302,
+   "score": 0.512,
+   "found": -1
+  },
+  {
+   "rule": "none",
+   "puzzle": "value",
+   "seed": 303,
+   "score": 0.552,
+   "found": -1
+  },
+  {
+   "rule": "none",
+   "puzzle": "value",
+   "seed": 304,
+   "score": 0.525,
+   "found": -1
+  },
+  {
+   "rule": "none",
+   "puzzle": "value",
+   "seed": 305,
+   "score": 0.515,
+   "found": -1
+  },
+  {
+   "rule": "none",
+   "puzzle": "value",
+   "seed": 306,
+   "score": 0.497,
+   "found": -1
+  },
+  {
+   "rule": "none",
+   "puzzle": "value",
+   "seed": 307,
+   "score": 0.515,
+   "found": 0
+  },
+  {
+   "rule": "none",
+   "puzzle": "value",
+   "seed": 308,
+   "score": 0.504,
+   "found": -1
+  },
+  {
+   "rule": "none",
+   "puzzle": "value",
+   "seed": 309,
+   "score": 0.495,
+   "found": -1
+  },
+  {
+   "rule": "none",
+   "puzzle": "value",
+   "seed": 310,
+   "score": 0.523,
+   "found": 0
+  },
+  {
+   "rule": "none",
+   "puzzle": "value",
+   "seed": 311,
+   "score": 0.522,
+   "found": 0
+  },
+  {
+   "rule": "none",
+   "puzzle": "next",
+   "seed": 300,
+   "score": 0.441,
+   "found": 0
+  },
+  {
+   "rule": "none",
+   "puzzle": "next",
+   "seed": 301,
+   "score": 0.438,
+   "found": -1
+  },
+  {
+   "rule": "none",
+   "puzzle": "next",
+   "seed": 302,
+   "score": 0.425,
+   "found": 0
+  },
+  {
+   "rule": "none",
+   "puzzle": "next",
+   "seed": 303,
+   "score": 0.491,
+   "found": -1
+  },
+  {
+   "rule": "none",
+   "puzzle": "next",
+   "seed": 304,
+   "score": 0.471,
+   "found": -1
+  },
+  {
+   "rule": "none",
+   "puzzle": "next",
+   "seed": 305,
+   "score": 0.476,
+   "found": -1
+  },
+  {
+   "rule": "none",
+   "puzzle": "next",
+   "seed": 306,
+   "score": 0.467,
+   "found": -1
+  },
+  {
+   "rule": "none",
+   "puzzle": "next",
+   "seed": 307,
+   "score": 0.467,
+   "found": -1
+  },
+  {
+   "rule": "none",
+   "puzzle": "next",
+   "seed": 308,
+   "score": 0.434,
+   "found": -1
+  },
+  {
+   "rule": "none",
+   "puzzle": "next",
+   "seed": 309,
+   "score": 0.412,
+   "found": -1
+  },
+  {
+   "rule": "none",
+   "puzzle": "next",
+   "seed": 310,
+   "score": 0.467,
+   "found": 0
+  },
+  {
+   "rule": "none",
+   "puzzle": "next",
+   "seed": 311,
+   "score": 0.427,
+   "found": -1
+  },
+  {
+   "rule": "keep",
+   "puzzle": "value",
+   "seed": 300,
+   "score": 0.506,
+   "found": -1
+  },
+  {
+   "rule": "keep",
+   "puzzle": "value",
+   "seed": 301,
+   "score": 0.512,
+   "found": -1
+  },
+  {
+   "rule": "keep",
+   "puzzle": "value",
+   "seed": 302,
+   "score": 0.507,
+   "found": -1
+  },
+  {
+   "rule": "keep",
+   "puzzle": "value",
+   "seed": 303,
+   "score": 0.573,
+   "found": -1
+  },
+  {
+   "rule": "keep",
+   "puzzle": "value",
+   "seed": 304,
+   "score": 0.517,
+   "found": -1
+  },
+  {
+   "rule": "keep",
+   "puzzle": "value",
+   "seed": 305,
+   "score": 0.512,
+   "found": -1
+  },
+  {
+   "rule": "keep",
+   "puzzle": "value",
+   "seed": 306,
+   "score": 0.492,
+   "found": -1
+  },
+  {
+   "rule": "keep",
+   "puzzle": "value",
+   "seed": 307,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "keep",
+   "puzzle": "value",
+   "seed": 308,
+   "score": 0.516,
+   "found": -1
+  },
+  {
+   "rule": "keep",
+   "puzzle": "value",
+   "seed": 309,
+   "score": 0.491,
+   "found": -1
+  },
+  {
+   "rule": "keep",
+   "puzzle": "value",
+   "seed": 310,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "keep",
+   "puzzle": "value",
+   "seed": 311,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "keep",
+   "puzzle": "next",
+   "seed": 300,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "keep",
+   "puzzle": "next",
+   "seed": 301,
+   "score": 0.441,
+   "found": -1
+  },
+  {
+   "rule": "keep",
+   "puzzle": "next",
+   "seed": 302,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "keep",
+   "puzzle": "next",
+   "seed": 303,
+   "score": 0.477,
+   "found": -1
+  },
+  {
+   "rule": "keep",
+   "puzzle": "next",
+   "seed": 304,
+   "score": 0.472,
+   "found": -1
+  },
+  {
+   "rule": "keep",
+   "puzzle": "next",
+   "seed": 305,
+   "score": 0.475,
+   "found": -1
+  },
+  {
+   "rule": "keep",
+   "puzzle": "next",
+   "seed": 306,
+   "score": 0.465,
+   "found": -1
+  },
+  {
+   "rule": "keep",
+   "puzzle": "next",
+   "seed": 307,
+   "score": 0.47,
+   "found": -1
+  },
+  {
+   "rule": "keep",
+   "puzzle": "next",
+   "seed": 308,
+   "score": 0.432,
+   "found": -1
+  },
+  {
+   "rule": "keep",
+   "puzzle": "next",
+   "seed": 309,
+   "score": 0.411,
+   "found": -1
+  },
+  {
+   "rule": "keep",
+   "puzzle": "next",
+   "seed": 310,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "keep",
+   "puzzle": "next",
+   "seed": 311,
+   "score": 0.426,
+   "found": -1
+  },
+  {
+   "rule": "hand",
+   "puzzle": "value",
+   "seed": 300,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "value",
+   "seed": 301,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "value",
+   "seed": 302,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "value",
+   "seed": 303,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "value",
+   "seed": 304,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "value",
+   "seed": 305,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "value",
+   "seed": 306,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "value",
+   "seed": 307,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "value",
+   "seed": 308,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "value",
+   "seed": 309,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "value",
+   "seed": 310,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "value",
+   "seed": 311,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "next",
+   "seed": 300,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "next",
+   "seed": 301,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "next",
+   "seed": 302,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "next",
+   "seed": 303,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "next",
+   "seed": 304,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "next",
+   "seed": 305,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "next",
+   "seed": 306,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "next",
+   "seed": 307,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "next",
+   "seed": 308,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "next",
+   "seed": 309,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "next",
+   "seed": 310,
+   "score": 1.0,
+   "found": 0
+  },
+  {
+   "rule": "hand",
+   "puzzle": "next",
+   "seed": 311,
+   "score": 1.0,
+   "found": 0
+  }
+ ]
+}

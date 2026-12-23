@@ -11,6 +11,11 @@ From the repository root. Runs use up to 10 workers at low priority. Circuits ne
 
 | Command | Runs |
 |---|---|
+| `python scripts/suite.py` | The model on twelve domains, about 5 minutes on a GPU (`--name N -- <options>` saves the scores) |
+| `python scripts/sound.py mlp` | Baselines on spoken digits (also: `gru`, `logistic`); needs `python -I scripts/fsdd.py` once |
+| `python scripts/reader.py sound` | Questions answered from what the medium sees and recognizes (also: `digits`, `cora`) |
+| `python scripts/match.py chain` | Lookups in several steps, seconds on a CPU (also `noisy`, `cora`) |
+| `python scripts/survey.py` | Which part a unit needs for which problem ([study](/studies/cell/survey)) |
 | `python scripts/prune.py puzzles` | Circuits on twelve puzzles (also: `catch`, `change`) |
 | `python scripts/rules.py puzzles` | What each rule of a circuit adds (also: `random`, `catch`) |
 | `python scripts/life.py` | Populations that keep and read what worked, about 3 minutes |
@@ -26,7 +31,8 @@ From the repository root. Runs use up to 10 workers at low priority. Circuits ne
 
 | Level | Code | Experiments |
 |---|---|---|
-| Medium (current) | `arlu/balls.py` (ball worlds) | `scripts/medium.py` (medium, signal, paddle); earlier grid stages `grid.py`, `local.py`, `pair.py`, `push.py`, `memory.py` |
+| Flow medium (current) | `scripts/flow.py`, `codes.py`, `reader.py`, `match.py` | `scripts/suite.py`; one script per domain: `scenes.py`, `graphs.py`, `video.py`, `digits.py`, `cora.py`, `streams.py`, `sound.py`; `survey.py`, `spares.py`, `ask.py`, `foresee.py`, `depth.py`, `noisy.py` |
+| Medium | `arlu/balls.py` (ball worlds) | `scripts/medium.py` (medium, signal, paddle); earlier grid stages `grid.py`, `local.py`, `pair.py`, `push.py`, `memory.py` |
 | Cell | `arlu/circuit.py` | `scripts/rules.py` |
 | Circuit | `arlu/circuit.py`, `arlu/grid.py` (GPU) | `scripts/rules.py`, `crowd.py`, `fast.py`, `puzzles.py` |
 | Population | `arlu/circuit.py` | `scripts/recipe.py`, `life.py`, `skills.py`, `questions.py`, `problems.py`, `prune.py`, `library.py`, `returning.py` |
