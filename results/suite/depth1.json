@@ -1,0 +1,50 @@
+{
+ "options": [
+  "--depth",
+  "1"
+ ],
+ "rows": {
+  "scenes": {
+   "domain": "scenes",
+   "kind": "flow",
+   "k1": 0.649,
+   "k4": 0.35,
+   "k8": 0.18,
+   "seconds": 131
+  },
+  "graphs": {
+   "domain": "graphs",
+   "kind": "flow",
+   "k1": 0.37,
+   "k4": 0.187,
+   "k8": 0.069,
+   "seconds": 109
+  },
+  "video": {
+   "domain": "video",
+   "kind": "flow",
+   "mse1": 67,
+   "mse5": 165,
+   "mse10": 193,
+   "hit1": 0.521,
+   "hit5": 0.206,
+   "hit10": 0.112,
+   "seconds": 200
+  },
+  "digits": {
+   "domain": "digits",
+   "kind": "flow",
+   "acc": 0.468,
+   "std": 0.054,
+   "images": 6400,
+   "seconds": 364
+  },
+  "cora": {
+   "domain": "cora",
+   "kind": "flow",
+   "acc": 0.739,
+   "std": 0.014,
+   "seconds": 19
+  }
+ }
+}

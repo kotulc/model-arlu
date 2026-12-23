@@ -2,6 +2,7 @@
 walls and fixed obstacles; many runs at once as torch tensors. Frames are 0..1, one plane per color
 (runs, colors, n, n). With --switch, an object takes the next color when it hits something, or every step."""
 import torch
+from torch.nn.functional import relu
 
 SPAN = 5  # largest object side
 MODES = 5  # control signal: stay, up, down, left, right
@@ -131,3 +132,45 @@ class Scene:
         new = self.left <= 0
         self.reset(new)
         self.fresh = new.any(1)
+
+
+def overlap(hat, true, start):
+    """How much of the value arriving since `start` lands where it should (R,), and whether anything moved."""
+    a, b = relu(hat - start).flatten(1), relu(true - start).flatten(1)
+    return 2 * torch.minimum(a, b).sum(1) / (a.sum(1) + b.sum(1)).clamp(min=1e-6), b.sum(1) > 0.1
+
+
+def test(net, args, K=8):
+    """Overlap after 1..K steps of rollout per seed group, mean over windows where no object is replaced; last,
+    one step ahead on the objects that switch color: (K + 1, G)."""
+    world = Scene(args.seeds * args.worlds, args, args.seed + 1000)
+    mem, log = net.start(world.frame()), []
+    for _ in range(args.test):
+        x, mode = world.frame(), world.mode
+        mem = net.see(mem, x)
+        world.step()
+        log.append((x, mode, mem, world.fresh, world.turned()))
+        _, mem, _ = net.step(mem, mode)
+    hit, count = torch.zeros(2, K + 1, args.seeds, device=args.device)
+
+    def score(k, both, use):
+        hit[k] += (both * use).view(args.seeds, -1).sum(1)
+        count[k] += use.view(args.seeds, -1).sum(1)
+
+    for t in range(args.slots, args.test - K, 4):
+        start, _, mem, *_ = log[t]
+        whole = torch.ones_like(world.fresh)
+        for k in range(K):
+            x, mem, _ = net.step(mem, log[t + k][1])
+            x = x.clamp(0, 1)
+            mem = net.see(mem, x)
+            whole = whole & ~log[t + k][3]
+            both, moved = overlap(x, log[t + k + 1][0], start)
+            score(k, both, whole & moved)
+    if args.switch != "none":
+        for t in range(args.slots, args.test - 1):
+            start, mode, mem, fresh, spot = log[t]
+            x = net.step(mem, mode)[0].clamp(0, 1)
+            both, moved = overlap(x * spot, log[t + 1][0] * spot, start)
+            score(K, both, moved & ~fresh)
+    return hit / count

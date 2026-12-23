@@ -14,7 +14,6 @@ Score: overlap of what arrives with what truly arrives, 0..1, k steps ahead on t
 clean, unseen scenes and windows where no object is replaced.
 """
 import argparse
-import base64
 import json
 import time
 
@@ -209,17 +208,6 @@ def test(net, args, K=8):
     return hit / count
 
 
-def export(net, args, out):
-    """Save the first seed group's weights and test scores for the dashboard (site/assets/spacetime)."""
-    pack = lambda a: base64.b64encode(a[0].float().cpu().numpy().tobytes()).decode()
-    keys = ("slots", "mix", "rounds", "colors", "sight", "hidden", "keep", "steps")
-    data = dict({k: getattr(args, k) for k in keys}, C=net.C, out=net.out, F=pack(net.F), W=pack(net.W),
-        scores=[None if v != v else round(v, 3) for v in out.mean(1).tolist()])
-    path = ROOT / "site" / "assets" / "spacetime" / f"{args.export}.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data))
-
-
 def parser():
     """The command line."""
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -249,7 +237,6 @@ def parser():
     p.add_argument("--steps", type=int, default=3000)
     p.add_argument("--test", type=int, default=100)
     p.add_argument("--name", default="", help="save the scores to results/grid/route-<name>.json")
-    p.add_argument("--export", default="", help="save weights for the dashboard: site/assets/spacetime/<name>.json")
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     return p
 
@@ -267,8 +254,6 @@ def main():
     if args.name:
         path = ROOT / "results" / "grid" / f"route-{args.name}.json"
         path.write_text(json.dumps(dict(args=vars(args), overlap=out.tolist()), indent=1))
-    if args.export:
-        export(net, args, out)
 
 
 if __name__ == "__main__":

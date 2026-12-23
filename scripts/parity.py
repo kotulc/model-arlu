@@ -1,10 +1,9 @@
 """Check that copies of the models agree: the browser ports in site/components with Python (the
-current cell, circuits, the space-time medium, the archived v3 neuron), and circuits on the GPU with those
+current cell, circuits, the flow medium, the archived v3 neuron), and circuits on the GPU with those
 on the CPU.
 
 Usage: python scripts/parity.py
 """
-import base64
 import importlib.util
 import json
 import subprocess
@@ -17,7 +16,7 @@ import torch
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import routing  # noqa: E402
+import flow  # noqa: E402
 from crowd import BOUNDS  # noqa: E402
 from scenes import Scene  # noqa: E402
 
@@ -63,7 +62,7 @@ output({ BOUNDS, runs: circuits.map(({ w, mask, ear, delay, traits }) => {
   return { z: X.map((x, t) => learn(c, x, T[t])[0]), quick: c.quick }
 }) })
 """
-SPACETIME = """
+FLOW = """
 import { create, see, start, step } from '%s'
 const { spec, n, frames, blind } = input, m = create(spec, n)
 let mem = start(m, frames[0]), out = frames[0], outs = []
@@ -71,8 +70,8 @@ frames.forEach((x, t) => {
   mem = see(m, mem, blind[t] ? out.map(v => Math.min(Math.max(v, 0), 1)) : Float32Array.from(x))
   const r = step(m, mem)
   mem = r.mem
-  out = r.out.subarray(0, frames[0].length)
-  outs.push(Array.from(r.out))
+  out = r.out
+  outs.push({ out: Array.from(r.out), codes: r.wins.map(w => Array.from(w)) })
 })
 output(outs)
 """
@@ -153,31 +152,36 @@ def grid(B=3, steps=200):
     return bool(err < 1e-3)
 
 
-def spacetime(steps=30):
-    """The dashboard's exported models on one Python scene, seeing 20 frames, then running blind."""
+def flow_medium(steps=30):
+    """Briefly trained flow media, one and two colors, on a new scene: seeing 20 frames, then running blind."""
     ok = True
-    for path in sorted((ROOT / "site" / "assets" / "spacetime").glob("*.json")):
-        spec = json.loads(path.read_text())
-        keys = ("slots", "mix", "rounds", "colors", "sight", "hidden", "keep")
-        args = routing.parser().parse_args(["--seeds", "1", "--worlds", "1", "--device", "cpu"])
-        vars(args).update({k: spec[k] for k in keys})
-        net, world = routing.Router(args), Scene(1, args, 7)
-        load = lambda b, *shape: torch.tensor(np.frombuffer(base64.b64decode(b), np.float32).reshape(1, *shape))
-        net.F, net.W = load(spec["F"], net.C, args.mix), load(spec["W"], net.C + args.mix, net.out)
-        frames, blind, outs = [], [t >= 20 for t in range(steps)], []
+    for title, extra in dict(plain=[], colors=["--colors", "2", "--sight", "1", "--switch", "hit"]).items():
+        args = flow.parser().parse_args(["--seeds", "1", "--worlds", "2", "--device", "cpu", "--steps", "40",
+            "--protos", "32"] + extra)
+        torch.manual_seed(0)
+        net = flow.Medium(args, flow.grid(args.size, "cpu"))
+        flow.train(net, args)
+        level = net.top
+        while level:  # the browser gets half precision: round Python's weights alike
+            level.F, level.W = level.F.half().float(), level.W.half().float()
+            level = level.up and level.up[0]
+        args.worlds, world = 1, Scene(1, args, 7)
+        frames, blind, outs, codes = [], [t >= 20 for t in range(steps)], [], []
         x = world.frame()
         mem, out = net.start(x), x
         for t in range(steps):
             frames.append(x[0].flatten().tolist())
-            mem = net.see(mem, out[:, :args.colors].clamp(0, 1) if blind[t] else x)
-            out, mem, _ = net.step(mem)
+            mem = net.see(mem, out.clamp(0, 1) if blind[t] else x)
+            out, mem, tape = net.step(mem)
             outs.append(out[0].flatten().numpy())
+            codes.append([torch.where(y[0].sum(0) > 0, y[0].argmax(0), -1).tolist() for _, _, y, _ in tape[4]])
             world.step()
             x = world.frame()
-        js = node("spacetime.js", SPACETIME, dict(spec=spec, n=args.size, frames=frames, blind=blind))
-        err = np.abs(np.array(outs) - np.array(js)).max()
-        ok &= bool(err < 1e-3)
-        print(f"spacetime {path.stem:8s} max |py - js| = {err:.2e}")
+        js = node("flow.js", FLOW, dict(spec=flow.spec(net, args), n=args.size, frames=frames, blind=blind))
+        err = max(np.abs(a - np.array(b["out"])).max() for a, b in zip(outs, js))
+        same = np.mean(np.array(codes) == np.array([b["codes"] for b in js]))
+        ok &= bool(err < 1e-2 and same > 0.999)
+        print(f"flow {title:8s} max |py - js| = {err:.2e}; same codes: {same:.2%}")
     return ok
 
 
@@ -203,4 +207,4 @@ def v3():
 
 
 if __name__ == "__main__":
-    sys.exit(0 if all([cell(), circuit(), spacetime(), grid(), v3()]) else 1)
+    sys.exit(0 if all([cell(), circuit(), flow_medium(), grid(), v3()]) else 1)
