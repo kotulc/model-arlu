@@ -157,12 +157,28 @@ The last two columns share their seeds; the first has others.
 | **The match replaces the sum of the neighbors** | A sum grows with their number and drowns the match. An untrained match is already an average. It must run within each kind of link: with none kept apart, counting falls to 0.58 |
 | Doubt is a forecast of its own, "is my answer wrong?" | As one of the answers it took weight from the others, and mazes suffered |
 | A node remembers what it said the round before the last | It is what both neighbors have counted, so it can be [subtracted](#ceiling). Without it majority stays at 0.86 |
-| The learning rate falls to 0 over the run | At a constant rate the rule jitters: majority 0.91. A running average of the weights needs no end, but reaches 0.89 |
+| The learning rate [adjusts itself](#rate), and answers come from a running average of the weights | At a constant rate the rule jitters: majority 0.91; with the average alone 0.89 |
 | Shares are passed on as log odds | Same score, in 3,000 steps instead of 9,000 |
 | A node stops below 3% doubt, not 10% | Majority 0.94 → 0.96, for one more round on chains |
 | Nodes always pass on shares and doubt, the leading answer only once out of doubt | Mazes need the shares, chains the leading answer |
 
 The effects of single changes on majority come from the 2 seeds used for choosing, at 9,000 steps; the running average from 4 new ones.
+
+### A learning rate without an end [#rate]
+
+The table above was made with a rate that falls to 0 by a schedule. After that, nothing new can be learned. Now a slower rate is on
+trial, like a new copy: if the errors of 100 steps are not clearly lower than before, the unit tries half the rate, and keeps it only
+if they then are. If they are clearly higher, the rate starts over. The second task turns every answer into the next one.
+
+| 4 new seeds | Schedule | **On trial** | On trial, second task |
+|---|---|---|---|
+| Majority | 0.95 | **0.97** | 0.96 (schedule: 0.04, 2 seeds) |
+| Mazes | 0.95 | 0.95 | 0.91 |
+| Chains, both | 1.00 | 1.00 | 1.00 |
+| Logic, rule, lookup, two-step lookup | Not rerun | 1.00 | 1.00 |
+| The six over time | Not rerun | 1.00 | Not run |
+
+Halving without checking that it paid can shrink the rate for good: majority 0.82 with the same look-back of 100 steps (2 seeds).
 
 ### Majority: what is missing [#ceiling]
 
@@ -188,7 +204,7 @@ round:
 | Mostly puzzles | At most 25 nodes; what carries over to the medium is in the [plan](/plan) |
 | Links | The random links are artificial, on one dataset; no attention network trained by backprop was compared |
 | The halfway fact is there by design | How often real domains show it is unknown |
-| The unit's rate has an end | Its learning rate falls to 0, so it can't keep learning as it is |
+| Relearning is harder | Mazes with turned answers reach 0.91, against 0.95 the first time |
 | Chains loop | With 10 nodes, depths beyond 10 add little evidence |
 | Stopping | Tested with clean keys and chains that end; counting a given number of steps is another matter |
 | Reach of copies | Room divided by the number of inputs: a delay of 20 with 5 inputs fails with room for 64 and works with 128 |
@@ -200,7 +216,6 @@ round:
 
 | Gap | Test | Passes if |
 |---|---|---|
-| Learning that never ends | A rate that falls when errors stop falling, not by a schedule | 0.95 on majority, and a second task can still be learned |
 | Noisy and non-linear is slow | Compare with stored samples, or average several looks | Reaches the reference in 6,000 steps |
 
 Tried in the medium and dropped: reading its own last forecast in a third of the runs, as the depth result suggests. Video at
@@ -221,6 +236,7 @@ Scores and options are in `results/spares/`, `ask/`, `foresee/`, `depth/`, `nois
 | Non-linear relation | `python scripts/noisy.py --fold 1 --lift 64 --teach 1 --ids fresh --noise 0 --seeds 4` |
 | Stopping | `python scripts/stop.py --rules knows --crisp 1 --seeds 12` (also: `told`, `most`, `settled`, `sure`) |
 | Links | `python scripts/links.py --wrong 0 2 4 --first 10 --splits 4 --sharp 3` (slow: about 80 s a run for `words`) |
-| All parts in one unit | `python scripts/whole.py --first 400 --seeds 4` (`--puzzles` for some; the ones over time take minutes) |
+| All parts in one unit | `python scripts/whole.py --first 400 --seeds 4 --rate cool --slow 0` (`--puzzles` for some; the ones over time take minutes) |
 | Majority ceiling | `python scripts/ceiling.py` |
-| The unit without a part | `python scripts/whole.py --puzzles majority --without older` (also: `odds`; `--cool 0`, `--slow 0.998`) |
+| The unit without a part | `python scripts/whole.py --puzzles majority --without older` (also: `odds`) |
+| Learning rate | `python scripts/whole.py --first 500 --seeds 4 --then 1` (also: `--rate cool --slow 0`, `fixed`) |

@@ -1,0 +1,338 @@
+Port of levels, growth and trail onto one local error (scripts/unit_port.py). --even Q: step divided by use^Q; --even -1: by each input's size when active
+flow.py --steps 300 {"k1": 0.696, "k4": 0.408, "k8": 0.209, "grown": {"levels": 0, "copies": 0}, "seconds": 30}
+flow.py --steps 300 --trail 6 {"k1": 0.716, "k4": 0.426, "k8": 0.222, "grown": {"levels": 0, "copies": 0}, "seconds": 28}
+flow.py --steps 600 --speed 2 2 --seed 5 {"k1": 0.551, "k4": 0.196, "k8": 0.086, "grown": {"levels": 1, "copies": 0}, "seconds": 50}
+graphs.py flow --steps 300 {"k1": 0.346, "k4": 0.174, "k8": 0.061, "grown": {"levels": 0, "copies": 0}, "seconds": 22}
+graphs.py flow --steps 300 --trail 6 {"k1": 0.348, "k4": 0.183, "k8": 0.065, "grown": {"levels": 0, "copies": 0}, "seconds": 25}
+video.py flow {"mse1": 60, "mse5": 154, "mse10": 178, "hit1": 0.564, "hit5": 0.217, "hit10": 0.104, "grown": {"levels": 2, "copies": 0}, "seconds": 76}
+control {"k1": 0.703, "k4": 0.42, "k8": 0.217, "train": 6}
+0 rate 1 {"k1": 0.629, "k4": 0.303, "k8": 0.124, "train": 9}
+0 rate 2 {"k1": 0.631, "k4": 0.32, "k8": 0.148, "train": 8}
+0 rate 4 {"k1": 0.612, "k4": 0.311, "k8": 0.154, "train": 12}
+0 rate 8 {"k1": 0.114, "k4": 0.037, "k8": 0.02, "train": 11}
+0.25 rate 1 {"k1": 0.657, "k4": 0.344, "k8": 0.152, "train": 12}
+0.25 rate 2 {"k1": 0.672, "k4": 0.375, "k8": 0.183, "train": 11}
+0.25 rate 4 {"k1": 0.667, "k4": 0.38, "k8": 0.201, "train": 12}
+0.25 rate 8 {"k1": 0.543, "k4": 0.233, "k8": 0.124, "train": 10}
+graphs.py flow --steps 300 --even 1 {"k1": 0.381, "k4": 0.188, "k8": 0.062, "grown": {"levels": 3, "copies": 0}, "seconds": 41}
+graphs.py flow --steps 300 --even 0.25 {"k1": 0.343, "k4": 0.174, "k8": 0.062, "grown": {"levels": 0, "copies": 0}, "seconds": 25}
+flow.py --steps 300 --even -1 --seed 100 {"k1": 0.7, "k4": 0.42, "k8": 0.226, "grown": {"levels": 0, "copies": 0}, "seconds": 32}
+flow.py --steps 300 --even -1 --seed 200 {"k1": 0.696, "k4": 0.418, "k8": 0.216, "grown": {"levels": 1, "copies": 0}, "seconds": 33}
+flow.py --steps 300 --even -1 --trail 6 --seed 0 {"k1": 0.725, "k4": 0.443, "k8": 0.232, "grown": {"levels": 0, "copies": 0}, "seconds": 30}
+flow.py --steps 300 --even -1 --trail 6 --seed 100 {"k1": 0.729, "k4": 0.456, "k8": 0.259, "grown": {"levels": 0, "copies": 0}, "seconds": 32}
+flow.py --steps 600 --speed 2 2 --seed 5 --even -1 {"k1": 0.554, "k4": 0.196, "k8": 0.088, "grown": {"levels": 1, "copies": 0}, "seconds": 66}
+graphs.py flow --steps 300 --even -1 --seed 100 {"k1": 0.355, "k4": 0.158, "k8": 0.05, "grown": {"levels": 3, "copies": 0}, "seconds": 45}
+graphs.py flow --steps 300 --even -1 --seed 200 {"k1": 0.403, "k4": 0.207, "k8": 0.07, "grown": {"levels": 3, "copies": 0}, "seconds": 41}
+video.py flow --even -1 {"mse1": 56, "mse5": 151, "mse10": 180, "hit1": 0.589, "hit5": 0.24, "hit10": 0.119, "grown": {"levels": 1, "copies": 0}, "seconds": 75}
+video.py flow --even -1 --trail 6 {"mse1": 45, "mse5": 134, "mse10": 172, "hit1": 0.644, "hit5": 0.298, "hit10": 0.136, "grown": {"levels": 2, "copies": 0}, "seconds": 94}
+port hold --seed 2400 --make 0 --match 0 {"domain": "hold", "kind": "flow", "acc": 0.873, "std": 0.13, "seconds": 3}
+port hold --seed 2600 --make 0 --match 0 {"domain": "hold", "kind": "flow", "acc": 0.775, "std": 0.16, "seconds": 3}
+port hold --seed 2300 --make 0 --match 0 {"domain": "hold", "kind": "flow", "acc": 0.887, "std": 0.158, "seconds": 3}
+port hold --seed 2200 --make 0 --match 0 {"domain": "hold", "kind": "flow", "acc": 0.776, "std": 0.272, "seconds": 3}
+port hold --seed 2500 --make 0 --match 0 {"domain": "hold", "kind": "flow", "acc": 0.939, "std": 0.122, "seconds": 3}
+port hold --seed 2700 --make 0 --match 0 {"domain": "hold", "kind": "flow", "acc": 0.916, "std": 0.138, "seconds": 3}
+port hold --seed 3200 --make 0 --match 0 {"domain": "hold", "kind": "flow", "acc": 0.832, "std": 0.24, "seconds": 3}
+port hold --seed 3000 --make 0 --match 0 {"domain": "hold", "kind": "flow", "acc": 0.741, "std": 0.149, "seconds": 3}
+port hold --seed 2900 --make 0 --match 0 {"domain": "hold", "kind": "flow", "acc": 0.842, "std": 0.171, "seconds": 3}
+port hold --seed 2800 --make 0 --match 0 {"domain": "hold", "kind": "flow", "acc": 0.916, "std": 0.13, "seconds": 3}
+port hold --seed 3100 --make 0 --match 0 {"domain": "hold", "kind": "flow", "acc": 0.822, "std": 0.263, "seconds": 3}
+port delay5 --seed 2100 --make 0 --match 0 {"domain": "delay5", "kind": "flow", "acc": 0.896, "std": 0.12, "seconds": 3}
+port delay5 --seed 2200 --make 0 --match 0 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 2600 --make 0 --match 0 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 2300 --make 0 --match 0 {"domain": "delay5", "kind": "flow", "acc": 0.951, "std": 0.099, "seconds": 3}
+port delay5 --seed 2400 --make 0 --match 0 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 2500 --make 0 --match 0 {"domain": "delay5", "kind": "flow", "acc": 0.916, "std": 0.105, "seconds": 3}
+port delay5 --seed 2700 --make 0 --match 0 {"domain": "delay5", "kind": "flow", "acc": 0.515, "std": 0.016, "seconds": 3}
+port delay5 --seed 3000 --make 0 --match 0 {"domain": "delay5", "kind": "flow", "acc": 0.81, "std": 0.223, "seconds": 3}
+port delay5 --seed 2900 --make 0 --match 0 {"domain": "delay5", "kind": "flow", "acc": 0.963, "std": 0.074, "seconds": 3}
+port delay5 --seed 2800 --make 0 --match 0 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 3100 --make 0 --match 0 {"domain": "delay5", "kind": "flow", "acc": 0.506, "std": 0.018, "seconds": 3}
+port delay5 --seed 3200 --make 0 --match 0 {"domain": "delay5", "kind": "flow", "acc": 0.87, "std": 0.257, "seconds": 3}
+port recall --seed 2100 --make 0 --match 0 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 2200 --make 0 --match 0 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 2400 --make 0 --match 0 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 2300 --make 0 --match 0 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 2500 --make 0 --match 0 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 2600 --make 0 --match 0 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 2700 --make 0 --match 0 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 2900 --make 0 --match 0 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 2800 --make 0 --match 0 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 3000 --make 0 --match 0 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 3100 --make 0 --match 0 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 3200 --make 0 --match 0 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port again --seed 2100 --make 0 --match 0 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 6}
+port again --seed 2300 --make 0 --match 0 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 5}
+port again --seed 2400 --make 0 --match 0 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 0.881, "new": 1.0, "back": 0.99, "both": 1.0, "std": 0.238, "seconds": 5}
+port again --seed 2200 --make 0 --match 0 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 5}
+port again --seed 2500 --make 0 --match 0 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 6}
+port again --seed 2600 --make 0 --match 0 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 6}
+port again --seed 2700 --make 0 --match 0 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 5}
+port again --seed 3000 --make 0 --match 0 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 0.876, "new": 1.0, "back": 0.924, "both": 1.0, "std": 0.247, "seconds": 5}
+port again --seed 2900 --make 0 --match 0 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 6}
+port again --seed 2800 --make 0 --match 0 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 6}
+port again --seed 3100 --make 0 --match 0 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 0.935, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.13, "seconds": 5}
+port again --seed 3200 --make 0 --match 0 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 6}
+port hold --seed 2200 --trail 6 {"domain": "hold", "kind": "flow", "acc": 0.923, "std": 0.14, "seconds": 3}
+port hold --seed 2100 --trail 6 {"domain": "hold", "kind": "flow", "acc": 0.741, "std": 0.209, "seconds": 3}
+port hold --seed 2400 --trail 6 {"domain": "hold", "kind": "flow", "acc": 0.932, "std": 0.092, "seconds": 3}
+port hold --seed 2300 --trail 6 {"domain": "hold", "kind": "flow", "acc": 0.936, "std": 0.087, "seconds": 3}
+port hold --seed 2500 --trail 6 {"domain": "hold", "kind": "flow", "acc": 0.989, "std": 0.017, "seconds": 3}
+port hold --seed 2600 --trail 6 {"domain": "hold", "kind": "flow", "acc": 0.883, "std": 0.211, "seconds": 3}
+port hold --seed 2700 --trail 6 {"domain": "hold", "kind": "flow", "acc": 0.883, "std": 0.188, "seconds": 3}
+port hold --seed 2800 --trail 6 {"domain": "hold", "kind": "flow", "acc": 0.801, "std": 0.248, "seconds": 3}
+port hold --seed 3000 --trail 6 {"domain": "hold", "kind": "flow", "acc": 0.842, "std": 0.161, "seconds": 3}
+port hold --seed 3100 --trail 6 {"domain": "hold", "kind": "flow", "acc": 0.971, "std": 0.048, "seconds": 3}
+port hold --seed 2900 --trail 6 {"domain": "hold", "kind": "flow", "acc": 0.816, "std": 0.149, "seconds": 3}
+port hold --seed 3200 --trail 6 {"domain": "hold", "kind": "flow", "acc": 0.877, "std": 0.139, "seconds": 3}
+port delay5 --seed 2200 --trail 6 {"domain": "delay5", "kind": "flow", "acc": 0.876, "std": 0.23, "seconds": 3}
+port delay5 --seed 2100 --trail 6 {"domain": "delay5", "kind": "flow", "acc": 0.978, "std": 0.043, "seconds": 3}
+port delay5 --seed 2300 --trail 6 {"domain": "delay5", "kind": "flow", "acc": 0.869, "std": 0.244, "seconds": 3}
+port delay5 --seed 2400 --trail 6 {"domain": "delay5", "kind": "flow", "acc": 0.923, "std": 0.152, "seconds": 3}
+port delay5 --seed 2500 --trail 6 {"domain": "delay5", "kind": "flow", "acc": 0.857, "std": 0.172, "seconds": 3}
+port delay5 --seed 2600 --trail 6 {"domain": "delay5", "kind": "flow", "acc": 0.856, "std": 0.169, "seconds": 3}
+port delay5 --seed 2700 --trail 6 {"domain": "delay5", "kind": "flow", "acc": 0.876, "std": 0.247, "seconds": 3}
+port delay5 --seed 3100 --trail 6 {"domain": "delay5", "kind": "flow", "acc": 0.933, "std": 0.134, "seconds": 3}
+port delay5 --seed 2900 --trail 6 {"domain": "delay5", "kind": "flow", "acc": 0.999, "std": 0.001, "seconds": 3}
+port delay5 --seed 2800 --trail 6 {"domain": "delay5", "kind": "flow", "acc": 0.942, "std": 0.116, "seconds": 3}
+port delay5 --seed 3000 --trail 6 {"domain": "delay5", "kind": "flow", "acc": 0.822, "std": 0.237, "seconds": 3}
+port delay5 --seed 3200 --trail 6 {"domain": "delay5", "kind": "flow", "acc": 0.931, "std": 0.137, "seconds": 3}
+port recall --seed 2100 --trail 6 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 2300 --trail 6 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 2400 --trail 6 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 2200 --trail 6 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 2500 --trail 6 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 2600 --trail 6 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 2900 --trail 6 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 2700 --trail 6 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 3100 --trail 6 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 2800 --trail 6 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 3000 --trail 6 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 3200 --trail 6 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port again --seed 2400 --trail 6 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 0.941, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.118, "seconds": 9}
+port again --seed 2300 --trail 6 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 9}
+port again --seed 2500 --trail 6 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 9}
+port again --seed 2100 --trail 6 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 9}
+port again --seed 2200 --trail 6 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 9}
+port again --seed 2600 --trail 6 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 10}
+port again --seed 3000 --trail 6 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 0.907, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.186, "seconds": 9}
+port again --seed 2700 --trail 6 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 9}
+port again --seed 3100 --trail 6 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 9}
+port again --seed 2800 --trail 6 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 0.93, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.14, "seconds": 9}
+port again --seed 2900 --trail 6 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 9}
+port again --seed 3200 --trail 6 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 10}
+port hold --seed 2500 {"domain": "hold", "kind": "flow", "acc": 0.892, "std": 0.137, "seconds": 2}
+port hold --seed 2200 {"domain": "hold", "kind": "flow", "acc": 0.763, "std": 0.256, "seconds": 2}
+port hold --seed 2400 {"domain": "hold", "kind": "flow", "acc": 0.826, "std": 0.129, "seconds": 2}
+port hold --seed 2300 {"domain": "hold", "kind": "flow", "acc": 0.882, "std": 0.156, "seconds": 2}
+port hold --seed 2600 {"domain": "hold", "kind": "flow", "acc": 0.858, "std": 0.218, "seconds": 2}
+port hold --seed 2100 {"domain": "hold", "kind": "flow", "acc": 0.923, "std": 0.098, "seconds": 2}
+port hold --seed 2800 {"domain": "hold", "kind": "flow", "acc": 0.688, "std": 0.13, "seconds": 2}
+port hold --seed 2700 {"domain": "hold", "kind": "flow", "acc": 0.832, "std": 0.202, "seconds": 2}
+port hold --seed 3200 {"domain": "hold", "kind": "flow", "acc": 0.796, "std": 0.207, "seconds": 2}
+port hold --seed 2900 {"domain": "hold", "kind": "flow", "acc": 0.896, "std": 0.188, "seconds": 2}
+port hold --seed 3000 {"domain": "hold", "kind": "flow", "acc": 0.728, "std": 0.387, "seconds": 2}
+port hold --seed 3100 {"domain": "hold", "kind": "flow", "acc": 0.848, "std": 0.176, "seconds": 2}
+port delay5 --seed 2400 {"domain": "delay5", "kind": "flow", "acc": 0.49, "std": 0.026, "seconds": 2}
+port delay5 --seed 2100 {"domain": "delay5", "kind": "flow", "acc": 0.989, "std": 0.022, "seconds": 2}
+port delay5 --seed 2200 {"domain": "delay5", "kind": "flow", "acc": 0.911, "std": 0.12, "seconds": 2}
+port delay5 --seed 2500 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port delay5 --seed 2300 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port delay5 --seed 2600 {"domain": "delay5", "kind": "flow", "acc": 0.877, "std": 0.246, "seconds": 2}
+port delay5 --seed 3000 {"domain": "delay5", "kind": "flow", "acc": 0.484, "std": 0.026, "seconds": 2}
+port delay5 --seed 2700 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port delay5 --seed 2900 {"domain": "delay5", "kind": "flow", "acc": 0.906, "std": 0.124, "seconds": 2}
+port delay5 --seed 3100 {"domain": "delay5", "kind": "flow", "acc": 0.498, "std": 0.021, "seconds": 2}
+port delay5 --seed 3200 {"domain": "delay5", "kind": "flow", "acc": 0.998, "std": 0.004, "seconds": 2}
+port delay5 --seed 2800 {"domain": "delay5", "kind": "flow", "acc": 0.749, "std": 0.29, "seconds": 2}
+port recall --seed 2200 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 2100 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 2300 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 2500 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 2600 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 2400 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 2700 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 2800 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 3000 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 2900 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 3100 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port recall --seed 3200 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port again --seed 2200 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 0.999, "std": 0.001, "seconds": 7}
+port again --seed 2500 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 7}
+port again --seed 2400 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 0.88, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.239, "seconds": 7}
+port again --seed 2300 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 7}
+port again --seed 2100 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 7}
+port again --seed 2600 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 7}
+port again --seed 2700 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 7}
+port again --seed 3100 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.001, "seconds": 7}
+port again --seed 3000 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 0.876, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.247, "seconds": 7}
+port again --seed 3200 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 7}
+port again --seed 2900 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 7}
+port again --seed 2800 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 7}
+scripts again --seed 2200 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 4}
+scripts again --seed 2400 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 0.941, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.118, "seconds": 4}
+scripts again --seed 2300 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 4}
+scripts again --seed 2500 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 4}
+scripts again --seed 2100 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 4}
+scripts again --seed 2600 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 4}
+scripts again --seed 2700 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 4}
+scripts again --seed 3000 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 4}
+scripts again --seed 2800 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 4}
+scripts again --seed 3100 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 4}
+scripts again --seed 3200 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 4}
+scripts again --seed 2900 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 4}
+port delay5 --seed 2200 --even 1 {"domain": "delay5", "kind": "flow", "acc": 0.945, "std": 0.109, "seconds": 3}
+port delay5 --seed 2300 --even 1 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 2500 --even 1 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 2100 --even 1 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 2400 --even 1 {"domain": "delay5", "kind": "flow", "acc": 0.988, "std": 0.025, "seconds": 3}
+port delay5 --seed 2600 --even 1 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 2700 --even 1 {"domain": "delay5", "kind": "flow", "acc": 0.932, "std": 0.137, "seconds": 4}
+port delay5 --seed 2800 --even 1 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port delay5 --seed 2900 --even 1 {"domain": "delay5", "kind": "flow", "acc": 0.979, "std": 0.041, "seconds": 4}
+port delay5 --seed 3200 --even 1 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port delay5 --seed 3000 --even 1 {"domain": "delay5", "kind": "flow", "acc": 0.917, "std": 0.117, "seconds": 4}
+port delay5 --seed 3100 --even 1 {"domain": "delay5", "kind": "flow", "acc": 0.94, "std": 0.12, "seconds": 4}
+port delay5 --seed 2400 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 0.892, "std": 0.127, "seconds": 3}
+port delay5 --seed 2100 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 0.756, "std": 0.282, "seconds": 3}
+port delay5 --seed 2500 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 2300 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port delay5 --seed 2600 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 0.887, "std": 0.226, "seconds": 3}
+port delay5 --seed 2200 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 0.878, "std": 0.244, "seconds": 4}
+port delay5 --seed 2700 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 0.82, "std": 0.233, "seconds": 3}
+port delay5 --seed 3000 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 0.481, "std": 0.023, "seconds": 3}
+port delay5 --seed 2800 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port delay5 --seed 3100 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 2900 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 0.518, "std": 0.021, "seconds": 4}
+port delay5 --seed 3200 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port delay5 --seed 2100 --even 0.25 --rate 6 {"domain": "delay5", "kind": "flow", "acc": 0.504, "std": 0.023, "seconds": 3}
+port delay5 --seed 2300 --even 0.25 --rate 6 {"domain": "delay5", "kind": "flow", "acc": 0.502, "std": 0.026, "seconds": 3}
+port delay5 --seed 2200 --even 0.25 --rate 6 {"domain": "delay5", "kind": "flow", "acc": 0.492, "std": 0.004, "seconds": 3}
+port delay5 --seed 2400 --even 0.25 --rate 6 {"domain": "delay5", "kind": "flow", "acc": 0.504, "std": 0.016, "seconds": 3}
+port delay5 --seed 2600 --even 0.25 --rate 6 {"domain": "delay5", "kind": "flow", "acc": 0.508, "std": 0.027, "seconds": 3}
+port delay5 --seed 2500 --even 0.25 --rate 6 {"domain": "delay5", "kind": "flow", "acc": 0.48, "std": 0.025, "seconds": 4}
+port delay5 --seed 2700 --even 0.25 --rate 6 {"domain": "delay5", "kind": "flow", "acc": 0.485, "std": 0.018, "seconds": 3}
+port delay5 --seed 2800 --even 0.25 --rate 6 {"domain": "delay5", "kind": "flow", "acc": 0.515, "std": 0.022, "seconds": 3}
+port delay5 --seed 2900 --even 0.25 --rate 6 {"domain": "delay5", "kind": "flow", "acc": 0.51, "std": 0.022, "seconds": 3}
+port delay5 --seed 3000 --even 0.25 --rate 6 {"domain": "delay5", "kind": "flow", "acc": 0.503, "std": 0.014, "seconds": 3}
+port delay5 --seed 3200 --even 0.25 --rate 6 {"domain": "delay5", "kind": "flow", "acc": 0.495, "std": 0.016, "seconds": 3}
+port delay5 --seed 3100 --even 0.25 --rate 6 {"domain": "delay5", "kind": "flow", "acc": 0.491, "std": 0.017, "seconds": 3}
+port delay5 --seed 2100 --grow 0 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 2200 --grow 0 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 2300 --grow 0 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 2400 --grow 0 {"domain": "delay5", "kind": "flow", "acc": 0.936, "std": 0.128, "seconds": 3}
+port delay5 --seed 2500 --grow 0 {"domain": "delay5", "kind": "flow", "acc": 0.983, "std": 0.034, "seconds": 3}
+port delay5 --seed 2600 --grow 0 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 2700 --grow 0 {"domain": "delay5", "kind": "flow", "acc": 0.866, "std": 0.268, "seconds": 2}
+port delay5 --seed 2800 --grow 0 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port delay5 --seed 3000 --grow 0 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port delay5 --seed 3100 --grow 0 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port delay5 --seed 2900 --grow 0 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 3200 --grow 0 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 2100 --grow 0 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port delay5 --seed 2200 --grow 0 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 2300 --grow 0 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 2500 --grow 0 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port delay5 --seed 2400 --grow 0 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 2600 --grow 0 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 2700 --grow 0 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+port delay5 --seed 2800 --grow 0 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 0.867, "std": 0.266, "seconds": 3}
+port delay5 --seed 2900 --grow 0 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 3000 --grow 0 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 3100 --grow 0 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 3200 --grow 0 --even 0.25 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 2600 --even -1 --rate 1 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port delay5 --seed 2200 --even -1 --rate 1 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port delay5 --seed 2300 --even -1 --rate 1 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port delay5 --seed 2100 --even -1 --rate 1 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port delay5 --seed 2500 --even -1 --rate 1 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port delay5 --seed 2400 --even -1 --rate 1 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port delay5 --seed 3100 --even -1 --rate 1 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port delay5 --seed 2800 --even -1 --rate 1 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port delay5 --seed 2700 --even -1 --rate 1 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port delay5 --seed 2900 --even -1 --rate 1 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port delay5 --seed 3000 --even -1 --rate 1 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port delay5 --seed 3200 --even -1 --rate 1 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port hold --seed 2100 --even -1 --rate 1 {"domain": "hold", "kind": "flow", "acc": 0.912, "std": 0.172, "seconds": 4}
+port hold --seed 2200 --even -1 --rate 1 {"domain": "hold", "kind": "flow", "acc": 0.739, "std": 0.293, "seconds": 4}
+port hold --seed 2500 --even -1 --rate 1 {"domain": "hold", "kind": "flow", "acc": 0.719, "std": 0.182, "seconds": 4}
+port hold --seed 2300 --even -1 --rate 1 {"domain": "hold", "kind": "flow", "acc": 0.958, "std": 0.084, "seconds": 4}
+port hold --seed 2400 --even -1 --rate 1 {"domain": "hold", "kind": "flow", "acc": 0.698, "std": 0.043, "seconds": 4}
+port hold --seed 2600 --even -1 --rate 1 {"domain": "hold", "kind": "flow", "acc": 0.761, "std": 0.183, "seconds": 4}
+port hold --seed 2800 --even -1 --rate 1 {"domain": "hold", "kind": "flow", "acc": 0.855, "std": 0.196, "seconds": 4}
+port hold --seed 3100 --even -1 --rate 1 {"domain": "hold", "kind": "flow", "acc": 0.82, "std": 0.149, "seconds": 3}
+port hold --seed 2700 --even -1 --rate 1 {"domain": "hold", "kind": "flow", "acc": 0.736, "std": 0.185, "seconds": 4}
+port hold --seed 2900 --even -1 --rate 1 {"domain": "hold", "kind": "flow", "acc": 0.842, "std": 0.185, "seconds": 4}
+port hold --seed 3000 --even -1 --rate 1 {"domain": "hold", "kind": "flow", "acc": 0.835, "std": 0.171, "seconds": 4}
+port hold --seed 3200 --even -1 --rate 1 {"domain": "hold", "kind": "flow", "acc": 0.761, "std": 0.252, "seconds": 4}
+port recall --seed 2100 --even -1 --rate 1 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port recall --seed 2400 --even -1 --rate 1 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port recall --seed 2200 --even -1 --rate 1 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port recall --seed 2500 --even -1 --rate 1 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port recall --seed 2300 --even -1 --rate 1 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port recall --seed 2600 --even -1 --rate 1 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port recall --seed 2800 --even -1 --rate 1 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port recall --seed 2700 --even -1 --rate 1 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port recall --seed 2900 --even -1 --rate 1 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 3100 --even -1 --rate 1 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 3200 --even -1 --rate 1 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port recall --seed 3000 --even -1 --rate 1 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port again --seed 2200 --even -1 --rate 1 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 0.88, "new": 1.0, "back": 1.0, "both": 0.999, "std": 0.241, "seconds": 11}
+port again --seed 2100 --even -1 --rate 1 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 0.922, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.156, "seconds": 11}
+port again --seed 2500 --even -1 --rate 1 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 11}
+port again --seed 2400 --even -1 --rate 1 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 0.864, "new": 1.0, "back": 1.0, "both": 0.999, "std": 0.273, "seconds": 11}
+port again --seed 2300 --even -1 --rate 1 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 11}
+port again --seed 2600 --even -1 --rate 1 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 12}
+port again --seed 2700 --even -1 --rate 1 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 10}
+port again --seed 2800 --even -1 --rate 1 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 0.883, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.234, "seconds": 10}
+port again --seed 2900 --even -1 --rate 1 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 0.866, "new": 1.0, "back": 1.0, "both": 0.997, "std": 0.269, "seconds": 11}
+port again --seed 3000 --even -1 --rate 1 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 10}
+port again --seed 3100 --even -1 --rate 1 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 0.994, "std": 0.012, "seconds": 11}
+port again --seed 3200 --even -1 --rate 1 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 0.848, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.225, "seconds": 11}
+port delay5 --seed 2100 --even -1 --rate 2 {"domain": "delay5", "kind": "flow", "acc": 0.871, "std": 0.149, "seconds": 4}
+port delay5 --seed 2400 --even -1 --rate 2 {"domain": "delay5", "kind": "flow", "acc": 0.903, "std": 0.194, "seconds": 3}
+port delay5 --seed 2300 --even -1 --rate 2 {"domain": "delay5", "kind": "flow", "acc": 0.938, "std": 0.124, "seconds": 3}
+port delay5 --seed 2200 --even -1 --rate 2 {"domain": "delay5", "kind": "flow", "acc": 0.877, "std": 0.246, "seconds": 4}
+port delay5 --seed 2500 --even -1 --rate 2 {"domain": "delay5", "kind": "flow", "acc": 0.823, "std": 0.23, "seconds": 4}
+port delay5 --seed 2600 --even -1 --rate 2 {"domain": "delay5", "kind": "flow", "acc": 0.905, "std": 0.186, "seconds": 3}
+port delay5 --seed 2700 --even -1 --rate 2 {"domain": "delay5", "kind": "flow", "acc": 0.777, "std": 0.253, "seconds": 3}
+port delay5 --seed 2800 --even -1 --rate 2 {"domain": "delay5", "kind": "flow", "acc": 0.901, "std": 0.125, "seconds": 3}
+port delay5 --seed 2900 --even -1 --rate 2 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port delay5 --seed 3000 --even -1 --rate 2 {"domain": "delay5", "kind": "flow", "acc": 0.812, "std": 0.248, "seconds": 4}
+port delay5 --seed 3100 --even -1 --rate 2 {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port delay5 --seed 3200 --even -1 --rate 2 {"domain": "delay5", "kind": "flow", "acc": 0.87, "std": 0.259, "seconds": 4}
+port hold --seed 2100 --even -1 --rate 2 {"domain": "hold", "kind": "flow", "acc": 0.866, "std": 0.118, "seconds": 3}
+port hold --seed 2200 --even -1 --rate 2 {"domain": "hold", "kind": "flow", "acc": 0.969, "std": 0.046, "seconds": 3}
+port hold --seed 2300 --even -1 --rate 2 {"domain": "hold", "kind": "flow", "acc": 0.988, "std": 0.015, "seconds": 3}
+port hold --seed 2400 --even -1 --rate 2 {"domain": "hold", "kind": "flow", "acc": 0.818, "std": 0.186, "seconds": 3}
+port hold --seed 2500 --even -1 --rate 2 {"domain": "hold", "kind": "flow", "acc": 0.945, "std": 0.07, "seconds": 3}
+port hold --seed 2600 --even -1 --rate 2 {"domain": "hold", "kind": "flow", "acc": 0.735, "std": 0.307, "seconds": 4}
+port hold --seed 2700 --even -1 --rate 2 {"domain": "hold", "kind": "flow", "acc": 0.802, "std": 0.187, "seconds": 3}
+port hold --seed 2800 --even -1 --rate 2 {"domain": "hold", "kind": "flow", "acc": 0.931, "std": 0.128, "seconds": 3}
+port hold --seed 2900 --even -1 --rate 2 {"domain": "hold", "kind": "flow", "acc": 0.903, "std": 0.185, "seconds": 3}
+port hold --seed 3100 --even -1 --rate 2 {"domain": "hold", "kind": "flow", "acc": 0.715, "std": 0.351, "seconds": 3}
+port hold --seed 3000 --even -1 --rate 2 {"domain": "hold", "kind": "flow", "acc": 0.801, "std": 0.033, "seconds": 3}
+port hold --seed 3200 --even -1 --rate 2 {"domain": "hold", "kind": "flow", "acc": 0.746, "std": 0.136, "seconds": 3}
+port recall --seed 2100 --even -1 --rate 2 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 2200 --even -1 --rate 2 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port recall --seed 2300 --even -1 --rate 2 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port recall --seed 2400 --even -1 --rate 2 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 2500 --even -1 --rate 2 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port recall --seed 2600 --even -1 --rate 2 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 2700 --even -1 --rate 2 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 2800 --even -1 --rate 2 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 3000 --even -1 --rate 2 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 2900 --even -1 --rate 2 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 3100 --even -1 --rate 2 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+port recall --seed 3200 --even -1 --rate 2 {"domain": "recall", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 4}
+port again --seed 2100 --even -1 --rate 2 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 10}
+port again --seed 2200 --even -1 --rate 2 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 0.999, "std": 0.001, "seconds": 10}
+port again --seed 2300 --even -1 --rate 2 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 0.977, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.027, "seconds": 10}
+port again --seed 2400 --even -1 --rate 2 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 0.981, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.039, "seconds": 10}
+port again --seed 2500 --even -1 --rate 2 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 10}
+port again --seed 2600 --even -1 --rate 2 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 10}
+port again --seed 2800 --even -1 --rate 2 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 9}
+port again --seed 2700 --even -1 --rate 2 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 9}
+port again --seed 3000 --even -1 --rate 2 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 9}
+port again --seed 2900 --even -1 --rate 2 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 10}
+port again --seed 3100 --even -1 --rate 2 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.001, "seconds": 10}
+port again --seed 3200 --even -1 --rate 2 {"domain": "again", "kind": "flow", "first": 1.0, "kept": 1.0, "new": 1.0, "back": 1.0, "both": 1.0, "std": 0.0, "seconds": 11}

@@ -1,0 +1,24 @@
+MEDIUM graphs.py flow --steps 900 {"domain": "graphs", "kind": "flow", "k1": 0.392, "k4": 0.218, "k8": 0.083, "grown": {"levels": 3, "copies": 0}, "seconds": 46}
+MEDIUM graphs.py flow --steps 900 --seed 100 {"domain": "graphs", "kind": "flow", "k1": 0.381, "k4": 0.203, "k8": 0.07, "grown": {"levels": 2, "copies": 0}, "seconds": 46}
+graphs.py flow --steps 900 {"k1": 0.392, "k4": 0.218, "k8": 0.079, "grown": {"levels": 2, "copies": 0, "make": 0}, "seconds": 135}
+graphs.py flow --steps 900 --even 1 --pace 0 {"k1": 0.395, "k4": 0.219, "k8": 0.086, "grown": {"levels": 1, "copies": 0, "make": 0}, "seconds": 133}
+graphs.py flow --steps 900 --seed 100 {"k1": 0.381, "k4": 0.22, "k8": 0.079, "grown": {"levels": 2, "copies": 0, "make": 0}, "seconds": 139}
+graphs.py flow --steps 900 --even 1 --pace 0 --seed 100 {"k1": 0.387, "k4": 0.197, "k8": 0.069, "grown": {"levels": 3, "copies": 0, "make": 0}, "seconds": 151}
+unit.py --steps 900 --even 1 --pace 0 --match 0 {"k1": 0.76, "k4": 0.497, "k8": 0.28, "grown": {"levels": 0, "copies": 0, "make": 0, "rounds": 4}, "train": 94}
+graphs.py flow --steps 900 --even 1 --pace 0 --match 0 {"k1": 0.393, "k4": 0.219, "k8": 0.084, "grown": {"levels": 1, "copies": 0, "make": 0}, "seconds": 106}
+video.py flow --even 1 --pace 0 --match 0 {"mse1": 64, "mse5": 163, "mse10": 184, "hit1": 0.534, "hit5": 0.202, "hit10": 0.096, "grown": {"levels": 2, "copies": 0, "make": 0}, "seconds": 74}
+unit.py --steps 900 --even 1 --pace 0 --tell 0 --older 0 {"k1": 0.75, "k4": 0.481, "k8": 0.272, "grown": {"levels": 0, "copies": 0, "make": 0, "rounds": 5}, "train": 10976}
+graphs.py flow --steps 900 --even 1 --pace 0 --tell 0 --older 0 {"k1": 0.393, "k4": 0.188, "k8": 0.059, "grown": {"levels": 3, "copies": 0, "make": 0}, "seconds": 86}
+video.py flow --even 1 --pace 0 --tell 0 --older 0 {"mse1": 58, "mse5": 154, "mse10": 187, "hit1": 0.572, "hit5": 0.232, "hit10": 0.112, "grown": {"levels": 1, "copies": 0, "make": 0}, "seconds": 56}
+unit.py --steps 900 --even 1 --pace 0 --slots 0 {"k1": 0.701, "k4": 0.46, "k8": 0.258, "grown": {"levels": 0, "copies": 0, "make": 0, "rounds": 4}, "train": 94}
+graphs.py flow --steps 900 --even 1 --pace 0 --slots 0 {"k1": 0.356, "k4": 0.179, "k8": 0.073, "grown": {"levels": 1, "copies": 0, "make": 0}, "seconds": 114}
+video.py flow --even 1 --pace 0 --slots 0 {"mse1": 71, "mse5": 173, "mse10": 202, "hit1": 0.518, "hit5": 0.206, "hit10": 0.104, "grown": {"levels": 4, "copies": 0, "make": 0}, "seconds": 74}
+unit.py --steps 900 --even 1 --pace 0 --sight 0 {"k1": 0.761, "k4": 0.498, "k8": 0.284, "grown": {"levels": 0, "copies": 0, "make": 0, "rounds": 6}, "train": 125}
+graphs.py flow --steps 900 --even 1 --pace 0 --sight 0 {"k1": 0.392, "k4": 0.215, "k8": 0.083, "grown": {"levels": 1, "copies": 0, "make": 0}, "seconds": 130}
+video.py flow --even 1 --pace 0 --sight 0 {"mse1": 63, "mse5": 157, "mse10": 183, "hit1": 0.536, "hit5": 0.195, "hit10": 0.095, "grown": {"levels": 2, "copies": 0, "make": 0}, "seconds": 82}
+unit.py --steps 900 --even 1 --pace 0 --rounds 1 {"k1": 0.736, "k4": 0.47, "k8": 0.264, "grown": {"levels": 0, "copies": 0, "make": 0, "rounds": 1}, "train": 65}
+graphs.py flow --steps 900 --even 1 --pace 0 --rounds 1 {"k1": 0.377, "k4": 0.214, "k8": 0.088, "grown": {"levels": 1, "copies": 0, "make": 0}, "seconds": 75}
+video.py flow --even 1 --pace 0 --rounds 1 {"mse1": 63, "mse5": 163, "mse10": 188, "hit1": 0.54, "hit5": 0.209, "hit10": 0.101, "grown": {"levels": 2, "copies": 0, "make": 0}, "seconds": 71}
+unit.py --steps 900 --even 1 --pace 0 --levels 1 {"k1": 0.765, "k4": 0.505, "k8": 0.284, "grown": {"copies": 0, "make": 0, "rounds": 4}, "train": 64}
+graphs.py flow --steps 900 --even 1 --pace 0 --levels 1 {"k1": 0.372, "k4": 0.181, "k8": 0.062, "grown": {"copies": 0, "make": 0}, "seconds": 70}
+video.py flow --even 1 --pace 0 --levels 1 {"mse1": 67, "mse5": 161, "mse10": 187, "hit1": 0.553, "hit5": 0.223, "hit10": 0.12, "grown": {"copies": 0, "make": 0}, "seconds": 46}

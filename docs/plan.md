@@ -283,8 +283,49 @@ medium the moving scenes; the merged one has to do both with one setting, within
 | Step | State |
 |---|---|
 | A. How the medium reads | **Done.** Its six summaries can stay: any six independent looks do as well, and teaching them where to look adds little |
-| B. One learning step for both | Mostly done. Dividing each input's step by its use hurts the unit (majority 0.77 instead of 0.96); not dividing hurts the medium (shapes at 8 steps 0.22 → 0.16 at best). Dividing by the **root** of the use keeps the medium's scores; the unit still has to confirm. The unit also needs a rate that halves when errors stall |
-| C. One unit in a new file, `scripts/unit.py` | Started. **One local error for everything: truth × log(forecast) − forecast.** It matches the medium on shapes (3 seeds, 1 / 8 steps: 0.70 / 0.22 against 0.68 / 0.20), also with the unit's own answer and match added. Missing: the puzzles, levels, growth, the trail |
+| B. One learning step for both | **Done**: each input's step is divided by the [root of its use](#step) |
+| C. One unit in one file, `scripts/unit.py` | **Done.** One local error for everything: **truth × log(forecast) − forecast**. The puzzles run with `scripts/riddles.py` |
+| D. One setting for everything | **Done, at a price**: shapes lose [0.03 to 0.05](#step). Growth settles the rest |
+| E. Speed | Open: about three times the medium's time. In shapes and video, [matching brings nothing](/models/unit#off) |
+| F. Growth finds every part that pays | Mostly: [late on graphs](/models/unit#late) |
+
+**The merged unit against the originals**, one setting, new seeds, 2026-12-24
+
+| | Originals | Merged unit |
+|---|---|---|
+| 12 of the 14 puzzles (3 seeds) | 1.00 | 1.00; motion needs 1,500 steps |
+| Mazes, majority (3 seeds) | 0.97, 0.96 | 0.98, 0.92 |
+| Hold, delay 5, recall (12 seeds) | 0.98, 1.00, 1.00 | 1.00, 1.00, 1.00 |
+| First of two tasks kept (12 seeds) | 0.99 | 0.89 |
+| Shapes, 1 / 8 steps (2 seeds) | 0.754 / 0.290 | 0.725 / 0.244; **0.748 / 0.278** with the scene setting |
+| Graphs, 1 / 8 steps (2 seeds) | 0.387 / 0.077 | 0.387 / 0.079 |
+
+**What growth decides now.** A part is added once it has lowered the error twice in a row, by the error the unit learns from.
+
+| Part | Puzzles | Scenes |
+|---|---|---|
+| Making values | Added in every run | Not on shapes and video: values are conserved. On graphs it pays, but is [added late](/models/unit#late). Made freely, they blow up long video forecasts (error after 10 steps 2,478 against 165) |
+| Rounds | 5 to 7 where answers travel far | 3 to 7 |
+
+- Trials used to judge by the absolute difference. There "no answer" and "50/50" count the same, so a first step towards an answer never paid.
+- Rounds that may also be taken away are fragile: one majority seed fell back to 0.72.
+- The unit learns with the rounds that pay, but answers with all of them. Otherwise it runs out on chains longer than those it has seen (0.86 instead of 1.00).
+
+### How large a step is [#step]
+
+Scenes want **full steps** (divided by each input's use) and a constant rate. Puzzles want **gentle** ones (divided by the root) and a rate
+that falls when errors stall. No rule tried does both, so the gentle one is the default, and `--even 1 --pace 0` is the scene setting.
+
+| Rule | Shapes, 1 / 8 steps | Majority, mazes | First task kept |
+|---|---|---|---|
+| Full, constant rate, 3,000 steps | **0.779 / 0.317** (medium 0.782 / 0.324) | Not run together | |
+| Full, falling rate | 0.757 / 0.282 | 0.89, 0.74 | |
+| **Gentle, falling rate (default)** | 0.73 / 0.25; 0.736 / 0.263 after 3,000 | **0.92, 0.95** | **0.92** |
+| Gentle, constant rate | 0.745 / 0.273 after 3,000 | 0.77, 0.72 | |
+| Full after 3 examples | 0.750 / 0.273 | 0.94, 0.95 | 0.64 |
+| Full, but less for inputs used less than average | 0.746 / 0.265 | 0.84, 0.80 | 0.92 |
+| Divided by its use plus the average use | 0.714 / 0.212 | 0.90, 0.93 | 0.90 |
+| Full for moves, gentle for the rest | 0.741 / 0.267; 0.734 / 0.262 after 3,000 | 0.92, 0.95 | 0.92 |
 
 | How a node reads its neighbors, overlap after 8 steps, 2 seeds | Shapes | Graphs |
 |---|---|---|

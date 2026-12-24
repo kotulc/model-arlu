@@ -375,8 +375,9 @@ def pool(v, parent, count):
 
 class Trial:
     """How many parts of one kind to use, out of `most`. The next ones are on trial: each step they work in a random
-    half of the runs. They stay if, twice in a row, the runs with them erred less by two standard errors over the
-    second half of `span` steps. If not, twice as many are tried; when all have been, one again, twice as long."""
+    half of the runs. They stay if, twice in a row, runs erred less with them than without by two standard errors, each
+    compared with its own usual error, over the second half of `span` steps. If not, twice as many are tried; when
+    all have been, one again, twice as long."""
 
     def __init__(self, most, span, seed, device):
         self.most, self.span, self.kept, self.on = most, span, 0, None
@@ -405,11 +406,13 @@ class Trial:
         """err (R,): this step's error per run, NaN where nothing was asked."""
         self.t += 1
         if self.t > self.now // 2:
-            for k, on in enumerate((self.on, ~self.on)):
-                self.errs[k].append(err[on & ~err.isnan()])
+            self.errs[0].append(err)
+            self.errs[1].append(self.on)
         if self.t < self.now or not self.extra:
             return
-        a, b = (torch.cat(e) for e in self.errs)
+        err, on = (torch.stack(e) for e in self.errs)
+        err, known = err - err.nanmean(0), ~err.isnan()  # runs differ in difficulty
+        a, b = err[on & known], err[~on & known]
         less, noise = (b.mean() - a.mean()).item(), (a.var() / len(a) + b.var() / len(b)).sqrt().item()
         if less > 2 * noise and not self.paid:
             self.begin(self.extra, self.now, True)

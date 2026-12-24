@@ -10,7 +10,7 @@ output: ./dist
 
 nav_order:
   "": [introduction, plan, principles, guide, models, dashboards, studies, archive]
-  models: [flow, spacetime, medium, cell, circuit, population, agent]
+  models: [unit, flow, spacetime, medium, cell, circuit, population, agent]
   dashboards: [flow, cell, circuit, population]
   studies: [cell, circuit, population, agent]
   studies/cell: [frozen, composition, survey, grid, collaboration, benchmark, surprise, layer, hold, traits]

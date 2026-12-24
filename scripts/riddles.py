@@ -1,0 +1,93 @@
+"""The merged unit (unit.py) on the 14 puzzles of whole.py: same examples, same grading. It learns after every step in time.
+Usage: python riddles.py [--puzzles ...] [--seeds N] [--save FILE], and every option of unit.py."""
+import json
+import time
+from concurrent.futures import ProcessPoolExecutor
+
+import torch
+from torch.nn.functional import one_hot
+
+import unit
+import whole
+
+
+class Solver:
+    """A unit that answers puzzles; its value is its last answer, or the truth once shown."""
+
+    def __init__(self, args, A, C, Z):
+        self.Z, self.net = Z, unit.Unit(args, unit.Links(A), C, Z)
+
+    def play(self, X, Y=None):
+        """All steps of the examples X (T, R, N, C), with a lesson after each if truths Y (T, R, N) are given.
+        Returns every round's answers, doubt last (T, rounds, R, N, Z + 1)."""
+        net, X, out = self.net, X.transpose(2, 3), []
+        value = X.new_zeros(X.shape[1], self.Z, X.shape[3])
+        mem = net.start(0 * X[0], value)
+        if Y is not None:  # parts can be on trial from the first step
+            net.use(len(value))
+        for t, x in enumerate(X):
+            mem = net.see(mem, x, value)
+            _, mem, tape = net.step(mem[:-1] + (value,))
+            value = unit.lead(net.stop(tape)[0])
+            if Y is None:
+                out.append(torch.stack([torch.cat([p, d], 1) for p, d in tape]).transpose(2, 3))
+                continue
+            known = (Y[t] >= 0)[:, None]
+            true = one_hot(Y[t].clamp(min=0), self.Z).transpose(1, 2).float()
+            net.learn(tape, None, torch.where(known, true, torch.nan))
+            value = torch.where(known, true, value)
+        return torch.stack(out) if out else None
+
+    def __call__(self, A, X):
+        """Answer with the averaged maps, and all rounds: a node stops once it is out of doubt."""
+        top = self.net.top
+        kept, top.maps, top.rounds = (top.maps, top.rounds), top.slow, top.args.rounds
+        out = self.play(X)
+        top.maps, top.rounds = kept
+        return out, 0
+
+    def stop(self, P):
+        done = P[..., -1] < self.net.args.sure
+        done[-1] = True
+        return done.long().argmax(0)
+
+
+def run(job):
+    args, name, seed = job
+    torch.set_num_threads(1)
+    torch.manual_seed(seed)
+    args.seed, args.doubt = seed, args.sure
+    g, start = torch.Generator().manual_seed(seed), time.time()
+    A, X, _ = whole.draw(args, name, 2, g)
+    net = Solver(args, A, X.shape[3], whole.ANSWERS.get(name, 2))
+    for _ in range(args.steps):
+        net.play(*whole.draw(args, name, args.runs, g)[1:])
+    return *whole.grade(args, net, name, g), round(time.time() - start), net.net.pace.rate
+
+
+def main():
+    p = unit.parser()
+    p.set_defaults(seeds=2, steps=3000, device="cpu")
+    for name, value in dict(first=0, runs=16, side=5, wait=11, delay=6, jobs=8).items():
+        p.add_argument("--" + name, type=int, default=value)
+    p.add_argument("--puzzles", nargs="*", default=whole.PUZZLES, choices=whole.PUZZLES)
+    p.add_argument("--save", default="")
+    args = p.parse_args()
+    seeds, args.seeds, rows = range(args.first, args.first + args.seeds), 1, []
+    jobs = [(args, q, s) for q in args.puzzles for s in seeds]
+    with ProcessPoolExecutor(args.jobs) as ex:
+        for (_, q, s), (score, used, made_up, took, rate) in zip(jobs, ex.map(run, jobs)):
+            rows.append(dict(puzzle=q, seed=s, score=score, rounds=used, made_up=made_up, seconds=took, rate=rate))
+            if s == seeds[-1]:
+                c = [v for v in rows if v["puzzle"] == q]
+                mean = lambda k: sum(v[k] for v in c) / len(c)
+                print(f"{q:9}{mean('score'):5.2f}  rounds {mean('rounds'):3.1f}  " + " ".join(f"{v['score']:.2f}" for v in c)
+                    + f"   ({max(v['seconds'] for v in c)}s, rate {[round(v['rate'], 3) for v in c]})"
+                    + (f"  made up: {[v['made_up'] for v in c]}" if q == "far" else ""), flush=True)
+    if args.save:
+        with open(args.save, "w") as f:
+            json.dump(dict(options={k: v for k, v in vars(args).items() if k not in ("jobs", "save")}, rows=rows), f, indent=1)
+
+
+if __name__ == "__main__":
+    main()

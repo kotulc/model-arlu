@@ -1,0 +1,11 @@
+# Full check of scripts/unit.py, 2026-12-24: one setting; shapes also with the scene setting
+again --steps 900                            mean 0.887 +- 0.042, failed (<0.7): 1/12  65.8 s
+delay5 --steps 900                           mean 1.000 +- 0.000, failed (<0.7): 0/12  17.4 s
+hold --steps 900                             mean 1.000 +- 0.000, failed (<0.7): 0/12  17.4 s
+recall --steps 900                           mean 1.000 +- 0.000, failed (<0.7): 0/12  14.2 s
+unit.py --steps 900 {"k1": 0.73, "k4": 0.453, "k8": 0.241, "grown": {"levels": 0, "copies": 0, "make": 0, "rounds": 4}, "train": 116}
+unit.py --steps 900 --seed 100 {"k1": 0.719, "k4": 0.444, "k8": 0.246, "grown": {"levels": 0, "copies": 0, "make": 0, "rounds": 4}, "train": 115}
+unit.py --steps 900 --even 1 --pace 0 {"k1": 0.758, "k4": 0.495, "k8": 0.279, "grown": {"levels": 0, "copies": 0, "make": 0, "rounds": 4}, "train": 119}
+unit.py --steps 900 --even 1 --pace 0 --seed 100 {"k1": 0.737, "k4": 0.475, "k8": 0.276, "grown": {"levels": 0, "copies": 0, "make": 0, "rounds": 4}, "train": 116}
+graphs.py flow 
+graphs.py flow --seed 100 {"k1": 0.377, "k4": 0.215, "k8": 0.081, "grown": {"levels": 1, "copies": 0, "make": 0}, "seconds": 557}

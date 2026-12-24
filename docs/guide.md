@@ -31,7 +31,8 @@ From the repository root. Runs use up to 10 workers at low priority. Circuits ne
 
 | Level | Code | Experiments |
 |---|---|---|
-| Flow medium (current) | `scripts/flow.py`, `codes.py`, `reader.py`, `match.py` | `scripts/suite.py`; one script per domain: `scenes.py`, `graphs.py`, `video.py`, `digits.py`, `cora.py`, `streams.py`, `sound.py`; `survey.py`, `spares.py`, `ask.py`, `foresee.py`, `depth.py`, `noisy.py` |
+| The unit (current) | `scripts/unit.py` | `riddles.py` (14 puzzles) |
+| Flow medium | `scripts/flow.py`, `codes.py`, `reader.py`, `match.py` | `scripts/suite.py`; one script per domain: `scenes.py`, `graphs.py`, `video.py`, `digits.py`, `cora.py`, `streams.py`, `sound.py`; `survey.py`, `spares.py`, `ask.py`, `foresee.py`, `depth.py`, `noisy.py` |
 | Medium | `arlu/balls.py` (ball worlds) | `scripts/medium.py` (medium, signal, paddle); earlier grid stages `grid.py`, `local.py`, `pair.py`, `push.py`, `memory.py` |
 | Cell | `arlu/circuit.py` | `scripts/rules.py` |
 | Circuit | `arlu/circuit.py`, `arlu/grid.py` (GPU) | `scripts/rules.py`, `crowd.py`, `fast.py`, `puzzles.py` |
