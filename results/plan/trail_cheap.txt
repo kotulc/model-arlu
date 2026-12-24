@@ -1,0 +1,91 @@
+real   --trail 6                          way, error: [(0.64, 0.37), (0.59, 0.38), (0.64, 0.37)] trail error by age [0.19, 0.15, 0.12, 0.1, 0.08, 0.07]  29 s
+{"domain": "scenes", "kind": "flow", "k1": 0.72, "k4": 0.44, "k8": 0.233, "grown": {"levels": 0, "copies": 0}, "seconds": 29}
+{"domain": "graphs", "kind": "flow", "k1": 0.384, "k4": 0.209, "k8": 0.073, "grown": {"levels": 2, "copies": 0}, "seconds": 29}
+{"domain": "scenes", "kind": "flow", "k1": 0.717, "k4": 0.422, "k8": 0.233, "grown": {"levels": 0, "copies": 0}, "seconds": 29}
+{"domain": "graphs", "kind": "flow", "k1": 0.368, "k4": 0.188, "k8": 0.067, "grown": {"levels": 2, "copies": 0}, "seconds": 29}
+{"domain": "scenes", "kind": "flow", "k1": 0.71, "k4": 0.42, "k8": 0.22, "grown": {"levels": 0, "copies": 0}, "seconds": 29}
+{"domain": "graphs", "kind": "flow", "k1": 0.411, "k4": 0.237, "k8": 0.087, "grown": {"levels": 2, "copies": 0}, "seconds": 28}
+{"domain": "scenes", "kind": "flow", "k1": 0.693, "k4": 0.411, "k8": 0.218, "grown": {"levels": 0, "copies": 0}, "seconds": 23}
+                                             46.7 ms a step, 131 inputs
+--trail 6                                    57.8 ms a step, 155 inputs
+                                            153.7 ms a step, 131 inputs
+--trail 6                                   191.2 ms a step, 155 inputs
+
+[exited with code 0]
+     1     0.99    0.75    0.66    0.27    0.16    0.07    0.09    0.75
+    10     0.96    0.26    0.49    0.98    0.69    0.58    0.12    4.67
+  two digits: mse [48.0, 141.0, 182.0] hit [0.643, 0.302, 0.147] {'levels': 4, 'copies': 0} 106 s
+--trail 6 seed 10 scenes 39 / 128
+     1     1.00    0.73    0.53    0.30    0.16    0.08    0.08    0.79
+    10     0.99    0.21    0.36    1.00    0.73    0.63    0.12    4.79
+  two digits: mse [54.0, 154.0, 192.0] hit [0.604, 0.27, 0.129] {'levels': 1, 'copies': 0} 83 s
+--trail 6 seed 20 scenes 39 / 128
+     1     0.99    0.73    0.55    0.33    0.17    0.09    0.08    0.82
+    10     0.96    0.20    0.39    0.96    0.72    0.64    0.10    5.18
+  two digits: mse [47.0, 137.0, 174.0] hit [0.639, 0.304, 0.155] {'levels': 2, 'copies': 0} 83 s
+
+[exited with code 0]
+hold --seed 2100 --grow 0  {"domain": "hold", "kind": "flow", "acc": 0.619, "std": 0.097, "seconds": 1}
+hold --seed 2200 --grow 0  {"domain": "hold", "kind": "flow", "acc": 0.65, "std": 0.055, "seconds": 1}
+hold --seed 2300 --grow 0  {"domain": "hold", "kind": "flow", "acc": 0.732, "std": 0.083, "seconds": 1}
+hold --seed 2100 --grow 0 --trail 6  {"domain": "hold", "kind": "flow", "acc": 0.778, "std": 0.157, "seconds": 2}
+hold --seed 2200 --grow 0 --trail 6  {"domain": "hold", "kind": "flow", "acc": 0.737, "std": 0.021, "seconds": 2}
+hold --seed 2300 --grow 0 --trail 6  {"domain": "hold", "kind": "flow", "acc": 0.761, "std": 0.111, "seconds": 2}
+hold --seed 2400 --grow 0  {"domain": "hold", "kind": "flow", "acc": 0.817, "std": 0.129, "seconds": 1}
+hold --seed 2500 --grow 0  {"domain": "hold", "kind": "flow", "acc": 0.761, "std": 0.117, "seconds": 1}
+hold --seed 2600 --grow 0  {"domain": "hold", "kind": "flow", "acc": 0.699, "std": 0.207, "seconds": 1}
+hold --seed 2400 --grow 0 --trail 6  {"domain": "hold", "kind": "flow", "acc": 0.974, "std": 0.051, "seconds": 2}
+hold --seed 2500 --grow 0 --trail 6  {"domain": "hold", "kind": "flow", "acc": 0.758, "std": 0.092, "seconds": 2}
+hold --seed 2600 --grow 0 --trail 6  {"domain": "hold", "kind": "flow", "acc": 0.776, "std": 0.257, "seconds": 2}
+hold --seed 2700 --grow 0  {"domain": "hold", "kind": "flow", "acc": 0.654, "std": 0.144, "seconds": 1}
+hold --seed 2800 --grow 0  {"domain": "hold", "kind": "flow", "acc": 0.672, "std": 0.055, "seconds": 1}
+hold --seed 2700 --grow 0 --trail 6  {"domain": "hold", "kind": "flow", "acc": 0.763, "std": 0.154, "seconds": 2}
+hold --seed 2900 --grow 0  {"domain": "hold", "kind": "flow", "acc": 0.772, "std": 0.175, "seconds": 1}
+hold --seed 2900 --grow 0 --trail 6  {"domain": "hold", "kind": "flow", "acc": 0.857, "std": 0.142, "seconds": 2}
+hold --seed 2800 --grow 0 --trail 6  {"domain": "hold", "kind": "flow", "acc": 0.716, "std": 0.202, "seconds": 2}
+hold --seed 3000 --grow 0  {"domain": "hold", "kind": "flow", "acc": 0.713, "std": 0.333, "seconds": 1}
+hold --seed 3100 --grow 0  {"domain": "hold", "kind": "flow", "acc": 0.712, "std": 0.226, "seconds": 1}
+hold --seed 3000 --grow 0 --trail 6  {"domain": "hold", "kind": "flow", "acc": 0.844, "std": 0.102, "seconds": 2}
+hold --seed 3200 --grow 0  {"domain": "hold", "kind": "flow", "acc": 0.651, "std": 0.144, "seconds": 1}
+hold --seed 3100 --grow 0 --trail 6  {"domain": "hold", "kind": "flow", "acc": 0.863, "std": 0.152, "seconds": 2}
+hold --seed 3200 --grow 0 --trail 6  {"domain": "hold", "kind": "flow", "acc": 0.676, "std": 0.107, "seconds": 2}
+hold --seed 3300 --grow 0  {"domain": "hold", "kind": "flow", "acc": 0.671, "std": 0.153, "seconds": 1}
+hold --seed 3300 --grow 0 --trail 6  {"domain": "hold", "kind": "flow", "acc": 0.815, "std": 0.12, "seconds": 2}
+hold --seed 3400 --grow 0  {"domain": "hold", "kind": "flow", "acc": 0.59, "std": 0.173, "seconds": 1}
+hold --seed 3400 --grow 0 --trail 6  {"domain": "hold", "kind": "flow", "acc": 0.724, "std": 0.195, "seconds": 2}
+hold --seed 3500 --grow 0  {"domain": "hold", "kind": "flow", "acc": 0.591, "std": 0.191, "seconds": 1}
+hold --seed 3500 --grow 0 --trail 6  {"domain": "hold", "kind": "flow", "acc": 0.716, "std": 0.203, "seconds": 2}
+hold --seed 3600 --grow 0 --trail 6  {"domain": "hold", "kind": "flow", "acc": 0.813, "std": 0.236, "seconds": 2}
+hold --seed 3600 --grow 0  {"domain": "hold", "kind": "flow", "acc": 0.756, "std": 0.194, "seconds": 1}
+delay5 --seed 2100 --grow 0  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 1}
+delay5 --seed 2200 --grow 0  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 1}
+delay5 --seed 2100 --grow 0 --trail 6  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+delay5 --seed 2200 --grow 0 --trail 6  {"domain": "delay5", "kind": "flow", "acc": 0.993, "std": 0.014, "seconds": 2}
+delay5 --seed 2300 --grow 0  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 1}
+delay5 --seed 2300 --grow 0 --trail 6  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+delay5 --seed 2400 --grow 0  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 1}
+delay5 --seed 2400 --grow 0 --trail 6  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+delay5 --seed 2500 --grow 0  {"domain": "delay5", "kind": "flow", "acc": 0.875, "std": 0.25, "seconds": 1}
+delay5 --seed 2500 --grow 0 --trail 6  {"domain": "delay5", "kind": "flow", "acc": 0.941, "std": 0.117, "seconds": 2}
+delay5 --seed 2600 --grow 0 --trail 6  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.001, "seconds": 2}
+delay5 --seed 2600 --grow 0  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+delay5 --seed 2700 --grow 0  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+delay5 --seed 2700 --grow 0 --trail 6  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+delay5 --seed 2800 --grow 0  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 1}
+delay5 --seed 2800 --grow 0 --trail 6  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+delay5 --seed 2900 --grow 0  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 1}
+delay5 --seed 2900 --grow 0 --trail 6  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+delay5 --seed 3000 --grow 0  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+delay5 --seed 3000 --grow 0 --trail 6  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+delay5 --seed 3100 --grow 0 --trail 6  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+delay5 --seed 3100 --grow 0  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+delay5 --seed 3200 --grow 0  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 1}
+delay5 --seed 3300 --grow 0  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+delay5 --seed 3200 --grow 0 --trail 6  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+delay5 --seed 3300 --grow 0 --trail 6  {"domain": "delay5", "kind": "flow", "acc": 0.935, "std": 0.13, "seconds": 2}
+delay5 --seed 3400 --grow 0 --trail 6  {"domain": "delay5", "kind": "flow", "acc": 0.992, "std": 0.016, "seconds": 2}
+delay5 --seed 3400 --grow 0  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+delay5 --seed 3500 --grow 0  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 1}
+delay5 --seed 3600 --grow 0  {"domain": "delay5", "kind": "flow", "acc": 0.941, "std": 0.117, "seconds": 1}
+delay5 --seed 3500 --grow 0 --trail 6  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 1}
+delay5 --seed 3600 --grow 0 --trail 6  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 1}

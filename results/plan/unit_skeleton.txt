@@ -1,0 +1,11 @@
+Overlap after 1 / 4 / 8 steps, shapes, 300 steps of training, one level
+seed   medium             unit               unit + make + match            same with 6 copies
+0      .670 .375 .190     .698 .423 .217     .703 .420 .217                 -
+100    .690 .409 .226     .703 .432 .232     -                              .669 .373 .191
+200    .680 .387 .191     .702 .431 .219     -                              .696 .418 .216
+2 px   .358 .075 .060     -                  .346 .078 .064                 -
+Step size in the medium, seed 0, shapes k1 / k8, graphs k1 / k8 (rate)
+divided by use (2)            .694 .218   .372 .071
+root of use * mean use (2)    .693 .208   .366 .071    (6): .662 .223   .333 .056
+mean use (0.5, 2, 8, 20)      .577 .093 | .625 .142 | .250 .042 | .000 .000    graphs .328 .057 | .337 .060 | .330 .055 | .323 .052
+learning nodes (2, 10, 40, 150)  .333 .064 | .492 .066 | .620 .113 | .618 .155    graphs .312 .054 | .338 .061 | .355 .065 | .309 .048

@@ -1,6 +1,6 @@
 ---
 title: Memory and composition
-description: "How a locally taught unit finds the memory it needs and combines several steps: copies on trial, nodes that forecast their own inputs, and one content match reused every round, also on noisy features."
+description: "How a locally taught unit finds the memory it needs and combines several steps: copies on trial, nodes that forecast their own inputs, one content match reused every round, and all parts in one unit."
 date: 2026-12-23
 level: [Cell, Circuit]
 tags: [memory, composition, growth, matching, local, cora]
@@ -9,8 +9,8 @@ tags: [memory, composition, growth, matching, local, cora]
 # Memory and composition
 
 The [survey](/studies/cell/survey) left four questions open: how a unit finds the memory it needs, where a node's own
-questions come from, whether steps can be chained, and whether matching survives noise. Small puzzles, one mechanism
-at a time.
+questions come from, whether steps can be chained, and whether matching survives noise. Small puzzles, first one mechanism
+at a time, then [all in one unit](#whole).
 
 ## Summary [#summary]
 
@@ -21,6 +21,7 @@ at a time.
 | Can steps be chained? | Yes, to every depth tested, if all rounds share one rule and one- **and** two-step cases are seen |
 | Does a unit know when to stop? | Yes, once it can say "don't know", and passes on only its leading answer |
 | Does matching pay on real data? | On Cora, once some links mislead, and only if taught by forecasts, not by labels |
+| Do the parts work together? | Yes: one unit with one setting reaches 0.95 or more on all 14 puzzles |
 | Does matching survive noise? | Yes, close to a rule that is told how features relate. If they relate non-linearly, the match needs **learned** features |
 
 The unit that remains: **keep** the last answer and a chain of copies, **match** by content with the same weights every
@@ -136,13 +137,58 @@ Test accuracy:
 A paper hides half of its words and learns which neighbors' words forecast them, without labels. 140 labels are too few to
 teach a match. Matching pays only where neighbors differ in worth: on clean Cora it gains nothing.
 
+### All parts in one unit [#whole]
+
+One unit with the same settings on 14 puzzles, 4 seeds each. Growth is left out: the unit has six copies from the start.
+The last two columns share their seeds; the first has others.
+
+| Puzzle | Neighbors added up | One match per kind of link | **As adopted, with all changes below** |
+|---|---|---|---|
+| Chain of unknown length | 0.84 | 1.00, in 2.1 rounds | **1.00**, in 3.1 |
+| Chain longer than learned | 0.74 | 1.00, in 3.8 rounds | **1.00**, in 4.6 |
+| The same without an answer: how often it gives one | Nearly always | 1% | 1% |
+| Mazes | 0.77 | 0.93 (0.98 on other seeds) | **0.97** |
+| Majority on a ring of 15 | 0.76 | 0.72 | **0.96** |
+| Logic, rule, lookup, two-step lookup | 1.00 | 1.00 (other seeds) | **1.00** |
+| Motion, counting, holding, delay, last cue, majority of delays | Not run | 1.00 (other seeds) | **1.00** |
+
+| What joining them changed | Why |
+|---|---|
+| **The match replaces the sum of the neighbors** | A sum grows with their number and drowns the match. An untrained match is already an average. It must run within each kind of link: with none kept apart, counting falls to 0.58 |
+| Doubt is a forecast of its own, "is my answer wrong?" | As one of the answers it took weight from the others, and mazes suffered |
+| A node remembers what it said the round before the last | It is what both neighbors have counted, so it can be [subtracted](#ceiling). Without it majority stays at 0.86 |
+| The learning rate falls to 0 over the run | At a constant rate the rule jitters: majority 0.91. A running average of the weights needs no end, but reaches 0.89 |
+| Shares are passed on as log odds | Same score, in 3,000 steps instead of 9,000 |
+| A node stops below 3% doubt, not 10% | Majority 0.94 → 0.96, for one more round on chains |
+| Nodes always pass on shares and doubt, the leading answer only once out of doubt | Mazes need the shares, chains the leading answer |
+
+The effects of single changes on majority come from the 2 seeds used for choosing, at 9,000 steps; the running average from 4 new ones.
+
+### Majority: what is missing [#ceiling]
+
+In 8 rounds every node can hear from the whole ring, so 1.00 is possible. Large networks, 3 seeds, a node says one number a
+round:
+
+| Taught | Remembers its report of the round before the last | One rule per round | One rule for all rounds |
+|---|---|---|---|
+| Round by round, no error in between | No | 0.89 | 0.84 |
+| **Round by round, no error in between** | **Yes** | **1.00** | **0.96** |
+| Backprop through the rounds | No | 1.00 | 0.89 |
+| Backprop through the rounds | Yes | 1.00 | 0.99 |
+
+- Averaging with the neighbors reaches 0.84 at best.
+- **Local teaching isn't the limit, memory is.** What both neighbors report overlaps, and the overlap is what the node itself
+  knew a round earlier. Remembering that, it can subtract it and count everyone once.
+- The unit now has this memory and reaches 0.96, as much as the large network with one rule for all rounds.
+
 ## Limits [#limits]
 
 | Limit | Detail |
 |---|---|
-| Mostly puzzles | At most 11 nodes; what carries over to the medium is in the [plan](/plan) |
+| Mostly puzzles | At most 25 nodes; what carries over to the medium is in the [plan](/plan) |
 | Links | The random links are artificial, on one dataset; no attention network trained by backprop was compared |
 | The halfway fact is there by design | How often real domains show it is unknown |
+| The unit's rate has an end | Its learning rate falls to 0, so it can't keep learning as it is |
 | Chains loop | With 10 nodes, depths beyond 10 add little evidence |
 | Stopping | Tested with clean keys and chains that end; counting a given number of steps is another matter |
 | Reach of copies | Room divided by the number of inputs: a delay of 20 with 5 inputs fails with room for 64 and works with 128 |
@@ -154,6 +200,7 @@ teach a match. Matching pays only where neighbors differ in worth: on clean Cora
 
 | Gap | Test | Passes if |
 |---|---|---|
+| Learning that never ends | A rate that falls when errors stop falling, not by a schedule | 0.95 on majority, and a second task can still be learned |
 | Noisy and non-linear is slow | Compare with stored samples, or average several looks | Reaches the reference in 6,000 steps |
 
 Tried in the medium and dropped: reading its own last forecast in a third of the runs, as the depth result suggests. Video at
@@ -162,7 +209,7 @@ Tried in the medium and dropped: reading its own last forecast in a third of the
 
 ## Reproduce [#reproduce]
 
-Scores and options are in `results/spares/`, `ask/`, `foresee/`, `depth/`, `noisy/`, `links/` and `stop/`.
+Scores and options are in `results/spares/`, `ask/`, `foresee/`, `depth/`, `noisy/`, `links/`, `stop/`, `whole/` and `ceiling/`.
 
 | Part | Command |
 |---|---|
@@ -174,3 +221,6 @@ Scores and options are in `results/spares/`, `ask/`, `foresee/`, `depth/`, `nois
 | Non-linear relation | `python scripts/noisy.py --fold 1 --lift 64 --teach 1 --ids fresh --noise 0 --seeds 4` |
 | Stopping | `python scripts/stop.py --rules knows --crisp 1 --seeds 12` (also: `told`, `most`, `settled`, `sure`) |
 | Links | `python scripts/links.py --wrong 0 2 4 --first 10 --splits 4 --sharp 3` (slow: about 80 s a run for `words`) |
+| All parts in one unit | `python scripts/whole.py --first 400 --seeds 4` (`--puzzles` for some; the ones over time take minutes) |
+| Majority ceiling | `python scripts/ceiling.py` |
+| The unit without a part | `python scripts/whole.py --puzzles majority --without older` (also: `odds`; `--cool 0`, `--slow 0.998`) |

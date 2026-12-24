@@ -14,6 +14,8 @@ node nearest to where its cluster sends it.
 Memory: each node keeps its last --slots changes and a chain of --copies copies. The first shows the node's value a step
 ago, each other one what the copy before it showed a step ago; while there is nothing to copy (all colors empty), a copy
 keeps what it has. Nodes also read what they and their neighbors forecast a step ago for now. None of this is learned.
+Trail (--trail K): a value takes the record of its last K moves along, by the shares that move it, once these are
+corrected by what really came (shares times truth / forecast).
 Growth (--grow 1): a medium starts with one level and no copies, and keeps a part only if it pays (see Trial).
 Messages (--talk M): every round a node also says M values in 0..1; its neighbors hear their moments next round.
 What a listener's lesson asks of what it heard goes one hop back and teaches the speaker.
@@ -34,6 +36,7 @@ from scenes import MODES, Scene, test
 
 
 torch.set_flush_denormal(True)  # vanishing numbers make CPU steps many times slower
+SETTLE = 4  # times the shares are corrected by what came, before the trail moves
 
 
 def whiten(phi):
@@ -124,14 +127,16 @@ class Level:
     def __init__(self, args, g, parent=None, child=False):
         self.args, self.g, self.G, self.Z = args, g, args.seeds, args.colors
         self.link = self.look = None  # (R,), (R, copies): which runs use the parent, the copies; None: all
+        self.linked, self.reads = parent is not None, args.copies  # is the parent computed; how many copies are read
         self.up = parent  # (Level, cluster of each node, cluster sizes, jumps) or None
         S = 2 * self.Z * args.slots  # change channels
         B = self.B = g.score.shape[1]  # terms of the edge basis
         H = self.H = 3 + self.Z  # a node's intention: where (dy, dx, stay) and what (colors it turns into)
         M = self.M = args.talk  # message channels
-        extra = MODES * args.steer + B * (self.Z + 1) * args.sight + H * (parent is not None)
-        extra += args.mix * child  # the children's features, pooled
-        extra += B * self.Z * (args.copies + 1)
+        extra = MODES * args.steer + B * (self.Z + 1) * args.sight
+        self.head = B * S + extra  # inputs before the copies'
+        extra += H * (parent is not None) + args.mix * child  # the parent's intention; the children's features, pooled
+        extra += B * self.Z * (args.copies + 1) + 4 * args.trail
         self.C = B * S + 2 * B + extra + 1 + B * H + B * M
         self.out = B + self.Z ** 2 + (parent is not None)
         gen = torch.Generator(args.device).manual_seed(args.seed + len(g.pos))
@@ -152,6 +157,17 @@ class Level:
         flat = s.view(self.G, -1, C, N).transpose(2, 3).reshape(self.G, -1, C)
         return (flat @ W).view(self.G, R // self.G, N, -1).transpose(2, 3).reshape(R, -1, N)
 
+    def live(self, W):
+        """The rows of a map (G, C, D) whose inputs are in use: all but those of the copies nobody reads."""
+        size = self.B * self.Z
+        lo, hi = self.head + self.reads * size, self.head + self.args.copies * size
+        return W if lo == hi else torch.cat([W[:, :lo], W[:, hi:]], 1)
+
+    def spread(self, d):
+        """The opposite of live: a step (G, C', D) with zeros for the inputs left out."""
+        lo, gap = self.head + self.reads * self.B * self.Z, (self.args.copies - self.reads) * self.B * self.Z
+        return d if not gap else torch.cat([d[:, :lo], d.new_zeros(self.G, gap, d.shape[2]), d[:, lo:]], 1)
+
     def write(self, s, d):
         """The delta rule s^T d, normalized by each node's |s|^2 + 1; each input's step divided by its
         activity."""
@@ -161,19 +177,54 @@ class Level:
         use = (a.pow(2) / size).sum(1)[:, :, None]
         return self.args.rate * a.transpose(1, 2) @ (b / size) / (use + 1)
 
-    # Memory: (past changes, value, carry, last frame, copies (R, K, Z, N), last forecast)
+    # Memory: (past changes, value, carry, last frame, copies (R, K, Z, N),
+    # trail (R, K, 2, N), what was sent, last forecast)
     def start(self, x):
         R = x.shape[0]
-        zero = x.new_zeros(R, 2 * self.Z * self.args.slots, self.g.N)
-        return zero, x, x.new_zeros(R, 2 * self.B, self.g.N), x, x.new_zeros(R, self.args.copies, self.Z, self.g.N), x
+        blank = lambda *shape: x.new_zeros(R, *shape, self.g.N)
+        past, carry = blank(2 * self.Z * self.args.slots), blank(2 * self.B)
+        return past, x, carry, x, blank(self.args.copies, self.Z), blank(self.args.trail, 2), None, x
 
     def see(self, mem, x):
-        past, said, carry, last, copies, _ = mem
+        past, said, carry, last, copies, trail, sent, _ = mem
         change = torch.cat([relu(x - last), relu(last - x)], 1)
         if self.args.copies:
             source = torch.cat([last[:, None], copies[:, :-1]], 1)
             copies = torch.where(source.amax(2, keepdim=True) > 0, source, copies)
-        return torch.cat([past[:, 2 * self.Z:], change], 1), x, carry, x, copies, said
+        if self.args.trail and sent:
+            trail = self.travel(trail, *self.settle(sent, x))
+        return torch.cat([past[:, 2 * self.Z:], change], 1), x, carry, x, copies, trail, None, said
+
+    def settle(self, sent, true):
+        """What each node should have sent, now that the truth is known: shares times truth / forecast, made to sum
+        to 1 again. Returns the mass on each edge (R, E) and on each jump of the cluster move, or None."""
+        g, (x, P, U, Q, Pc) = self.g, sent
+        turned = (x[:, :, None] * Q).sum(1)  # (R, Z, N)
+        i, land, e = self.up[3] if self.up else (None, None, None)
+        for _ in range(SETTLE):
+            ratio = (true.nan_to_num(0.0) + 1e-2) / (self.forecast(x, P, U, Q, Pc) + 1e-2)
+            P = P * ((turned[:, :, g.src] * ratio[:, :, g.dst]).sum(1) + 1e-6)
+            total = g.over(P)
+            if U is not None:
+                worth = (turned[:, :, i] * ratio[:, :, land]).sum(1) * Pc[:, e]
+                U = U * (torch.zeros_like(U).index_add_(1, i, worth) + 1e-6)
+                total = total + U
+                U = U / total
+            P = P / total[:, g.src]
+        mass = turned.sum(1)
+        return mass[:, g.src] * P, None if U is None else mass[:, i] * U[:, i] * Pc[:, e]
+
+    def travel(self, trail, flow, jumps):
+        """Move the trail with the values: the newest entry is the mean move of what arrived at a node, the others
+        are the arrivals' own trails, one place older."""
+        g, old = self.g, trail[:, :-1]
+        total, new, moved = g.into(flow), g.into(flow[:, None] * g.rel.T), g.into(flow[:, None, None] * old[..., g.src])
+        if jumps is not None:
+            i, land, _ = self.up[3]
+            total = total.index_add(1, land, jumps)
+            new = new.index_add(2, land, jumps[:, None] * (g.pos[land] - g.pos[i]).T)
+            moved = moved.index_add(3, land, jumps[:, None, None] * old[..., i])
+        return torch.cat([new[:, None], moved], 1) / (total[:, None, None] + 1e-3)
 
     def intent(self, P, Q, x):
         """Each node's intention (R, H, N): where (displacement and stay share) and what (the colors its
@@ -186,15 +237,19 @@ class Level:
     def observe(self, mem, mode=None):
         """What each node can see for itself (R, D, N), its changes' moments first, and where anything changed
         around it (R, N)."""
-        g, (past, x, _, _, copies, said) = self.g, mem
+        g, (past, x, _, _, copies, trail, _, said) = self.g, mem
         R, parts = x.shape[0], [g.moments(past)]
         if mode is not None:
             parts.append(torch.nn.functional.one_hot(mode, MODES).float()[:, :, None].expand(-1, -1, g.N))
         if self.args.sight:
             parts.append(g.moments(torch.cat([x, torch.ones_like(x[:, :1])], 1)))
-        if self.args.copies:
-            seen = copies if self.look is None else copies * self.look[:, :, None, None]
+        if self.reads:
+            seen = copies[:, :self.reads]
+            seen = seen if self.look is None else seen * self.look[:, :self.reads, None, None]
             parts.append(g.moments(seen.flatten(1, 2)))
+        if self.args.trail:
+            own = trail.flatten(1, 2)  # one history per object: its own and its neighbors' sum say it all
+            parts += [own, g.over(own[:, :, g.dst])]
         return torch.cat(parts + [g.moments(said)], 1), g.over(past.amax(1)[:, g.dst]) > 0
 
     def route(self, mem, mode=None, above=None, below=None):
@@ -206,18 +261,19 @@ class Level:
         parts = [obs, carry]
         if below is not None:
             parts.append(below)
-        if above is not None:
-            parts.append(above)
+        if self.up:
+            parts.append(x.new_zeros(R, self.H, g.N) if above is None else above)
         base = torch.cat(parts + [torch.ones_like(x[:, :1])], 1)
         heard, m, tape = x.new_zeros(R, self.H, g.N), x.new_zeros(R, self.M, g.N), []
+        F, Fm, W = self.live(self.F), self.live(self.Fm), self.live(self.W)
         for _ in range(self.args.rounds + 1):
             s = torch.cat([base, g.moments(heard), g.moments(m)], 1)
-            m = self.read(s, self.Fm).clamp(0, 1)
-            h = relu(self.read(s, self.F))
-            a = self.read(torch.cat([s, h], 1), self.W)
+            m = self.read(s, Fm).clamp(0, 1)
+            h = relu(self.read(s, F))
+            a = self.read(torch.cat([s, h], 1), W)
             score = (a[:, :self.B, g.src] * g.score.T).sum(1)
-            with_up = a[:, -1] if self.up else None
-            if self.up and self.link is not None:
+            with_up = a[:, -1] if self.linked else None
+            if self.linked and self.link is not None:
                 with_up = with_up.masked_fill(self.link[:, None] == 0, -1e9)
             P, U = g.softmax(score, with_up)
             Q = a[:, self.B:self.B + self.Z ** 2].view(R, self.Z, self.Z, g.N).softmax(2)
@@ -240,9 +296,9 @@ class Level:
     def step(self, mem, mode=None, below=None):
         """Move and turn every value; with a parent level, it decides first, after reading this level's
         features from a first pass. Returns the forecast (R, Z, N), the new memory, and the tape for learning."""
-        g, (past, x, _, last, copies, said) = self.g, mem[0] if self.up else mem
-        above = Pc = top = None
-        if self.up:
+        g, (past, x, _, last, copies, trail, _, said) = self.g, mem[0] if self.up else mem
+        above = Pc = top = ptape = None
+        if self.linked:
             level, parent, count, _ = self.up
             blank = x.new_zeros(x.shape[0], self.H, g.N)
             h = self.route(mem[0], mode, blank, below)[-1][1]
@@ -259,15 +315,15 @@ class Level:
         shape = g.over(P[:, None] * g.score.T[None])[:, :, g.src]
         carry = torch.cat([g.into(flow[:, None] * shape), g.into(flow[:, None] * g.score.T[None])], 1)
         carry = carry / (out.sum(1, keepdim=True) + 1e-3)
-        own = (past, out, carry, last, copies, said)
-        tape = (tape, x, Pc, ptape if self.up else None)
+        own = (past, out, carry, last, copies, trail, (x, P, U, Q, Pc), said)
+        tape = (tape, x, Pc, ptape)
         return out, ((own, top) if self.up else own), tape
 
     def learn(self, tape, true):
         """Teach every round with the next frame (R, Z, N); the parent level with its clusters' mean."""
         rounds, x, Pc, ptape = tape
         g, dW, dF, dM, M = self.g, 0, 0, 0, self.M
-        if self.up:
+        if ptape:
             level, parent, count, (i, land, e) = self.up
             level.learn(ptape, pool(true, parent, count))
         for r, (s, h, P, U, Q, _) in enumerate(rounds):
@@ -289,7 +345,9 @@ class Level:
             dq = Q * (gq - (Q * gq).sum(2, keepdim=True))
             d = P * (move - mean[:, g.src])
             parts = [g.over(d[:, None] * g.score.T[None]), dq.flatten(1, 2)]  # (R, B, N), (R, Z Z, N)
-            da = torch.cat(parts + ([(U * (gu - mean))[:, None]] if U is not None else []), 1)
+            if self.up:  # nothing to learn about the cluster move while it is off
+                parts.append(torch.zeros_like(x[:, :1]) if U is None else (U * (gu - mean))[:, None])
+            da = torch.cat(parts, 1)
             back = (h > 0) * self.read(da, self.W[:, self.C:self.C + h.shape[1]].transpose(1, 2))
             dW = dW + self.write(torch.cat([s, h], 1), da)
             dF = dF + self.write(s, back)
@@ -300,9 +358,10 @@ class Level:
                 worth = g.into((ask[:, :, :, g.src] * g.read.T[None, None]).sum(2))  # (R, M, N)
                 s0, m0 = rounds[r - 1][0], rounds[r - 1][5]
                 dM = dM + self.write(s0, ((m0 > 0) & (m0 < 1)) * worth)
-        self.W += dW / len(rounds)
-        self.F += dF / len(rounds)
-        self.Fm += dM / len(rounds)
+        self.W += self.spread(dW) / len(rounds)
+        self.F += self.spread(dF) / len(rounds)
+        if M:
+            self.Fm += self.spread(dM) / len(rounds)
 
 
 def pool(v, parent, count):
@@ -332,6 +391,10 @@ class Trial:
         self.on = torch.rand(R, generator=self.gen, device=self.gen.device) < 0.5
         rank = torch.arange(self.most, device=self.gen.device)
         return ((rank < self.kept) | (self.on[:, None] & (rank < self.kept + self.extra))).float()
+
+    def used(self):
+        """How many parts have to be computed: those kept and, while training, those on trial."""
+        return self.kept + (0 if self.on is None else self.extra)
 
     def fixed(self):
         """The kept parts only, for every run: (1, most)."""
@@ -392,15 +455,16 @@ class Medium:
                 trial.judge(err)
 
     def use(self, R=None):
-        """Set the parts in use: the kept ones and, given a number of runs R, the ones on trial."""
+        """Set the parts in use: the kept ones and, given a number of runs R, the ones on trial. The others are not
+        computed; a level that was off starts its memory anew."""
         for kind, trial in self.grow.items():
             mask = trial.draw(R) if R else trial.fixed()
             level, k = self.top, 0
             while level:
                 if kind == "copies":
-                    level.look = mask
+                    level.look, level.reads = mask, trial.used()
                 elif level.up:
-                    level.link = mask[:, k]
+                    level.link, level.linked = mask[:, k], k < trial.used()
                 level, k = level.up and level.up[0], k + 1
 
     def flat(self, x):
@@ -419,7 +483,7 @@ class Medium:
         if not level.up:
             return own
         up, parent, count, _ = level.up
-        return own, self._start(up, pool(x, parent, count))
+        return own, self._start(up, pool(x, parent, count)) if level.linked else None
 
     def see(self, mem, x):
         return self._see(self.top, mem, self.flat(x))
@@ -428,7 +492,10 @@ class Medium:
         if not level.up:
             return level.see(mem, x)
         up, parent, count, _ = level.up
-        return level.see(mem[0], x), self._see(up, mem[1], pool(x, parent, count))
+        if not level.linked:
+            return level.see(mem[0], x), None
+        x, above = level.see(mem[0], x), pool(x, parent, count)
+        return x, self._see(up, mem[1], above) if mem[1] else self._start(up, above)
 
     def step(self, mem, mode=None):
         out, mem, tape = self.top.step(mem, mode)
@@ -472,6 +539,7 @@ def parser():
     p.add_argument("--talk", type=int, default=0, help="message channels a node says each round")
     p.add_argument("--slots", type=int, default=4, help="steps of change in memory")
     p.add_argument("--copies", type=int, default=6, help="chained copies of its value a node keeps")
+    p.add_argument("--trail", type=int, default=0, help="last moves a value takes along (0: none)")
     p.add_argument("--grow", type=int, default=1, help="use levels and copies only where they pay (0: use all)")
     p.add_argument("--span", type=int, default=50, help="steps of a first trial")
     p.add_argument("--mix", type=int, default=64, help="features per node")

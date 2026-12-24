@@ -1,0 +1,9 @@
+Overlap after 1 / 4 / 8 steps, 300 steps of training, seeds 0 and 100; looks_flow.py in scripts/ is the test version of flow.py
+                              shapes 0            shapes 100          graphs 0            graphs 100
+six summaries                 .694 .412 .218      .704 .416 .209      .372 .196 .071      .346 .163 .058
+random, sharp 0.5             .545 .278 .140      .541 .268 .141      .327 .151 .056      .282 .123 .050
+random, sharp 1               .600 .330 .168      .551 .278 .150      .341 .158 .059      .297 .123 .050
+random, sharp 2               .585 .304 .155      .582 .305 .160      .331 .152 .055      .301 .134 .053
+random, un-mixed              .694 .420 .223      .669 .388 .210      .363 .192 .069      .338 .162 .058
+random, taught, rate 2        .595 .310 .151      .571 .289 .152      .336 .161 .059      .282 .123 .049
+random, taught, rate 20       .624 .341 .174      .596 .315 .171      .337 .162 .058      .318 .145 .058

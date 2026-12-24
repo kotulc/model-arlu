@@ -1,0 +1,290 @@
+{
+ "options": {
+  "puzzles": [
+   "logic",
+   "rule",
+   "match",
+   "asked",
+   "reach",
+   "majority",
+   "end",
+   "far"
+  ],
+  "without": [],
+  "seeds": 4,
+  "first": 400,
+  "steps": 3000,
+  "runs": 16,
+  "rounds": 8,
+  "chain": 6,
+  "features": 48,
+  "doubt": 0.03,
+  "older": 1,
+  "say": "odds",
+  "cool": 1,
+  "slow": 0,
+  "adam": 0,
+  "lr": 1.0,
+  "side": 5,
+  "wait": 11,
+  "delay": 6
+ },
+ "rows": [
+  {
+   "puzzle": "logic",
+   "seed": 400,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 13,
+   "made_up": null
+  },
+  {
+   "puzzle": "logic",
+   "seed": 401,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 13,
+   "made_up": null
+  },
+  {
+   "puzzle": "logic",
+   "seed": 402,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 13,
+   "made_up": null
+  },
+  {
+   "puzzle": "logic",
+   "seed": 403,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 13,
+   "made_up": null
+  },
+  {
+   "puzzle": "rule",
+   "seed": 400,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 19,
+   "made_up": null
+  },
+  {
+   "puzzle": "rule",
+   "seed": 401,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 19,
+   "made_up": null
+  },
+  {
+   "puzzle": "rule",
+   "seed": 402,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 19,
+   "made_up": null
+  },
+  {
+   "puzzle": "rule",
+   "seed": 403,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 20,
+   "made_up": null
+  },
+  {
+   "puzzle": "match",
+   "seed": 400,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 22,
+   "made_up": null
+  },
+  {
+   "puzzle": "match",
+   "seed": 401,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 21,
+   "made_up": null
+  },
+  {
+   "puzzle": "match",
+   "seed": 402,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 22,
+   "made_up": null
+  },
+  {
+   "puzzle": "match",
+   "seed": 403,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 21,
+   "made_up": null
+  },
+  {
+   "puzzle": "asked",
+   "seed": 400,
+   "score": 1.0,
+   "rounds": 2.0,
+   "seconds": 19,
+   "made_up": null
+  },
+  {
+   "puzzle": "asked",
+   "seed": 401,
+   "score": 1.0,
+   "rounds": 2.0,
+   "seconds": 19,
+   "made_up": null
+  },
+  {
+   "puzzle": "asked",
+   "seed": 402,
+   "score": 1.0,
+   "rounds": 2.0,
+   "seconds": 19,
+   "made_up": null
+  },
+  {
+   "puzzle": "asked",
+   "seed": 403,
+   "score": 1.0,
+   "rounds": 2.0,
+   "seconds": 19,
+   "made_up": null
+  },
+  {
+   "puzzle": "reach",
+   "seed": 400,
+   "score": 0.96,
+   "rounds": 4.1,
+   "seconds": 27,
+   "made_up": null
+  },
+  {
+   "puzzle": "reach",
+   "seed": 401,
+   "score": 0.97,
+   "rounds": 4.5,
+   "seconds": 27,
+   "made_up": null
+  },
+  {
+   "puzzle": "reach",
+   "seed": 402,
+   "score": 0.961,
+   "rounds": 4.6,
+   "seconds": 27,
+   "made_up": null
+  },
+  {
+   "puzzle": "reach",
+   "seed": 403,
+   "score": 0.973,
+   "rounds": 4.6,
+   "seconds": 27,
+   "made_up": null
+  },
+  {
+   "puzzle": "majority",
+   "seed": 400,
+   "score": 0.964,
+   "rounds": 6.7,
+   "seconds": 20,
+   "made_up": null
+  },
+  {
+   "puzzle": "majority",
+   "seed": 401,
+   "score": 0.962,
+   "rounds": 6.4,
+   "seconds": 20,
+   "made_up": null
+  },
+  {
+   "puzzle": "majority",
+   "seed": 402,
+   "score": 0.954,
+   "rounds": 6.2,
+   "seconds": 20,
+   "made_up": null
+  },
+  {
+   "puzzle": "majority",
+   "seed": 403,
+   "score": 0.953,
+   "rounds": 6.5,
+   "seconds": 20,
+   "made_up": null
+  },
+  {
+   "puzzle": "end",
+   "seed": 400,
+   "score": 1.0,
+   "rounds": 3.1,
+   "seconds": 26,
+   "made_up": null
+  },
+  {
+   "puzzle": "end",
+   "seed": 401,
+   "score": 1.0,
+   "rounds": 3.2,
+   "seconds": 25,
+   "made_up": null
+  },
+  {
+   "puzzle": "end",
+   "seed": 402,
+   "score": 1.0,
+   "rounds": 3.1,
+   "seconds": 25,
+   "made_up": null
+  },
+  {
+   "puzzle": "end",
+   "seed": 403,
+   "score": 1.0,
+   "rounds": 3.1,
+   "seconds": 25,
+   "made_up": null
+  },
+  {
+   "puzzle": "far",
+   "seed": 400,
+   "score": 1.0,
+   "rounds": 4.5,
+   "seconds": 22,
+   "made_up": 0.015
+  },
+  {
+   "puzzle": "far",
+   "seed": 401,
+   "score": 1.0,
+   "rounds": 4.7,
+   "seconds": 22,
+   "made_up": 0.0
+  },
+  {
+   "puzzle": "far",
+   "seed": 402,
+   "score": 1.0,
+   "rounds": 4.6,
+   "seconds": 22,
+   "made_up": 0.023
+  },
+  {
+   "puzzle": "far",
+   "seed": 403,
+   "score": 1.0,
+   "rounds": 4.6,
+   "seconds": 21,
+   "made_up": 0.0
+  }
+ ]
+}

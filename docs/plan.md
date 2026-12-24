@@ -230,24 +230,68 @@ A node's memory stays behind when its value moves on, so more of it doesn't help
 **Squared error misleads here.** The ConvLSTM leads on it at 10 steps (156 against 183 to 198), but keeps only 0.12 of the
 sharpness: it paints a wide smear. In overlap the medium is ahead (0.11 against 0.08).
 
-## Proposal: memory that travels [#next]
+## Memory that travels [#next]
 
-Not started. A value takes the record of its own last moves along, by the same shares that move the value: today's copy chain,
-applied to what a value carries. No new kind of part, and growth can decide on its length.
+**Built (`--trail 6`), off by default until decided.** A value takes the record of its own last moves along, by the same shares that
+move the value. Before the record moves, the shares are corrected by what really came (shares times truth / forecast, 4 times).
+
+| Way covered, mean of 3 seeds | Fractional motion, step 1 | Video, step 1 / 10 |
+|---|---|---|
+| No record | 0.45 | 0.40 / 0.18 |
+| Record stays at the node (control) | 0.57 | 0.56 / 0.34 |
+| Record travels, read through all six neighborhood summaries | 0.64 | 0.58 / 0.38 |
+| **Record travels, cheap reading: a node's own and its neighbors' sum** | **0.62** | **0.58 / 0.41** |
+| Record travels, but keeps what was forecast, not what came | 0.56 | |
+| Told its true last six jumps | 0.70 | |
+| The most six jumps allow, taken per axis | 0.71 | |
+
+| Question | Answer |
+|---|---|
+| Bars | Video passed (0.50). **Fractional motion missed 0.70**, but the bar was at the limit of what six jumps can tell |
+| Other domains, 3 seeds, 8 steps | Scenes 0.205 → 0.229, graphs 0.071 → 0.076 |
+| Memory streams, 16 seeds, growth off | Hold 0.69 → 0.79, delay 5 level at 0.99 |
+| Video, two digits | Overlap at 1 / 10 steps 0.57 / 0.12 → 0.63 / 0.14; squared error at 10 steps unchanged (182, 183) |
+| What does the work | Mostly recording **what came**; on video, traveling adds only 0.02 to 0.04 |
+| New numbers (full reading) | Not sensitive: 3 / 6 / 9 moves 0.61 / 0.64 / 0.63; 2 / 4 / 8 corrections 0.60 / 0.64 / 0.66 |
+| Does it replace the carry? (full reading) | No: without the carry, delay 5 falls to 0.78 and scenes at 8 steps to 0.16 |
+| Cost | 24% more time (full reading: 42 to 46%). Most of it is the wider input of every node, not the moving or correcting |
+| Digits, sound, Cora, lookups | Not affected: they don't use the medium's moves |
+
+**Two findings about growth** (before parts that are off were [skipped](#skip)):
 
 | | |
 |---|---|
-| Principle | What describes a moving thing must move with it |
-| Passes if (3 seeds) | At the first step, fractional motion covers 0.70 of the way (now 0.46) and video 0.50 (now 0.32); no domain loses more than 0.02 |
-| Control | The same chain, staying at the node |
-| If it lands between 0.60 and 0.70 | Look at how the jump is computed first: told speed and position exactly, the medium reaches only 0.76 to 0.79 |
-| Also check | A longer run: the memory travels by shares that are still being learned, so it may start slower than the control |
-| If it fails | Long forecasts are dropped as a goal; the medium keeps one-step forecasts, where it is strong |
+| Parts that are off cost most of the time | Milliseconds a step on shapes: 46 with all parts computed, 16 with one level and no copies, 20 with the (scratch) trail added. Video: 154, 59, 69 |
+| Growth sometimes misses the copies a delay needs | Delay 5, 24 seeds: 2 fail without the trail, 5 with it (too few to tell apart), none with growth off |
 
 Judge long forecasts by overlap and way covered, no longer by squared error alone.
 
-Kept for later: "don't know" as an answer, so nodes [stop by themselves](/studies/cell/composition); skipping parts that are off, so
-a grown model also runs faster.
+### Parts that are off are skipped [#skip]
+
+| | |
+|---|---|
+| Copies | Exactly the same results, up to rounding |
+| Levels | No longer learn while off. They still pay when tried: fast shapes, 600 steps, 3 seeds, 0.572 → 0.572 |
+| Time | Shapes 25 → 15 to 20 s, video 60 → 51 s, graphs about 25 → 20 s |
+| Limit | One part is always on trial. Letting trials rest would save more, but adds a rule |
+
+## Merging the medium and the unit [#merge]
+
+Order (2026-12-23): **merge → overview of the model → docs → acting (RL)**. The [unit](/studies/cell/composition#whole) solves the puzzles, the
+medium the moving scenes; the merged one has to do both with one setting, within 0.02 of each.
+
+| Step | State |
+|---|---|
+| A. How the medium reads | **Done.** Its six summaries can stay: any six independent looks do as well, and teaching them where to look adds little |
+| B. One learning step for both | Mostly done. Dividing each input's step by its use hurts the unit (majority 0.77 instead of 0.96); not dividing hurts the medium (shapes at 8 steps 0.22 → 0.16 at best). Dividing by the **root** of the use keeps the medium's scores; the unit still has to confirm. The unit also needs a rate that halves when errors stall |
+| C. One unit in a new file, `scripts/unit.py` | Started. **One local error for everything: truth × log(forecast) − forecast.** It matches the medium on shapes (3 seeds, 1 / 8 steps: 0.70 / 0.22 against 0.68 / 0.20), also with the unit's own answer and match added. Missing: the puzzles, levels, growth, the trail |
+
+| How a node reads its neighbors, overlap after 8 steps, 2 seeds | Shapes | Graphs |
+|---|---|---|
+| Six summaries (today) | 0.214 | 0.065 |
+| Six random looks | 0.159 | 0.055 |
+| Six random looks, taught | 0.173 | 0.058 |
+| **Six random looks, made independent** | **0.217** | **0.064** |
 
 ## Risks [#risks]
 

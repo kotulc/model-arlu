@@ -1,0 +1,224 @@
+{
+ "options": {
+  "puzzles": [
+   "move",
+   "toggle",
+   "recall",
+   "delay",
+   "last",
+   "vote"
+  ],
+  "without": [],
+  "seeds": 4,
+  "first": 400,
+  "steps": 3000,
+  "runs": 16,
+  "rounds": 8,
+  "chain": 6,
+  "features": 48,
+  "doubt": 0.03,
+  "older": 1,
+  "say": "odds",
+  "cool": 1,
+  "slow": 0,
+  "adam": 0,
+  "lr": 1.0,
+  "side": 5,
+  "wait": 11,
+  "delay": 6
+ },
+ "rows": [
+  {
+   "puzzle": "move",
+   "seed": 400,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 76,
+   "made_up": null
+  },
+  {
+   "puzzle": "move",
+   "seed": 401,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 77,
+   "made_up": null
+  },
+  {
+   "puzzle": "move",
+   "seed": 402,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 76,
+   "made_up": null
+  },
+  {
+   "puzzle": "move",
+   "seed": 403,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 76,
+   "made_up": null
+  },
+  {
+   "puzzle": "toggle",
+   "seed": 400,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 135,
+   "made_up": null
+  },
+  {
+   "puzzle": "toggle",
+   "seed": 401,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 134,
+   "made_up": null
+  },
+  {
+   "puzzle": "toggle",
+   "seed": 402,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 134,
+   "made_up": null
+  },
+  {
+   "puzzle": "toggle",
+   "seed": 403,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 135,
+   "made_up": null
+  },
+  {
+   "puzzle": "recall",
+   "seed": 400,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 114,
+   "made_up": null
+  },
+  {
+   "puzzle": "recall",
+   "seed": 401,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 114,
+   "made_up": null
+  },
+  {
+   "puzzle": "recall",
+   "seed": 402,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 110,
+   "made_up": null
+  },
+  {
+   "puzzle": "recall",
+   "seed": 403,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 111,
+   "made_up": null
+  },
+  {
+   "puzzle": "delay",
+   "seed": 400,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 329,
+   "made_up": null
+  },
+  {
+   "puzzle": "delay",
+   "seed": 401,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 326,
+   "made_up": null
+  },
+  {
+   "puzzle": "delay",
+   "seed": 402,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 333,
+   "made_up": null
+  },
+  {
+   "puzzle": "delay",
+   "seed": 403,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 334,
+   "made_up": null
+  },
+  {
+   "puzzle": "last",
+   "seed": 400,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 379,
+   "made_up": null
+  },
+  {
+   "puzzle": "last",
+   "seed": 401,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 369,
+   "made_up": null
+  },
+  {
+   "puzzle": "last",
+   "seed": 402,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 370,
+   "made_up": null
+  },
+  {
+   "puzzle": "last",
+   "seed": 403,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 369,
+   "made_up": null
+  },
+  {
+   "puzzle": "vote",
+   "seed": 400,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 340,
+   "made_up": null
+  },
+  {
+   "puzzle": "vote",
+   "seed": 401,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 344,
+   "made_up": null
+  },
+  {
+   "puzzle": "vote",
+   "seed": 402,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 301,
+   "made_up": null
+  },
+  {
+   "puzzle": "vote",
+   "seed": 403,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 301,
+   "made_up": null
+  }
+ ]
+}
