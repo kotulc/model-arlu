@@ -14,15 +14,15 @@ speak for the group. What they compute matters; matching biology does not.
 
 ## Current direction: one model for many domains [#direction]
 
-Since 2026-12-16 the work has centered on a [medium](/models/medium) of cells that learn from the next frame alone. Its
-latest form, the [flow medium](/models/flow), runs on any graph whose nodes have positions.
+Since 2026-12-16 the work has centered on nodes that learn from the next frame alone. The current model is [the unit](/models/unit),
+which joins the [flow medium](/models/flow) (moving scenes) with a unit that solves puzzles. **Start with the [overview](/overview).**
 
-| Question | Result, 2026-12-23 |
+| Question | Result, 2026-12-24 |
 |---|---|
-| Can one local model run in many domains? | Yes, twelve: shapes, graphs, video, digits, spoken digits, citations, three memory puzzles, two tasks in turn, two lookup puzzles |
-| With one configuration? | Yes, since [readers](/models/flow#readers) and a [match](/models/flow#matching) answer for the nodes: digits 0.91, spoken digits 0.98, citations 0.77. Before that, a domain it had never seen went badly: 0.29 ([study](/studies/cell/frozen)) |
-| Can it size itself? | Yes, its levels and memory: a part stays only if it [pays twice](/plan#step3) |
-| What is missing? | Long forecasts, looking things up while forecasting, acting |
+| Can one local model run in many domains? | Yes. The unit: shapes, graphs, video, 14 puzzles, 4 memory tasks. The medium also ran digits, spoken digits and citations with [readers](/models/flow#readers) and a [match](/models/flow#matching) |
+| With one setting? | Yes, but shapes lose 0.03 to 0.05: scenes and puzzles want [different learning steps](/plan#step) |
+| Can it size itself? | Mostly: a part stays only if it [pays twice](/plan#step3), but it can come [late](/models/unit#late) |
+| What is missing? | Acting, long forecasts, one learning rule for all, speed |
 
 ## The model in four levels [#levels]
 
@@ -61,16 +61,17 @@ The circuit direction, as of 2026-12-14.
 
 ## What comes next [#next]
 
-The next iteration: **keep** samples and copies, **learn** features and how to combine them, **grow** only what pays. Steps
-and how each is judged: [plan](/plan).
+**Acting**: the unit in the tiny worlds, with reward as one more forecast. Then the weakness that hurts acting most
+([next steps](/overview#next)).
 
 ## Find your way [#map]
 
 | Page | Contents |
 |---|---|
+| [Overview](/overview) | The model today: components, scores, weaknesses, next steps |
 | [Plan](/plan) | The next iteration, step by step |
 | [Principles](/principles) | The findings distilled: one pattern at every level, eight principles |
-| [Models](/models) | The four levels, shared rules, decisions |
+| [Models](/models) | The unit, the four levels, shared rules, decisions |
 | [Ideas](/archive/ideas) | Promising ideas to reconsider, and those that are closed |
 | [Studies](/studies) | Experiments by level, with results |
 | [Dashboards](/dashboards) | Watch a cell, a circuit, or a population learn |

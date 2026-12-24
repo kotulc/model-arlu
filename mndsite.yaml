@@ -9,7 +9,7 @@ content: ./docs
 output: ./dist
 
 nav_order:
-  "": [introduction, plan, principles, guide, models, dashboards, studies, archive]
+  "": [introduction, overview, plan, principles, guide, models, dashboards, studies, archive]
   models: [unit, flow, spacetime, medium, cell, circuit, population, agent]
   dashboards: [flow, cell, circuit, population]
   studies: [cell, circuit, population, agent]
