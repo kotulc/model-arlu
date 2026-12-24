@@ -11,9 +11,9 @@ go next**, and **what does it turn into**? It can stay, go to any of its 8 neigh
 several colors, a share of each can turn into another. If every cell decides well, the values land where the next
 frame shows them. That is the whole forecast.
 
-Code: `scripts/routing.py`, tested in `scripts/scenes.py`; try it in the
-[dashboard](/dashboards/spacetime). It follows the [medium](/models/medium) and replaces its tags and per-cell
-links.
+Code: `scripts/routing.py`, tested in `scripts/scenes.py`. It follows the [medium](/models/medium) and replaces its tags and per-cell
+links. The [flow medium](/models/flow) carries the same rules beyond
+the grid, and has the [dashboard](/dashboards/flow).
 
 | At a glance | |
 |---|---|

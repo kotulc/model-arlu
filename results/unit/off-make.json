@@ -1,0 +1,301 @@
+{
+ "options": {
+  "levels": 9,
+  "talk": 0,
+  "slots": 4,
+  "copies": 6,
+  "trail": 0,
+  "grow": 1,
+  "span": 50,
+  "mix": 64,
+  "rounds": 7,
+  "rate": 1.0,
+  "sight": 1,
+  "objects": 2,
+  "sides": [
+   2,
+   5
+  ],
+  "fill": 0.9,
+  "skin": 0.5,
+  "speed": [
+   1.0,
+   1.0
+  ],
+  "blocks": 2,
+  "texture": 0.3,
+  "scroll": 0,
+  "steer": 0,
+  "colors": 1,
+  "switch": "none",
+  "size": 20,
+  "seed": 0,
+  "worlds": 32,
+  "test": 100,
+  "export": "",
+  "device": "cpu",
+  "make": 0,
+  "match": 1,
+  "even": 0.5,
+  "move": 1,
+  "tell": 1,
+  "older": 1,
+  "sure": 0.03,
+  "pace": 1,
+  "look": 100,
+  "slow": 0.998,
+  "shy": 0.0,
+  "runs": 16,
+  "side": 5,
+  "wait": 11,
+  "delay": 6,
+  "steps": {
+   "rule": 3000,
+   "match": 3000,
+   "reach": 3000,
+   "majority": 3000,
+   "asked": 3000,
+   "end": 3000,
+   "far": 3000,
+   "move": 1500,
+   "recall": 1500,
+   "vote": 1500
+  }
+ },
+ "rows": [
+  {
+   "puzzle": "rule",
+   "seed": 800,
+   "score": 0.5,
+   "rounds": 5.4,
+   "made_up": null,
+   "seconds": 18,
+   "rate": 0.5
+  },
+  {
+   "puzzle": "rule",
+   "seed": 801,
+   "score": 0.5,
+   "rounds": 5.4,
+   "made_up": null,
+   "seconds": 18,
+   "rate": 1.0
+  },
+  {
+   "puzzle": "rule",
+   "seed": 802,
+   "score": 0.5,
+   "rounds": 5.4,
+   "made_up": null,
+   "seconds": 18,
+   "rate": 0.5
+  },
+  {
+   "puzzle": "match",
+   "seed": 800,
+   "score": 0.25,
+   "rounds": 8.0,
+   "made_up": null,
+   "seconds": 26,
+   "rate": 0.25
+  },
+  {
+   "puzzle": "match",
+   "seed": 801,
+   "score": 0.25,
+   "rounds": 8.0,
+   "made_up": null,
+   "seconds": 22,
+   "rate": 0.25
+  },
+  {
+   "puzzle": "match",
+   "seed": 802,
+   "score": 0.25,
+   "rounds": 8.0,
+   "made_up": null,
+   "seconds": 22,
+   "rate": 0.5
+  },
+  {
+   "puzzle": "reach",
+   "seed": 800,
+   "score": 0.5,
+   "rounds": 8.0,
+   "made_up": null,
+   "seconds": 23,
+   "rate": 0.5
+  },
+  {
+   "puzzle": "reach",
+   "seed": 801,
+   "score": 0.5,
+   "rounds": 5.6,
+   "made_up": null,
+   "seconds": 24,
+   "rate": 0.03125
+  },
+  {
+   "puzzle": "reach",
+   "seed": 802,
+   "score": 0.5,
+   "rounds": 8.0,
+   "made_up": null,
+   "seconds": 25,
+   "rate": 0.5
+  },
+  {
+   "puzzle": "majority",
+   "seed": 800,
+   "score": 0.5,
+   "rounds": 6.5,
+   "made_up": null,
+   "seconds": 18,
+   "rate": 0.03125
+  },
+  {
+   "puzzle": "majority",
+   "seed": 801,
+   "score": 0.5,
+   "rounds": 6.2,
+   "made_up": null,
+   "seconds": 18,
+   "rate": 0.03125
+  },
+  {
+   "puzzle": "majority",
+   "seed": 802,
+   "score": 0.5,
+   "rounds": 6.5,
+   "made_up": null,
+   "seconds": 18,
+   "rate": 0.0625
+  },
+  {
+   "puzzle": "asked",
+   "seed": 800,
+   "score": 0.25,
+   "rounds": 8.0,
+   "made_up": null,
+   "seconds": 26,
+   "rate": 0.25
+  },
+  {
+   "puzzle": "asked",
+   "seed": 801,
+   "score": 0.25,
+   "rounds": 8.0,
+   "made_up": null,
+   "seconds": 26,
+   "rate": 0.25
+  },
+  {
+   "puzzle": "asked",
+   "seed": 802,
+   "score": 0.25,
+   "rounds": 8.0,
+   "made_up": null,
+   "seconds": 25,
+   "rate": 0.25
+  },
+  {
+   "puzzle": "end",
+   "seed": 800,
+   "score": 0.25,
+   "rounds": 7.9,
+   "made_up": null,
+   "seconds": 50,
+   "rate": 1.0
+  },
+  {
+   "puzzle": "end",
+   "seed": 801,
+   "score": 0.25,
+   "rounds": 8.0,
+   "made_up": null,
+   "seconds": 49,
+   "rate": 0.25
+  },
+  {
+   "puzzle": "end",
+   "seed": 802,
+   "score": 0.25,
+   "rounds": 7.9,
+   "made_up": null,
+   "seconds": 49,
+   "rate": 0.5
+  },
+  {
+   "puzzle": "far",
+   "seed": 800,
+   "score": 0.25,
+   "rounds": 7.9,
+   "made_up": 0.0,
+   "seconds": 52,
+   "rate": 1.0
+  },
+  {
+   "puzzle": "far",
+   "seed": 801,
+   "score": 0.25,
+   "rounds": 8.0,
+   "made_up": 0.0,
+   "seconds": 52,
+   "rate": 0.25
+  },
+  {
+   "puzzle": "far",
+   "seed": 802,
+   "score": 0.25,
+   "rounds": 7.9,
+   "made_up": 0.0,
+   "seconds": 50,
+   "rate": 0.5
+  },
+  {
+   "puzzle": "move",
+   "seed": 800,
+   "score": 0.0,
+   "rounds": 1.0,
+   "made_up": null,
+   "seconds": 53,
+   "rate": 1.0
+  },
+  {
+   "puzzle": "move",
+   "seed": 801,
+   "score": 0.0,
+   "rounds": 1.0,
+   "made_up": null,
+   "seconds": 67,
+   "rate": 0.5
+  },
+  {
+   "puzzle": "move",
+   "seed": 802,
+   "score": 0.0,
+   "rounds": 1.0,
+   "made_up": null,
+   "seconds": 55,
+   "rate": 1.0
+  },
+  {
+   "puzzle": "recall",
+   "seed": 800,
+   "score": 1.0,
+   "rounds": 1.0,
+   "made_up": null,
+   "seconds": 80,
+   "rate": 0.03125
+  },
+  {
+   "puzzle": "vote",
+   "seed": 800,
+   "score": 1.0,
+   "rounds": 1.0,
+   "made_up": null,
+   "seconds": 465,
+   "rate": 0.0078125
+  }
+ ]
+}

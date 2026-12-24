@@ -1,0 +1,20 @@
+7:import json
+8:import time
+9:from pathlib import Path
+11:import torch
+13:import flow as fl
+15:DATA = Path(__file__).resolve().parents[1] / "downloads" / "cora"
+20:    rows = [line.split("\t") for line in (DATA / "cora.content").read_text().splitlines()]
+25:    pairs = [line.split("\t") for line in (DATA / "cora.cites").read_text().splitlines()]
+15:DATA = Path('C:/Users/clayt/Development/model-arlu') / "downloads" / "cora"
+cora [--grow levels+codes --window 5] {"domain": "cora", "kind": "flow", "acc": 0.741, "std": 0.005, "seconds": 14} grown {'levels': 1, 'codes': 0} [] 
+cora [--grow levels+codes --window 100000] {"domain": "cora", "kind": "flow", "acc": 0.741, "std": 0.005, "seconds": 12} grown {'levels': 1, 'codes': 0} [] 
+cora [] {"domain": "cora", "kind": "flow", "acc": 0.703, "std": 0.018, "seconds": 19} grown {'levels': 3, 'codes': 3} [] 
+speed 1 1 [--grow levels+codes] {"domain": "scenes", "kind": "flow", "k1": 0.736, "k4": 0.473, "k8": 0.272, "size": {"levels": 3, "codes": 0}, "log": ["+levels@0.085", "+codes@0.080", "-codes", "+levels@0.080", "+levels@0.071", "-levels"], "seconds": 91} grown {'levels': 3, 'codes': 0} ['+levels@0.085', '+codes@0.080', '-codes', '+levels@0.080', '+levels@0.071', '-levels'] 
+speed 1 1 [--grow levels+codes --window 100000] {"domain": "scenes", "kind": "flow", "k1": 0.752, "k4": 0.489, "k8": 0.278, "size": {"levels": 1, "codes": 0}, "log": [], "seconds": 52} grown {'levels': 1, 'codes': 0} [] 
+speed 1 1 [] {"domain": "scenes", "kind": "flow", "k1": 0.743, "k4": 0.501, "k8": 0.291, "size": {"levels": 4, "codes": 3}, "log": [], "seconds": 186} grown {'levels': 4, 'codes': 3} [] 
+speed 2 2 [--grow levels+codes] {"domain": "scenes", "kind": "flow", "k1": 0.622, "k4": 0.262, "k8": 0.121, "size": {"levels": 2, "codes": 0}, "log": ["+levels@0.200", "+codes@0.134", "-codes", "+levels@0.137", "-levels"], "seconds": 95} grown {'levels': 2, 'codes': 0} ['+levels@0.200', '+codes@0.134', '-codes', '+levels@0.137', '-levels'] 
+speed 2 2 [--grow levels+codes --window 100000] {"domain": "scenes", "kind": "flow", "k1": 0.395, "k4": 0.088, "k8": 0.064, "size": {"levels": 1, "codes": 0}, "log": [], "seconds": 53} grown {'levels': 1, 'codes': 0} [] 
+speed 2 2 [] {"domain": "scenes", "kind": "flow", "k1": 0.614, "k4": 0.262, "k8": 0.119, "size": {"levels": 4, "codes": 3}, "log": [], "seconds": 11080} grown {'levels': 4, 'codes': 3} [] 
+
+[exited with code 0]

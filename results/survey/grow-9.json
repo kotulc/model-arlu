@@ -1,0 +1,82 @@
+{
+ "options": {
+  "seeds": 4,
+  "steps": 800,
+  "runs": 32,
+  "rounds": 5,
+  "later": 20,
+  "side": 5,
+  "big": 9,
+  "delay": 5,
+  "wire": 0,
+  "lr": 0.01
+ },
+ "rows": [
+  {
+   "problem": "reach",
+   "parts": "rh",
+   "mode": "local",
+   "scores": [
+    0.709,
+    0.764,
+    0.835,
+    0.783
+   ]
+  },
+  {
+   "problem": "majority",
+   "parts": "rh",
+   "mode": "local",
+   "scores": [
+    0.911,
+    0.709,
+    0.839,
+    0.893
+   ]
+  },
+  {
+   "problem": "reach",
+   "parts": "rh",
+   "mode": "bp",
+   "scores": [
+    0.601,
+    0.63,
+    0.668,
+    0.768
+   ]
+  },
+  {
+   "problem": "majority",
+   "parts": "rh",
+   "mode": "bp",
+   "scores": [
+    0.733,
+    0.741,
+    0.729,
+    0.743
+   ]
+  },
+  {
+   "problem": "reach",
+   "parts": "rh",
+   "mode": "bpall",
+   "scores": [
+    0.945,
+    0.89,
+    0.882,
+    0.836
+   ]
+  },
+  {
+   "problem": "majority",
+   "parts": "rh",
+   "mode": "bpall",
+   "scores": [
+    0.897,
+    0.815,
+    0.884,
+    0.893
+   ]
+  }
+ ]
+}

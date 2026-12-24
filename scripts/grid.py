@@ -6,7 +6,6 @@ and two balls at once. Scores per horizon: balanced accuracy of sign(y) and AUC 
 surprise of a frame separates unseen from seen episodes (AUC). Yardstick: the best linear fit on the same inputs.
 """
 import argparse
-import base64
 import json
 import sys
 import time
@@ -113,37 +112,16 @@ def run(frames, kind, args):
         out["best"] = scores(seen["b"], seen["t"], args.horizons)
 
     # Surprise: mean over a frame's cells, unseen test frames against seen ones
-    runs = dict(seen=seen)
     base = seen["s"].mean((2, 3, 4))
     out["surprise"] = dict(seen=base.mean().item())
     for name in ("fast", "two"):
-        runs[name] = test(field, frames, args.horizons, args, args.seed + 2000, hidden=hidden, **TESTS[name])
-        s = runs[name]["s"].mean((2, 3, 4))
+        s = test(field, frames, args.horizons, args, args.seed + 2000, hidden=hidden, **TESTS[name])["s"]
+        s = s.mean((2, 3, 4))
         both = torch.cat([base, s], 1)
         label = torch.cat([torch.zeros_like(base), torch.ones_like(s)], 1) > 0
         out["surprise"][name] = dict(mean=s.mean().item(),
             auc=[auc(both[r], label[r]) for r in range(args.seeds)])
-    if args.record:
-        for name, data in runs.items():
-            record(f"{frames}-{kind}-{name}", data, args)
     return out
-
-
-def pack(a, scale):
-    """Base64 of int8 values a * scale (clipped): compact arrays for the dashboard."""
-    q = (a * scale).round().clamp(-127, 127).to(torch.int8).cpu().numpy()
-    return base64.b64encode(q.tobytes()).decode()
-
-
-def record(name, data, args):
-    """Save the first run's first test steps for the dashboard replay (site/assets/grid)."""
-    n = args.record
-    rec = dict(name=name, steps=n, size=args.size, horizons=args.horizons, scale=100,
-        x=pack(data["x"][0, :n], 100), t=pack(data["t"][0, :n], 1),
-        y=pack(data["y"][0, :n], 100), s=pack(data["s"][0, :n], 100))
-    path = ROOT / "site" / "assets" / "grid" / f"{name}.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(rec))
 
 
 def mean(rows, h, key):
@@ -181,7 +159,6 @@ def main():
     parser.add_argument("--plain", dest="balance", action="store_false", help="unweighted errors")
     parser.add_argument("--hidden", type=int, default=0, help="fixed random hidden cells per pixel (0: none)")
     parser.add_argument("--name", default="stage1")
-    parser.add_argument("--record", type=int, default=0, help="test steps to save for the dashboard")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = parser.parse_args()
 
@@ -194,9 +171,6 @@ def main():
     path = ROOT / "results" / "grid" / f"{args.name}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(dict(args=vars(args), runs=out), indent=1))
-    if args.record:
-        index = [dict(frames=o["frames"], kind=o["kind"], cells=o["cells"], surprise=o["surprise"]) for o in out]
-        (ROOT / "site" / "assets" / "grid" / "index.json").write_text(json.dumps(index))
 
 
 if __name__ == "__main__":

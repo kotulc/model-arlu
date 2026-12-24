@@ -1,0 +1,48 @@
+hold --seed 100  {"domain": "hold", "kind": "flow", "acc": 0.859, "std": 0.173, "seconds": 2}
+hold --seed 400  {"domain": "hold", "kind": "flow", "acc": 0.767, "std": 0.28, "seconds": 2}
+hold --seed 200  {"domain": "hold", "kind": "flow", "acc": 0.813, "std": 0.109, "seconds": 2}
+hold --seed 300  {"domain": "hold", "kind": "flow", "acc": 0.925, "std": 0.081, "seconds": 2}
+hold --seed 800  {"domain": "hold", "kind": "flow", "acc": 0.795, "std": 0.237, "seconds": 2}
+hold --seed 500  {"domain": "hold", "kind": "flow", "acc": 0.816, "std": 0.33, "seconds": 2}
+hold --seed 600  {"domain": "hold", "kind": "flow", "acc": 0.949, "std": 0.089, "seconds": 2}
+hold --seed 700  {"domain": "hold", "kind": "flow", "acc": 0.921, "std": 0.065, "seconds": 2}
+delay5 --seed 200  {"domain": "delay5", "kind": "flow", "acc": 0.987, "std": 0.026, "seconds": 2}
+delay5 --seed 300  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+delay5 --seed 100  {"domain": "delay5", "kind": "flow", "acc": 0.972, "std": 0.033, "seconds": 2}
+delay5 --seed 400  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+delay5 --seed 500  {"domain": "delay5", "kind": "flow", "acc": 0.904, "std": 0.191, "seconds": 2}
+delay5 --seed 600  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 2}
+delay5 --seed 700  {"domain": "delay5", "kind": "flow", "acc": 0.999, "std": 0.002, "seconds": 2}
+delay5 --seed 800  {"domain": "delay5", "kind": "flow", "acc": 0.935, "std": 0.131, "seconds": 2}
+hold --seed 100 --trail 6 --fix 4  {"domain": "hold", "kind": "flow", "acc": 0.925, "std": 0.042, "seconds": 3}
+hold --seed 200 --trail 6 --fix 4  {"domain": "hold", "kind": "flow", "acc": 0.979, "std": 0.018, "seconds": 3}
+hold --seed 300 --trail 6 --fix 4  {"domain": "hold", "kind": "flow", "acc": 0.9, "std": 0.159, "seconds": 3}
+hold --seed 400 --trail 6 --fix 4  {"domain": "hold", "kind": "flow", "acc": 0.953, "std": 0.069, "seconds": 3}
+hold --seed 500 --trail 6 --fix 4  {"domain": "hold", "kind": "flow", "acc": 0.776, "std": 0.181, "seconds": 3}
+hold --seed 600 --trail 6 --fix 4  {"domain": "hold", "kind": "flow", "acc": 0.956, "std": 0.054, "seconds": 3}
+hold --seed 800 --trail 6 --fix 4  {"domain": "hold", "kind": "flow", "acc": 0.89, "std": 0.062, "seconds": 3}
+hold --seed 700 --trail 6 --fix 4  {"domain": "hold", "kind": "flow", "acc": 0.806, "std": 0.078, "seconds": 3}
+delay5 --seed 100 --trail 6 --fix 4  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+delay5 --seed 200 --trail 6 --fix 4  {"domain": "delay5", "kind": "flow", "acc": 0.993, "std": 0.014, "seconds": 3}
+delay5 --seed 300 --trail 6 --fix 4  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+delay5 --seed 400 --trail 6 --fix 4  {"domain": "delay5", "kind": "flow", "acc": 0.99, "std": 0.02, "seconds": 3}
+delay5 --seed 500 --trail 6 --fix 4  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.001, "seconds": 3}
+delay5 --seed 700 --trail 6 --fix 4  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+delay5 --seed 600 --trail 6 --fix 4  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+delay5 --seed 800 --trail 6 --fix 4  {"domain": "delay5", "kind": "flow", "acc": 0.973, "std": 0.055, "seconds": 3}
+hold --seed 100 --trail 6 --fix 4 --carry 0  {"domain": "hold", "kind": "flow", "acc": 0.925, "std": 0.037, "seconds": 3}
+hold --seed 200 --trail 6 --fix 4 --carry 0  {"domain": "hold", "kind": "flow", "acc": 0.967, "std": 0.039, "seconds": 3}
+hold --seed 300 --trail 6 --fix 4 --carry 0  {"domain": "hold", "kind": "flow", "acc": 0.884, "std": 0.131, "seconds": 3}
+hold --seed 400 --trail 6 --fix 4 --carry 0  {"domain": "hold", "kind": "flow", "acc": 0.909, "std": 0.153, "seconds": 3}
+hold --seed 500 --trail 6 --fix 4 --carry 0  {"domain": "hold", "kind": "flow", "acc": 0.794, "std": 0.221, "seconds": 3}
+hold --seed 600 --trail 6 --fix 4 --carry 0  {"domain": "hold", "kind": "flow", "acc": 0.943, "std": 0.055, "seconds": 3}
+hold --seed 700 --trail 6 --fix 4 --carry 0  {"domain": "hold", "kind": "flow", "acc": 0.855, "std": 0.132, "seconds": 3}
+hold --seed 800 --trail 6 --fix 4 --carry 0  {"domain": "hold", "kind": "flow", "acc": 0.862, "std": 0.074, "seconds": 3}
+delay5 --seed 100 --trail 6 --fix 4 --carry 0  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.0, "seconds": 3}
+delay5 --seed 300 --trail 6 --fix 4 --carry 0  {"domain": "delay5", "kind": "flow", "acc": 0.558, "std": 0.045, "seconds": 3}
+delay5 --seed 200 --trail 6 --fix 4 --carry 0  {"domain": "delay5", "kind": "flow", "acc": 0.999, "std": 0.001, "seconds": 3}
+delay5 --seed 400 --trail 6 --fix 4 --carry 0  {"domain": "delay5", "kind": "flow", "acc": 1.0, "std": 0.001, "seconds": 3}
+delay5 --seed 500 --trail 6 --fix 4 --carry 0  {"domain": "delay5", "kind": "flow", "acc": 0.563, "std": 0.033, "seconds": 3}
+delay5 --seed 700 --trail 6 --fix 4 --carry 0  {"domain": "delay5", "kind": "flow", "acc": 0.534, "std": 0.05, "seconds": 3}
+delay5 --seed 600 --trail 6 --fix 4 --carry 0  {"domain": "delay5", "kind": "flow", "acc": 0.584, "std": 0.023, "seconds": 3}
+delay5 --seed 800 --trail 6 --fix 4 --carry 0  {"domain": "delay5", "kind": "flow", "acc": 0.977, "std": 0.047, "seconds": 3}

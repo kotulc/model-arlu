@@ -1,0 +1,35 @@
+  scenes: {'domain': 'scenes', 'kind': 'flow', 'k1': 0.691, 'k4': 0.409, 'k8': 0.216, 'grown': {'levels': 0, 'copies': 0}, 'seconds': 37}
+  graphs: {'domain': 'graphs', 'kind': 'flow', 'k1': 0.373, 'k4': 0.198, 'k8': 0.071, 'grown': {'levels': 3, 'copies': 0}, 'seconds': 33}
+  video: {'domain': 'video', 'kind': 'flow', 'mse1': 66, 'mse5': 171, 'mse10': 198, 'hit1': 0.558, 'hit5': 0.215, 'hit10': 0.111, 'grown': {'levels': 0, 'copies': 0}, 'seconds': 54}
+  digits: {'domain': 'digits', 'kind': 'reader', 'codes': [0.908, 0.914], 'seen': [0.864, 0.86], 'acc': 0.911, 'each': [0.908, 0.914], 'picked': ['codes', 'codes'], 'seconds': 22}
+  sound: {'domain': 'sound', 'kind': 'reader', 'codes': [0.987, 0.973], 'seen': [0.43, 0.237], 'acc': 0.98, 'each': [0.987, 0.973], 'picked': ['codes', 'codes'], 'seconds': 43}
+  cora: {'domain': 'cora', 'kind': 'reader', 'codes': [0.624, 0.605], 'seen': [0.783, 0.787], 'acc': 0.785, 'each': [0.783, 0.787], 'picked': ['seen', 'seen'], 'seconds': 8}
+  hold: {'domain': 'hold', 'kind': 'flow', 'acc': 0.892, 'std': 0.216, 'seconds': 9}
+  delay5: {'domain': 'delay5', 'kind': 'flow', 'acc': 1.0, 'std': 0.0, 'seconds': 10}
+  recall: {'domain': 'recall', 'kind': 'flow', 'acc': 1.0, 'std': 0.0, 'seconds': 11}
+  again: {'domain': 'again', 'kind': 'flow', 'first': 1.0, 'kept': 0.872, 'new': 1.0, 'back': 1.0, 'both': 1.0, 'std': 0.257, 'seconds': 27}
+scenes   |  flow: k1 0.691 k4 0.409 k8 0.216
+graphs   |  flow: k1 0.373 k4 0.198 k8 0.071  |  mpnn: k1 0.31 k4 0.042 k8 0.002
+video    |  flow: mse1 66 mse10 198 hit1 0.558 hit5 0.215  |  copy: mse1 128 mse10 295 hit1 0.0 hit5 0.0  |  blank: mse1 170 mse10 169 hit1 0.0 hit5 0.0  |  convlstm: mse1 122 mse10 156 hit1 0.102 hit5 0.1
+digits   |  flow: acc 0.911  |  logistic: acc 0.805  |  mlp: acc 0.866
+sound    |  flow: acc 0.98  |  gru: acc 0.668  |  logistic: acc 0.843  |  mlp: acc 0.886
+cora     |  flow: acc 0.785  |  gcn: acc 0.806  |  mlp: acc 0.545  |  prop: acc 0.698
+hold     |  flow: acc 0.892  |  window: acc 0.537  |  gru: acc 1.0
+delay5   |  flow: acc 1.0  |  gru: acc 0.973  |  window: acc 0.493
+recall   |  flow: acc 1.0  |  window: acc 0.529  |  gru: acc 1.0
+again    |  flow: first 1.0 kept 0.872 new 1.0 back 1.0 both 1.0  |  window: first 1.0 kept 0.493 new 1.0 back 0.493 both 1.0  |  gru: first 1.0 kept 0.51 new 1.0 back 1.0 both 1.0
+(313s, medium options: defaults)
+video seed 1 grow 1 {"domain": "video", "kind": "flow", "mse1": 54, "mse5": 153, "mse10": 184, "hit1": 0.594, "hit5": 0.245, "hit10": 0.118, "grown": {"levels": 1, "copies": 0}, "seconds": 86}
+video seed 1 grow 0 {"domain": "video", "kind": "flow", "mse1": 59, "mse5": 153, "mse10": 183, "hit1": 0.576, "hit5": 0.249, "hit10": 0.12, "grown": {}, "seconds": 84}
+video seed 2 grow 1 {"domain": "video", "kind": "flow", "mse1": 60, "mse5": 149, "mse10": 177, "hit1": 0.562, "hit5": 0.244, "hit10": 0.116, "grown": {"levels": 1, "copies": 0}, "seconds": 87}
+video seed 2 grow 0 {"domain": "video", "kind": "flow", "mse1": 59, "mse5": 151, "mse10": 181, "hit1": 0.555, "hit5": 0.246, "hit10": 0.12, "grown": {}, "seconds": 86}
+video seed 3 grow 1 {"domain": "video", "kind": "flow", "mse1": 66, "mse5": 159, "mse10": 180, "hit1": 0.538, "hit5": 0.216, "hit10": 0.122, "grown": {"levels": 1, "copies": 0}, "seconds": 87}
+video seed 3 grow 0 {"domain": "video", "kind": "flow", "mse1": 68, "mse5": 164, "mse10": 184, "hit1": 0.526, "hit5": 0.216, "hit10": 0.123, "grown": {}, "seconds": 86}
+v3 pacemaker loom          max |py - js| = 2.87e-08
+v3 pacemaker bar           max |py - js| = 2.34e-08
+v3 pacemaker dot           max |py - js| = 2.91e-08
+v3 pacemaker cycle         max |py - js| = 2.95e-08
+v3 pacemaker contradiction max |py - js| = 1.12e-08
+v3 defaults match configs/default.json: True
+
+[exited with code 0]

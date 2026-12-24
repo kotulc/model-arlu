@@ -1,0 +1,186 @@
+diff --git a/scripts/flow.py b/scripts/flow.py
+index 808b8dd..5a11a48 100644
+--- a/scripts/flow.py
++++ b/scripts/flow.py
+@@ -127,6 +127,7 @@ class Level:
+ 
+     def __init__(self, args, g, parent=None, child=False):
+         self.args, self.g, self.G, self.Z = args, g, args.seeds, args.colors
++        self.on, self.deep = True, args.depth  # parent in use; code layers in use
+         self.up = parent  # (Level, cluster of each node, cluster sizes, jumps) or None
+         S = 2 * self.Z * args.slots  # change channels
+         B = self.B = g.score.shape[1]  # terms of the edge basis
+@@ -207,7 +208,7 @@ class Level:
+         layer 1 reads what a node observes, layer k the moments of its neighbors' layer k-1 codes. Quiet
+         nodes have no code."""
+         layers, inp = [], obs
+-        for k in range(self.args.depth):
++        for k in range(self.deep):
+             if self.protos[k] is None and act.any():
+                 self.start_codes(k, inp, act)
+             if self.protos[k] is None:  # nothing has changed yet: no codes
+@@ -262,7 +263,8 @@ class Level:
+             A, Y = self.flat(a), self.flat(y)
+             won = Y.sum(1)  # (G, P)
+             self.wins[k] += won
+-            self.protos[k] += (Y.transpose(1, 2) @ A - won[:, :, None] * self.protos[k]) / self.wins[k][:, :, None]
++            if 'p' not in self.args.still:
++                self.protos[k] += (Y.transpose(1, 2) @ A - won[:, :, None] * self.protos[k]) / self.wins[k][:, :, None]
+             room = (self.alive[k] < self.args.protos) & (live.sum((1, 2)) > 0)
+             g = torch.arange(self.G, device=A.device)[room]
+             self.protos[k][g, self.alive[k][room]] = self.draw(A, live)[room]
+@@ -288,6 +290,10 @@ class Level:
+         obs = torch.cat([mp] + parts[2:], 1)  # what the node observes
+         codes = self.code(obs, act) if codes is None else codes
+         Y = torch.cat([c[2] for c in codes], 1) if codes else obs[:, :0]
++        Y = torch.cat([Y, x.new_zeros(R, self.K - Y.shape[1], g.N)], 1)
++        linked = bool(self.up) and self.on
++        if self.up and above is None:
++            above = x.new_zeros(R, self.H, g.N)
+         if below is not None:
+             parts.append(below)
+         if above is not None:
+@@ -300,7 +306,7 @@ class Level:
+             h = relu(self.read(s, self.F))
+             a = self.read(torch.cat([s, h, Y], 1), self.W)
+             score = (a[:, :self.B, g.src] * g.score.T).sum(1)
+-            P, U = g.softmax(score, a[:, -1] if self.up else None)
++            P, U = g.softmax(score, a[:, -1] if linked else None)
+             Q = a[:, self.B:self.B + self.Z ** 2].view(R, self.Z, self.Z, g.N).softmax(2)
+             P = torch.where(act[:, g.src], P, g.own)
+             U = None if U is None else torch.where(act, U, 0.0)
+@@ -322,8 +328,9 @@ class Level:
+         """Move and turn every value; with a parent level, it decides first, after reading this level's
+         features from a first pass. Returns the forecast (R, Z, N), the new memory, and the tape for learning."""
+         g, (past, x, _, last, traces) = self.g, mem[0] if self.up else mem
+-        above = Pc = top = codes = None
+-        if self.up:
++        above = Pc = codes = ptape = None
++        top = mem[1] if self.up else None
++        if self.up and self.on:
+             level, parent, count, _ = self.up
+             blank = x.new_zeros(x.shape[0], self.H, g.N)
+             first, codes = self.route(mem[0], mode, blank, below)
+@@ -342,7 +349,7 @@ class Level:
+         carry = torch.cat([g.into(flow[:, None] * shape), g.into(flow[:, None] * g.score.T[None])], 1)
+         carry = carry / (out.sum(1, keepdim=True) + 1e-3)
+         own = (past, out, carry, last, traces)
+-        tape = (tape, x, Pc, ptape if self.up else None, codes, traces)
++        tape = (tape, x, Pc, ptape, codes, traces)
+         return out, ((own, top) if self.up else own), tape
+ 
+     def learn(self, tape, true):
+@@ -351,7 +358,7 @@ class Level:
+         self.learn_codes(codes)
+         self.learn_usual(traces)
+         g, dW, dF, dM, M = self.g, 0, 0, 0, self.M
+-        if self.up:
++        if self.up and ptape is not None:
+             level, parent, count, (i, land, e) = self.up
+             level.learn(ptape, pool(true, parent, count))
+         for r, (s, h, P, U, Q, _, Y) in enumerate(rounds):
+@@ -373,7 +380,9 @@ class Level:
+             dq = Q * (gq - (Q * gq).sum(2, keepdim=True))
+             d = P * (move - mean[:, g.src])
+             parts = [g.over(d[:, None] * g.score.T[None]), dq.flatten(1, 2)]  # (R, B, N), (R, Z Z, N)
+-            da = torch.cat(parts + ([(U * (gu - mean))[:, None]] if U is not None else []), 1)
++            if self.up:
++                parts.append((U * (gu - mean))[:, None] if U is not None else torch.zeros_like(x[:, :1]))
++            da = torch.cat(parts, 1)
+             back = (h > 0) * self.read(da, self.W[:, self.C:self.C + h.shape[1]].transpose(1, 2))
+             dW = dW + self.write(torch.cat([s, h, Y], 1), da)
+             dF = dF + self.write(s, back)
+@@ -385,7 +394,8 @@ class Level:
+                 s0, m0 = rounds[r - 1][0], rounds[r - 1][5]
+                 dM = dM + self.write(s0, ((m0 > 0) & (m0 < 1)) * worth)
+         self.W += dW / len(rounds)
+-        self.F += dF / len(rounds)
++        if 'f' not in self.args.still:
++            self.F += dF / len(rounds)
+         self.Fm += dM / len(rounds)
+ 
+ 
+@@ -413,6 +423,48 @@ class Medium:
+         self.top = Level(args, graphs[-1], child=len(links) > 0)
+         for k in range(len(links) - 1, -1, -1):
+             self.top = Level(args, graphs[k], (self.top, *links[k]), child=k > 0)
++        self.args, self.most = args, dict(levels=len(graphs), codes=args.depth)
++        self.size = dict(self.most)
++        self.log, self.err, self.last, self.trial = [], [], None, None
++        self.kinds = args.grow.split("+") if args.grow else []
++        for kind in self.kinds:
++            self.size[kind] = 1 if kind == "levels" else 0
++        self.resize()
++
++    def resize(self):
++        level, k = self.top, 1
++        while level:
++            level.on, level.deep = k < self.size["levels"], self.size["codes"]
++            level, k = level.up and level.up[0], k + 1
++
++    def judge(self, err):
++        """Grow by the mean error over windows: when it stops falling, the part on trial must have paid
++        (else it goes, and its kind stops growing); then the next kind adds a part, on trial."""
++        self.err.append(err)
++        if len(self.err) < self.args.window:
++            return
++        now, self.err = sum(self.err) / len(self.err), []
++        stuck, self.last = self.last is not None and now > (1 - self.args.gain) * self.last, now
++        if not stuck:
++            return
++        t = self.args.window
++        if self.trial:
++            kind, before = self.trial
++            if now > (1 - self.args.gain) * before:
++                self.size[kind] -= 1
++                self.kinds.remove(kind)
++                self.log.append(f"-{kind}")
++            else:
++                self.kinds.append(self.kinds.pop(self.kinds.index(kind)))  # the other kind's turn
++        self.trial = None
++        while self.kinds and self.size[self.kinds[0]] >= self.most[self.kinds[0]]:
++            self.kinds.pop(0)
++        if self.kinds:
++            kind = self.kinds[0]
++            self.size[kind] += 1
++            self.trial, self.last = (kind, now), None
++            self.log.append(f"+{kind}@{now:.3f}")
++        self.resize()
+ 
+     def flat(self, x):
+         if x.dim() == 4:
+@@ -445,7 +497,13 @@ class Medium:
+         return (out.view(*out.shape[:2], self.n, self.n) if self.n else out), mem, tape
+ 
+     def learn(self, tape, value, true):
+-        self.top.learn(tape, self.flat(true))
++        true = self.flat(true)
++        if self.args.grow:
++            _, _, P, U, Q, _, _ = tape[0][-1]
++            out = self.top.forecast(tape[1], P, U, Q, tape[2])
++            known = ~true.isnan()
++            self.judge(((out - true)[known].abs().sum() / (true[known].abs().sum() + 1e-6)).item())
++        self.top.learn(tape, true)
+ 
+ 
+ def train(net, args, world=None):
+@@ -509,6 +567,10 @@ def parser():
+     p.add_argument("--worlds", type=int, default=32)
+     p.add_argument("--steps", type=int, default=3000)
+     p.add_argument("--test", type=int, default=100)
++    p.add_argument("--grow", default="", help="levels, codes, or levels+codes")
++    p.add_argument("--window", type=int, default=50)
++    p.add_argument("--gain", type=float, default=0.03)
++    p.add_argument("--still", default="", help="what never learns: p prototypes, f features")
+     p.add_argument("--export", default="", help="save the model for the dashboard: site/assets/flow/<name>.json")
+     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+     return p
+@@ -527,7 +589,7 @@ def main():
+         path = ROOT / "site" / "assets" / "flow" / f"{args.export}.json"
+         path.parent.mkdir(parents=True, exist_ok=True)
+         path.write_text(json.dumps(spec(net, args)))
+-    print(json.dumps(dict(domain="scenes", kind="flow", **row, seconds=round(time.time() - start))), flush=True)
++    print(json.dumps(dict(domain="scenes", kind="flow", **row, size=net.size, log=net.log, seconds=round(time.time() - start))), flush=True)
+ 
+ 
+ if __name__ == "__main__":

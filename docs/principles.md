@@ -5,7 +5,7 @@ description: "The findings so far, distilled: the adaptive medium (current direc
 
 # Principles
 
-Distilled from the [studies](/studies). The medium section is from 2026-12-20, the levels below from 2026-12-14.
+Distilled from the [studies](/studies). The medium section is from 2026-12-20 to 24, the levels below from 2026-12-14.
 
 ## The medium [#medium]
 
@@ -22,6 +22,27 @@ The current direction: a grid of cells as an adaptive medium ([model](/models/me
 | 6 | **Acting needs interaction** | Plans catch 95 % only when own vs world is given | Every outside split, readout and value: streams that only add can't meet |
 
 Open: speed, memory without input, interaction, reward as a learned signal.
+
+From the [flow medium](/models/flow) and the [survey](/studies/cell/survey), 2026-12-23:
+
+| # | Principle | Evidence | What failed instead |
+|---|---|---|---|
+| 7 | **Keep without learning, learn the combination** | Stored samples match learned prototypes; plain copies solve delays and recall | Fixed features: moving shapes 0.74 → 0.51 |
+| 8 | **Let a reader answer for the whole** | Sound 0.29 → 0.98, digits 0.71 → 0.91 ([study](/studies/cell/frozen#reader)) | Each node naming its own part |
+| 9 | **A part must pay twice** | Grown media match full ones with fewer parts; the second trial tells use from luck ([plan](/plan#step3)) | One trial, strict or generous |
+| 10 | **One rule for every round; short cases replace deep credit** | Shown one and two steps, a shared match answers eight ([study](/studies/cell/composition#depth)) | A rule per round; showing only one step |
+
+From merging the medium with the puzzle unit into [one unit](/models/unit), 2026-12-24:
+
+| # | Principle | Evidence | What failed instead |
+|---|---|---|---|
+| 11 | **Conserve first; create only where it pays** | Making values: puzzles need it, video blows up with it (error after 10 steps 192 → 1,252) | Free making for everyone |
+| 12 | **Judge a part by the error it learns from** | By the absolute difference, "no answer" and "50/50" count the same: puzzles never started | A separate score for growth |
+| 13 | **Compare like with like** | Each run against its own usual error: a verdict rose from 0.7 to 2.5 standard errors | Runs with a part against other runs without it |
+| 14 | **Learn with the rounds that pay, answer with as many as needed** | Chains longer than any seen: 0.86 → 1.00 | Stopping where training stopped |
+| 15 | **Say "don't know" rather than guess** | Nothing made up in any variant tested | — |
+
+Open: scenes learn best with full steps and a constant rate, puzzles with gentle steps and a falling one ([tests](/plan#step)).
 
 ## One pattern, four levels [#pattern]
 

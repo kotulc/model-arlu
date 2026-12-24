@@ -1,0 +1,15 @@
+---
+title: Flow Dashboard
+description: "Run the flow medium on a scene: where every cell sends its value, when it goes along with its cluster, and what happens when the model runs blind."
+level: Cell
+---
+
+import FlowDashboard from '@site/FlowDashboard'
+
+# Flow dashboard
+
+Every pixel is a cell of the [flow medium](/models/flow). Each step a cell decides where its value goes, listens to
+its neighbors and its cluster, and decides again; then every value moves. Pick an experiment card below the figure,
+or edit the protocol and parameters: every change reruns the whole protocol with weights trained in Python.
+
+<FlowDashboard />

@@ -1,0 +1,5 @@
+still p {"domain": "scenes", "kind": "flow", "k1": 0.75, "k4": 0.515, "k8": 0.306, "size": {"levels": 4, "codes": 3}, "log": [], "seconds": 179}
+still f {"domain": "scenes", "kind": "flow", "k1": 0.508, "k4": 0.252, "k8": 0.092, "size": {"levels": 4, "codes": 3}, "log": [], "seconds": 186}
+still pf {"domain": "scenes", "kind": "flow", "k1": 0.484, "k4": 0.24, "k8": 0.093, "size": {"levels": 4, "codes": 3}, "log": [], "seconds": 181}
+
+[exited with code 0]

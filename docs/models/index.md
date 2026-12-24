@@ -9,6 +9,8 @@ One cell, built up in four levels. Each level has its own page, and each adds so
 
 | Level | What it is | Adds | Status |
 |---|---|---|---|
+| [The unit](/models/unit) | The flow medium and the puzzle unit in one: nodes move values, make their own, look others up and doubt themselves | Scenes, puzzles and memory with one recipe | New, current model |
+| [Flow medium](/models/flow) | The space-time medium on any graph, with levels and memory added where they pay, and readers that answer questions | One configuration for twelve domains, from shapes to spoken digits | New, in progress |
 | [Space-time medium](/models/spacetime) | A grid of cells sharing two weight maps; values move by learned shares, after cells hear each other | Moving whole objects from recent change alone | New, in progress |
 | [Medium](/models/medium) | A grid of cells with own links; activity flows, tagged by its recent moves | Forecasting moving signals from the next frame alone | New, grid study |
 | [Cell](/models/cell) | One weighted sum, a bias, a bounded output | Learning toward a target; surprise | Settled |

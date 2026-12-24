@@ -1,0 +1,11 @@
+graphs.py flow --steps 900 --even 1 --pace 0 --seed 200 {"k1": 0.478, "k4": 0.35, "k8": 0.171, "grown": {"levels": 1, "copies": 0, "make": 1}, "seconds": 132}
+graphs.py flow --steps 900 --even 1 --pace 0 --seed 300 {"k1": 0.381, "k4": 0.219, "k8": 0.086, "grown": {"levels": 1, "copies": 0, "make": 0}, "seconds": 136}
+graphs.py flow --steps 900 --even 1 --pace 0 --tell 0 --older 0 --seed 100 {"k1": 0.391, "k4": 0.199, "k8": 0.063, "grown": {"levels": 2, "copies": 0, "make": 0}, "seconds": 87}
+graphs.py flow --steps 900 --even 1 --pace 0 --levels 1 --seed 100 {"k1": 0.36, "k4": 0.175, "k8": 0.06, "grown": {"copies": 0, "make": 0}, "seconds": 73}
+graphs.py flow --steps 900 --even 1 --pace 0 --match 0 --seed 100 {"k1": 0.39, "k4": 0.205, "k8": 0.077, "grown": {"levels": 3, "copies": 0, "make": 0}, "seconds": 119}
+graphs.py flow --steps 900 --even 1 --pace 0 --tell 0 --older 0 --seed 200 {"k1": 0.486, "k4": 0.339, "k8": 0.146, "grown": {"levels": 2, "copies": 0, "make": 1}, "seconds": 90}
+graphs.py flow --steps 900 --even 1 --pace 0 --levels 1 --seed 200 {"k1": 0.473, "k4": 0.308, "k8": 0.147, "grown": {"copies": 0, "make": 1}, "seconds": 71}
+graphs.py flow --steps 900 --even 1 --pace 0 --match 0 --seed 200 {"k1": 0.409, "k4": 0.221, "k8": 0.082, "grown": {"levels": 2, "copies": 0, "make": 0}, "seconds": 111}
+graphs.py flow --steps 900 --even 1 --pace 0 --tell 0 --older 0 --seed 300 {"k1": 0.376, "k4": 0.172, "k8": 0.056, "grown": {"levels": 2, "copies": 0, "make": 0}, "seconds": 89}
+graphs.py flow --steps 900 --even 1 --pace 0 --levels 1 --seed 300 {"k1": 0.364, "k4": 0.178, "k8": 0.065, "grown": {"copies": 0, "make": 0}, "seconds": 71}
+graphs.py flow --steps 900 --even 1 --pace 0 --match 0 --seed 300 {"k1": 0.374, "k4": 0.18, "k8": 0.062, "grown": {"levels": 3, "copies": 0, "make": 0}, "seconds": 117}

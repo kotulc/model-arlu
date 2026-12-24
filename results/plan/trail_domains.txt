@@ -1,0 +1,24 @@
+--steps 300  {"domain": "scenes", "kind": "flow", "k1": 0.692, "k4": 0.409, "k8": 0.216, "grown": {"levels": 0, "copies": 0}, "seconds": 25}
+flow --steps 300  {"domain": "graphs", "kind": "flow", "k1": 0.372, "k4": 0.197, "k8": 0.071, "grown": {"levels": 3, "copies": 0}, "seconds": 26}
+digits  {"domain": "digits", "kind": "reader", "codes": [0.908, 0.914], "seen": [0.864, 0.86], "acc": 0.911, "each": [0.908, 0.914], "picked": ["codes", "codes"], "seconds": 20}
+sound  {"domain": "sound", "kind": "reader", "codes": [0.987, 0.967], "seen": [0.373, 0.417], "acc": 0.977, "each": [0.987, 0.967], "picked": ["codes", "codes"], "seconds": 43}
+--steps 300 --trail 6 --fix 4  {"domain": "scenes", "kind": "flow", "k1": 0.697, "k4": 0.398, "k8": 0.197, "grown": {"levels": 0, "copies": 0}, "seconds": 39}
+flow --steps 300 --trail 6 --fix 4  {"domain": "graphs", "kind": "flow", "k1": 0.382, "k4": 0.204, "k8": 0.07, "grown": {"levels": 3, "copies": 0}, "seconds": 37}
+digits --trail 6 --fix 4  {"domain": "digits", "kind": "reader", "codes": [0.908, 0.914], "seen": [0.864, 0.86], "acc": 0.911, "each": [0.908, 0.914], "picked": ["codes", "codes"], "seconds": 22}
+sound --trail 6 --fix 4  {"domain": "sound", "kind": "reader", "codes": [0.987, 0.967], "seen": [0.373, 0.417], "acc": 0.977, "each": [0.987, 0.967], "picked": ["codes", "codes"], "seconds": 38}
+--steps 300 --trail 6 --fix 4 --carry 0  {"domain": "scenes", "kind": "flow", "k1": 0.673, "k4": 0.352, "k8": 0.158, "grown": {"levels": 0, "copies": 1}, "seconds": 37}
+flow --steps 300 --trail 6 --fix 4 --carry 0  {"domain": "graphs", "kind": "flow", "k1": 0.378, "k4": 0.198, "k8": 0.067, "grown": {"levels": 3, "copies": 0}, "seconds": 37}
+digits --trail 6 --fix 4 --carry 0  {"domain": "digits", "kind": "reader", "codes": [0.908, 0.914], "seen": [0.864, 0.86], "acc": 0.911, "each": [0.908, 0.914], "picked": ["codes", "codes"], "seconds": 20}
+sound --trail 6 --fix 4 --carry 0  {"domain": "sound", "kind": "reader", "codes": [0.987, 0.967], "seen": [0.373, 0.417], "acc": 0.977, "each": [0.987, 0.967], "picked": ["codes", "codes"], "seconds": 36}
+
+[exited with code 0]
+--steps 300 --seed 100  {"domain": "scenes", "kind": "flow", "k1": 0.659, "k4": 0.366, "k8": 0.187, "grown": {"levels": 0, "copies": 0}, "seconds": 25}
+--steps 300 --seed 100 --trail 6 --fix 4  {"domain": "scenes", "kind": "flow", "k1": 0.702, "k4": 0.413, "k8": 0.217, "grown": {"levels": 0, "copies": 0}, "seconds": 37}
+--steps 300 --seed 200  {"domain": "scenes", "kind": "flow", "k1": 0.702, "k4": 0.418, "k8": 0.213, "grown": {"levels": 0, "copies": 0}, "seconds": 25}
+--steps 300 --seed 200 --trail 6 --fix 4  {"domain": "scenes", "kind": "flow", "k1": 0.689, "k4": 0.388, "k8": 0.192, "grown": {"levels": 0, "copies": 0}, "seconds": 36}
+real   --trail 6 --fix 2                  way, error: [(0.64, 0.39), (0.58, 0.41), (0.59, 0.41)] trail error by age [0.26, 0.21, 0.17, 0.14, 0.12, 0.11]  36 s
+real   --trail 6 --fix 8                  way, error: [(0.69, 0.35), (0.63, 0.38), (0.65, 0.38)] trail error by age [0.14, 0.12, 0.09, 0.07, 0.06, 0.05]  37 s
+real   --trail 3 --fix 4                  way, error: [(0.63, 0.36), (0.6, 0.38), (0.6, 0.4)] trail error by age [0.2, 0.16, 0.12]  31 s
+real   --trail 9 --fix 4                  way, error: [(0.65, 0.4), (0.62, 0.41), (0.62, 0.41)] trail error by age [0.21, 0.18, 0.14, 0.12, 0.11, 0.09, 0.09, 0.08, 0.08]  43 s
+
+[exited with code 0]

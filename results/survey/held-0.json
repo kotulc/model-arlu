@@ -1,0 +1,98 @@
+{
+ "options": {
+  "seeds": 3,
+  "steps": 400,
+  "runs": 32,
+  "rounds": 3,
+  "later": 0,
+  "side": 5,
+  "big": 0,
+  "delay": 5,
+  "wait": 11,
+  "long": 0,
+  "wire": 0,
+  "lr": 0.01
+ },
+ "rows": [
+  {
+   "problem": "recall",
+   "parts": "k",
+   "mode": "local",
+   "scores": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "problem": "held",
+   "parts": "k",
+   "mode": "local",
+   "scores": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "problem": "recall",
+   "parts": "rk",
+   "mode": "local",
+   "scores": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "problem": "held",
+   "parts": "rk",
+   "mode": "local",
+   "scores": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "problem": "recall",
+   "parts": "t",
+   "mode": "local",
+   "scores": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "problem": "held",
+   "parts": "t",
+   "mode": "local",
+   "scores": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "problem": "recall",
+   "parts": "kt",
+   "mode": "local",
+   "scores": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "problem": "held",
+   "parts": "kt",
+   "mode": "local",
+   "scores": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}

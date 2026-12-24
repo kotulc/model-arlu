@@ -1,0 +1,39 @@
+{
+ "options": {
+  "seeds": 3,
+  "steps": 400,
+  "runs": 32,
+  "rounds": 3,
+  "later": 0,
+  "side": 5,
+  "big": 0,
+  "delay": 5,
+  "wait": 11,
+  "long": 44,
+  "teacher": "copy",
+  "wire": 0,
+  "lr": 0.02
+ },
+ "rows": [
+  {
+   "problem": "line",
+   "parts": "k",
+   "mode": "local",
+   "scores": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "problem": "held",
+   "parts": "k",
+   "mode": "local",
+   "scores": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}

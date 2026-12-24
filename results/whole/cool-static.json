@@ -1,0 +1,174 @@
+{
+ "options": {
+  "puzzles": [
+   "reach",
+   "majority",
+   "end",
+   "far"
+  ],
+  "without": [],
+  "seeds": 4,
+  "first": 500,
+  "steps": 3000,
+  "runs": 16,
+  "rounds": 8,
+  "chain": 6,
+  "features": 48,
+  "doubt": 0.03,
+  "rate": "cool",
+  "span": 200,
+  "then": 0,
+  "slow": 0,
+  "adam": 0,
+  "lr": 1.0,
+  "side": 5,
+  "wait": 11,
+  "delay": 6
+ },
+ "rows": [
+  {
+   "puzzle": "reach",
+   "seed": 500,
+   "score": 0.949,
+   "rounds": 4.3,
+   "seconds": 30,
+   "made_up": null,
+   "first": null
+  },
+  {
+   "puzzle": "reach",
+   "seed": 501,
+   "score": 0.964,
+   "rounds": 4.5,
+   "seconds": 30,
+   "made_up": null,
+   "first": null
+  },
+  {
+   "puzzle": "reach",
+   "seed": 502,
+   "score": 0.97,
+   "rounds": 4.4,
+   "seconds": 30,
+   "made_up": null,
+   "first": null
+  },
+  {
+   "puzzle": "reach",
+   "seed": 503,
+   "score": 0.934,
+   "rounds": 4.5,
+   "seconds": 31,
+   "made_up": null,
+   "first": null
+  },
+  {
+   "puzzle": "majority",
+   "seed": 500,
+   "score": 0.952,
+   "rounds": 6.4,
+   "seconds": 18,
+   "made_up": null,
+   "first": null
+  },
+  {
+   "puzzle": "majority",
+   "seed": 501,
+   "score": 0.958,
+   "rounds": 6.4,
+   "seconds": 19,
+   "made_up": null,
+   "first": null
+  },
+  {
+   "puzzle": "majority",
+   "seed": 502,
+   "score": 0.955,
+   "rounds": 6.2,
+   "seconds": 18,
+   "made_up": null,
+   "first": null
+  },
+  {
+   "puzzle": "majority",
+   "seed": 503,
+   "score": 0.955,
+   "rounds": 6.2,
+   "seconds": 18,
+   "made_up": null,
+   "first": null
+  },
+  {
+   "puzzle": "end",
+   "seed": 500,
+   "score": 1.0,
+   "rounds": 3.2,
+   "seconds": 31,
+   "made_up": null,
+   "first": null
+  },
+  {
+   "puzzle": "end",
+   "seed": 501,
+   "score": 1.0,
+   "rounds": 3.1,
+   "seconds": 31,
+   "made_up": null,
+   "first": null
+  },
+  {
+   "puzzle": "end",
+   "seed": 502,
+   "score": 1.0,
+   "rounds": 3.3,
+   "seconds": 31,
+   "made_up": null,
+   "first": null
+  },
+  {
+   "puzzle": "end",
+   "seed": 503,
+   "score": 1.0,
+   "rounds": 3.1,
+   "seconds": 32,
+   "made_up": null,
+   "first": null
+  },
+  {
+   "puzzle": "far",
+   "seed": 500,
+   "score": 1.0,
+   "rounds": 4.7,
+   "seconds": 32,
+   "made_up": 0.0,
+   "first": null
+  },
+  {
+   "puzzle": "far",
+   "seed": 501,
+   "score": 1.0,
+   "rounds": 4.5,
+   "seconds": 33,
+   "made_up": 0.0,
+   "first": null
+  },
+  {
+   "puzzle": "far",
+   "seed": 502,
+   "score": 1.0,
+   "rounds": 4.5,
+   "seconds": 30,
+   "made_up": 0.005,
+   "first": null
+  },
+  {
+   "puzzle": "far",
+   "seed": 503,
+   "score": 1.0,
+   "rounds": 4.5,
+   "seconds": 29,
+   "made_up": 0.0,
+   "first": null
+  }
+ ]
+}

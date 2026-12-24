@@ -1,0 +1,319 @@
+{
+ "options": {
+  "puzzles": [
+   "logic",
+   "rule",
+   "move",
+   "toggle",
+   "recall",
+   "match",
+   "delay",
+   "last",
+   "vote"
+  ],
+  "without": [],
+  "seeds": 4,
+  "first": 100,
+  "steps": 400,
+  "runs": 16,
+  "rounds": 8,
+  "chain": 6,
+  "features": 48,
+  "doubt": 0.1,
+  "adam": 1,
+  "lr": 0.01,
+  "side": 5,
+  "wait": 11,
+  "delay": 6
+ },
+ "rows": [
+  {
+   "puzzle": "logic",
+   "seed": 100,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 4,
+   "made_up": null
+  },
+  {
+   "puzzle": "logic",
+   "seed": 101,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 4,
+   "made_up": null
+  },
+  {
+   "puzzle": "logic",
+   "seed": 102,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 4,
+   "made_up": null
+  },
+  {
+   "puzzle": "logic",
+   "seed": 103,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 4,
+   "made_up": null
+  },
+  {
+   "puzzle": "rule",
+   "seed": 100,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 8,
+   "made_up": null
+  },
+  {
+   "puzzle": "rule",
+   "seed": 101,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 7,
+   "made_up": null
+  },
+  {
+   "puzzle": "rule",
+   "seed": 102,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 8,
+   "made_up": null
+  },
+  {
+   "puzzle": "rule",
+   "seed": 103,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 7,
+   "made_up": null
+  },
+  {
+   "puzzle": "move",
+   "seed": 100,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 29,
+   "made_up": null
+  },
+  {
+   "puzzle": "move",
+   "seed": 101,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 29,
+   "made_up": null
+  },
+  {
+   "puzzle": "move",
+   "seed": 102,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 29,
+   "made_up": null
+  },
+  {
+   "puzzle": "move",
+   "seed": 103,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 29,
+   "made_up": null
+  },
+  {
+   "puzzle": "toggle",
+   "seed": 100,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 32,
+   "made_up": null
+  },
+  {
+   "puzzle": "toggle",
+   "seed": 101,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 32,
+   "made_up": null
+  },
+  {
+   "puzzle": "toggle",
+   "seed": 102,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 32,
+   "made_up": null
+  },
+  {
+   "puzzle": "toggle",
+   "seed": 103,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 32,
+   "made_up": null
+  },
+  {
+   "puzzle": "recall",
+   "seed": 100,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 30,
+   "made_up": null
+  },
+  {
+   "puzzle": "recall",
+   "seed": 101,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 30,
+   "made_up": null
+  },
+  {
+   "puzzle": "recall",
+   "seed": 102,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 29,
+   "made_up": null
+  },
+  {
+   "puzzle": "recall",
+   "seed": 103,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 30,
+   "made_up": null
+  },
+  {
+   "puzzle": "match",
+   "seed": 100,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 8,
+   "made_up": null
+  },
+  {
+   "puzzle": "match",
+   "seed": 101,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 8,
+   "made_up": null
+  },
+  {
+   "puzzle": "match",
+   "seed": 102,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 8,
+   "made_up": null
+  },
+  {
+   "puzzle": "match",
+   "seed": 103,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 8,
+   "made_up": null
+  },
+  {
+   "puzzle": "delay",
+   "seed": 100,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 86,
+   "made_up": null
+  },
+  {
+   "puzzle": "delay",
+   "seed": 101,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 87,
+   "made_up": null
+  },
+  {
+   "puzzle": "delay",
+   "seed": 102,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 88,
+   "made_up": null
+  },
+  {
+   "puzzle": "delay",
+   "seed": 103,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 87,
+   "made_up": null
+  },
+  {
+   "puzzle": "last",
+   "seed": 100,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 96,
+   "made_up": null
+  },
+  {
+   "puzzle": "last",
+   "seed": 101,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 95,
+   "made_up": null
+  },
+  {
+   "puzzle": "last",
+   "seed": 102,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 95,
+   "made_up": null
+  },
+  {
+   "puzzle": "last",
+   "seed": 103,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 95,
+   "made_up": null
+  },
+  {
+   "puzzle": "vote",
+   "seed": 100,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 76,
+   "made_up": null
+  },
+  {
+   "puzzle": "vote",
+   "seed": 101,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 77,
+   "made_up": null
+  },
+  {
+   "puzzle": "vote",
+   "seed": 102,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 77,
+   "made_up": null
+  },
+  {
+   "puzzle": "vote",
+   "seed": 103,
+   "score": 1.0,
+   "rounds": 1.0,
+   "seconds": 77,
+   "made_up": null
+  }
+ ]
+}

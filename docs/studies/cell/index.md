@@ -10,6 +10,9 @@ What one cell can learn, how it notices surprise, and what it costs at scale. Th
 
 | Study | Main result |
 |---|---|
+| **[One configuration](/studies/cell/frozen)** | The flow medium on nine known domains and an unseen one: good codes, a weak way of answering; one reader fixes it; levels can be grown |
+| [Memory and composition](/studies/cell/composition) | How a unit finds the memory it needs, and answers questions of several steps: one match by content, reused every round |
+| [Survey](/studies/cell/survey) | Which part a unit needs for which kind of problem: copies for memory, own questions for composition |
 | [Grid study](/studies/cell/grid) | An adaptive medium forecasts a ball (near h8 0.79, leaning ahead), takes a control signal, and plans catches when own is known |
 | [Cells working together](/studies/cell/collaboration) | Trajectories pass along a series; one local rule repeated; keepers at many time scales; values read from rollouts |
 | [Benchmark](/studies/cell/benchmark) | Cells predict a moving world nearly as well as the best linear fit |

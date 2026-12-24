@@ -1,0 +1,798 @@
+{
+ "options": {
+  "problems": [
+   "now",
+   "delay",
+   "last",
+   "vote"
+  ],
+  "rules": [
+   "start",
+   "trial"
+  ],
+  "seeds": 12,
+  "first": 600,
+  "steps": 20000,
+  "delay": 6,
+  "cap": 64,
+  "batch": 8,
+  "chain": 0.0,
+  "twins": 0,
+  "rate": 0.2,
+  "worth": 0.01,
+  "window": 400,
+  "sure": 2.0,
+  "share": 0.02,
+  "flip": 0.2
+ },
+ "rows": [
+  {
+   "rule": "start",
+   "problem": "now",
+   "seed": 600,
+   "score": 1.0,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "now",
+   "seed": 601,
+   "score": 1.0,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "now",
+   "seed": 602,
+   "score": 1.0,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "now",
+   "seed": 603,
+   "score": 1.0,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "now",
+   "seed": 604,
+   "score": 1.0,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "now",
+   "seed": 605,
+   "score": 1.0,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "now",
+   "seed": 606,
+   "score": 1.0,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "now",
+   "seed": 607,
+   "score": 1.0,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "now",
+   "seed": 608,
+   "score": 1.0,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "now",
+   "seed": 609,
+   "score": 1.0,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "now",
+   "seed": 610,
+   "score": 1.0,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "now",
+   "seed": 611,
+   "score": 1.0,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "delay",
+   "seed": 600,
+   "score": 0.9984954864593781,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "delay",
+   "seed": 601,
+   "score": 0.9984954864593781,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "delay",
+   "seed": 602,
+   "score": 0.9994984954864594,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "delay",
+   "seed": 603,
+   "score": 0.9979939819458375,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "delay",
+   "seed": 604,
+   "score": 0.9984954864593781,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "delay",
+   "seed": 605,
+   "score": 1.0,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "delay",
+   "seed": 606,
+   "score": 0.9984954864593781,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "delay",
+   "seed": 607,
+   "score": 0.9979939819458375,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "delay",
+   "seed": 608,
+   "score": 0.9989969909729187,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "delay",
+   "seed": 609,
+   "score": 0.9989969909729187,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "delay",
+   "seed": 610,
+   "score": 0.9984954864593781,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "delay",
+   "seed": 611,
+   "score": 0.9974924774322969,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "last",
+   "seed": 600,
+   "score": 0.998421052631579,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "last",
+   "seed": 601,
+   "score": 1.0,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "last",
+   "seed": 602,
+   "score": 0.9994728518713759,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "last",
+   "seed": 603,
+   "score": 0.9989339019189766,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "last",
+   "seed": 604,
+   "score": 0.9994669509594882,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "last",
+   "seed": 605,
+   "score": 0.9989235737351991,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "last",
+   "seed": 606,
+   "score": 0.9994728518713759,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "last",
+   "seed": 607,
+   "score": 0.9994686503719448,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "last",
+   "seed": 608,
+   "score": 0.9989327641408752,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "last",
+   "seed": 609,
+   "score": 1.0,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "last",
+   "seed": 610,
+   "score": 0.9989356040447046,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "last",
+   "seed": 611,
+   "score": 0.999474513925381,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "vote",
+   "seed": 600,
+   "score": 0.9954864593781344,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "vote",
+   "seed": 601,
+   "score": 0.9939819458375125,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "vote",
+   "seed": 602,
+   "score": 0.9944834503510531,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "vote",
+   "seed": 603,
+   "score": 0.9984954864593781,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "vote",
+   "seed": 604,
+   "score": 0.9989969909729187,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "vote",
+   "seed": 605,
+   "score": 0.9964894684052157,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "vote",
+   "seed": 606,
+   "score": 0.9969909729187563,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "vote",
+   "seed": 607,
+   "score": 0.9989969909729187,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "vote",
+   "seed": 608,
+   "score": 0.9984954864593781,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "vote",
+   "seed": 609,
+   "score": 0.9954864593781344,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "vote",
+   "seed": 610,
+   "score": 0.9969909729187563,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "start",
+   "problem": "vote",
+   "seed": 611,
+   "score": 0.993480441323972,
+   "spares": 64,
+   "carried": 64.0
+  },
+  {
+   "rule": "trial",
+   "problem": "now",
+   "seed": 600,
+   "score": 1.0,
+   "spares": 0,
+   "carried": 19.52
+  },
+  {
+   "rule": "trial",
+   "problem": "now",
+   "seed": 601,
+   "score": 1.0,
+   "spares": 0,
+   "carried": 28.16
+  },
+  {
+   "rule": "trial",
+   "problem": "now",
+   "seed": 602,
+   "score": 1.0,
+   "spares": 0,
+   "carried": 19.2
+  },
+  {
+   "rule": "trial",
+   "problem": "now",
+   "seed": 603,
+   "score": 1.0,
+   "spares": 0,
+   "carried": 27.36
+  },
+  {
+   "rule": "trial",
+   "problem": "now",
+   "seed": 604,
+   "score": 1.0,
+   "spares": 0,
+   "carried": 25.28
+  },
+  {
+   "rule": "trial",
+   "problem": "now",
+   "seed": 605,
+   "score": 1.0,
+   "spares": 0,
+   "carried": 19.52
+  },
+  {
+   "rule": "trial",
+   "problem": "now",
+   "seed": 606,
+   "score": 1.0,
+   "spares": 0,
+   "carried": 17.92
+  },
+  {
+   "rule": "trial",
+   "problem": "now",
+   "seed": 607,
+   "score": 1.0,
+   "spares": 0,
+   "carried": 18.56
+  },
+  {
+   "rule": "trial",
+   "problem": "now",
+   "seed": 608,
+   "score": 1.0,
+   "spares": 0,
+   "carried": 19.52
+  },
+  {
+   "rule": "trial",
+   "problem": "now",
+   "seed": 609,
+   "score": 1.0,
+   "spares": 0,
+   "carried": 19.52
+  },
+  {
+   "rule": "trial",
+   "problem": "now",
+   "seed": 610,
+   "score": 1.0,
+   "spares": 0,
+   "carried": 19.52
+  },
+  {
+   "rule": "trial",
+   "problem": "now",
+   "seed": 611,
+   "score": 1.0,
+   "spares": 0,
+   "carried": 19.52
+  },
+  {
+   "rule": "trial",
+   "problem": "delay",
+   "seed": 600,
+   "score": 0.9989969909729187,
+   "spares": 6,
+   "carried": 25.205761728518556
+  },
+  {
+   "rule": "trial",
+   "problem": "delay",
+   "seed": 601,
+   "score": 0.9989969909729187,
+   "spares": 6,
+   "carried": 25.205761728518556
+  },
+  {
+   "rule": "trial",
+   "problem": "delay",
+   "seed": 602,
+   "score": 0.9989969909729187,
+   "spares": 6,
+   "carried": 25.523457037111132
+  },
+  {
+   "rule": "trial",
+   "problem": "delay",
+   "seed": 603,
+   "score": 0.9989969909729187,
+   "spares": 6,
+   "carried": 25.523457037111132
+  },
+  {
+   "rule": "trial",
+   "problem": "delay",
+   "seed": 604,
+   "score": 0.9979939819458375,
+   "spares": 6,
+   "carried": 25.523457037111132
+  },
+  {
+   "rule": "trial",
+   "problem": "delay",
+   "seed": 605,
+   "score": 0.9979939819458375,
+   "spares": 6,
+   "carried": 25.523457037111132
+  },
+  {
+   "rule": "trial",
+   "problem": "delay",
+   "seed": 606,
+   "score": 0.9994984954864594,
+   "spares": 6,
+   "carried": 29.330999299789937
+  },
+  {
+   "rule": "trial",
+   "problem": "delay",
+   "seed": 607,
+   "score": 0.9979939819458375,
+   "spares": 6,
+   "carried": 25.205761728518556
+  },
+  {
+   "rule": "trial",
+   "problem": "delay",
+   "seed": 608,
+   "score": 0.9984954864593781,
+   "spares": 6,
+   "carried": 25.523457037111132
+  },
+  {
+   "rule": "trial",
+   "problem": "delay",
+   "seed": 609,
+   "score": 0.9989969909729187,
+   "spares": 6,
+   "carried": 25.205761728518556
+  },
+  {
+   "rule": "trial",
+   "problem": "delay",
+   "seed": 610,
+   "score": 0.9989969909729187,
+   "spares": 6,
+   "carried": 25.523457037111132
+  },
+  {
+   "rule": "trial",
+   "problem": "delay",
+   "seed": 611,
+   "score": 0.9989969909729187,
+   "spares": 6,
+   "carried": 25.523457037111132
+  },
+  {
+   "rule": "trial",
+   "problem": "last",
+   "seed": 600,
+   "score": 1.0,
+   "spares": 1,
+   "carried": 19.894981020666386
+  },
+  {
+   "rule": "trial",
+   "problem": "last",
+   "seed": 601,
+   "score": 1.0,
+   "spares": 1,
+   "carried": 20.519192344095067
+  },
+  {
+   "rule": "trial",
+   "problem": "last",
+   "seed": 602,
+   "score": 1.0,
+   "spares": 1,
+   "carried": 20.570645297342892
+  },
+  {
+   "rule": "trial",
+   "problem": "last",
+   "seed": 603,
+   "score": 1.0,
+   "spares": 1,
+   "carried": 20.63482492330477
+  },
+  {
+   "rule": "trial",
+   "problem": "last",
+   "seed": 604,
+   "score": 1.0,
+   "spares": 1,
+   "carried": 20.837287778129284
+  },
+  {
+   "rule": "trial",
+   "problem": "last",
+   "seed": 605,
+   "score": 1.0,
+   "spares": 1,
+   "carried": 19.84728649558267
+  },
+  {
+   "rule": "trial",
+   "problem": "last",
+   "seed": 606,
+   "score": 1.0,
+   "spares": 1,
+   "carried": 19.84728649558267
+  },
+  {
+   "rule": "trial",
+   "problem": "last",
+   "seed": 607,
+   "score": 1.0,
+   "spares": 1,
+   "carried": 19.969831692600824
+  },
+  {
+   "rule": "trial",
+   "problem": "last",
+   "seed": 608,
+   "score": 1.0,
+   "spares": 1,
+   "carried": 19.8929889298893
+  },
+  {
+   "rule": "trial",
+   "problem": "last",
+   "seed": 609,
+   "score": 1.0,
+   "spares": 1,
+   "carried": 20.56651908075058
+  },
+  {
+   "rule": "trial",
+   "problem": "last",
+   "seed": 610,
+   "score": 1.0,
+   "spares": 1,
+   "carried": 19.86598589325192
+  },
+  {
+   "rule": "trial",
+   "problem": "last",
+   "seed": 611,
+   "score": 1.0,
+   "spares": 1,
+   "carried": 19.87592163471666
+  },
+  {
+   "rule": "trial",
+   "problem": "vote",
+   "seed": 600,
+   "score": 0.9894684052156469,
+   "spares": 6,
+   "carried": 25.523457037111132
+  },
+  {
+   "rule": "trial",
+   "problem": "vote",
+   "seed": 601,
+   "score": 0.9984954864593781,
+   "spares": 6,
+   "carried": 27.785735720716215
+  },
+  {
+   "rule": "trial",
+   "problem": "vote",
+   "seed": 602,
+   "score": 0.9974924774322969,
+   "spares": 6,
+   "carried": 28.06742022606782
+  },
+  {
+   "rule": "trial",
+   "problem": "vote",
+   "seed": 603,
+   "score": 0.9844533600802408,
+   "spares": 6,
+   "carried": 22.480144043212963
+  },
+  {
+   "rule": "trial",
+   "problem": "vote",
+   "seed": 604,
+   "score": 0.9984954864593781,
+   "spares": 6,
+   "carried": 25.523457037111132
+  },
+  {
+   "rule": "trial",
+   "problem": "vote",
+   "seed": 605,
+   "score": 1.0,
+   "spares": 6,
+   "carried": 25.205761728518556
+  },
+  {
+   "rule": "trial",
+   "problem": "vote",
+   "seed": 606,
+   "score": 0.9979939819458375,
+   "spares": 6,
+   "carried": 25.523457037111132
+  },
+  {
+   "rule": "trial",
+   "problem": "vote",
+   "seed": 607,
+   "score": 0.995987963891675,
+   "spares": 6,
+   "carried": 25.523457037111132
+  },
+  {
+   "rule": "trial",
+   "problem": "vote",
+   "seed": 608,
+   "score": 0.9874623871614845,
+   "spares": 6,
+   "carried": 25.523457037111132
+  },
+  {
+   "rule": "trial",
+   "problem": "vote",
+   "seed": 609,
+   "score": 0.9749247743229689,
+   "spares": 6,
+   "carried": 27.785735720716215
+  },
+  {
+   "rule": "trial",
+   "problem": "vote",
+   "seed": 610,
+   "score": 1.0,
+   "spares": 6,
+   "carried": 25.523457037111132
+  },
+  {
+   "rule": "trial",
+   "problem": "vote",
+   "seed": 611,
+   "score": 0.9979939819458375,
+   "spares": 6,
+   "carried": 25.523457037111132
+  }
+ ]
+}

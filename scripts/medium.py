@@ -34,7 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from functools import partial
 
 from arlu.balls import Bounce, Brake, Dodge, Joystick, Gravity, Occluded, Paddle, Reach, Reverse, Straight, Wave
-from grid import ROOT, auc, pack
+from grid import ROOT, auc
 from local import AHEAD, near, profile
 
 
@@ -106,7 +106,7 @@ def snap(world, args):
         world.vel = (world.vel / world.vel.norm(dim=-1, keepdim=True)).round()
 
 
-def run(args, fast, slow, noise, record=None):
+def run(args, fast, slow, noise):
     """Train the medium on noisy frames, then test its estimates free-running on clean episodes."""
     G, W, n, dev, hs = args.seeds, args.worlds, args.size, args.device, args.horizons
     R = G * W
@@ -212,18 +212,13 @@ def run(args, fast, slow, noise, record=None):
     a.zero_(), F.zero_(), last.clear()
     sums, counts = torch.zeros(1, len(hs), len(AHEAD), device=dev), torch.zeros(len(AHEAD), device=dev)
     ys, ts, ms = [], [], []
-    frames = []
     for i in range(args.test):
         snap(env, args)
         y = live(env, False)
         ys.append(y), ts.append(env.targets(hs)), ms.append(near(env))
         profile(env, y, sums, counts)
-        if i < args.record:
-            frames.append((env.frame()[0].clamp(0, 1), ts[-1][0], y[0], by_move(a[0])))
         env.step()
     out = score(ys, ts, ms, sums, counts, args, getattr(env, "hidden", None))
-    if frames and record:
-        save(record, frames, by_move(S[0]) / (S.shape[1] // 9), env, out, args)
     return out
 
 
@@ -403,31 +398,6 @@ def play(args, live, clear, links_for, body, R):
     return out
 
 
-def by_move(a):
-    """Activity or links by last move: two-step channels (81) summed over the move before."""
-    return a.view(9, 9, *a.shape[1:]).sum(0) if a.shape[0] == 81 else a
-
-
-def save(name, frames, links, env, out, args):
-    """Save one world's test steps for the dashboard (site/assets/medium): frame, targets, estimates (scaled
-    to the step's largest), channels, and the cells' slow links; and list it in index.json."""
-    x, t, y, a = (torch.stack(v) for v in zip(*frames))
-    y = y / y.flatten(2).amax(-1).clamp(min=1e-9)[..., None, None]
-    n = args.size
-    rec = dict(name=name, steps=len(frames), size=n, horizons=args.horizons, scale=100, x=pack(x, 100),
-        t=pack(t, 1), y=pack(y, 100), a=pack(a.clamp(0, 1.27), 100),
-        links=pack(links.permute(2, 3, 0, 1).reshape(n * n, 81).clamp(0, 1.27), 100),
-        hidden=env.hidden.flatten().int().tolist() if hasattr(env, "hidden") else None)
-    folder = ROOT / "site" / "assets" / "medium"
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / f"{name}.json").write_text(json.dumps(rec))
-    index = json.loads((folder / "index.json").read_text()) if (folder / "index.json").exists() else []
-    entry = dict(name=name, label=f"{args.label or args.name}, {name.split('-')[-1]} links", world=args.world,
-        scores=out)
-    index = [e for e in index if e["name"] != name] + [entry]
-    (folder / "index.json").write_text(json.dumps(index, indent=1))
-
-
 def score(ys, ts, ms, sums, counts, args, hidden=None):
     """Near AUC per horizon (mean over seeds) and the ahead-behind line contrast; with an occluder, also the AUC
     of the cells it hides, where any estimate must come from the medium's memory."""
@@ -491,8 +461,6 @@ def main():
     parser.add_argument("--test", type=int, default=100)
     parser.add_argument("--size", type=int, default=16)
     parser.add_argument("--name", default="medium")
-    parser.add_argument("--record", type=int, default=0, help="test steps of one world to save for the dashboard")
-    parser.add_argument("--label", default="", help="the recording's name on the dashboard")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = parser.parse_args()
 
@@ -500,8 +468,7 @@ def main():
     for noise in args.noise:
         for name in args.variants:
             start = time.time()
-            record = f"{args.name}-{name}" if args.record and noise else None
-            out = run(args, noise=noise, record=record, **VARIANTS[name])
+            out = run(args, noise=noise, **VARIANTS[name])
             results.append(dict(variant=name, noise=noise, scores=out))
             cells = "  ".join(f"{k} {v:.2f}" for k, v in out.items()) if args.world == "paddle" else \
                 "  ".join(f"h{h} {s['near_auc']:.2f} {s['contrast']:+.2f}"

@@ -1,0 +1,68 @@
+{
+ "options": {
+  "worlds": [
+   "sense"
+  ],
+  "puzzles": [
+   "value"
+  ],
+  "seen": 0.3,
+  "flip": 0.0,
+  "seeds": 8,
+  "first": 200,
+  "senses": 27,
+  "steps": 20000,
+  "runs": 1,
+  "lr": 0.3
+ },
+ "rows": [
+  {
+   "world": "sense",
+   "puzzle": "value",
+   "seed": 200,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "value",
+   "seed": 201,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "value",
+   "seed": 202,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "value",
+   "seed": 203,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "value",
+   "seed": 204,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "value",
+   "seed": 205,
+   "score": 1.0
+  },
+  {
+   "world": "sense",
+   "puzzle": "value",
+   "seed": 206,
+   "score": 0.507
+  },
+  {
+   "world": "sense",
+   "puzzle": "value",
+   "seed": 207,
+   "score": 1.0
+  }
+ ]
+}

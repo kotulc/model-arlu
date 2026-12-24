@@ -1,0 +1,106 @@
+{
+ "options": {
+  "ways": [
+   "words"
+  ],
+  "wrong": [
+   0.0,
+   2.0,
+   4.0
+  ],
+  "splits": 4,
+  "first": 10,
+  "rounds": 2,
+  "rate": 2.0,
+  "passes": 12,
+  "steps": 600,
+  "pace": 50.0,
+  "sharp": 10.0
+ },
+ "rows": [
+  {
+   "way": "words",
+   "wrong": 0.0,
+   "split": 10,
+   "acc": 0.792,
+   "true": 1.0
+  },
+  {
+   "way": "words",
+   "wrong": 0.0,
+   "split": 11,
+   "acc": 0.77,
+   "true": 1.0
+  },
+  {
+   "way": "words",
+   "wrong": 0.0,
+   "split": 12,
+   "acc": 0.787,
+   "true": 1.0
+  },
+  {
+   "way": "words",
+   "wrong": 0.0,
+   "split": 13,
+   "acc": 0.783,
+   "true": 1.0
+  },
+  {
+   "way": "words",
+   "wrong": 2.0,
+   "split": 10,
+   "acc": 0.73,
+   "true": 0.533
+  },
+  {
+   "way": "words",
+   "wrong": 2.0,
+   "split": 11,
+   "acc": 0.711,
+   "true": 0.534
+  },
+  {
+   "way": "words",
+   "wrong": 2.0,
+   "split": 12,
+   "acc": 0.703,
+   "true": 0.534
+  },
+  {
+   "way": "words",
+   "wrong": 2.0,
+   "split": 13,
+   "acc": 0.717,
+   "true": 0.536
+  },
+  {
+   "way": "words",
+   "wrong": 4.0,
+   "split": 10,
+   "acc": 0.69,
+   "true": 0.406
+  },
+  {
+   "way": "words",
+   "wrong": 4.0,
+   "split": 11,
+   "acc": 0.682,
+   "true": 0.402
+  },
+  {
+   "way": "words",
+   "wrong": 4.0,
+   "split": 12,
+   "acc": 0.697,
+   "true": 0.4
+  },
+  {
+   "way": "words",
+   "wrong": 4.0,
+   "split": 13,
+   "acc": 0.707,
+   "true": 0.402
+  }
+ ]
+}

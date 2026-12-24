@@ -1,0 +1,289 @@
+{
+ "options": {
+  "levels": 1,
+  "talk": 0,
+  "slots": 0,
+  "copies": 6,
+  "trail": 0,
+  "grow": 0,
+  "span": 50,
+  "mix": 48,
+  "rounds": 7,
+  "rate": 0.3,
+  "sight": 1,
+  "objects": 2,
+  "sides": [
+   2,
+   5
+  ],
+  "fill": 0.9,
+  "skin": 0.5,
+  "speed": [
+   1.0,
+   1.0
+  ],
+  "blocks": 2,
+  "texture": 0.3,
+  "scroll": 0,
+  "steer": 0,
+  "colors": 1,
+  "switch": "none",
+  "size": 20,
+  "seeds": 1,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "export": "",
+  "device": "cpu",
+  "make": 1,
+  "match": 1,
+  "even": 0.5,
+  "move": 1,
+  "tell": 1,
+  "older": 1,
+  "sure": 0.03,
+  "pace": 1,
+  "look": 100,
+  "slow": 0.998,
+  "evened": [
+   "F",
+   "W"
+  ],
+  "rest": null,
+  "shy": 0.0,
+  "first": 700,
+  "runs": 16,
+  "side": 5,
+  "wait": 11,
+  "delay": 6,
+  "puzzles": [
+   "logic",
+   "rule",
+   "match",
+   "asked",
+   "reach",
+   "majority",
+   "end",
+   "far"
+  ]
+ },
+ "rows": [
+  {
+   "puzzle": "logic",
+   "seed": 700,
+   "score": 1.0,
+   "rounds": 1.0,
+   "made_up": null,
+   "seconds": 54,
+   "rate": 0.3
+  },
+  {
+   "puzzle": "logic",
+   "seed": 701,
+   "score": 1.0,
+   "rounds": 1.0,
+   "made_up": null,
+   "seconds": 54,
+   "rate": 0.15
+  },
+  {
+   "puzzle": "logic",
+   "seed": 702,
+   "score": 1.0,
+   "rounds": 1.0,
+   "made_up": null,
+   "seconds": 55,
+   "rate": 0.3
+  },
+  {
+   "puzzle": "rule",
+   "seed": 700,
+   "score": 1.0,
+   "rounds": 1.0,
+   "made_up": null,
+   "seconds": 84,
+   "rate": 0.075
+  },
+  {
+   "puzzle": "rule",
+   "seed": 701,
+   "score": 1.0,
+   "rounds": 1.0,
+   "made_up": null,
+   "seconds": 86,
+   "rate": 0.0375
+  },
+  {
+   "puzzle": "rule",
+   "seed": 702,
+   "score": 1.0,
+   "rounds": 1.0,
+   "made_up": null,
+   "seconds": 85,
+   "rate": 0.3
+  },
+  {
+   "puzzle": "match",
+   "seed": 700,
+   "score": 1.0,
+   "rounds": 1.0,
+   "made_up": null,
+   "seconds": 106,
+   "rate": 0.3
+  },
+  {
+   "puzzle": "match",
+   "seed": 701,
+   "score": 1.0,
+   "rounds": 1.0,
+   "made_up": null,
+   "seconds": 107,
+   "rate": 0.3
+  },
+  {
+   "puzzle": "match",
+   "seed": 702,
+   "score": 1.0,
+   "rounds": 1.0,
+   "made_up": null,
+   "seconds": 106,
+   "rate": 0.3
+  },
+  {
+   "puzzle": "asked",
+   "seed": 700,
+   "score": 1.0,
+   "rounds": 3.0,
+   "made_up": null,
+   "seconds": 107,
+   "rate": 0.0375
+  },
+  {
+   "puzzle": "asked",
+   "seed": 701,
+   "score": 0.998,
+   "rounds": 6.1,
+   "made_up": null,
+   "seconds": 112,
+   "rate": 0.01875
+  },
+  {
+   "puzzle": "asked",
+   "seed": 702,
+   "score": 1.0,
+   "rounds": 4.4,
+   "made_up": null,
+   "seconds": 112,
+   "rate": 0.075
+  },
+  {
+   "puzzle": "reach",
+   "seed": 700,
+   "score": 0.949,
+   "rounds": 4.3,
+   "made_up": null,
+   "seconds": 111,
+   "rate": 0.0375
+  },
+  {
+   "puzzle": "reach",
+   "seed": 701,
+   "score": 0.931,
+   "rounds": 4.5,
+   "made_up": null,
+   "seconds": 112,
+   "rate": 0.01875
+  },
+  {
+   "puzzle": "reach",
+   "seed": 702,
+   "score": 0.967,
+   "rounds": 4.6,
+   "made_up": null,
+   "seconds": 112,
+   "rate": 0.009375
+  },
+  {
+   "puzzle": "majority",
+   "seed": 700,
+   "score": 0.948,
+   "rounds": 6.2,
+   "made_up": null,
+   "seconds": 90,
+   "rate": 0.0046875
+  },
+  {
+   "puzzle": "majority",
+   "seed": 701,
+   "score": 0.938,
+   "rounds": 6.8,
+   "made_up": null,
+   "seconds": 89,
+   "rate": 0.00234375
+  },
+  {
+   "puzzle": "majority",
+   "seed": 702,
+   "score": 0.947,
+   "rounds": 6.3,
+   "made_up": null,
+   "seconds": 89,
+   "rate": 0.0046875
+  },
+  {
+   "puzzle": "end",
+   "seed": 700,
+   "score": 1.0,
+   "rounds": 3.8,
+   "made_up": null,
+   "seconds": 186,
+   "rate": 0.3
+  },
+  {
+   "puzzle": "end",
+   "seed": 701,
+   "score": 1.0,
+   "rounds": 3.8,
+   "made_up": null,
+   "seconds": 186,
+   "rate": 0.15
+  },
+  {
+   "puzzle": "end",
+   "seed": 702,
+   "score": 1.0,
+   "rounds": 3.9,
+   "made_up": null,
+   "seconds": 176,
+   "rate": 0.15
+  },
+  {
+   "puzzle": "far",
+   "seed": 700,
+   "score": 1.0,
+   "rounds": 5.3,
+   "made_up": 0.0,
+   "seconds": 176,
+   "rate": 0.3
+  },
+  {
+   "puzzle": "far",
+   "seed": 701,
+   "score": 1.0,
+   "rounds": 5.2,
+   "made_up": 0.0,
+   "seconds": 177,
+   "rate": 0.15
+  },
+  {
+   "puzzle": "far",
+   "seed": 702,
+   "score": 1.0,
+   "rounds": 5.3,
+   "made_up": 0.0,
+   "seconds": 179,
+   "rate": 0.15
+  }
+ ]
+}

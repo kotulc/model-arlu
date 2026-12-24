@@ -1,0 +1,39 @@
+{
+ "options": [
+  "--levels",
+  "9",
+  "--traces",
+  "4",
+  "--depth",
+  "0"
+ ],
+ "rows": {
+  "scenes": {
+   "domain": "scenes",
+   "kind": "flow",
+   "k1": 0.656,
+   "k4": 0.354,
+   "k8": 0.158,
+   "seconds": 63
+  },
+  "graphs": {
+   "domain": "graphs",
+   "kind": "flow",
+   "k1": 0.353,
+   "k4": 0.168,
+   "k8": 0.06,
+   "seconds": 115
+  },
+  "video": {
+   "domain": "video",
+   "kind": "flow",
+   "mse1": 75,
+   "mse5": 173,
+   "mse10": 193,
+   "hit1": 0.51,
+   "hit5": 0.212,
+   "hit10": 0.116,
+   "seconds": 114
+  }
+ }
+}

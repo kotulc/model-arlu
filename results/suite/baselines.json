@@ -1,0 +1,168 @@
+{
+ "video:copy": {
+  "domain": "video",
+  "kind": "copy",
+  "mse1": 128,
+  "mse5": 260,
+  "mse10": 295,
+  "hit1": 0.0,
+  "hit5": 0.0,
+  "hit10": 0.0,
+  "seconds": 1
+ },
+ "video:blank": {
+  "domain": "video",
+  "kind": "blank",
+  "mse1": 170,
+  "mse5": 170,
+  "mse10": 169,
+  "hit1": 0.0,
+  "hit5": 0.0,
+  "hit10": 0.0,
+  "seconds": 1
+ },
+ "digits:logistic": {
+  "domain": "digits",
+  "kind": "logistic",
+  "acc": 0.805,
+  "std": 0.0,
+  "images": 6400,
+  "seconds": 2
+ },
+ "digits:mlp": {
+  "domain": "digits",
+  "kind": "mlp",
+  "acc": 0.866,
+  "std": 0.0,
+  "images": 6400,
+  "seconds": 2
+ },
+ "cora:gcn": {
+  "domain": "cora",
+  "kind": "gcn",
+  "acc": 0.806,
+  "std": 0.0,
+  "seconds": 4
+ },
+ "cora:mlp": {
+  "domain": "cora",
+  "kind": "mlp",
+  "acc": 0.545,
+  "std": 0.0,
+  "seconds": 4
+ },
+ "cora:prop": {
+  "domain": "cora",
+  "kind": "prop",
+  "acc": 0.698,
+  "std": 0.0,
+  "seconds": 1
+ },
+ "graphs:mpnn": {
+  "domain": "graphs",
+  "kind": "mpnn",
+  "k1": 0.31,
+  "k4": 0.042,
+  "k8": 0.002,
+  "seconds": 14
+ },
+ "video:convlstm": {
+  "domain": "video",
+  "kind": "convlstm",
+  "mse1": 122,
+  "mse5": 147,
+  "mse10": 156,
+  "hit1": 0.102,
+  "hit5": 0.1,
+  "hit10": 0.079,
+  "seconds": 138
+ },
+ "hold:window": {
+  "domain": "hold",
+  "kind": "window",
+  "acc": 0.537,
+  "std": 0.103,
+  "seconds": 11
+ },
+ "hold:gru": {
+  "domain": "hold",
+  "kind": "gru",
+  "acc": 1.0,
+  "std": 0.0,
+  "seconds": 17
+ },
+ "delay5:gru": {
+  "domain": "delay5",
+  "kind": "gru",
+  "acc": 0.973,
+  "std": 0.002,
+  "seconds": 12
+ },
+ "delay5:window": {
+  "domain": "delay5",
+  "kind": "window",
+  "acc": 0.493,
+  "std": 0.025,
+  "seconds": 9
+ },
+ "recall:window": {
+  "domain": "recall",
+  "kind": "window",
+  "acc": 0.529,
+  "std": 0.103,
+  "seconds": 6
+ },
+ "recall:gru": {
+  "domain": "recall",
+  "kind": "gru",
+  "acc": 1.0,
+  "std": 0.0,
+  "seconds": 10
+ },
+ "again:window": {
+  "domain": "again",
+  "kind": "window",
+  "first": 1.0,
+  "kept": 0.493,
+  "new": 1.0,
+  "back": 0.493,
+  "both": 1.0,
+  "std": 0.021,
+  "seconds": 6
+ },
+ "again:gru": {
+  "domain": "again",
+  "kind": "gru",
+  "first": 1.0,
+  "kept": 0.51,
+  "new": 1.0,
+  "back": 1.0,
+  "both": 1.0,
+  "std": 0.014,
+  "seconds": 11
+ },
+ "sound:gru": {
+  "domain": "sound",
+  "kind": "gru",
+  "acc": 0.668,
+  "std": 0.048,
+  "clips": 2700,
+  "seconds": 44
+ },
+ "sound:logistic": {
+  "domain": "sound",
+  "kind": "logistic",
+  "acc": 0.843,
+  "std": 0.01,
+  "clips": 2700,
+  "seconds": 3
+ },
+ "sound:mlp": {
+  "domain": "sound",
+  "kind": "mlp",
+  "acc": 0.886,
+  "std": 0.009,
+  "clips": 2700,
+  "seconds": 3
+ }
+}

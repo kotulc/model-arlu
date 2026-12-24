@@ -1,0 +1,1 @@
+{"note": "each node its own reader and error; log votes added; same seeds as the shared reader", "sound": {"own": [0.947, 0.97, 0.957, 0.977], "shared": [0.97, 0.987, 0.983, 0.99]}, "digits": {"own": [0.861, 0.887, 0.869, 0.864], "shared": [0.907, 0.916, 0.911, 0.912]}}

@@ -1,0 +1,14 @@
+seed 1 speed 2 2 [--grow levels+codes] {"domain": "scenes", "kind": "flow", "k1": 0.587, "k4": 0.208, "k8": 0.099, "size": {"levels": 3, "codes": 0}, "log": ["+levels@0.202", "+codes@0.142", "-codes", "+levels@0.140", "+levels@0.132", "-levels"], "seconds": 106}
+seed 1 speed 2 2 [--grow levels+codes --window 100000] {"domain": "scenes", "kind": "flow", "k1": 0.416, "k4": 0.09, "k8": 0.061, "size": {"levels": 1, "codes": 0}, "log": [], "seconds": 53}
+seed 1 speed 2 2 [] {"domain": "scenes", "kind": "flow", "k1": 0.604, "k4": 0.231, "k8": 0.114, "size": {"levels": 4, "codes": 3}, "log": [], "seconds": 187}
+seed 1 speed 1 1 [--grow levels+codes] {"domain": "scenes", "kind": "flow", "k1": 0.727, "k4": 0.48, "k8": 0.277, "size": {"levels": 4, "codes": 0}, "log": ["+levels@0.088", "+codes@0.081", "-codes", "+levels@0.084", "+levels@0.079"], "seconds": 102}
+seed 1 speed 1 1 [--grow levels+codes --window 100000] {"domain": "scenes", "kind": "flow", "k1": 0.728, "k4": 0.477, "k8": 0.268, "size": {"levels": 1, "codes": 0}, "log": [], "seconds": 53}
+seed 1 speed 1 1 [] {"domain": "scenes", "kind": "flow", "k1": 0.739, "k4": 0.5, "k8": 0.288, "size": {"levels": 4, "codes": 3}, "log": [], "seconds": 187}
+seed 2 speed 2 2 [--grow levels+codes] {"domain": "scenes", "kind": "flow", "k1": 0.582, "k4": 0.195, "k8": 0.08, "size": {"levels": 2, "codes": 1}, "log": ["+levels@0.193", "+codes@0.140", "+levels@0.127", "-levels", "+codes@0.127", "-codes"], "seconds": 101}
+seed 2 speed 2 2 [--grow levels+codes --window 100000] {"domain": "scenes", "kind": "flow", "k1": 0.399, "k4": 0.081, "k8": 0.062, "size": {"levels": 1, "codes": 0}, "log": [], "seconds": 52}
+seed 2 speed 2 2 [] {"domain": "scenes", "kind": "flow", "k1": 0.577, "k4": 0.191, "k8": 0.08, "size": {"levels": 4, "codes": 3}, "log": [], "seconds": 188}
+seed 2 speed 1 1 [--grow levels+codes] {"domain": "scenes", "kind": "flow", "k1": 0.743, "k4": 0.465, "k8": 0.257, "size": {"levels": 2, "codes": 1}, "log": ["+levels@0.093", "+codes@0.083", "+levels@0.075", "-levels", "+codes@0.073", "-codes"], "seconds": 96}
+seed 2 speed 1 1 [--grow levels+codes --window 100000] {"domain": "scenes", "kind": "flow", "k1": 0.74, "k4": 0.452, "k8": 0.242, "size": {"levels": 1, "codes": 0}, "log": [], "seconds": 53}
+seed 2 speed 1 1 [] {"domain": "scenes", "kind": "flow", "k1": 0.74, "k4": 0.458, "k8": 0.251, "size": {"levels": 4, "codes": 3}, "log": [], "seconds": 187}
+
+[exited with code 0]

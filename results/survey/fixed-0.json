@@ -1,0 +1,80 @@
+{
+ "options": {
+  "seeds": 3,
+  "steps": 1000,
+  "runs": 32,
+  "rounds": 3,
+  "later": 0,
+  "side": 5,
+  "big": 0,
+  "delay": 5,
+  "wait": 11,
+  "long": 0,
+  "teacher": "truth",
+  "fixed": 0,
+  "wire": 0,
+  "lr": 0.02
+ },
+ "rows": [
+  {
+   "problem": "logic",
+   "parts": "rkm",
+   "mode": "local",
+   "scores": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "problem": "rule",
+   "parts": "rkm",
+   "mode": "local",
+   "scores": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "problem": "move",
+   "parts": "rkm",
+   "mode": "local",
+   "scores": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "problem": "toggle",
+   "parts": "rkm",
+   "mode": "local",
+   "scores": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "problem": "match",
+   "parts": "rkm",
+   "mode": "local",
+   "scores": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "problem": "asked",
+   "parts": "rkm",
+   "mode": "local",
+   "scores": [
+    0.995,
+    1.0,
+    0.995
+   ]
+  }
+ ]
+}

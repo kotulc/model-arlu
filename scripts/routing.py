@@ -6,6 +6,7 @@ the last round (all zero in the first). Two maps, shared by all cells: F turns t
 (relu), W turns state and features into scores for the 9 moves. A softmax turns scores into shares that sum
 to 1. The same goes for color: shares over the --colors channels say what a value turns into. Cells repeat
 this --rounds times, hearing each other's new move shares, then every value moves and turns by its shares.
+A cell that sees no change around it keeps its value: still regions neither decide nor learn.
 Learning, every round, from the next frame only: each cell compares truth / forecast at the places it sent to
 (the likelihood's gradient for conserved mass) and corrects its scores (W) and features (F). Nothing travels
 back between cells, rounds or steps.
@@ -13,7 +14,6 @@ Score: overlap of what arrives with what truly arrives, 0..1, k steps ahead on t
 clean, unseen scenes and windows where no object is replaced.
 """
 import argparse
-import base64
 import json
 import time
 
@@ -102,12 +102,17 @@ class Router:
             parts.append(gather(x[:, self.Z:]))
         fixed = torch.cat(parts + [torch.ones_like(x[:, :1])], 1)
         P, tape = torch.zeros_like(carry), []
+        # A cell that sees no change around it keeps its value: it neither decides nor learns
+        act = (gather(past).amax(1, keepdim=True) > 0)[:, None]
+        stay = torch.eye(9, device=x.device)[4].view(1, 1, 9, 1, 1)
+        keep = torch.eye(self.K, device=x.device).view(1, self.K, self.K, 1, 1)
         for _ in range(self.args.rounds + 1):
             s = torch.cat([fixed, gather(P.reshape(R, -1, n, n))], 1)
             h = relu(self.read(s, self.F))
             where, what = self.read(torch.cat([s, h], 1), self.W).split([9 * self.L, self.K ** 2], 1)
             P = where.view(R, self.L, 9, n, n).softmax(2)
             Q = what.view(R, self.K, self.K, n, n).softmax(2)
+            P, Q = torch.where(act, P, stay), torch.where(act, Q, keep)
             tape.append((s, h, P, Q))
         return tape
 
@@ -203,17 +208,6 @@ def test(net, args, K=8):
     return hit / count
 
 
-def export(net, args, out):
-    """Save the first seed group's weights and test scores for the dashboard (site/assets/spacetime)."""
-    pack = lambda a: base64.b64encode(a[0].float().cpu().numpy().tobytes()).decode()
-    keys = ("slots", "mix", "rounds", "colors", "sight", "hidden", "keep", "steps")
-    data = dict({k: getattr(args, k) for k in keys}, C=net.C, out=net.out, F=pack(net.F), W=pack(net.W),
-        scores=[None if v != v else round(v, 3) for v in out.mean(1).tolist()])
-    path = ROOT / "site" / "assets" / "spacetime" / f"{args.export}.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data))
-
-
 def parser():
     """The command line."""
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -243,7 +237,6 @@ def parser():
     p.add_argument("--steps", type=int, default=3000)
     p.add_argument("--test", type=int, default=100)
     p.add_argument("--name", default="", help="save the scores to results/grid/route-<name>.json")
-    p.add_argument("--export", default="", help="save weights for the dashboard: site/assets/spacetime/<name>.json")
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     return p
 
@@ -261,8 +254,6 @@ def main():
     if args.name:
         path = ROOT / "results" / "grid" / f"route-{args.name}.json"
         path.write_text(json.dumps(dict(args=vars(args), overlap=out.tolist()), indent=1))
-    if args.export:
-        export(net, args, out)
 
 
 if __name__ == "__main__":

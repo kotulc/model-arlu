@@ -1,0 +1,27 @@
+{
+ "options": [],
+ "rows": {
+  "sound": {
+   "domain": "sound",
+   "kind": "reader",
+   "codes": [
+    0.99,
+    0.983
+   ],
+   "seen": [
+    0.847,
+    0.803
+   ],
+   "acc": 0.987,
+   "each": [
+    0.99,
+    0.983
+   ],
+   "picked": [
+    "codes",
+    "codes"
+   ],
+   "seconds": 24
+  }
+ }
+}

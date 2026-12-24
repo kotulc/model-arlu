@@ -1,0 +1,151 @@
+# Which step rule serves scenes, puzzles and memory (test copies of scripts/unit.py). Puzzle lines: score, rounds, three seeds
+## bxt8mfyrj
+majority  0.93  rounds 5.9  0.94 0.93 0.92   (82s, rate [107, 107, 107])
+reach     0.96  rounds 4.5  0.96 0.97 0.96   (105s, rate [107, 107, 107])
+end       1.00  rounds 2.7  1.00 1.00 1.00   (194s, rate [107, 107, 107])
+--even 1 --rate 1
+majority  0.89  rounds 5.4  0.85 0.90 0.91   (80s, rate [107, 107, 107])
+reach     0.74  rounds 3.9  0.80 0.71 0.72   (100s, rate [107, 103, 106])
+end       1.00  rounds 2.9  1.00 1.00 1.00   (186s, rate [107, 107, 107])
+--even 1 --rate 0.5
+majority  0.79  rounds 6.2  0.65 0.86 0.86   (84s, rate [107, 107, 107])
+reach     0.79  rounds 3.5  0.67 0.90 0.81   (92s, rate [107, 107, 107])
+end       1.00  rounds 3.2  1.00 1.00 1.00   (193s, rate [107, 107, 107])
+--even 0.5 --rate 0.5
+majority  0.93  rounds 6.3  0.88 0.96 0.95   (86s, rate [107, 107, 107])
+reach     0.99  rounds 4.1  0.99 0.99 0.98   (104s, rate [107, 107, 107])
+end       1.00  rounds 3.4  1.00 1.00 1.00   (191s, rate [107, 107, 107])
+## b2iwynvoa
+video.py flow {"mse1": 67, "mse5": 149, "mse10": 165, "hit1": 0.539, "hit5": 0.178, "hit10": 0.066, "grown": {"levels": 5, "copies": 0, "make": 0}, "seconds": 126}
+video.py flow --brew 0 {"mse1": 86, "mse5": 1382, "mse10": 1789, "hit1": 0.534, "hit5": 0.138, "hit10": 0.105, "grown": {"levels": 0, "copies": 0}, "seconds": 132}
+unit.py --steps 900 --levels 1 --copies 0 {"k1": 0.737, "k4": 0.466, "k8": 0.252, "grown": {"make": 0}, "rounds": 5, "train": 89}
+unit.py --steps 900 --levels 1 --copies 0 --even 1 {"k1": 0.756, "k4": 0.495, "k8": 0.278, "grown": {"make": 0}, "rounds": 6, "train": 145}
+unit.py --steps 900 --levels 1 --copies 0 --even 1 --seed 100 {"k1": 0.758, "k4": 0.5, "k8": 0.285, "grown": {"make": 0}, "rounds": 6, "train": 137}
+video.py flow --even 1 {"mse1": 60, "mse5": 151, "mse10": 176, "hit1": 0.539, "hit5": 0.199, "hit10": 0.089, "grown": {"levels": 2, "copies": 0, "make": 0}, "seconds": 98}
+unit.py --steps 900 --even 1 {"k1": 0.751, "k4": 0.479, "k8": 0.263, "grown": {"levels": 0, "copies": 0, "make": 0}, "rounds": 6, "train": 151}
+## boaur1o7e
+majority  0.85  rounds 4.5  0.72 0.93 0.91   (64s, rate [101, 107, 107])
+reach     0.96  rounds 4.4  0.91 0.97 0.98   (89s, rate [107, 107, 107])
+end       1.00  rounds 2.1  1.00 1.00 1.00   (144s, rate [105, 105, 105])
+--need 3
+majority  0.93  rounds 6.0  0.94 0.93 0.91   (66s, rate [107, 107, 107])
+reach     0.94  rounds 4.6  0.96 0.92 0.94   (95s, rate [107, 107, 107])
+--need 10
+majority  0.95  rounds 7.5  0.94 0.96 0.95   (76s, rate [107, 107, 107])
+reach     0.97  rounds 4.3  0.98 0.97 0.97   (109s, rate [107, 107, 107])
+--need 30
+majority  0.87  rounds 8.0  0.91 0.85 0.85   (73s, rate [107, 107, 107])
+reach     0.92  rounds 5.7  0.95 0.90 0.89   (97s, rate [107, 107, 106])
+--need 0
+C:\Users\clayt\Development\model-arlu\scripts\flow.py:413: UserWarning: var(): degrees of freedom is <= 0. Correction should be strictly less than the reduction factor (input numel divided by output numel). (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\aten\src\ATen\native\ReduceOps.cpp:1857.)
+  less, noise = (b.mean() - a.mean()).item(), (a.var() / len(a) + b.var() / len(b)).sqrt().item()
+C:\Users\clayt\Development\model-arlu\scripts\flow.py:413: UserWarning: var(): degrees of freedom is <= 0. Correction should be strictly less than the reduction factor (input numel divided by output numel). (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\aten\src\ATen\native\ReduceOps.cpp:1857.)
+  less, noise = (b.mean() - a.mean()).item(), (a.var() / len(a) + b.var() / len(b)).sqrt().item()
+C:\Users\clayt\Development\model-arlu\scripts\flow.py:413: UserWarning: var(): degrees of freedom is <= 0. Correction should be strictly less than the reduction factor (input numel divided by output numel). (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\aten\src\ATen\native\ReduceOps.cpp:1857.)
+  less, noise = (b.mean() - a.mean()).item(), (a.var() / len(a) + b.var() / len(b)).sqrt().item()
+C:\Users\clayt\Development\model-arlu\scripts\flow.py:413: UserWarning: var(): degrees of freedom is <= 0. Correction should be strictly less than the reduction factor (input numel divided by output numel). (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\aten\src\ATen\native\ReduceOps.cpp:1857.)
+  less, noise = (b.mean() - a.mean()).item(), (a.var() / len(a) + b.var() / len(b)).sqrt().item()
+C:\Users\clayt\Development\model-arlu\scripts\flow.py:413: UserWarning: var(): degrees of freedom is <= 0. Correction should be strictly less than the reduction factor (input numel divided by output numel). (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\aten\src\ATen\native\ReduceOps.cpp:1857.)
+  less, noise = (b.mean() - a.mean()).item(), (a.var() / len(a) + b.var() / len(b)).sqrt().item()
+C:\Users\clayt\Development\model-arlu\scripts\flow.py:413: UserWarning: var(): degrees of freedom is <= 0. Correction should be strictly less than the reduction factor (input numel divided by output numel). (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\aten\src\ATen\native\ReduceOps.cpp:1857.)
+  less, noise = (b.mean() - a.mean()).item(), (a.var() / len(a) + b.var() / len(b)).sqrt().item()
+majority  0.50  rounds 2.0  0.50 0.50 0.50   (23s, rate [1, 1, 1])
+reach     0.50  rounds 2.0  0.50 0.50 0.50   (36s, rate [1, 1, 1])
+## b2qxyvm2k
+unit.py --steps 900 --levels 1 --copies 0 --need 10 {"k1": 0.73, "k4": 0.46, "k8": 0.24, "grown": {"make": 0}, "rounds": 3, "train": 47}
+unit.py --steps 900 --levels 1 --copies 0 --need 30 {"k1": 0.687, "k4": 0.391, "k8": 0.175, "grown": {"make": 0}, "rounds": 1, "train": 49}
+unit.py --steps 900 --levels 1 --copies 0 --need 0 {"k1": NaN, "k4": NaN, "k8": NaN, "grown": {"make": 0}, "rounds": 1, "train": 34}
+## bcgi9x0ih
+reach     0.50  rounds 2.0  0.50 0.50 0.50   (36s, rate [1, 1, 1])
+majority  0.94  rounds 5.8  0.95 0.93 0.94   (81s, rate [107, 107, 107])
+reach     0.92  rounds 4.4  0.93 0.88 0.93   (103s, rate [107, 107, 107])
+end       1.00  rounds 3.6  1.00 1.00 1.00   (191s, rate [107, 107, 107])
+--adapt 25
+majority  0.94  rounds 5.8  0.94 0.94 0.93   (79s, rate [107, 107, 107])
+reach     0.95  rounds 4.5  0.96 0.92 0.96   (103s, rate [107, 107, 107])
+end       1.00  rounds 3.8  1.00 1.00 1.00   (207s, rate [107, 107, 107])
+unit.py --steps 900 --levels 1 --copies 0 {"k1": 0.752, "k4": 0.491, "k8": 0.27, "grown": {"make": 0}, "rounds": 5, "train": 61}
+unit.py --steps 900 --levels 1 --copies 0 --seed 100 {"k1": 0.747, "k4": 0.491, "k8": 0.276, "grown": {"make": 0}, "rounds": 4, "train": 62}
+unit.py --steps 900 --levels 1 --copies 0 --adapt 25 {"k1": 0.752, "k4": 0.491, "k8": 0.27, "grown": {"make": 0}, "rounds": 5, "train": 67}
+video.py flow {"mse1": 50, "mse5": 151, "mse10": 190, "hit1": 0.604, "hit5": 0.258, "hit10": 0.12, "grown": {"levels": 1, "copies": 0, "make": 0}, "seconds": 88}
+## bulnxbn76
+again --steps 900 --need 2                   mean 0.690 +- 0.064, failed (<0.7): 2/6  72.8 s
+hold --steps 900 --need 2                    mean 0.979 +- 0.019, failed (<0.7): 0/6  19.5 s
+--need 2
+majority  0.92  rounds 6.4  0.89 0.92 0.94   (75s, rate [107, 107, 107])
+reach     0.88  rounds 4.3  0.89 0.89 0.86   (97s, rate [107, 107, 107])
+end       1.00  rounds 3.2  1.00 1.00 1.00   (174s, rate [107, 107, 107])
+--need 1 --even 0.5
+majority  0.92  rounds 5.8  0.94 0.92 0.91   (77s, rate [107, 107, 107])
+reach     0.95  rounds 4.6  0.96 0.95 0.95   (96s, rate [107, 107, 107])
+end       1.00  rounds 2.7  1.00 1.00 1.00   (200s, rate [107, 105, 105])
+MEDIUM flow.py --steps 3000 --levels 1 --copies 0 --grow 0 {"domain": "scenes", "kind": "flow", "k1": 0.782, "k4": 0.538, "k8": 0.324, "grown": {}, "seconds": 55}
+unit.py --steps 3000 --levels 1 --copies 0 --need 1 --even 0.5 {"k1": 0.736, "k4": 0.466, "k8": 0.263, "grown": {"make": 0}, "rounds": 6, "train": 257}
+unit.py --steps 3000 --levels 1 --copies 0 --need 2 {"k1": 0.76, "k4": 0.5, "k8": 0.293, "grown": {"make": 0}, "rounds": 6, "train": 287}
+## bsvnx440r
+again --steps 900 --need -1                  mean 0.919 +- 0.040, failed (<0.7): 0/6  72.8 s
+again --steps 900 --need 0                   mean 0.897 +- 0.037, failed (<0.7): 0/6  73.2 s
+hold --steps 900 --need -1                   mean 1.000 +- 0.000, failed (<0.7): 0/6  19.3 s
+hold --steps 900 --need 0                    mean 1.000 +- 0.000, failed (<0.7): 0/6  19.0 s
+--need -1
+majority  0.84  rounds 5.4  0.84 0.77 0.92   (77s, rate [107, 107, 107])
+reach     0.80  rounds 3.9  0.86 0.77 0.76   (90s, rate [107, 107, 106])
+end       1.00  rounds 3.1  1.00 1.00 1.00   (171s, rate [107, 107, 107])
+--need 0
+majority  0.90  rounds 5.4  0.92 0.92 0.86   (80s, rate [107, 107, 107])
+reach     0.93  rounds 4.1  0.92 0.95 0.91   (98s, rate [107, 107, 107])
+end       1.00  rounds 2.9  1.00 1.00 1.00   (173s, rate [107, 107, 107])
+unit.py --steps 900 --levels 1 --copies 0 --need -1 {"k1": 0.746, "k4": 0.483, "k8": 0.261, "grown": {"make": 0}, "rounds": 5, "train": 62}
+unit.py --steps 900 --levels 1 --copies 0 --need 0 {"k1": 0.714, "k4": 0.431, "k8": 0.212, "grown": {"make": 0}, "rounds": 3, "train": 49}
+unit.py --steps 900 --levels 1 --copies 0 --need -1 --seed 100 {"k1": 0.746, "k4": 0.486, "k8": 0.268, "grown": {"make": 0}, "rounds": 4, "train": 60}
+unit.py --steps 900 --levels 1 --copies 0 --need -1 --pace 0 {"k1": 0.752, "k4": 0.494, "k8": 0.272, "grown": {"make": 0}, "rounds": 4, "train": 55}
+unit.py --steps 900 --levels 1 --copies 0 --need 1 --even 1 --pace 0 {"k1": 0.761, "k4": 0.503, "k8": 0.287, "grown": {"make": 0}, "rounds": 6, "train": 65}
+## bvoze15ci
+half F
+majority  0.92  rounds 5.8  0.92 0.91 0.94   (60s, rate [107, 107, 107])
+reach     0.80  rounds 3.9  0.79 0.75 0.87   (72s, rate [107, 107, 107])
+half O
+majority  0.80  rounds 3.9  0.71 0.87 0.80   (62s, rate [105, 107, 107])
+reach     0.78  rounds 3.4  0.87 0.70 0.78   (66s, rate [107, 107, 107])
+half look take
+majority  0.76  rounds 5.3  0.74 0.71 0.81   (60s, rate [107, 107, 107])
+reach     0.70  rounds 3.2  0.62 0.70 0.77   (79s, rate [107, 107, 105])
+half doubt
+majority  0.86  rounds 6.6  0.80 0.89 0.89   (61s, rate [107, 107, 107])
+reach     0.80  rounds 5.3  0.82 0.85 0.74   (71s, rate [107, 107, 107])
+half W
+majority  0.77  rounds 2.6  0.73 0.70 0.87   (59s, rate [107, 107, 107])
+reach     0.69  rounds 2.4  0.62 0.69 0.75   (48s, rate [105, 103, 104])
+unit.py --steps 900 --levels 1 --copies 0 --half F {"k1": 0.747, "k4": 0.482, "k8": 0.267, "grown": {"make": 0}, "rounds": 6, "train": 62}
+unit.py --steps 900 --levels 1 --copies 0 --half W {"k1": 0.743, "k4": 0.474, "k8": 0.261, "grown": {"make": 0}, "rounds": 4, "train": 54}
+unit.py --steps 900 --levels 1 --copies 0 --half O look take doubt {"k1": 0.753, "k4": 0.489, "k8": 0.272, "grown": {"make": 0}, "rounds": 6, "train": 63}
+## bvma25r2e
+majority  0.92  rounds 5.8  0.94 0.92 0.91   (77s, rate [107, 107, 107])
+reach     0.95  rounds 4.6  0.96 0.95 0.95   (95s, rate [107, 107, 107])
+end       1.00  rounds 2.7  1.00 1.00 1.00   (156s, rate [107, 105, 105])
+again --steps 900 --half F O look take doubt mean 0.917 +- 0.041, failed (<0.7): 0/6  63.5 s
+hold --steps 900 --half F O look take doubt  mean 1.000 +- 0.000, failed (<0.7): 0/6  17.8 s
+unit.py --steps 900 --levels 1 --copies 0 --half F O look take doubt {"k1": 0.748, "k4": 0.483, "k8": 0.268, "grown": {"make": 0}, "rounds": 6, "train": 62}
+unit.py --steps 900 --levels 1 --copies 0 --seed 100 --half F O look take doubt {"k1": 0.734, "k4": 0.471, "k8": 0.266, "grown": {"make": 0}, "rounds": 4, "train": 59}
+unit.py --steps 3000 --levels 1 --copies 0 --half F O look take doubt {"k1": 0.734, "k4": 0.461, "k8": 0.262, "grown": {"make": 0}, "rounds": 7, "train": 269}
+unit.py --steps 3000 --levels 1 --copies 0 {"k1": 0.76, "k4": 0.496, "k8": 0.289, "grown": {"make": 0}, "rounds": 7, "train": 278}
+## bvew7x5sm
+pace 0, rate 1, half F W O look take doubt
+majority  0.77  rounds 4.5  0.81 0.69 0.81   (52s, rate [104, 105, 104])
+reach     0.72  rounds 2.8  0.71 0.71 0.73   (62s, rate [104, 103, 103])
+end       1.00  rounds 2.1  1.00 1.00 1.00   (152s, rate [107, 105, 105])
+pace 0, rate 0.5, half F W O look take doubt
+majority  0.80  rounds 5.4  0.80 0.80 0.81   (64s, rate [105, 105, 105])
+reach     0.77  rounds 4.6  0.81 0.72 0.77   (85s, rate [107, 104, 107])
+end       1.00  rounds 3.1  1.00 1.00 1.00   (155s, rate [107, 107, 107])
+pace 0, rate 1, half F O look take doubt
+majority  0.77  rounds 4.5  0.81 0.69 0.81   (53s, rate [104, 105, 104])
+reach     0.72  rounds 2.8  0.71 0.71 0.73   (63s, rate [104, 103, 103])
+end       1.00  rounds 2.1  1.00 1.00 1.00   (153s, rate [107, 105, 105])
+pace 0, rate 0.5, half F O look take doubt
+majority  0.80  rounds 5.4  0.80 0.80 0.81   (64s, rate [105, 105, 105])
+reach     0.77  rounds 4.6  0.81 0.72 0.77   (85s, rate [107, 104, 107])
+end       1.00  rounds 3.1  1.00 1.00 1.00   (155s, rate [107, 107, 107])
+unit.py --steps 3000 --levels 1 --copies 0 --pace 0 --even 0.5 --half F W O look take doubt {"k1": 0.745, "k4": 0.476, "k8": 0.273, "grown": {"make": 0}, "rounds": 6, "train": 241}
+unit.py --steps 3000 --levels 1 --copies 0 --pace 0 --half F O look take doubt {"k1": 0.748, "k4": 0.48, "k8": 0.281, "grown": {"make": 0}, "rounds": 7, "train": 266}
+unit.py --steps 3000 --levels 1 --copies 0 --pace 0 {"k1": 0.779, "k4": 0.529, "k8": 0.317, "grown": {"make": 0}, "rounds": 7, "train": 277}

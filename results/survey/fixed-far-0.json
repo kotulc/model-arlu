@@ -1,0 +1,64 @@
+{
+ "options": {
+  "seeds": 4,
+  "steps": 800,
+  "runs": 32,
+  "rounds": 5,
+  "later": 0,
+  "side": 5,
+  "big": 0,
+  "delay": 5,
+  "wait": 11,
+  "long": 0,
+  "teacher": "truth",
+  "fixed": 0,
+  "wire": 0,
+  "lr": 0.01
+ },
+ "rows": [
+  {
+   "problem": "reach",
+   "parts": "r",
+   "mode": "local",
+   "scores": [
+    0.769,
+    0.769,
+    0.764,
+    0.623
+   ]
+  },
+  {
+   "problem": "majority",
+   "parts": "r",
+   "mode": "local",
+   "scores": [
+    0.809,
+    0.817,
+    0.778,
+    0.807
+   ]
+  },
+  {
+   "problem": "reach",
+   "parts": "rh",
+   "mode": "local",
+   "scores": [
+    0.924,
+    0.92,
+    0.942,
+    0.878
+   ]
+  },
+  {
+   "problem": "majority",
+   "parts": "rh",
+   "mode": "local",
+   "scores": [
+    0.889,
+    0.881,
+    0.87,
+    0.87
+   ]
+  }
+ ]
+}

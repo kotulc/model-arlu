@@ -1,0 +1,106 @@
+{
+ "options": {
+  "seeds": 2,
+  "steps": 600,
+  "runs": 32,
+  "rounds": 3,
+  "later": 0,
+  "side": 5,
+  "big": 0,
+  "delay": 5,
+  "wire": 0,
+  "lr": 0.01
+ },
+ "rows": [
+  {
+   "problem": "logic",
+   "parts": "",
+   "mode": "local",
+   "scores": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "problem": "rule",
+   "parts": "",
+   "mode": "local",
+   "scores": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "problem": "move",
+   "parts": "",
+   "mode": "local",
+   "scores": [
+    0.377,
+    0.314
+   ]
+  },
+  {
+   "problem": "toggle",
+   "parts": "",
+   "mode": "local",
+   "scores": [
+    0.544,
+    0.544
+   ]
+  },
+  {
+   "problem": "recall",
+   "parts": "",
+   "mode": "local",
+   "scores": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "problem": "reach",
+   "parts": "",
+   "mode": "local",
+   "scores": [
+    0.627,
+    0.62
+   ]
+  },
+  {
+   "problem": "majority",
+   "parts": "",
+   "mode": "local",
+   "scores": [
+    0.703,
+    0.706
+   ]
+  },
+  {
+   "problem": "match",
+   "parts": "",
+   "mode": "local",
+   "scores": [
+    0.487,
+    0.45
+   ]
+  },
+  {
+   "problem": "asked",
+   "parts": "",
+   "mode": "local",
+   "scores": [
+    0.45,
+    0.474
+   ]
+  },
+  {
+   "problem": "line",
+   "parts": "",
+   "mode": "local",
+   "scores": [
+    0.5,
+    0.5
+   ]
+  }
+ ]
+}
