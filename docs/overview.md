@@ -34,7 +34,7 @@ How each part works and was tested: [the unit](/models/unit).
 | Doubt | How likely am I wrong? | Stopping, and saying "don't know" |
 
 Nodes always share their graded answer and their doubt. Their plain leading answer follows once the doubt is below 3 %.
-The learning rate and growth look at the average error; nothing else is shared.
+The learning rate and growth look at the average error; besides these, only the weights are shared.
 
 ## What each part is for [#parts]
 
@@ -50,11 +50,11 @@ The score without the part, next to the full unit. All domains and seeds: [table
 | Copies | Recall 1.00 → 0.50, vote 1.00 → 0.75 | Not used |
 | Recent changes | No loss | Shapes, 1 step: 0.76 → 0.70 |
 
-Graphs: 4 seeds. Shapes and video: 1 seed, with the [scene setting](/plan#step).
+Graphs: 4 seeds. Shapes and video: 1 seed, with the [scene setting](/archive/unit-plan#step).
 
 ## How it scores [#scores]
 
-One setting for all, against the two models it was merged from ([details](/plan#merge)).
+One setting for all, against the two models it was merged from ([details](/archive/unit-plan#merge)).
 
 | | Before the merge | The unit |
 |---|---|---|
@@ -72,14 +72,18 @@ One setting for all, against the two models it was merged from ([details](/plan#
 | **No learning rule fits both halves** | Scenes want full steps and a constant rate, puzzles gentle steps and a falling one. The common setting costs shapes 0.03 to 0.05 |
 | **Growth is late** | On graphs, making pays on all 4 seeds, but is usually [missed](/models/unit#late) in 900 steps |
 | **Long video forecasts** | Making values helps or hurts by domain, and only long forecasts show the harm. Growth judges one step ahead |
-| Speed | About three times the medium's time |
-| Forgetting | 0.89 of a first task kept, the medium 0.99 |
+| Speed | About three times the time of the earlier scene model |
+| Forgetting | 0.89 of a first task kept, the earlier model 0.99 |
+| Not reproducible yet | Graphs, video and memory streams were run with a script that was not saved |
 | Weights are not shared across domains | One recipe, trained anew for each |
 | Not run in it yet | Digits, spoken digits, citations, acting |
 
 ## Next steps [#next]
 
-1. **Acting (RL).** Start with the simplest [tiny world](/studies/agent/act) and one more forecast: "how much reward follows?"
-2. **The weakness that hurts acting most.** Late growth and forgetting are the likely ones: an agent's world changes as it learns.
-3. **The rest of the domains** in the unit: digits, spoken digits, citations.
-4. **Dashboard.** It still shows the [flow medium](/dashboards/flow).
+In this order; details and pass marks are in the [plan](/plan).
+
+1. **Lock the baseline:** every score of the unit from a saved command.
+2. **Quicker growth,** above all with one run: compare with and without a part on the same step.
+3. **Reward as a forecast,** then acting in four [tiny worlds](/studies/agent/act#worlds).
+
+Waiting: digits, spoken digits, citations, the dashboard (it shows an [earlier model](/dashboards/flow)), more tuning of the learning rate.

@@ -6,7 +6,7 @@ level: Cell
 
 # The unit
 
-One kind of node, repeated at every place of a graph. It joins the [flow medium](/models/flow), which moves values through
+One kind of node, repeated at every place of a graph. It joins an [earlier model](/models/flow) that moves values through
 scenes, and the [unit that solves puzzles](/studies/cell/composition#whole). Every node uses the same weights, sees only its neighbors, and
 learns from its own error.
 
@@ -16,7 +16,7 @@ Code: `scripts/unit.py`; puzzles: `scripts/riddles.py`.
 |---|---|
 | Runs on | Any graph: nodes with positions, or only links of several kinds |
 | Learns from | The next frame, or the answer once it is shown. No replay |
-| Global signals | None between nodes. The learning rate and growth look at the average error |
+| Shared by all | The weights: each step adds up the lessons of all nodes and parallel runs. The learning rate and growth look at the average error. No error passes between nodes, rounds or steps |
 | Trained weights | Six maps: features, moves, own answer, two for the match, doubt |
 
 ## One step [#step]
@@ -59,13 +59,14 @@ steps: it only starts to pay after a few hundred, and each failed trial makes th
 
 - Each run is now compared with its own usual error, as runs differ in difficulty more than a part changes them. On graphs this raised one
   verdict from 0.7 to 2.5 standard errors.
-- Turning it on everywhere is no way out: on video it raises the error 10 steps ahead from 192 to 1,252.
+- Turning it on everywhere is no way out: on video it raises the error 10 steps ahead from 192 to 1,252 (no raw record was saved; to be [rerun](/plan#baseline)).
+- With a single run it is likely later still, as there are fewer errors to compare. [Planned change](/plan#growth).
 
 ## What breaks without each part [#off]
 
 One part off at a time. Puzzles: broken cells 3 seeds, the others mostly one. Scenes: 900 steps (video 300), one seed;
 graphs without match, telling or levels: the mean of 4 seeds, next to 0.410 / 0.103 with everything on, the
-[scene setting](/plan#step); differences below 0.02 are noise. "Same" means no loss.
+[scene setting](/archive/unit-plan#step); differences below 0.02 are noise. "Same" means no loss.
 
 | Part | What it does | Puzzles and memory | Shapes, 1 / 8 steps | Graphs, 1 / 8 steps | Video, overlap 1 / 10 |
 |---|---|---|---|---|---|
@@ -87,16 +88,18 @@ see further ahead; matching brings shapes and video nothing (one seed).
 
 ## Against the originals [#scores]
 
-Results in one table, and the search for one learning rule: [plan](/plan#merge).
+Results in one table, and the search for one learning rule: [plan](/archive/unit-plan#merge).
 
 ## Limits [#limits]
 
 | Limit | Detail |
 |---|---|
-| No learning rule fits both halves | Scenes want full steps and a constant rate, puzzles gentle steps and a falling one ([tests](/plan#step)) |
-| Speed | About three times the medium's time |
+| No learning rule fits both halves | Scenes want full steps and a constant rate, puzzles gentle steps and a falling one ([tests](/archive/unit-plan#step)) |
+| Speed | About three times the time of the earlier scene model |
 | Growth is late | Making values on graphs is [usually missed](#late) in 900 steps |
-| Forgets more | The first of two tasks: 0.89 kept, the medium 0.99 |
+| Forgets more | The first of two tasks: 0.89 kept, the earlier model 0.99 |
+| Mazes may be unstable | Without copies, one of 6 seeds ended at 0.64, the others at 0.93 or more. Cause unknown |
+| Not reproducible yet | The runs on graphs, video and memory streams used a script that was not saved ([plan](/plan#baseline)) |
 | Each domain learns its own weights | One recipe, not one trained model |
 | Small puzzles | At most 25 nodes |
 | Not run in it yet | Digits, spoken digits, citations; acting |

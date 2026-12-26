@@ -201,7 +201,7 @@ round:
 
 | Limit | Detail |
 |---|---|
-| Mostly puzzles | At most 25 nodes; what carries over to the medium is in the [plan](/plan) |
+| Mostly puzzles | At most 25 nodes; what carries over to the medium is in the [plan](/archive/unit-plan) |
 | Links | The random links are artificial, on one dataset; no attention network trained by backprop was compared |
 | The halfway fact is there by design | How often real domains show it is unknown |
 | Relearning is harder | Mazes with turned answers reach 0.91, against 0.95 the first time |
@@ -220,7 +220,7 @@ round:
 
 Tried in the medium and dropped: reading its own last forecast in a third of the runs, as the depth result suggests. Video at
 10 steps 180 against 183 with real frames only (an empty frame: 169; 4 seeds), shapes at 8 steps 0.21 against 0.22
-([plan](/plan)). Whether its forecasts blur is unchecked.
+([plan](/archive/unit-plan)). Whether its forecasts blur is unchecked.
 
 ## Reproduce [#reproduce]
 

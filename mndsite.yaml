@@ -1,7 +1,7 @@
 # MndSite config for the ARLU site. Build with python scripts/dashboard.py, or from this folder:
 #   npx github:kotulc/mndsite#v0.5.0 build
 title: Model-ARLU
-description: One simple learning cell, grown into circuits, populations, and agents
+description: One kind of local learning node, for scenes, puzzles and memory on any graph
 icon: /assets/neuron.svg
 icon_mono: true
 repo_url: https://github.com/kotulc/model-arlu
@@ -10,7 +10,7 @@ output: ./dist
 
 nav_order:
   "": [introduction, overview, plan, principles, guide, models, dashboards, studies, archive]
-  models: [unit, flow, spacetime, medium, cell, circuit, population, agent]
+  models: [unit, cell, circuit, population, agent, flow, spacetime, medium]
   dashboards: [flow, cell, circuit, population]
   studies: [cell, circuit, population, agent]
   studies/cell: [frozen, composition, survey, grid, collaboration, benchmark, surprise, layer, hold, traits]
@@ -18,7 +18,7 @@ nav_order:
   studies/population: [diversity, council, module, skills, questions, prune, library, pools]
   studies/population/pools: [holding, recruiting, local, template, competition, traits]
   studies/agent: [curiosity, act, general, catch, ablation]
-  archive: [models, studies, dashboards, ideas, background, framework]
+  archive: [unit-plan, models, studies, dashboards, ideas, background, framework]
   archive/models: [v3, v2, v1, v0, competitive, scratch, candidates]
   archive/models/v3: [approach, design-log, biology]
   archive/models/v2: [approach, design-log]

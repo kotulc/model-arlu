@@ -119,7 +119,7 @@ python scripts/reader.py sound --inputs codes seen random raw  # also: digits, c
 python scripts/sound.py mlp                                    # also: gru, logistic
 ```
 
-The scores on this page come from the model as it was before [step 1 of the plan](/plan#step1), which removed coloring, moving
-prototypes and codes in the forecast, and [step 2](/plan#step2), which replaced the traces. The growth trial, `results/growth/grow.patch`, is a change to that version.
+The scores on this page come from the model as it was before [step 1 of the plan](/archive/unit-plan#step1), which removed coloring, moving
+prototypes and codes in the forecast, and [step 2](/archive/unit-plan#step2), which replaced the traces. The growth trial, `results/growth/grow.patch`, is a change to that version.
 
 Use the GPU environment's Python ([guide](/guide#gpu)). Results: `results/suite/frozen*.json`, `results/reader/`, `results/growth/`.

@@ -5,7 +5,7 @@ memory of --slots changes. Memory tasks score only the questions whose evidence 
 The answer is a coloring: the answer node holds neutral ink, and learns the color it turns
 into. The answer is never shown as an input. A clock node changes at every step, as quiet nodes don't decide.
 Baselines (backprop): a GRU, and a window net that sees exactly the steps the medium's memory covers.
-Usage: python streams.py flow|gru|window --task hold|delay5|delay3|recall|again [--steps S] ..."""
+Usage: python streams.py unit|flow|gru|window --task hold|delay5|delay3|recall|again [--steps S] ..."""
 import json
 import time
 
@@ -13,6 +13,7 @@ import numpy as np
 import torch
 
 import flow as fl
+import unit
 from baselines import Gru, Window
 from puzzles import stream
 
@@ -72,12 +73,12 @@ def draw(task, steps, args, seed, share=0.0):
 
 # Models: both run a stream from an empty memory, learning when given the answers
 class Flow:
-    """The medium on four linked nodes; colors: neutral, -1, +1."""
+    """The unit or the earlier model on four linked nodes; colors: neutral, -1, +1."""
 
     def __init__(self, args):
         pos = torch.tensor(PLACES, device=args.device).float()
         src, dst = torch.ones(len(pos), len(pos), device=args.device).nonzero(as_tuple=True)
-        self.net = fl.Medium(args, fl.Graph(pos, src, dst))
+        self.net = (unit.Unit if args.kind == "unit" else fl.Medium)(args, fl.Graph(pos, src, dst))
 
     def frame(self, x, t):
         """Inputs (R, 2) as ink (R, 3, 4)."""
@@ -87,13 +88,16 @@ class Flow:
         out[:, 1, 2:], out[:, 2, 2:] = (x < 0).float(), (x > 0).float()
         return out
 
-    @torch.no_grad()
     def run(self, X, T=None):
+        with torch.set_grad_enabled(T is not None and isinstance(self.net, unit.Unit)):
+            return self.play(X, T)
+
+    def play(self, X, T):
         mem, says = self.net.start(X.new_zeros(X.shape[1], 3, len(PLACES))), []
         for t, x in enumerate(X):
             mem = self.net.see(mem, self.frame(x, t))
             out, mem, tape = self.net.step(mem)
-            says.append(out[:, 2, 0] - out[:, 1, 0])
+            says.append((out[:, 2, 0] - out[:, 1, 0]).detach())
             if T is not None:
                 true = torch.full_like(out, torch.nan)  # only the answer node's next color is known
                 true[:, :, 0] = torch.stack([0 * T[t], (T[t] < 0) + 0 * T[t], (T[t] > 0) + 0 * T[t]], 1)
@@ -162,9 +166,9 @@ def retention(make, args):
 
 def parser():
     """The medium's command line; tiny graphs run faster on the CPU."""
-    p = fl.parser()
+    p = (unit if unit.chosen() else fl).parser()
     p.set_defaults(colors=3, worlds=8, steps=300, test=100, device="cpu")
-    p.add_argument("kind", choices=["flow", "gru", "window"])
+    p.add_argument("kind", choices=["unit", "flow", "gru", "window"])
     p.add_argument("--task", choices=["hold", "delay5", "delay3", "recall", "again"], default="hold")
     return p
 
@@ -173,9 +177,10 @@ def main():
     args = parser().parse_args()
     torch.set_num_threads(1)  # more are no faster on graphs this small
     start = time.time()
-    make = lambda: Flow(args) if args.kind == "flow" else Backprop(args.kind, args)
+    make = lambda: Flow(args) if args.kind in ("unit", "flow") else Backprop(args.kind, args)
     out = (retention if args.task == "again" else memory)(make, args)
     row = {k: round(v.mean().item(), 3) for k, v in out.items()}
+    row["each"] = {k: [round(x, 3) for x in v.tolist()] for k, v in out.items()}
     spread = max(v.std().item() for v in out.values()) if args.seeds > 1 else 0.0
     print(json.dumps(dict(domain=args.task, kind=args.kind, **row, std=round(spread, 3),
         seconds=round(time.time() - start))), flush=True)

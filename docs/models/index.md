@@ -1,18 +1,18 @@
 ---
 title: Models
-description: "The model by level: cell, circuit, population, agent. What each level adds, the rules they share, and the decisions that still hold."
+description: "The unit, the current model, and the earlier ones: cell, circuit, population, agent, and the models for moving scenes. The rules they share, and the decisions that still hold."
 ---
 
 # Models
 
-One cell, built up in four levels. Each level has its own page, and each adds something the one below can't do.
+**[The unit](/models/unit) is the current model.** The others came before it. The circuit agent is still the one to beat at acting.
 
 | Level | What it is | Adds | Status |
 |---|---|---|---|
-| [The unit](/models/unit) | The flow medium and the puzzle unit in one: nodes move values, make their own, look others up and doubt themselves | Scenes, puzzles and memory with one recipe | New, current model |
-| [Flow medium](/models/flow) | The space-time medium on any graph, with levels and memory added where they pay, and readers that answer questions | One configuration for twelve domains, from shapes to spoken digits | New, in progress |
-| [Space-time medium](/models/spacetime) | A grid of cells sharing two weight maps; values move by learned shares, after cells hear each other | Moving whole objects from recent change alone | New, in progress |
-| [Medium](/models/medium) | A grid of cells with own links; activity flows, tagged by its recent moves | Forecasting moving signals from the next frame alone | New, grid study |
+| [The unit](/models/unit) | One kind of node: it moves values, makes its own, looks others up and doubts itself | Scenes, puzzles and memory with one recipe | **Current** |
+| [Flow medium](/models/flow) | The space-time medium on any graph, with levels and memory added where they pay, and readers that answer questions | One configuration for twelve domains, from shapes to spoken digits | Earlier; now in the unit, except readers |
+| [Space-time medium](/models/spacetime) | A grid of cells sharing two weight maps; values move by learned shares, after cells hear each other | Moving whole objects from recent change alone | Earlier |
+| [Medium](/models/medium) | A grid of cells with own links; activity flows, tagged by its recent moves | Forecasting moving signals from the next frame alone | Earlier |
 | [Cell](/models/cell) | One weighted sum, a bias, a bounded output | Learning toward a target; surprise | Settled |
 | [Circuit](/models/circuit) | 12 cells wired at random | Logic, state, memory | Working |
 | [Population](/models/population) | Many members asked the same question; the most accurate answers | Reliability, specialization, building on what is known | Working; two kinds to unite |

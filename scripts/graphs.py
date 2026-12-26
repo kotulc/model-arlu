@@ -1,12 +1,13 @@
 """Flow on random graphs: discs move over a random geometric graph (nodes read the discs at their positions);
 predict the next frame. The flow medium (local rules) vs a backprop message-passing net (MPNN) trained online
-on the same stream. Usage: python graphs.py flow|mpnn [--steps S] [--nodes N] ... ; prints overlap k1..k8."""
+on the same stream. Usage: python graphs.py unit|flow|mpnn [--steps S] [--nodes N] ... ; prints overlap k1..k8."""
 import json
 import time
 
 import torch
 
 import flow as fl
+import unit
 from scenes import overlap
 
 
@@ -112,8 +113,8 @@ def test(net, g, args, K=8):
 
 
 def parser():
-    p = fl.parser()
-    p.add_argument("kind", choices=["flow", "mpnn"])
+    p = (unit if unit.chosen() else fl).parser()
+    p.add_argument("kind", choices=["unit", "flow", "mpnn"])
     p.add_argument("--nodes", type=int, default=400)
     p.add_argument("--radius", type=float, default=1.6)
     p.add_argument("--lr", type=float, default=3e-4, help="MPNN step size")
@@ -127,13 +128,13 @@ def main():
     if args.kind == "mpnn":
         args.seeds, net = 1, Mpnn(g, args)
     else:
-        net = fl.Medium(args, g)
+        net = (unit.Unit if args.kind == "unit" else fl.Medium)(args, g)
     world = Discs(args.seeds * args.worlds, g, args.size, args, args.seed)
-    with torch.no_grad():
+    with torch.set_grad_enabled(args.kind == "unit"):
         fl.train(net, args, world)
     out = test(net, g, args).mean(1)
     print(json.dumps(dict(domain="graphs", kind=args.kind, k1=round(out[0].item(), 3), k4=round(out[3].item(), 3),
-        k8=round(out[7].item(), 3), **(dict(grown=net.grown()) if args.kind == "flow" else {}), seconds=round(time.time() - start))), flush=True)
+        k8=round(out[7].item(), 3), **(dict(grown=net.grown()) if args.kind != "mpnn" else {}), seconds=round(time.time() - start))), flush=True)
 
 
 if __name__ == "__main__":

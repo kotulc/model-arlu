@@ -6,6 +6,8 @@ level: Cell
 
 # Flow medium
 
+> An earlier model, kept as written. The current one is [the unit](/models/unit).
+
 The [space-time medium](/models/spacetime) freed from the pixel grid. Its cells become **nodes with positions**, linked
 to the nodes near them. Each node still makes two decisions per step: **where does my value go**, and **what does it
 turn into**? The same rules then run on moving shapes, random graphs, video, digits, citations, memory puzzles and spoken digits.
@@ -63,7 +65,7 @@ A medium starts with one level and no copies. The next parts are on **trial**:
 2. They stay if, twice in a row, the runs with them erred less by two standard errors.
 3. If not, twice as many are tried; when all have been, one again, for twice as long.
 
-Fast objects make it add a level, a delay makes it add copies, and slow objects usually nothing ([results](/plan#step3)).
+Fast objects make it add a level, a delay makes it add copies, and slow objects usually nothing ([results](/archive/unit-plan#step3)).
 
 ## Codes [#codes]
 
@@ -138,7 +140,7 @@ The short budget also favors the medium. Trained longer (an earlier version, 2 l
 | Limit | Detail |
 |---|---|
 | Memory has a length | 4 changes and 6 copies; only a value followed by nothing is kept longer |
-| Large graphs | Cost per node is flat up to 25,600 nodes ([scale](/plan#step6)), but a node with very many links would slow all others |
+| Large graphs | Cost per node is flat up to 25,600 nodes ([scale](/archive/unit-plan#step6)), but a node with very many links would slow all others |
 | Copies cost robustness | Trained with all six: one step ahead 0.54 on a strong background (0.58 without), 0.41 on a moving one (0.46). One run |
 | Growth can be late | Delay 5: 0.85 after 300 steps, 1.00 after 1,000 |
 | Large batches can stall learning | Delay 5 after 600 steps: 1.00 with 8 runs side by side, 0.78 with 32. The task gives no first direction, so noise has to find it |

@@ -10,6 +10,7 @@ Levels: clusters of nodes form a coarser graph that runs the same unit.
 Growth: levels, copies, making values and rounds are added only once they have lowered the error twice in a row.
 """
 import json
+import sys
 import time
 
 import torch
@@ -373,9 +374,16 @@ class Unit(fl.Medium):
         return outs.gather(0, at[None, :, None].expand(1, -1, self.top.Z, -1))[0], at
 
 
+def chosen():
+    """Is the unit asked for on the command line of a script that runs several models?"""
+    return "unit" in sys.argv[1:]
+
+
 def parser():
     p = options()
     p.set_defaults(rate=1.0, rounds=7, sight=1)
+    if not torch.cuda.is_available() and torch.backends.mps.is_available():
+        p.set_defaults(device="mps")  # Apple GPU: faster than its CPU on scenes, slower on small puzzles
     p.add_argument("--make", type=int, default=1, help="nodes can make values of their own")
     p.add_argument("--match", type=int, default=1, help="nodes look at one linked node, by content")
     p.add_argument("--even", type=float, default=0.5, help="how far each input's step is divided by its own use (0 to 1)")
