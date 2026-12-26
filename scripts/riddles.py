@@ -70,7 +70,7 @@ def main():
     p.set_defaults(seeds=2, steps=3000, device="cpu")
     for name, value in dict(first=0, runs=16, side=5, wait=11, delay=6, jobs=8).items():
         p.add_argument("--" + name, type=int, default=value)
-    p.add_argument("--puzzles", nargs="*", default=whole.PUZZLES, choices=whole.PUZZLES)
+    p.add_argument("--puzzles", nargs="*", default=whole.PUZZLES, choices=(*whole.PUZZLES, "tree"))
     p.add_argument("--save", default="")
     args = p.parse_args()
     seeds, args.seeds, rows = range(args.first, args.first + args.seeds), 1, []

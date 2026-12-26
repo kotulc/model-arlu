@@ -1,0 +1,262 @@
+{
+ "options": {
+  "runs": 1,
+  "seeds": 4,
+  "first": 3000,
+  "steps": 1200,
+  "tasks": [
+   "recall",
+   "delay5"
+  ],
+  "ways": [
+   "on",
+   "today",
+   "same"
+  ],
+  "jobs": 3,
+  "save": "../results/growth/one-run.json"
+ },
+ "rows": [
+  {
+   "task": "recall",
+   "way": "on",
+   "seed": 3000,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {},
+   "seconds": 83
+  },
+  {
+   "task": "recall",
+   "way": "on",
+   "seed": 3001,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {},
+   "seconds": 88
+  },
+  {
+   "task": "recall",
+   "way": "on",
+   "seed": 3002,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {},
+   "seconds": 86
+  },
+  {
+   "task": "recall",
+   "way": "on",
+   "seed": 3003,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {},
+   "seconds": 82
+  },
+  {
+   "task": "recall",
+   "way": "today",
+   "seed": 3000,
+   "runs": 1,
+   "acc": 0.465,
+   "grown": {},
+   "seconds": 23
+  },
+  {
+   "task": "recall",
+   "way": "today",
+   "seed": 3001,
+   "runs": 1,
+   "acc": 0.56,
+   "grown": {},
+   "seconds": 22
+  },
+  {
+   "task": "recall",
+   "way": "today",
+   "seed": 3002,
+   "runs": 1,
+   "acc": 0.5,
+   "grown": {},
+   "seconds": 28
+  },
+  {
+   "task": "recall",
+   "way": "today",
+   "seed": 3003,
+   "runs": 1,
+   "acc": 0.486,
+   "grown": {},
+   "seconds": 28
+  },
+  {
+   "task": "recall",
+   "way": "same",
+   "seed": 3000,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     5,
+     1163
+    ]
+   },
+   "seconds": 24
+  },
+  {
+   "task": "recall",
+   "way": "same",
+   "seed": 3001,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     6,
+     1039
+    ]
+   },
+   "seconds": 24
+  },
+  {
+   "task": "recall",
+   "way": "same",
+   "seed": 3002,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     6,
+     906
+    ]
+   },
+   "seconds": 24
+  },
+  {
+   "task": "recall",
+   "way": "same",
+   "seed": 3003,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     6,
+     986
+    ]
+   },
+   "seconds": 25
+  },
+  {
+   "task": "delay5",
+   "way": "on",
+   "seed": 3000,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {},
+   "seconds": 124
+  },
+  {
+   "task": "delay5",
+   "way": "on",
+   "seed": 3001,
+   "runs": 1,
+   "acc": 0.979,
+   "grown": {},
+   "seconds": 129
+  },
+  {
+   "task": "delay5",
+   "way": "on",
+   "seed": 3002,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {},
+   "seconds": 131
+  },
+  {
+   "task": "delay5",
+   "way": "on",
+   "seed": 3003,
+   "runs": 1,
+   "acc": 0.991,
+   "grown": {},
+   "seconds": 134
+  },
+  {
+   "task": "delay5",
+   "way": "today",
+   "seed": 3000,
+   "runs": 1,
+   "acc": 0.503,
+   "grown": {},
+   "seconds": 50
+  },
+  {
+   "task": "delay5",
+   "way": "today",
+   "seed": 3001,
+   "runs": 1,
+   "acc": 0.489,
+   "grown": {},
+   "seconds": 51
+  },
+  {
+   "task": "delay5",
+   "way": "today",
+   "seed": 3002,
+   "runs": 1,
+   "acc": 0.506,
+   "grown": {},
+   "seconds": 35
+  },
+  {
+   "task": "delay5",
+   "way": "today",
+   "seed": 3003,
+   "runs": 1,
+   "acc": 0.507,
+   "grown": {},
+   "seconds": 44
+  },
+  {
+   "task": "delay5",
+   "way": "same",
+   "seed": 3000,
+   "runs": 1,
+   "acc": 0.503,
+   "grown": {},
+   "seconds": 35
+  },
+  {
+   "task": "delay5",
+   "way": "same",
+   "seed": 3001,
+   "runs": 1,
+   "acc": 0.503,
+   "grown": {},
+   "seconds": 35
+  },
+  {
+   "task": "delay5",
+   "way": "same",
+   "seed": 3002,
+   "runs": 1,
+   "acc": 0.506,
+   "grown": {},
+   "seconds": 36
+  },
+  {
+   "task": "delay5",
+   "way": "same",
+   "seed": 3003,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     6,
+     701
+    ]
+   },
+   "seconds": 47
+  }
+ ]
+}

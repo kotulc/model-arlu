@@ -69,6 +69,7 @@ A baseline that can be rerun, quicker growth, then acting, with reward as one mo
 |---|---|
 | [Overview](/overview) | The model today: components, scores, weaknesses, next steps |
 | [Plan](/plan) | What comes next, step by step |
+| [Theory](/theory) | What nodes must remember and say, and which of our rules limit them |
 | [Principles](/principles) | The findings distilled: one pattern at every level, eight principles |
 | [Models](/models) | The unit, the four levels, shared rules, decisions |
 | [Ideas](/archive/ideas) | Promising ideas to reconsider, and those that are closed |

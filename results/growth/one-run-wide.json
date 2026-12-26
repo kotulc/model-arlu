@@ -1,0 +1,131 @@
+{
+ "options": {
+  "runs": 1,
+  "seeds": 4,
+  "first": 3000,
+  "steps": 1200,
+  "tasks": [
+   "recall",
+   "delay5"
+  ],
+  "ways": [
+   "wide"
+  ],
+  "jobs": 3,
+  "save": "../results/growth/one-run-wide.json"
+ },
+ "rows": [
+  {
+   "task": "recall",
+   "way": "wide",
+   "seed": 3000,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     6,
+     399
+    ]
+   },
+   "seconds": 33
+  },
+  {
+   "task": "recall",
+   "way": "wide",
+   "seed": 3001,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     6,
+     225
+    ]
+   },
+   "seconds": 33
+  },
+  {
+   "task": "recall",
+   "way": "wide",
+   "seed": 3002,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     6,
+     221
+    ]
+   },
+   "seconds": 33
+  },
+  {
+   "task": "recall",
+   "way": "wide",
+   "seed": 3003,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     6,
+     208
+    ]
+   },
+   "seconds": 31
+  },
+  {
+   "task": "delay5",
+   "way": "wide",
+   "seed": 3000,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     6,
+     251
+    ]
+   },
+   "seconds": 103
+  },
+  {
+   "task": "delay5",
+   "way": "wide",
+   "seed": 3001,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     6,
+     301
+    ]
+   },
+   "seconds": 97
+  },
+  {
+   "task": "delay5",
+   "way": "wide",
+   "seed": 3002,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     6,
+     301
+    ]
+   },
+   "seconds": 120
+  },
+  {
+   "task": "delay5",
+   "way": "wide",
+   "seed": 3003,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     6,
+     251
+    ]
+   },
+   "seconds": 116
+  }
+ ]
+}

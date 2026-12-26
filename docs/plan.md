@@ -73,6 +73,24 @@ today's rules.
 - The same idea already grew copies on one stream in an earlier [study](/studies/cell/composition#memory), 36 of 36.
 - **This is a check of the rule, not of the unit.** The reader has one layer and no neighbors, levels or rounds.
 
+### First results in the unit [#first]
+
+2026-12-26, branch `same-step-growth`: memory streams learned from **one run**, 1,200 steps, 4 seeds (`scripts/grow_check.py`). Solved
+means 0.95 on a fresh stream.
+
+| Way | Recall | Delay 5 | Last copies added after |
+|---|---|---|---|
+| Everything on from the start | 4 of 4 | 4 of 4 | — |
+| Today's growth | **0 of 4** | **0 of 4** | Never |
+| Same step, few parts first (`--same 1`) | 4 of 4 | 1 of 4 | 700 to 1,160 steps |
+| **Same step, all parts at once** (`--same 2`) | **4 of 4** | **4 of 4** | 210 to 400 steps |
+
+- One run is enough to learn from, so the fallback of shared weights isn't needed here.
+- Starting small fails where only the fifth copy helps: the first four look useless without it.
+- **Open: trimming.** Starting wide keeps all six copies, also on delay 3, where starting small keeps 4 to 6. A second trial that takes
+  parts away again, judged the same way, would settle the size.
+- Not run yet: many runs, scenes, making, time.
+
 ### In the code [#code]
 
 | Where | Change |

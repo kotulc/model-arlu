@@ -103,6 +103,7 @@ class Layer(fl.Level):
         self.D = V * (1 + args.copies) + Z  # what a node holds: what it is shown, its copies, its last forecast
         C = 1 + B * V * args.copies + B * (2 * V * args.slots + V * args.sight + Z) + MODES * args.steer + 4 * args.trail
         C += 2 * B * args.move + args.mix * child + self.H * (parent is not None)
+        C += (V + 1) * args.tally
         C += B * self.H + (B + args.older) * self.says + (self.D + self.says) * args.match
         gen = torch.Generator(args.device).manual_seed(args.seed + g.N)
         draw = lambda *s: torch.randn(self.G, *s, generator=gen, device=args.device)
@@ -168,6 +169,16 @@ class Layer(fl.Level):
         act = g.over(past.amax(1)[:, g.dst]) > 0 if args.slots else torch.ones_like(x[:, 0]) > 0
         return torch.cat(parts + [carry] * args.move, 1), torch.cat([shown, said, copies.flatten(1, 2)], 1), act
 
+    def count(self, now, before):
+        """The tally one round on: what the linked nodes counted, less what they heard from here: (links - 1) times what this
+        node said the round before last. Exact on trees; with loops, things are counted more than once."""
+        g = self.g
+        heard = g.over((now[:, :, g.dst] * (g.src != g.dst)))
+        if before is None:
+            return heard + now
+        links = g.over((g.src != g.dst).float())
+        return heard - (links - 1) * before
+
     def route(self, x, seen, above=None, below=None):
         """Every round: features, shares over edges P (R, E), over the cluster move U (R, N), over colors Q (R, Z, Z, N), what
         is made (amount, answer) and doubt. `above`: the parent's intention; `below`: the children's mean features."""
@@ -183,10 +194,15 @@ class Layer(fl.Level):
             share = g.softmax(score)[0].detach() * (score.detach() > -1e8)
         heard, tape, P, U, Q, made = x.new_zeros(R, self.H, g.N), [], None, None, None, None
         says = before = torch.cat([x.new_zeros(R, 2 * Z, g.N), one], 1) if args.tell else x[:, :0]
+        tally, older = torch.cat([holds[:, :self.V], one], 1), None  # what is shown, summed up, and how many nodes that was
         for _ in range(self.rounds + 1):
             both = torch.cat([holds, says], 1)
             s = base + [g.moments(heard)] * args.move + [g.moments(says)] * args.tell + [before] * args.older
             s = torch.cat(s + ([g.over(share[:, None] * both[:, :, g.dst])] if args.match else []), 1)
+            if args.tally:
+                many = tally[:, -1:].clamp(min=1)
+                s = torch.cat([s, (tally[:, :-1] / many).clamp(-2, 2), many.log() / 4], 1)
+                tally, older = self.count(tally, older), tally
             h = relu(self.use(s, "F"))
             e, out = torch.cat([s, h], 1), 0 * x
             if args.move:
@@ -304,6 +320,46 @@ class Layer(fl.Level):
                 self.slow[k].lerp_(self.maps[k], 1 - self.args.slow)
 
 
+class Pair(fl.Trial):
+    """Growth by the same step: a part on trial works in a random half of the runs, and each step of the second half of a trial
+    is also computed the other way, from the same memory. It stays if that shows a lower error with it by two standard
+    errors, twice in a row, each time over at least `least` steps. One number a step, the mean over the runs, so one run
+    or many are judged alike."""
+
+    least = 10
+
+    def judging(self):
+        """Is the coming verdict's step one to compute both ways?"""
+        return self.extra > 0 and self.on is not None and self.t + 1 > self.now // 2
+
+    def judge(self, less=None):
+        """less (R,): how much lower each run's error is with the part, NaN where nothing was asked; None: not computed."""
+        self.t += 1
+        if less is not None and not less.isnan().all():
+            self.errs[0].append(less.nanmean())
+        if self.t < self.now or not self.extra or len(self.errs[0]) < self.least:
+            return
+        v = torch.stack(self.errs[0])
+        self.verdict = (v.mean() / (v.std() / len(v) ** 0.5 + 1e-12)).item()  # in standard errors
+        if self.verdict > 2 and not self.paid:
+            self.begin(self.extra, self.now, True)
+        elif self.verdict > 2:
+            self.kept += self.extra
+            self.begin(1, self.span)
+        elif self.kept + self.extra < self.most:
+            self.begin(2 * self.extra, self.now)
+        else:
+            self.begin(1, 2 * self.now)
+
+
+class Wide(Pair):
+    """The same, but all parts left are on trial at once, and a failed trial is followed by one twice as long: where only the
+    fifth copy helps, the first four look useless until it is there."""
+
+    def begin(self, extra, now, paid=False):
+        super().begin(self.most, now, paid)
+
+
 class Unit(fl.Medium):
     """The levels of the unit on graph g, finest first: frames are (R, Z, n, n) on a grid or (R, Z, N) on any graph. In scenes
     a node's value is what it is shown; in puzzles it is given: its last answer."""
@@ -320,29 +376,66 @@ class Unit(fl.Medium):
         for k in range(len(links) - 1, -1, -1):
             self.top = Layer(args, graphs[k], (self.top, *links[k]), k > 0, V, Z)
         most = dict(levels=len(links), copies=args.copies, make=args.make) if args.grow else {}
-        self.grow = {k: fl.Trial(n, args.span, args.seed + i, args.device) for i, (k, n) in enumerate(most.items()) if n}
+        self.same, self.asked = args.same, None
+        self.grow = {k: (fl.Trial, Pair, Wide)[args.same](n, args.span, args.seed + i, args.device) for i, (k, n) in enumerate(most.items()) if n}
 
     maps = property(lambda self: self.top.maps, lambda self, maps: setattr(self.top, "maps", maps))
     slow, pace = property(lambda self: self.top.slow), property(lambda self: self.top.pace)
 
-    def judge(self, true):
-        """Every kind's trial hears each run's error, the same the maps learn from."""
+    def error(self, true):
+        """Each run's error at the last step (R,), the same the maps learn from; NaN where nothing was asked."""
         known, out, true = ~true.isnan(), self.top.tape[-1][0].detach(), true.nan_to_num(0.0)
         err = ((out - true * (out + 1e-2).log()) * known).sum((1, 2))
-        err = torch.where(known.flatten(1).any(1), err, torch.nan)
+        return torch.where(known.flatten(1).any(1), err, torch.nan)
+
+    def levels(self):
+        level = self.top
+        while level:
+            yield level
+            level = level.up and level.up[0]
+
+    @torch.no_grad()
+    def compare(self, true):
+        """For every kind whose trial is being judged: the last step once more, each run with the part if it was without it and the
+        other way round. Changes neither memory nor what is learned. Returns how much lower each run's error is with it."""
+        out, err, state = {}, None, ("tape", "last", "above", "moved", "look", "link", "brew")
+        if not true.isnan().all():
+            for kind, trial in self.grow.items():
+                if not trial.judging():
+                    continue
+                err = self.error(true) if err is None else err
+                kept = [{k: getattr(level, k, None) for k in state} for level in self.levels()]
+                on, trial.on = trial.on, ~trial.on
+                self.mask(kind, trial, trial.mask())
+                self.top.step(*self.asked)
+                out[kind] = torch.where(on, self.error(true) - err, err - self.error(true))
+                trial.on = on
+                for level, old in zip(self.levels(), kept):
+                    for k, v in old.items():
+                        setattr(level, k, v)
+        return out
+
+    def judge(self, true):
+        """Every kind's trial hears each run's error, the same the maps learn from."""
+        err = self.error(true)
         for trial in self.grow.values():
             if trial.on is not None:  # the first step after a start has nothing on trial
                 trial.judge(err)
 
     def use(self, R=None):
-        """The parts in use (flow.Medium), and which runs may make values."""
-        make = self.grow.pop("make", None)
-        super().use(R)
-        if make:
-            self.grow["make"], level = make, self.top
-            mask, on = make.draw(R) if R else make.fixed(), make.used() > 0
-            while level:
-                level.brew, level.making, level = mask, on, level.up and level.up[0]
+        """Set the parts in use: the kept ones and, given a number of runs R, the ones on trial."""
+        for kind, trial in self.grow.items():
+            self.mask(kind, trial, trial.draw(R) if R else trial.fixed())
+
+    def mask(self, kind, trial, mask):
+        """Which runs use which parts of a kind (R, most)."""
+        for k, level in enumerate(self.levels()):
+            if kind == "copies":
+                level.look, level.reads = mask, trial.used()
+            elif kind == "make":
+                level.brew, level.making = mask, trial.used() > 0
+            elif level.up:
+                level.link, level.linked = mask[:, k], k < trial.used()
 
     def start(self, x, value=None):
         x = self.flat(x)
@@ -355,14 +448,21 @@ class Unit(fl.Medium):
 
     def step(self, mem, mode=None):
         """Forecast; the tape holds every round's forecast and doubt."""
+        self.asked = (mem, mode)
         out, mem = self.top.step(mem, mode)
         return (out.view(*out.shape[:2], self.n, self.n) if self.n else out), mem, self.top.tape
 
     def learn(self, tape, value, true):
         true = self.flat(true)
+        less = self.compare(true) if self.grow and self.same else {}  # before the maps change
         self.top.learn(true)
         if self.grow:
-            self.judge(true)
+            if self.same:
+                for kind, trial in self.grow.items():
+                    if trial.on is not None:
+                        trial.judge(less.get(kind))
+            else:
+                self.judge(true)
             self.use(len(true))
 
     def stop(self, tape):
@@ -390,6 +490,8 @@ def parser():
     p.add_argument("--move", type=int, default=1, help="values can move and turn")
     p.add_argument("--tell", type=int, default=1, help="nodes say their answers and doubt every round")
     p.add_argument("--older", type=int, default=1, help="a node remembers what it said the round before the last")
+    p.add_argument("--tally", type=int, default=0, help="nodes also pass on a sum of what is shown and how many it counts")
+    p.add_argument("--same", type=int, default=0, help="growth compares each step with and without the part: 1 a few parts (Pair), 2 all left at once (Wide)")
     p.add_argument("--sure", type=float, default=0.03, help="a node stops, and says its leading answer, below this doubt")
     p.add_argument("--pace", type=int, default=1, help="the rate falls when errors stall (0 / 1)")
     p.add_argument("--look", type=int, default=100, help="how many lessons it looks back")

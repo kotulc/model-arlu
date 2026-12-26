@@ -88,3 +88,44 @@ def grow(runs):
 @pytest.mark.parametrize("runs", [1, 32])
 def test_helpful_part_is_kept(runs):
     assert grow(runs) > 0
+
+
+def test_looking_the_other_way_changes_nothing():
+    """The same-step comparison leaves memory, tape and maps as they were, and both ways really differ."""
+    net, x = build("--same", "1", "--rounds", "2", "--span", "4")
+    mem, seen = net.start(x[0]), []
+    net.use(4)
+    for a, true in zip(x, x[1:]):
+        _, mem, tape = net.step(net.see(mem, a))
+        flat, maps = true.flatten(2), {k: w.detach().clone() for k, w in net.maps.items()}
+        before = [t[0].detach().clone() for t in net.top.tape]
+        seen += [v for v in net.compare(flat).values()]
+        assert net.top.tape is tape and all(torch.equal(a, b[0]) for a, b in zip(before, net.top.tape))
+        assert all(torch.equal(maps[k], w) for k, w in net.maps.items())
+        net.learn(tape, None, true)
+    assert seen and any(v.abs().max() > 0 for v in seen)
+
+
+@pytest.mark.parametrize("runs", [1, 32])
+def test_same_step_growth_keeps_what_helps_only(runs):
+    g = torch.Generator().manual_seed(1)
+    kept = []
+    for help in (0.1, 0.0):
+        trial = unit.Pair(6, 20, 0, "cpu")
+        for _ in range(80):
+            trial.draw(runs)
+            trial.judge(help + 0.1 * torch.randn(runs, generator=g) if trial.judging() else None)
+        kept.append(trial.kept)
+    assert kept[0] > 0 and kept[1] == 0
+
+
+def test_tally_counts_every_node_once():
+    import whole
+    A, X, _ = whole.draw(None, "tree", 3, torch.Generator().manual_seed(0))
+    args = unit.parser().parse_args(["--device", "cpu", "--seeds", "1", "--tally", "1", "--colors", "2"])
+    layer = unit.Unit(args, unit.Links(A), 2, 2).top
+    shown = X[0].transpose(1, 2)
+    now, before = torch.cat([shown, torch.ones(3, 1, 31)], 1), None
+    for _ in range(8):  # the tree is 8 links wide
+        now, before = layer.count(now, before), now
+    assert torch.allclose(now[:, :2], shown.sum(2, keepdim=True).expand(-1, -1, 31)) and (now[:, 2] == 31).all()

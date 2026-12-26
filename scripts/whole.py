@@ -45,6 +45,12 @@ def draw(args, name, R, g, test=False):
         if name == "asked" and not test:  # the halfway facts show only at times
             Y[:, :, :-1] = Y[:, :, :-1].masked_fill(torch.rand(Y[:, :, :-1].shape, generator=g) > 0.3, -1)
         return A, X, Y
+    if name == "tree":  # majority on a binary tree of 31 nodes: they hear of different numbers of others
+        i = torch.arange(1, 31)
+        A = torch.zeros(1, 31, 31)
+        A[0, i, (i - 1) // 2] = A[0, (i - 1) // 2, i] = 1
+        b = (torch.rand(R, 31, generator=g) < 0.3 + 0.4 * torch.rand(R, 1, generator=g)).long()
+        return A, one_hot(b, 2).float()[None], (b.sum(1, keepdim=True) > 15).long().expand(R, 31)[None]
     if name in ("end", "far"):
         x, y, _ = stop.draw(R, name == "far" and test, g)
         Y = torch.full(x.shape[:2], -1)

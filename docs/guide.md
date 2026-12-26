@@ -14,6 +14,8 @@ From the repository root. Runs use up to 10 workers at low priority. Circuits ne
 | `python scripts/unit.py --steps 900` | The unit on moving shapes, about 2 minutes on a GPU |
 | `python scripts/riddles.py --puzzles majority` | The unit on puzzles (all 14 without the option) |
 | `python scripts/one_run.py` | Two ways growth can judge a part, with one run; seconds on a CPU, no packages needed |
+| `python scripts/theory.py` | The checks behind [theory](/theory), seconds |
+| `python scripts/grow_check.py` | Growth from one run, about 10 minutes on a CPU |
 | `python scripts/suite.py` | The earlier scene model on twelve domains, about 5 minutes on a GPU (`--name N -- <options>` saves the scores) |
 | `python scripts/sound.py mlp` | Baselines on spoken digits (also: `gru`, `logistic`); needs `python -I scripts/fsdd.py` once |
 | `python scripts/reader.py sound` | Questions answered from what the earlier scene model sees and recognizes (also: `digits`, `cora`) |
