@@ -1,0 +1,432 @@
+{
+ "options": {
+  "levels": 9,
+  "talk": 0,
+  "slots": 4,
+  "copies": 6,
+  "trail": 0,
+  "grow": 1,
+  "span": 50,
+  "mix": 64,
+  "rounds": 7,
+  "rate": 1.0,
+  "sight": 1,
+  "objects": 2,
+  "sides": [
+   2,
+   5
+  ],
+  "fill": 0.9,
+  "skin": 0.5,
+  "speed": [
+   1.0,
+   1.0
+  ],
+  "blocks": 2,
+  "texture": 0.3,
+  "scroll": 0,
+  "steer": 0,
+  "colors": 1,
+  "switch": "none",
+  "size": 20,
+  "seeds": 1,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 3000,
+  "test": 100,
+  "export": "",
+  "device": "cpu",
+  "make": 1,
+  "match": 1,
+  "even": 0.5,
+  "move": 1,
+  "tell": 1,
+  "older": 1,
+  "tally": 1,
+  "same": 1,
+  "price": 0.02,
+  "sure": 0.03,
+  "pace": 1,
+  "look": 100,
+  "slow": 0.998,
+  "shy": 0.0,
+  "first": 2000,
+  "runs": 16,
+  "side": 5,
+  "wait": 11,
+  "delay": 6,
+  "hide": 0.25,
+  "puzzles": [
+   "far",
+   "majority",
+   "asked",
+   "reach",
+   "end",
+   "logic",
+   "rule",
+   "match"
+  ]
+ },
+ "rows": [
+  {
+   "puzzle": "far",
+   "seed": 2000,
+   "score": 1.0,
+   "rounds": 4.6,
+   "made_up": 0.0,
+   "seconds": 684,
+   "rate": 0.5,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 0,
+    "rounds": 4
+   }
+  },
+  {
+   "puzzle": "far",
+   "seed": 2001,
+   "score": 1.0,
+   "rounds": 4.7,
+   "made_up": 0.0,
+   "seconds": 683,
+   "rate": 0.25,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 0,
+    "rounds": 4
+   }
+  },
+  {
+   "puzzle": "far",
+   "seed": 2002,
+   "score": 1.0,
+   "rounds": 4.0,
+   "made_up": 0.0,
+   "seconds": 718,
+   "rate": 0.5,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 1,
+    "rounds": 5
+   }
+  },
+  {
+   "puzzle": "majority",
+   "seed": 2000,
+   "score": 0.961,
+   "rounds": 6.0,
+   "made_up": null,
+   "seconds": 251,
+   "rate": 0.03125,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 1,
+    "rounds": 7
+   }
+  },
+  {
+   "puzzle": "majority",
+   "seed": 2001,
+   "score": 0.944,
+   "rounds": 6.7,
+   "made_up": null,
+   "seconds": 319,
+   "rate": 0.015625,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 1,
+    "rounds": 7
+   }
+  },
+  {
+   "puzzle": "majority",
+   "seed": 2002,
+   "score": 0.963,
+   "rounds": 5.9,
+   "made_up": null,
+   "seconds": 357,
+   "rate": 0.03125,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 1,
+    "rounds": 7
+   }
+  },
+  {
+   "puzzle": "asked",
+   "seed": 2000,
+   "score": 1.0,
+   "rounds": 2.3,
+   "made_up": null,
+   "seconds": 332,
+   "rate": 0.25,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 0,
+    "rounds": 4
+   }
+  },
+  {
+   "puzzle": "asked",
+   "seed": 2001,
+   "score": 1.0,
+   "rounds": 2.4,
+   "made_up": null,
+   "seconds": 326,
+   "rate": 0.25,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 0,
+    "rounds": 4
+   }
+  },
+  {
+   "puzzle": "asked",
+   "seed": 2002,
+   "score": 1.0,
+   "rounds": 2.5,
+   "made_up": null,
+   "seconds": 354,
+   "rate": 0.5,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 0,
+    "rounds": 4
+   }
+  },
+  {
+   "puzzle": "reach",
+   "seed": 2000,
+   "score": 0.921,
+   "rounds": 5.5,
+   "made_up": null,
+   "seconds": 421,
+   "rate": 0.125,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 0,
+    "rounds": 7
+   }
+  },
+  {
+   "puzzle": "reach",
+   "seed": 2001,
+   "score": 0.901,
+   "rounds": 4.8,
+   "made_up": null,
+   "seconds": 494,
+   "rate": 0.03125,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 0,
+    "rounds": 7
+   }
+  },
+  {
+   "puzzle": "reach",
+   "seed": 2002,
+   "score": 0.917,
+   "rounds": 5.0,
+   "made_up": null,
+   "seconds": 492,
+   "rate": 0.03125,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 0,
+    "rounds": 7
+   }
+  },
+  {
+   "puzzle": "end",
+   "seed": 2000,
+   "score": 1.0,
+   "rounds": 5.8,
+   "made_up": null,
+   "seconds": 755,
+   "rate": 0.5,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 0,
+    "rounds": 4
+   }
+  },
+  {
+   "puzzle": "end",
+   "seed": 2001,
+   "score": 1.0,
+   "rounds": 5.6,
+   "made_up": null,
+   "seconds": 812,
+   "rate": 0.25,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 0,
+    "rounds": 4
+   }
+  },
+  {
+   "puzzle": "end",
+   "seed": 2002,
+   "score": 1.0,
+   "rounds": 4.5,
+   "made_up": null,
+   "seconds": 739,
+   "rate": 0.5,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 1,
+    "rounds": 5
+   }
+  },
+  {
+   "puzzle": "logic",
+   "seed": 2000,
+   "score": 1.0,
+   "rounds": 1.5,
+   "made_up": null,
+   "seconds": 131,
+   "rate": 0.25,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 0,
+    "rounds": 3
+   }
+  },
+  {
+   "puzzle": "logic",
+   "seed": 2001,
+   "score": 1.0,
+   "rounds": 1.3,
+   "made_up": null,
+   "seconds": 127,
+   "rate": 0.5,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 0,
+    "rounds": 2
+   }
+  },
+  {
+   "puzzle": "logic",
+   "seed": 2002,
+   "score": 1.0,
+   "rounds": 1.8,
+   "made_up": null,
+   "seconds": 116,
+   "rate": 0.25,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 1,
+    "rounds": 2
+   }
+  },
+  {
+   "puzzle": "rule",
+   "seed": 2000,
+   "score": 1.0,
+   "rounds": 1.5,
+   "made_up": null,
+   "seconds": 181,
+   "rate": 0.25,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 0,
+    "rounds": 2
+   }
+  },
+  {
+   "puzzle": "rule",
+   "seed": 2001,
+   "score": 1.0,
+   "rounds": 1.5,
+   "made_up": null,
+   "seconds": 202,
+   "rate": 0.125,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 0,
+    "rounds": 2
+   }
+  },
+  {
+   "puzzle": "rule",
+   "seed": 2002,
+   "score": 1.0,
+   "rounds": 1.3,
+   "made_up": null,
+   "seconds": 167,
+   "rate": 0.5,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 0,
+    "rounds": 2
+   }
+  },
+  {
+   "puzzle": "match",
+   "seed": 2000,
+   "score": 1.0,
+   "rounds": 1.7,
+   "made_up": null,
+   "seconds": 127,
+   "rate": 0.25,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 1,
+    "rounds": 1
+   }
+  },
+  {
+   "puzzle": "match",
+   "seed": 2001,
+   "score": 1.0,
+   "rounds": 1.9,
+   "made_up": null,
+   "seconds": 95,
+   "rate": 0.25,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 0,
+    "rounds": 1
+   }
+  },
+  {
+   "puzzle": "match",
+   "seed": 2002,
+   "score": 1.0,
+   "rounds": 1.2,
+   "made_up": null,
+   "seconds": 101,
+   "rate": 1.0,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "tally": 0,
+    "rounds": 1
+   }
+  }
+ ]
+}

@@ -146,6 +146,32 @@ by-product. A node answers below a doubt of 0.03:
 - It is not the number of rounds, and it also happens where the tally isn't kept. Why the new growth makes the unit surer is not known.
 - Today's growth was expected to break as well with longer training. It did not: its doubt stays near 0.1 over 6,000 steps.
 
+Hidden inputs on the other puzzles, 3 seeds each: `end`, `asked`, `logic`, `rule` and `match` stay at 1.00, majority 0.96 (0.95 without), mazes 0.91
+(0.94 without). The unit thinks longer before it answers: `end` takes 5.3 rounds instead of 2.3.
+
+### Why useless levels stayed [#fix]
+
+On shapes, levels lower the error by 0.0003 per unit of value; a kept part has to save 0.02. But new parts were free, so levels were added, thrown out for
+their price, and added again. Since 2026-12-27, parts that were thrown out pay their price to return, and long trials make no more comparisons
+than the first. First run on shapes (seed 2000): no levels kept, 0.731 / 0.247, 1,363 s instead of 2,497 s.
+
+### The twin learning rate [#twin]
+
+`--pace 2`: a learning and a slowly following set of weights are compared on the same step; the better one is continued, at half or twice the rate.
+**Rejected.** With the new growth, seeds as above:
+
+| | Today's rate rule | Twin |
+|---|---|---|
+| Majority, 3 seeds | 0.94, 0.96, 0.94 | 0.93, 0.97, 0.97 |
+| Mazes, 4 seeds | 0.93, 0.93, 0.94, 0.95 | 0.94, 0.92, 0.84, **0.63** |
+| First task, after a tenth as long again on it (`back`), 12 seeds | **1.00** | 0.79 |
+
+### What forgetting is [#forget]
+
+When the first of two tasks is lost, the unit gives the *second* task's answer to every question: the affected seeds score the same to three digits under
+all rules tried (0.508, 0.473, 0.519), the share where the two tasks happen to agree. So the new task overwrites the old one, although an input says which is
+asked. No learning rate rule tried changes that. Open.
+
 ### In the code [#code]
 
 Built on 2026-12-26 in `scripts/unit.py`, off by default (`--same 1`).
