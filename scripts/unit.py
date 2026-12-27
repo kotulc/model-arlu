@@ -270,8 +270,8 @@ class Layer(fl.Level):
         now = d.pow(2).sum(2, keepdim=True)
         taught = self.taught[k] = self.taught.get(k, 0) + now + 1e-30
         least = now.sum(1, keepdim=True) / (now / taught).sum(1, keepdim=True).clamp(min=1e-30)  # mean over inputs, by use
-        out = d * (least / taught).clamp(max=1) ** self.args.keep
-        return out * (now.sum(1, keepdim=True) / out.pow(2).sum((1, 2), keepdim=True).clamp(min=1e-30)).sqrt()
+        share = (least / taught).clamp(max=1) ** self.args.keep
+        return d * share * (now.sum(1, keepdim=True) / (now * share.pow(2)).sum(1, keepdim=True).clamp(min=1e-30)).sqrt()
 
     def learn(self, true):
         """Teach every round the truth (R, Z, N), NaN where the world shows none, and its doubt whether it was wrong; the parent

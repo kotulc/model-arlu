@@ -38,17 +38,18 @@ Code: `scripts/unit.py`; puzzles: `scripts/riddles.py`.
 | What is the error? | truth × log(forecast) − forecast, for each node and round |
 | Where does it travel? | Through the node's own two layers in that round. Never to another node, an earlier round or an earlier step |
 | How large is a step? | Divided by the size of the input, and by the root of how much each input is used |
+| Which inputs move? | Those that were taught least; what was taught much [holds back](/plan#keep), so a new task doesn't overwrite an old one |
 | How does it settle? | The rate halves when errors stall, and starts over when they jump |
 
 ## Growth [#growth]
 
-A unit starts with one level, two rounds, no copies, and nodes that can only pass values on. A part is added once it has lowered the error
-twice in a row. Puzzles start with all rounds instead: grown one by one, they sometimes [stop too early](/plan#mazes).
+A unit starts with one level, no copies, no tally, and nodes that can only pass values on. A part is added once it has lowered the error
+twice in a row. All 8 rounds are there from the start: grown one by one, they sometimes [stop too early](/plan#mazes).
 
 | Part | Added in | Not added in |
 |---|---|---|
 | Making values | Every puzzle that needs an answer; graphs, but [too late](#late) | Shapes, video: values are conserved there |
-| Rounds | Mazes, majority: up to 7 | Shapes stop at about 4 |
+| Tally | Majority | Shapes, graphs, video |
 | Levels | Graphs, video | Shapes |
 | Copies of the past | Recall, vote | Shapes, graphs, video |
 
@@ -59,7 +60,7 @@ steps: it only starts to pay after a few hundred, and each failed trial makes th
 
 - Each run is now compared with its own usual error, as runs differ in difficulty more than a part changes them. On graphs this raised one
   verdict from 0.7 to 2.5 standard errors.
-- Turning it on everywhere is no way out: on video it raises the error 10 steps ahead from 183 to 1,090 (one seed; an earlier run without a raw record gave 192 and 1,252).
+- Turning it on everywhere is no way out: on video it raised the error 10 steps ahead from 183 to 1,090, and since [inputs hold back](/plan#keep) from 192 to 241 (one seed each; an earlier run without a raw record gave 192 and 1,252).
 - With a single run it is likely later still, as there are fewer errors to compare. [Planned change](/plan#growth).
 
 ## What breaks without each part [#off]
@@ -97,8 +98,8 @@ Results in one table, and the search for one learning rule: [plan](/archive/unit
 | No learning rule fits both halves | Scenes want full steps and a constant rate, puzzles gentle steps and a falling one ([tests](/archive/unit-plan#step)) |
 | Speed | About three times the time of the earlier scene model |
 | Growth is late | Making values on graphs is [usually missed](#late) in 900 steps |
-| Forgets more | The first of two tasks: 0.84 kept, the earlier model 0.99. All or nothing: 4 of 12 seeds answer [as if the second were asked](/plan#forget) |
-| Two settings | Puzzles have all rounds from the start, a tally on trial, and lessons with hidden inputs ([why](/plan#final)); scenes don't |
+| Forgetting | [Solved](/plan#keep) for one pair of tasks, where an input tells which is asked. Longer rows of tasks are not run |
+| Lessons differ | Puzzles hide inputs in 1 of 4 lessons and stop once solved ([why](/plan#final)); the unit is the same |
 | Each domain learns its own weights | One recipe, not one trained model |
 | Small puzzles | At most 25 nodes |
 | Not run in it yet | Digits, spoken digits, citations; acting |
