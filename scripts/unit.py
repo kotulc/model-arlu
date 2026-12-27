@@ -35,9 +35,10 @@ class Step(torch.autograd.Function):
     @staticmethod
     def backward(ctx, d):
         (x, w), even = ctx.saved_tensors, ctx.even
-        size = x.pow(2).sum(2, keepdim=True) + 1
+        square = x.pow(2)
+        size = square.sum(2, keepdim=True) + 1
         learns = (d != 0).any(2, keepdim=True)  # only examples with something to learn count
-        use = (x.pow(2) / size * learns).sum(1)[:, :, None]
+        use = square.transpose(1, 2) @ (learns / size)
         use = use ** even * use.mean(1, keepdim=True) ** (1 - even)
         back = d @ w.transpose(1, 2) if ctx.needs_input_grad[0] else None
         return back, x.transpose(1, 2) @ (d / size) / (use + 1), None
