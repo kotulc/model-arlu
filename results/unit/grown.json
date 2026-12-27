@@ -1,0 +1,857 @@
+[
+ {
+  "group": "streams",
+  "command": "streams.py unit --task delay5 --steps 900 --seed 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 53,
+  "out": {
+   "domain": "delay5",
+   "kind": "unit",
+   "acc": 1.0,
+   "each": {
+    "acc": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "std": 0.0,
+   "seconds": 50
+  }
+ },
+ {
+  "group": "streams",
+  "command": "streams.py unit --task hold --steps 900 --seed 2200",
+  "plus": "--same 1 --tally 1",
+  "seconds": 63,
+  "out": {
+   "domain": "hold",
+   "kind": "unit",
+   "acc": 1.0,
+   "each": {
+    "acc": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "std": 0.0,
+   "seconds": 60
+  }
+ },
+ {
+  "group": "streams",
+  "command": "streams.py unit --task hold --steps 900 --seed 2100",
+  "plus": "--same 1 --tally 1",
+  "seconds": 64,
+  "out": {
+   "domain": "hold",
+   "kind": "unit",
+   "acc": 1.0,
+   "each": {
+    "acc": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "std": 0.0,
+   "seconds": 62
+  }
+ },
+ {
+  "group": "streams",
+  "command": "streams.py unit --task hold --steps 900 --seed 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 67,
+  "out": {
+   "domain": "hold",
+   "kind": "unit",
+   "acc": 1.0,
+   "each": {
+    "acc": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "std": 0.0,
+   "seconds": 64
+  }
+ },
+ {
+  "group": "streams",
+  "command": "streams.py unit --task delay5 --steps 900 --seed 2100",
+  "plus": "--same 1 --tally 1",
+  "seconds": 52,
+  "out": {
+   "domain": "delay5",
+   "kind": "unit",
+   "acc": 1.0,
+   "each": {
+    "acc": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "std": 0.0,
+   "seconds": 47
+  }
+ },
+ {
+  "group": "streams",
+  "command": "streams.py unit --task delay5 --steps 900 --seed 2200",
+  "plus": "--same 1 --tally 1",
+  "seconds": 50,
+  "out": {
+   "domain": "delay5",
+   "kind": "unit",
+   "acc": 1.0,
+   "each": {
+    "acc": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "std": 0.0,
+   "seconds": 46
+  }
+ },
+ {
+  "group": "streams",
+  "command": "streams.py unit --task recall --steps 900 --seed 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 54,
+  "out": {
+   "domain": "recall",
+   "kind": "unit",
+   "acc": 1.0,
+   "each": {
+    "acc": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "std": 0.0,
+   "seconds": 50
+  }
+ },
+ {
+  "group": "streams",
+  "command": "streams.py unit --task recall --steps 900 --seed 2100",
+  "plus": "--same 1 --tally 1",
+  "seconds": 52,
+  "out": {
+   "domain": "recall",
+   "kind": "unit",
+   "acc": 1.0,
+   "each": {
+    "acc": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "std": 0.0,
+   "seconds": 48
+  }
+ },
+ {
+  "group": "streams",
+  "command": "streams.py unit --task recall --steps 900 --seed 2200",
+  "plus": "--same 1 --tally 1",
+  "seconds": 61,
+  "out": {
+   "domain": "recall",
+   "kind": "unit",
+   "acc": 1.0,
+   "each": {
+    "acc": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "std": 0.0,
+   "seconds": 56
+  }
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles logic --steps 3000 --first 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 104,
+  "out": "logic     1.00  rounds 1.0  1.00   (97s, rate [0.5], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 3}])"
+ },
+ {
+  "group": "streams",
+  "command": "streams.py unit --task again --steps 900 --seed 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 243,
+  "out": {
+   "domain": "again",
+   "kind": "unit",
+   "first": 1.0,
+   "kept": 0.88,
+   "new": 1.0,
+   "back": 1.0,
+   "both": 1.0,
+   "each": {
+    "first": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "kept": [
+     1.0,
+     0.519,
+     1.0,
+     1.0
+    ],
+    "new": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "back": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "both": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "std": 0.241,
+   "seconds": 239
+  }
+ },
+ {
+  "group": "streams",
+  "command": "streams.py unit --task again --steps 900 --seed 2100",
+  "plus": "--same 1 --tally 1",
+  "seconds": 255,
+  "out": {
+   "domain": "again",
+   "kind": "unit",
+   "first": 1.0,
+   "kept": 0.745,
+   "new": 1.0,
+   "back": 1.0,
+   "both": 1.0,
+   "each": {
+    "first": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "kept": [
+     1.0,
+     0.505,
+     1.0,
+     0.473
+    ],
+    "new": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "back": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "both": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "std": 0.295,
+   "seconds": 251
+  }
+ },
+ {
+  "group": "streams",
+  "command": "streams.py unit --task again --steps 900 --seed 2200",
+  "plus": "--same 1 --tally 1",
+  "seconds": 260,
+  "out": {
+   "domain": "again",
+   "kind": "unit",
+   "first": 1.0,
+   "kept": 0.755,
+   "new": 1.0,
+   "back": 1.0,
+   "both": 1.0,
+   "each": {
+    "first": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "kept": [
+     1.0,
+     0.519,
+     0.503,
+     1.0
+    ],
+    "new": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "back": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "both": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "std": 0.283,
+   "seconds": 256
+  }
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles logic --steps 3000 --first 2001",
+  "plus": "--same 1 --tally 1",
+  "seconds": 181,
+  "out": "logic     1.00  rounds 1.0  1.00   (173s, rate [0.25], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 6}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles logic --steps 3000 --first 2002",
+  "plus": "--same 1 --tally 1",
+  "seconds": 105,
+  "out": "logic     1.00  rounds 1.0  1.00   (97s, rate [1.0], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 2}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles rule --steps 3000 --first 2001",
+  "plus": "--same 1 --tally 1",
+  "seconds": 161,
+  "out": "rule      1.00  rounds 1.0  1.00   (154s, rate [0.25], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 2}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles rule --steps 3000 --first 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 179,
+  "out": "rule      1.00  rounds 1.0  1.00   (171s, rate [0.5], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 3}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles match --steps 3000 --first 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 215,
+  "out": "match     1.00  rounds 1.0  1.00   (206s, rate [0.5], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 1}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles rule --steps 3000 --first 2002",
+  "plus": "--same 1 --tally 1",
+  "seconds": 237,
+  "out": "rule      1.00  rounds 1.0  1.00   (228s, rate [0.25], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 3}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles match --steps 3000 --first 2001",
+  "plus": "--same 1 --tally 1",
+  "seconds": 230,
+  "out": "match     1.00  rounds 1.0  1.00   (220s, rate [0.125], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 1}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles match --steps 3000 --first 2002",
+  "plus": "--same 1 --tally 1",
+  "seconds": 234,
+  "out": "match     1.00  rounds 1.0  1.00   (225s, rate [1.0], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 1}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles asked --steps 3000 --first 2001",
+  "plus": "--same 1 --tally 1",
+  "seconds": 453,
+  "out": "asked     1.00  rounds 2.0  1.00   (444s, rate [0.5], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 6}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles asked --steps 3000 --first 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 513,
+  "out": "asked     1.00  rounds 2.0  1.00   (502s, rate [1.0], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 6}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles asked --steps 3000 --first 2002",
+  "plus": "--same 1 --tally 1",
+  "seconds": 466,
+  "out": "asked     1.00  rounds 2.0  1.00   (456s, rate [0.5], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 6}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles reach --steps 3000 --first 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 472,
+  "out": "reach     0.93  rounds 5.1  0.93   (463s, rate [0.062], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles reach --steps 3000 --first 2001",
+  "plus": "--same 1 --tally 1",
+  "seconds": 494,
+  "out": "reach     0.93  rounds 5.0  0.93   (484s, rate [0.031], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles reach --steps 3000 --first 2002",
+  "plus": "--same 1 --tally 1",
+  "seconds": 510,
+  "out": "reach     0.95  rounds 4.6  0.95   (500s, rate [0.062], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles reach --steps 3000 --first 2003",
+  "plus": "--same 1 --tally 1",
+  "seconds": 520,
+  "out": "reach     0.95  rounds 4.7  0.95   (511s, rate [0.031], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles reach --steps 3000 --first 2004",
+  "plus": "--same 1 --tally 1",
+  "seconds": 509,
+  "out": "reach     0.96  rounds 4.9  0.96   (500s, rate [0.031], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles reach --steps 3000 --first 2005",
+  "plus": "--same 1 --tally 1",
+  "seconds": 478,
+  "out": "reach     0.84  rounds 5.3  0.84   (468s, rate [0.062], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles reach --steps 3000 --first 2006",
+  "plus": "--same 1 --tally 1",
+  "seconds": 513,
+  "out": "reach     0.93  rounds 4.7  0.93   (501s, rate [0.062], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles reach --steps 3000 --first 2007",
+  "plus": "--same 1 --tally 1",
+  "seconds": 482,
+  "out": "reach     0.97  rounds 4.6  0.97   (473s, rate [0.062], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles reach --steps 3000 --first 2008",
+  "plus": "--same 1 --tally 1",
+  "seconds": 475,
+  "out": "reach     0.94  rounds 5.2  0.94   (466s, rate [0.031], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}])"
+ },
+ {
+  "group": "shapes",
+  "command": "unit.py --steps 900 --seed 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 2497,
+  "out": {
+   "k1": 0.735,
+   "k4": 0.471,
+   "k8": 0.249,
+   "grown": {
+    "levels": 2,
+    "copies": 0,
+    "make": 0,
+    "tally": 0,
+    "rounds": 4
+   },
+   "train": 2361
+  }
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles majority --steps 3000 --first 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 316,
+  "out": "majority  0.94  rounds 6.0  0.94   (308s, rate [0.016], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles reach --steps 3000 --first 2009",
+  "plus": "--same 1 --tally 1",
+  "seconds": 449,
+  "out": "reach     0.93  rounds 5.1  0.93   (440s, rate [0.031], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles reach --steps 3000 --first 2010",
+  "plus": "--same 1 --tally 1",
+  "seconds": 444,
+  "out": "reach     0.94  rounds 4.8  0.94   (436s, rate [0.031], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles reach --steps 3000 --first 2011",
+  "plus": "--same 1 --tally 1",
+  "seconds": 422,
+  "out": "reach     0.92  rounds 4.7  0.92   (414s, rate [0.125], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles majority --steps 3000 --first 2002",
+  "plus": "--same 1 --tally 1",
+  "seconds": 270,
+  "out": "majority  0.94  rounds 6.1  0.94   (263s, rate [0.031], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles majority --steps 3000 --first 2001",
+  "plus": "--same 1 --tally 1",
+  "seconds": 285,
+  "out": "majority  0.96  rounds 6.1  0.96   (278s, rate [0.031], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles end --steps 3000 --first 2001",
+  "plus": "--same 1 --tally 1",
+  "seconds": 912,
+  "out": "end       1.00  rounds 3.0  1.00   (904s, rate [0.125], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 5}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles end --steps 3000 --first 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 918,
+  "out": "end       1.00  rounds 2.6  1.00   (911s, rate [0.5], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 5}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles end --steps 3000 --first 2002",
+  "plus": "--same 1 --tally 1",
+  "seconds": 988,
+  "out": "end       1.00  rounds 2.6  1.00   (978s, rate [1.0], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 5}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles far --steps 3000 --first 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 978,
+  "out": "far       1.00  rounds 4.2  1.00   (969s, rate [0.5], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 5}])  made up: [0.785]"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles move --steps 1500 --first 2001",
+  "plus": "--same 1 --tally 1",
+  "seconds": 689,
+  "out": "move      1.00  rounds 1.0  1.00   (683s, rate [0.5], grown [{'copies': 3, 'make': 1, 'tally': 1, 'rounds': 6}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles move --steps 1500 --first 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 813,
+  "out": "move      1.00  rounds 1.0  1.00   (806s, rate [0.5], grown [{'copies': 3, 'make': 1, 'tally': 0, 'rounds': 7}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles far --steps 3000 --first 2001",
+  "plus": "--same 1 --tally 1",
+  "seconds": 877,
+  "out": "far       0.99  rounds 4.3  0.99   (871s, rate [0.125], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 5}])  made up: [0.765]"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles far --steps 3000 --first 2002",
+  "plus": "--same 1 --tally 1",
+  "seconds": 878,
+  "out": "far       1.00  rounds 4.2  1.00   (872s, rate [1.0], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 5}])  made up: [0.83]"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles move --steps 1500 --first 2002",
+  "plus": "--same 1 --tally 1",
+  "seconds": 942,
+  "out": "move      1.00  rounds 1.0  1.00   (931s, rate [0.25], grown [{'copies': 3, 'make': 1, 'tally': 0, 'rounds': 7}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles toggle --steps 1500 --first 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 908,
+  "out": "toggle    1.00  rounds 1.1  1.00   (897s, rate [0.5], grown [{'copies': 2, 'make': 1, 'tally': 0, 'rounds': 3}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles recall --steps 1500 --first 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 421,
+  "out": "recall    1.00  rounds 1.0  1.00   (413s, rate [0.5], grown [{'copies': 1, 'make': 0, 'tally': 0, 'rounds': 2}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles toggle --steps 1500 --first 2002",
+  "plus": "--same 1 --tally 1",
+  "seconds": 1240,
+  "out": "toggle    1.00  rounds 1.1  1.00   (1231s, rate [0.5], grown [{'copies': 1, 'make': 1, 'tally': 0, 'rounds': 6}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles recall --steps 1500 --first 2001",
+  "plus": "--same 1 --tally 1",
+  "seconds": 408,
+  "out": "recall    1.00  rounds 1.0  1.00   (400s, rate [0.031], grown [{'copies': 3, 'make': 0, 'tally': 0, 'rounds': 2}])"
+ },
+ {
+  "group": "graphs",
+  "command": "graphs.py unit --steps 900 --seed 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 2138,
+  "out": {
+   "domain": "graphs",
+   "kind": "unit",
+   "k1": 0.383,
+   "k4": 0.247,
+   "k8": 0.108,
+   "grown": {
+    "levels": 1,
+    "copies": 0,
+    "make": 1,
+    "tally": 0
+   },
+   "seconds": 2136
+  }
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles toggle --steps 1500 --first 2001",
+  "plus": "--same 1 --tally 1",
+  "seconds": 1331,
+  "out": "toggle    1.00  rounds 1.1  1.00   (1322s, rate [0.25], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 6}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles recall --steps 1500 --first 2002",
+  "plus": "--same 1 --tally 1",
+  "seconds": 377,
+  "out": "recall    1.00  rounds 1.0  1.00   (369s, rate [0.062], grown [{'copies': 3, 'make': 0, 'tally': 0, 'rounds': 2}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles delay --steps 1500 --first 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 1444,
+  "out": "delay     1.00  rounds 1.0  1.00   (1435s, rate [0.125], grown [{'copies': 6, 'make': 0, 'tally': 0, 'rounds': 3}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles delay --steps 1500 --first 2001",
+  "plus": "--same 1 --tally 1",
+  "seconds": 1475,
+  "out": "delay     1.00  rounds 1.0  1.00   (1466s, rate [0.25], grown [{'copies': 6, 'make': 0, 'tally': 0, 'rounds': 3}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles delay --steps 1500 --first 2002",
+  "plus": "--same 1 --tally 1",
+  "seconds": 1455,
+  "out": "delay     1.00  rounds 1.0  1.00   (1448s, rate [0.004], grown [{'copies': 6, 'make': 0, 'tally': 0, 'rounds': 3}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles last --steps 1500 --first 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 2100,
+  "out": "last      1.00  rounds 1.0  1.00   (2091s, rate [0.125], grown [{'copies': 0, 'make': 0, 'tally': 0, 'rounds': 4}])"
+ },
+ {
+  "group": "scene setting",
+  "command": "unit.py --steps 900 --even 1 --pace 0 --seed 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 2520,
+  "out": {
+   "k1": 0.747,
+   "k4": 0.492,
+   "k8": 0.277,
+   "grown": {
+    "levels": 2,
+    "copies": 0,
+    "make": 0,
+    "tally": 0,
+    "rounds": 4
+   },
+   "train": 2394
+  }
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles vote --steps 1500 --first 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 1452,
+  "out": "vote      1.00  rounds 1.0  1.00   (1445s, rate [0.125], grown [{'copies': 6, 'make': 0, 'tally': 0, 'rounds': 3}])"
+ },
+ {
+  "group": "video",
+  "command": "video.py unit --seed 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 1204,
+  "out": {
+   "domain": "video",
+   "kind": "unit",
+   "mse1": 76,
+   "mse5": 169,
+   "mse10": 184,
+   "hit1": 0.495,
+   "hit5": 0.193,
+   "hit10": 0.101,
+   "grown": {
+    "levels": 3,
+    "copies": 0,
+    "make": 0,
+    "tally": 0
+   },
+   "seconds": 1202
+  }
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles vote --steps 1500 --first 2001",
+  "plus": "--same 1 --tally 1",
+  "seconds": 1628,
+  "out": "vote      1.00  rounds 1.0  1.00   (1619s, rate [0.062], grown [{'copies': 6, 'make': 0, 'tally': 0, 'rounds': 3}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles vote --steps 1500 --first 2002",
+  "plus": "--same 1 --tally 1",
+  "seconds": 1324,
+  "out": "vote      1.00  rounds 1.0  1.00   (1316s, rate [0.031], grown [{'copies': 6, 'make': 0, 'tally': 0, 'rounds': 3}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles last --steps 1500 --first 2001",
+  "plus": "--same 1 --tally 1",
+  "seconds": 2920,
+  "out": "last      1.00  rounds 1.0  1.00   (2912s, rate [0.031], grown [{'copies': 6, 'make': 0, 'tally': 0, 'rounds': 6}])"
+ },
+ {
+  "group": "puzzles",
+  "command": "riddles.py --jobs 1 --seeds 1 --puzzles last --steps 1500 --first 2002",
+  "plus": "--same 1 --tally 1",
+  "seconds": 3165,
+  "out": "last      0.99  rounds 1.0  0.99   (3157s, rate [0.031], grown [{'copies': 0, 'make': 0, 'tally': 0, 'rounds': 7}])"
+ },
+ {
+  "group": "shapes",
+  "command": "unit.py --steps 900 --seed 2100",
+  "plus": "--same 1 --tally 1",
+  "seconds": 1728,
+  "out": {
+   "k1": 0.722,
+   "k4": 0.446,
+   "k8": 0.238,
+   "grown": {
+    "levels": 2,
+    "copies": 0,
+    "make": 0,
+    "tally": 0,
+    "rounds": 4
+   },
+   "train": 1612
+  }
+ },
+ {
+  "group": "graphs",
+  "command": "graphs.py unit --steps 900 --seed 2100",
+  "plus": "--same 1 --tally 1",
+  "seconds": 1507,
+  "out": {
+   "domain": "graphs",
+   "kind": "unit",
+   "k1": 0.41,
+   "k4": 0.232,
+   "k8": 0.086,
+   "grown": {
+    "levels": 1,
+    "copies": 0,
+    "make": 0,
+    "tally": 0
+   },
+   "seconds": 1506
+  }
+ },
+ {
+  "group": "scene setting",
+  "command": "unit.py --steps 900 --even 1 --pace 0 --seed 2100",
+  "plus": "--same 1 --tally 1",
+  "seconds": 1521,
+  "out": {
+   "k1": 0.744,
+   "k4": 0.482,
+   "k8": 0.269,
+   "grown": {
+    "levels": 2,
+    "copies": 0,
+    "make": 0,
+    "tally": 0,
+    "rounds": 4
+   },
+   "train": 1414
+  }
+ },
+ {
+  "group": "video",
+  "command": "video.py unit --seed 2100",
+  "plus": "--same 1 --tally 1",
+  "seconds": 933,
+  "out": {
+   "domain": "video",
+   "kind": "unit",
+   "mse1": 73,
+   "mse5": 163,
+   "mse10": 177,
+   "hit1": 0.511,
+   "hit5": 0.18,
+   "hit10": 0.083,
+   "grown": {
+    "levels": 3,
+    "copies": 0,
+    "make": 0,
+    "tally": 0
+   },
+   "seconds": 932
+  }
+ }
+]
