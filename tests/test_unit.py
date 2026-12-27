@@ -178,10 +178,11 @@ def test_parts_that_help_stay_and_long_trials_compare_no_more():
 
 
 def test_link_sums_have_the_slope_autograd_gives():
-    g, table = fl.grid(4, "cpu"), torch.nn.functional.pad
+    g, table, gen = fl.grid(4, "cpu"), torch.nn.functional.pad, torch.Generator().manual_seed(7)
+    draw = lambda n: torch.randn(2, 3, n, generator=gen, dtype=torch.float64)  # exact enough to compare sums near 0
     for ends, edges, total, take in ((g.src, g.out, g.over, g.start), (g.dst, g.come, g.into, g.end)):
-        v = torch.randn(2, 3, len(ends), requires_grad=True)
-        w, u = torch.randn(2, 3, g.N), torch.randn(2, 3, g.N, requires_grad=True)
+        v = draw(len(ends)).requires_grad_()
+        w, u = draw(g.N), draw(g.N).requires_grad_()
         plain = table(v, (0, 1))[..., edges].sum(-1)
         assert torch.allclose(*(torch.autograd.grad((out * w).sum(), v)[0] for out in (total(v), plain)))
         assert torch.allclose(*(torch.autograd.grad((out * v.detach()).sum(), u)[0] for out in (take(u), u[..., ends])))
