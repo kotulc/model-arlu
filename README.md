@@ -7,10 +7,10 @@ The question behind it: how far does local, one-step learning get, and what must
 
 ## Where it stands
 
-| Question | Result, 2026-12-26 |
+| Question | Result, 2026-12-27 |
 |---|---|
-| Puzzles and memory? | 12 of 14 puzzles at 1.00, mazes 0.94, majority 0.90; three memory streams at 1.00 |
-| Moving scenes? | Shapes, graphs and video with the same setting; shapes lose 0.03 to 0.05 against the earlier scene model |
+| Puzzles and memory? | 12 of 14 puzzles at 1.00, mazes 0.95, majority 0.98; three memory streams at 1.00 |
+| Moving scenes? | Shapes, graphs and video with nearly the same setting; shapes lose 0.03 to 0.05 against the earlier scene model |
 | Does it size itself? | Mostly: a part stays if it pays twice. It can come late |
 | Act? | Not yet |
 | Next | Quicker growth, then reward as a forecast ([plan](docs/plan.md)) |

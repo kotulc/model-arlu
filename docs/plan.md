@@ -18,7 +18,7 @@ comes first: growth is slow, above all when there is only one unit. How the unit
 | 3 | **[Reward as a forecast](#reward).** Decide how a node holds a value | It forecasts the reward of a fixed policy in `walk`, `trap` and `casino` | Laptop, small |
 | 4 | **[Acting](#acting).** Four tiny worlds, one at a time | Within 0.05 of the circuit agent in each | GPU, or long CPU runs |
 
-Step 1 is done; its scores judge the new growth.
+Step 1 is done. Step 2 is done for what it can bring now: see [settings now](#final). Next is step 3.
 
 ## 1. Baseline [#baseline]
 
@@ -49,6 +49,37 @@ The other old number for video with free making (2,478) was not rerun.
 | The same seed gives the same result | Reruns |
 | A part that is off changes nothing | Growth |
 | A part that helps is kept, with 1 run and with 32 | Growth |
+
+## Settings now [#final]
+
+**2026-12-27.** What the tests below led to, checked on the seeds of the baseline (`results/unit/final.json`, 67 runs):
+
+| | Baseline | Now |
+|---|---|---|
+| 12 of 14 puzzles | 1.00 | 1.00 (`last` 0.99) |
+| Majority, 3 seeds | 0.90 | **0.98** |
+| Mazes, 12 seeds | 0.94, worst 0.65 | 0.95, **worst 0.94** |
+| Answers to questions without one (`far`) | 0 | 0 |
+| Hold, delay 5, recall | 1.00 | 1.00 |
+| First of two tasks kept | 0.84 | 0.84 |
+| Shapes, 1 / 8 steps | 0.731 / 0.246 | 0.731 / 0.246 |
+| Graphs, 1 / 8 steps | 0.391 / 0.075 | 0.396 / 0.075 |
+| Computing time of all puzzles | 14.3 hours | **1.5 hours** |
+
+The baseline's time includes other work on the same machine. Video was not rerun with the final code. The settings were chosen on some of these same seeds.
+
+| Setting | Puzzles | Scenes, streams | Why |
+|---|---|---|---|
+| All rounds from the start (`--deepen 0`) | Yes | No | Growing them [stops too early](#mazes) at times |
+| Tally on trial (`--tally 1`) | Yes | No | Majority |
+| Hidden inputs in 1 of 4 lessons (`--hide 0.25`) | Yes | No | [Doubt has to be taught](#doubt) |
+| Stop once solved (`--done 0.998`) | Yes | No | Most puzzles need 150 to 1,000 steps, not 3,000 |
+| Growth | Today's rule | Today's rule | The same-step rule (`--same 1`) is for **one run**, where today's fails |
+
+- **Stopping has two traps.** Every kind of answer must be right by itself: in `move` most places are dark, and a unit that got every lit one wrong
+  passed. And tests are answered by averaged weights, which lag by about 500 steps: they take over what is learned.
+- **Faster code:** corrections nobody reads are not computed, sums over links have a direct slope, and inputs' use is counted with one copy less.
+  Scenes learn 21% faster on the GPU, small puzzles 11 to 18% on a CPU (measured before the last of the three).
 
 ## 2. Quicker growth [#growth]
 

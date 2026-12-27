@@ -17,7 +17,7 @@ can be said with a little mathematics. Each claim has a check of seconds to minu
 | What must a node say? | More than its answer: also how much evidence is behind it. **This is our most limiting rule** |
 | What must it remember between rounds? | One thing: what it said the round before the last |
 | How fast can an answer travel? | One link a round over fixed links; far faster over levels, or if nodes pass on where to look |
-| How large should a learning step be? | Full for exact lessons, ever smaller for noisy ones. Two learners side by side can find out which |
+| How large should a learning step be? | Full for exact lessons, ever smaller for noisy ones. Two learners side by side can find out which here, but [failed in the unit](/plan#twin) |
 
 ## Two kinds of question [#kinds]
 
@@ -145,6 +145,9 @@ Error left in the weights of a linear cell, 20 inputs; all weights change halfwa
 | Step set by how alike the last lessons are | 0 / 0.0004 / 0 | 0.11 / 0.12 / 0.13 |
 | **Two learners** | 0 / 0.0007 / 0 | **0.010 / 0.13 / 0.011** |
 
+**In the unit it failed** (2026-12-27): in the version tested, where the better learner hands its weights over and sets the rate, one maze seed in
+four ended at 0.63, and a first task did not come back after a short refresher. [Results](/plan#twin).
+
 It is the same principle as [growth](/plan#growth): compare on the same step. The unit already keeps such a mean (`--slow`), but only puzzles
 answer with it. Related: [step sizes from the variance of lessons](https://arxiv.org/pdf/1206.1106).
 
@@ -165,7 +168,7 @@ answer with it. Related: [step sizes from the variance of lessons](https://arxiv
 | # | Test | Passes if |
 |---|---|---|
 | 1 | **Tally as a part on trial** ([first results](/plan#first)): all puzzles at full length, then scenes | Majority at 0.97 on ring and tree; nothing else loses 0.02 |
-| 2 | **Two learners** instead of the falling rate | Shapes within 0.02 of the full step **and** majority at 0.92, with one setting; the first of two tasks kept no worse |
+| 2 | ~~**Two learners** instead of the falling rate~~ Tried and [rejected](/plan#twin) | Shapes within 0.02 of the full step **and** majority at 0.92, with one setting; the first of two tasks kept no worse |
 | 3 | **Three running numbers** instead of the record of moves | Way covered with fractional motion above 0.70 |
 | 4 | Pointers, levels from links | Later: today's puzzles are too small to need them |
 

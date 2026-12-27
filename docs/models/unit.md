@@ -43,7 +43,7 @@ Code: `scripts/unit.py`; puzzles: `scripts/riddles.py`.
 ## Growth [#growth]
 
 A unit starts with one level, two rounds, no copies, and nodes that can only pass values on. A part is added once it has lowered the error
-twice in a row.
+twice in a row. Puzzles start with all rounds instead: grown one by one, they sometimes [stop too early](/plan#mazes).
 
 | Part | Added in | Not added in |
 |---|---|---|
@@ -97,8 +97,8 @@ Results in one table, and the search for one learning rule: [plan](/archive/unit
 | No learning rule fits both halves | Scenes want full steps and a constant rate, puzzles gentle steps and a falling one ([tests](/archive/unit-plan#step)) |
 | Speed | About three times the time of the earlier scene model |
 | Growth is late | Making values on graphs is [usually missed](#late) in 900 steps |
-| Forgets more | The first of two tasks: 0.84 kept, the earlier model 0.99. All or nothing: 4 of 12 seeds fall to guessing |
-| Mazes can fail | 1 of 12 seeds ended at 0.65, the others at 0.94 to 0.99; the same was seen without copies. Cause unknown |
+| Forgets more | The first of two tasks: 0.84 kept, the earlier model 0.99. All or nothing: 4 of 12 seeds answer [as if the second were asked](/plan#forget) |
+| Two settings | Puzzles have all rounds from the start, a tally on trial, and lessons with hidden inputs ([why](/plan#final)); scenes don't |
 | Each domain learns its own weights | One recipe, not one trained model |
 | Small puzzles | At most 25 nodes |
 | Not run in it yet | Digits, spoken digits, citations; acting |
