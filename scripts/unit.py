@@ -127,7 +127,7 @@ class Layer(fl.Level):
             w.requires_grad_()
         self.brew, self.making = None, args.make > 0  # which runs may make values (None: all), and whether any does
         self.counts, self.counting = None, args.tally > 0  # the same for hearing the tally
-        self.rounds, self.gains, self.paid = 1 if args.grow else args.rounds, [], False
+        self.rounds, self.gains, self.paid = 1 if args.grow and args.deepen else args.rounds, [], False
         self.slow, self.pace = {k: w.detach().clone() for k, w in self.maps.items()}, Pace(args)
 
     def use(self, s, name):
@@ -307,7 +307,7 @@ class Layer(fl.Level):
         if not known.any():
             return
         worth = [((true * (out + 1e-2).log() - out) * known).sum() for out, _ in self.tape]
-        if self.args.grow:
+        if self.args.grow and self.args.deepen:
             self.deepen((worth[-1] - worth[-2]).item())
         for w, (out, doubt) in zip(worth, self.tape):
             good = good + w
@@ -331,7 +331,7 @@ class Size:
     if that shows a lower error with them by two standard errors.
     Grow: all parts left at once, since where only the fifth copy helps the first four look useless without it. They stay if
     they pay twice in a row; if not, the next trial takes twice as long.
-    Trim: after every success. Half of the kept parts, the last ones, are on trial. They go if twice in a row they don't pay
+    Trim: after every success, for the last --span steps of a trial only; until then every run has the kept parts. Half of the kept parts, the last ones, are on trial. They go if twice in a row they don't pay
     and help no more than the time before: what is still being learned gets its time. If they pay, half as many are tried. Once some parts are kept, each has a price, the error it must save
     per unit of value: a spare part always helps a little, and more so while the unit still learns.
     Then the two take turns, each time for twice as long. Parts that were all thrown out again pay their price from the start.
@@ -342,7 +342,7 @@ class Size:
 
     def __init__(self, most, span, seed, device, price=0.02):
         self.most, self.kept, self.on, self.now, self.price = most, 0, None, span, price
-        self.looks, self.known = max(span // 2, self.least), False  # comparisons per trial; were these parts thrown out before
+        self.span, self.looks, self.known = span, max(span // 2, self.least), False  # comparisons per trial; were these parts thrown out before
         self.gen, self.last = torch.Generator(device).manual_seed(seed), 0.0
         self.begin(False, most)
 
@@ -358,6 +358,8 @@ class Size:
     def draw(self, R):
         """Which runs use which parts (R, most)."""
         with_them = 0.875 if self.trim else 0.5  # few go without kept parts: enough to stay used to it, too few to slow learning
+        if self.trim and self.t < self.now - self.span:  # a kept part has nothing to learn from a longer trial: wait
+            with_them = 1.0
         self.on = torch.rand(R, generator=self.gen, device=self.gen.device) < with_them
         return self.mask()
 
@@ -372,7 +374,7 @@ class Size:
 
     def judging(self):
         """Is the coming verdict's step one to compute both ways?"""
-        half = self.now // 2
+        half = self.now - self.span // 2 if self.trim else self.now // 2
         due = self.looks * (self.t + 1 - half) / (self.now - half)
         return self.n > 0 and self.on is not None and len(self.gains) < due
 
@@ -554,6 +556,7 @@ def parser():
     p.add_argument("--older", type=int, default=1, help="a node remembers what it said the round before the last")
     p.add_argument("--tally", type=int, default=0, help="nodes can also pass on a sum of what is shown and how many it counts")
     p.add_argument("--same", type=int, default=0, help="1: growth compares each step with and without the part, and trims (Size)")
+    p.add_argument("--deepen", type=int, default=1, help="1: rounds are grown one by one; 0: all --rounds from the start, safer in puzzles")
     p.add_argument("--price", type=float, default=0.02, help="error each kept part must save per unit of value (--same 1)")
     p.add_argument("--sure", type=float, default=0.03, help="a node stops, and says its leading answer, below this doubt")
     p.add_argument("--pace", type=int, default=1, help="the rate falls when errors stall (0 / 1)")

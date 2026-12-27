@@ -185,3 +185,14 @@ def test_link_sums_have_the_slope_autograd_gives():
         plain = table(v, (0, 1))[..., edges].sum(-1)
         assert torch.allclose(*(torch.autograd.grad((out * w).sum(), v)[0] for out in (total(v), plain)))
         assert torch.allclose(*(torch.autograd.grad((out * v.detach()).sum(), u)[0] for out in (take(u), u[..., ends])))
+
+
+def test_all_rounds_from_the_start_if_not_grown():
+    assert build("--deepen", "0")[0].top.rounds == unit.parser().get_default("rounds") and build()[0].top.rounds == 1
+
+
+def test_kept_parts_rest_between_removal_trials():
+    size, _, _ = trials(0.1, 4000)
+    size.begin(True, 1)
+    size.t = 0
+    assert size.now > size.span and all(bool(size.draw(50)[:, :size.kept].all()) for _ in range(5))

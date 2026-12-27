@@ -166,6 +166,25 @@ than the first. First run on shapes (seed 2000): no levels kept, 0.731 / 0.247, 
 | Mazes, 4 seeds | 0.93, 0.93, 0.94, 0.95 | 0.94, 0.92, 0.84, **0.63** |
 | First task, after a tenth as long again on it (`back`), 12 seeds | **1.00** | 0.79 |
 
+### Why mazes fail [#mazes]
+
+Rounds are added one by one, while the last one lowers the error. Some runs reach a point where one more round brings nothing yet, and stay there: a
+traced run stopped at 3 rounds and scored 0.65; one that grew to 7 scored 0.98. Which seed fails changes with rounding, so few seeds say little.
+A high learning rate at the end goes with failing (15 of 17 runs), but the trace shows no jump of the rate: it is a symptom.
+With all 7 rounds from the start (`--deepen 0`), 3,000 steps:
+
+| | Rounds grown | All rounds from the start |
+|---|---|---|
+| Mazes, today's growth, 8 seeds | 0.92, worst 0.65 | **0.98, worst 0.95** (43% more time) |
+| Mazes, same step + tally, 8 seeds | 0.94, worst 0.87 | 0.95, worst 0.87 |
+| The same, kept parts rest between removal trials | | 0.94, worst 0.82; 6 seeds at 0.96 to 0.98 |
+| Majority, same step + tally | 0.95 | **0.98**, 4 seeds |
+| `far`: right / answers without a question, same step + tally | 1.00 / 0.79 | 0.95 / 0.96; with hidden inputs **1.00 / 0** (4 seeds) |
+
+One run failed in another way: its error jumped to 11.6 within 200 steps at the full rate and stayed there.
+
+**Examples per step** (rounds grown, 4 seeds): 16 is right. Mazes 0.95; with 8 examples 0.84, with 4 0.80, with 64 and half the steps 0.74.
+
 ### What forgetting is [#forget]
 
 When the first of two tasks is lost, the unit gives the *second* task's answer to every question: the affected seeds score the same to three digits under
