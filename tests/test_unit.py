@@ -145,7 +145,9 @@ def test_tally_that_is_off_changes_nothing():
 def test_hidden_lessons_blank_whole_nodes_in_a_share_of_the_examples():
     import riddles
     X = torch.ones(3, 400, 10, 2)
-    gone = riddles.hide(X, 0.25, torch.Generator().manual_seed(1)) == 0
+    out, full = riddles.hide(X, 0.25, torch.Generator().manual_seed(1))
+    gone = out == 0
+    assert (full == ~gone.flatten(2).any(2).any(0)).all()
     assert (gone == gone[:1, :, :, :1]).all()  # a node is hidden all along, or not at all
     some = gone[0, :, :, 0].any(1).float().mean()
     assert 0.15 < some < 0.35 and (X == 1).all()
