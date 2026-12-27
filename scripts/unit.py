@@ -126,7 +126,7 @@ class Layer(fl.Level):
             w.requires_grad_()
         self.brew, self.making = None, args.make > 0  # which runs may make values (None: all), and whether any does
         self.counts, self.counting = None, args.tally > 0  # the same for hearing the tally
-        self.rounds = args.rounds
+        self.rounds, self.taught = args.rounds, {}
         self.slow, self.pace = {k: w.detach().clone() for k, w in self.maps.items()}, Pace(args)
 
     def use(self, s, name):
@@ -263,6 +263,16 @@ class Layer(fl.Level):
         own = (past, out, carry, last, copies, said)
         return out, ((own, top) if self.up else own)
 
+    def spare(self, k, d):
+        """Steps d (G, C, D) of map k that spare what was learned before: the least taught of the inputs in use move most, the
+        others less, by how much more they were taught; the step as a whole keeps its size. So a new task goes to the inputs
+        that are new with it."""
+        now = d.pow(2).sum(2, keepdim=True)
+        taught = self.taught[k] = self.taught.get(k, 0) + now + 1e-30
+        least = now.sum(1, keepdim=True) / (now / taught).sum(1, keepdim=True).clamp(min=1e-30)  # mean over inputs, by use
+        out = d * (least / taught).clamp(max=1) ** self.args.keep
+        return out * (now.sum(1, keepdim=True) / out.pow(2).sum((1, 2), keepdim=True).clamp(min=1e-30)).sqrt()
+
     def learn(self, true):
         """Teach every round the truth (R, Z, N), NaN where the world shows none, and its doubt whether it was wrong; the parent
         level learns from its clusters' mean."""
@@ -285,7 +295,7 @@ class Layer(fl.Level):
         with torch.no_grad():
             for k, d in zip(names, steps):
                 if d is not None:
-                    self.maps[k] += rate * d
+                    self.maps[k] += rate * (self.spare(k, d) if self.args.keep else d)
                 self.slow[k].lerp_(self.maps[k], 1 - self.args.slow)
 
 
@@ -521,6 +531,7 @@ def parser():
     p.add_argument("--tally", type=int, default=1, help="nodes can also pass on a sum of what is shown and how many it counts")
     p.add_argument("--same", type=int, default=0, help="1: growth compares each step with and without the part, and trims (Size)")
     p.add_argument("--price", type=float, default=0.02, help="error each kept part must save per unit of value (--same 1)")
+    p.add_argument("--keep", type=float, default=0.5, help="how far inputs that were taught much hold back for new ones (0 to 1)")
     p.add_argument("--sure", type=float, default=0.03, help="a node stops, and says its leading answer, below this doubt")
     p.add_argument("--pace", type=int, default=1, help="the rate falls when errors stall (0 / 1)")
     p.add_argument("--look", type=int, default=100, help="how many lessons it looks back")

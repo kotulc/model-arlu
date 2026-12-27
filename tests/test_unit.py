@@ -190,6 +190,18 @@ def test_link_sums_have_the_slope_autograd_gives():
         assert torch.allclose(*(torch.autograd.grad((out * v.detach()).sum(), u)[0] for out in (take(u), u[..., ends])))
 
 
+def test_new_inputs_take_the_steps_and_taught_ones_are_spared():
+    layer = build("--keep", "1")[0].top
+    d = torch.zeros(1, 3, 2)
+    d[:, 0] = 1.0  # only the first input is in use: however long it was taught, its steps stay full
+    for _ in range(50):
+        assert torch.allclose(layer.spare("F", d), d)
+    d[:, 1] = 1.0  # the second is new
+    step = layer.spare("F", d)
+    assert step[0, 1, 0] > 0.9 and step[0, 0, 0] < 0.1 and not step[0, 2].any()
+    assert torch.allclose(step.norm(), d.norm())  # shared out differently, not smaller
+
+
 def test_kept_parts_rest_between_removal_trials():
     size, _, _ = trials(0.1, 4000)
     size.begin(True, 1)
