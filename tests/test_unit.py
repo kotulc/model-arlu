@@ -199,3 +199,17 @@ def test_kept_parts_rest_between_removal_trials():
     size.begin(True, 1)
     size.t = 0
     assert size.now > size.span and all(bool(size.draw(50)[:, :size.kept].all()) for _ in range(5))
+
+
+def test_stopping_needs_every_kind_of_answer_and_hands_over_the_weights():
+    import riddles
+    args = unit.parser().parse_args(["--device", "cpu", "--seeds", "1", "--mix", "16"])
+    net = riddles.Solver(args, 1 - torch.eye(3)[None], 2, 2)
+    net.seen = torch.tensor([[990.0, 10.0], [990.0, 0.0]])  # 99% right, but never the rare answer
+    assert not net.solved(0.98) and net.solved(0.98)  # the count starts anew
+    x = torch.ones(1, 4, 3, 2)
+    net.play(x, torch.ones(1, 4, 3, dtype=torch.long))
+    top = net.net.top
+    assert any(not torch.equal(top.slow[k], w) for k, w in top.maps.items())
+    net.finish()
+    assert all(torch.equal(top.slow[k], w) for k, w in top.maps.items())

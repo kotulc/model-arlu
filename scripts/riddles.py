@@ -16,7 +16,7 @@ class Solver:
 
     def __init__(self, args, A, C, Z):
         self.Z, self.net = Z, unit.Unit(args, unit.Links(A), C, Z)
-        self.asked = self.right = 0  # questions of lessons with nothing hidden, and those answered right, since last checked
+        self.seen = torch.zeros(2, Z)  # per true answer: questions of lessons with nothing hidden, and those answered right
 
     def play(self, X, Y=None, full=None):
         """All steps of the examples X (T, R, N, C), with a lesson after each if truths Y (T, R, N) are given.
@@ -36,8 +36,10 @@ class Solver:
                 continue
             known = (Y[t] >= 0)[:, None]
             count = known[:, 0] if full is None else known[:, 0] & full[:, None]
-            self.asked, self.right = self.asked + count.sum(), self.right + (count & (value.argmax(1) == Y[t])).sum()
-            true = one_hot(Y[t].clamp(min=0), self.Z).transpose(1, 2).float()
+            true = Y[t].clamp(min=0)
+            for k, hit in enumerate((count, count & (value.argmax(1) == true))):
+                self.seen[k] += torch.bincount(true[hit], minlength=self.Z)
+            true = one_hot(true, self.Z).transpose(1, 2).float()
             net.learn(tape, None, torch.where(known, true, torch.nan))
             value = torch.where(known, true, value)
         return torch.stack(out) if out else None
@@ -49,6 +51,17 @@ class Solver:
         out = self.play(X)
         top.maps, top.rounds = kept
         return out, 0
+
+    def solved(self, share):
+        """Was this share of every kind of answer right since the last look? A rare one can't hide behind the others."""
+        (asked, right), self.seen = self.seen, torch.zeros_like(self.seen)
+        return bool((right >= share * asked).all())
+
+    def finish(self):
+        """Stopping early: the averaged maps, which answer tests, are still behind; they take over what is learned."""
+        for level in self.net.levels():
+            for k, w in level.maps.items():
+                level.slow[k].copy_(w.detach())
 
     def stop(self, P):
         done = P[..., -1] < self.net.args.sure
@@ -77,9 +90,9 @@ def run(job):
         X, full = hide(X, args.hide, blind) if args.hide else (X, None)
         net.play(X, Y, full)
         if args.done and step % args.check == 0:
-            good = good + 1 if net.right >= args.done * net.asked else 0
-            net.asked = net.right = 0
+            good = good + 1 if net.solved(args.done) else 0
             if good == 2:
+                net.finish()
                 break
     return *whole.grade(args, net, name, g), round(time.time() - start), step, net.net.pace.rate, dict(net.net.grown(), rounds=net.net.top.rounds)
 
