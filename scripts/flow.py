@@ -45,6 +45,32 @@ def whiten(phi):
     return phi @ vecs @ torch.diag(vals.clamp(min=1e-6) ** -0.5) @ vecs.T
 
 
+class Sum(torch.autograd.Function):
+    """Per-edge values (..., E) summed up at one end, by its table of edges: (..., N). Its slope: each edge gets its node's."""
+
+    @staticmethod
+    def forward(ctx, v, ends, table):
+        ctx.ends = ends
+        return pad(v, (0, 1))[..., table].sum(-1)
+
+    @staticmethod
+    def backward(ctx, d):
+        return d[..., ctx.ends], None, None
+
+
+class Take(torch.autograd.Function):
+    """Per-node values (..., N) read at one end of every edge: (..., E). Its slope: the sum over each node's edges."""
+
+    @staticmethod
+    def forward(ctx, v, ends, table):
+        ctx.table = table
+        return v[..., ends]
+
+    @staticmethod
+    def backward(ctx, d):
+        return pad(d, (0, 1))[..., ctx.table].sum(-1), None, None
+
+
 class Graph:
     """Nodes with positions pos (N, 2) and directed edges src -> dst (self loops included), their offsets, and the
     edge bases: for reading moments (a constant first) and for scores (the self edge first)."""
@@ -72,11 +98,19 @@ class Graph:
 
     def over(self, v):
         """Sum of per-edge values (..., E) over each edge's source node: (..., N)."""
-        return pad(v, (0, 1))[..., self.out].sum(-1)
+        return Sum.apply(v, self.src, self.out)
 
     def into(self, v):
         """Sum of per-edge values (..., E) over each edge's destination node: (..., N)."""
-        return pad(v, (0, 1))[..., self.come].sum(-1)
+        return Sum.apply(v, self.dst, self.come)
+
+    def start(self, v):
+        """Per-node values (..., N) at each edge's source node: (..., E)."""
+        return Take.apply(v, self.src, self.out)
+
+    def end(self, v):
+        """The same at each edge's destination node."""
+        return Take.apply(v, self.dst, self.come)
 
     def moments(self, v):
         """(R, C, N) -> (R, B C, N): each channel's B moments over each node's edges."""
@@ -85,11 +119,11 @@ class Graph:
     def softmax(self, score, extra=None):
         """Shares over each node's edges (R, E), and over one extra option per node (R, N) if given."""
         top = pad(score, (0, 1), value=-1e9)[:, self.out].amax(2)
-        top = top if extra is None else torch.maximum(top, extra)
+        top = (top if extra is None else torch.maximum(top, extra)).detach()  # any shift gives the same shares
         ex = (score - top[:, self.src]).exp()
         more = 0 if extra is None else (extra - top).exp()
         total = self.over(ex) + more
-        return ex / total[:, self.src], None if extra is None else more / total
+        return ex / self.start(total), None if extra is None else more / total
 
     def coarse(self):
         """Clusters twice the mean node spacing wide (about 4 nodes on a plane, 2 on a line): the coarser graph
@@ -287,7 +321,7 @@ class Level:
     def forecast(self, x, P, U, Q, Pc):
         """What arrives (R, Z, N): values turn by Q, then move along edges by P, or with the cluster by U."""
         g, turned = self.g, (x[:, :, None] * Q).sum(1)  # (R, Z, N)
-        out = g.into(turned[:, :, g.src] * P[:, None])
+        out = g.into(g.start(turned) * P[:, None])
         if U is not None:
             i, land, e = self.up[3]
             out = out.index_add(2, land, turned[:, :, i] * (U[:, i] * Pc[:, e])[:, None])

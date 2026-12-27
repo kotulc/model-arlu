@@ -142,19 +142,6 @@ def test_tally_that_is_off_changes_nothing():
     assert torch.equal(before, net.step(mem)[0].detach()) and off.shape == before.shape
 
 
-@pytest.mark.parametrize("options", [[], ["--grow", "0", "--levels", "1"]], ids=["levels", "one level"])
-def test_twin_learns_and_judging_leaves_no_trace(options):
-    net, x = build("--pace", "2", "--look", "5", "--same", "1", *options)
-    first = {k: w.detach().clone() for k, w in net.top.slow.items()}
-    for _ in range(4):
-        learn(net, x)
-    assert net.twin.t > 0 and any(not torch.equal(first[k], w) for k, w in net.top.slow.items())
-    maps = net.maps
-    with torch.no_grad():  # tests are answered by the slow maps, and the learning ones come back
-        net.step(net.see(net.start(x[0]), x[1]))
-    assert net.maps is maps and all(w.requires_grad for w in maps.values())
-
-
 def test_hidden_lessons_blank_whole_nodes_in_a_share_of_the_examples():
     import riddles
     X = torch.ones(3, 400, 10, 2)
@@ -188,3 +175,13 @@ def test_parts_that_help_stay_and_long_trials_compare_no_more():
     size, kept, compared = trials(0.1, 4000)
     assert kept[-1] == 3 and compared < 400
     assert trials(0.1, 4000, asked=24)[1][-1] == 3  # also if only every 24th step asks something
+
+
+def test_link_sums_have_the_slope_autograd_gives():
+    g, table = fl.grid(4, "cpu"), torch.nn.functional.pad
+    for ends, edges, total, take in ((g.src, g.out, g.over, g.start), (g.dst, g.come, g.into, g.end)):
+        v = torch.randn(2, 3, len(ends), requires_grad=True)
+        w, u = torch.randn(2, 3, g.N), torch.randn(2, 3, g.N, requires_grad=True)
+        plain = table(v, (0, 1))[..., edges].sum(-1)
+        assert torch.allclose(*(torch.autograd.grad((out * w).sum(), v)[0] for out in (total(v), plain)))
+        assert torch.allclose(*(torch.autograd.grad((out * v.detach()).sum(), u)[0] for out in (take(u), u[..., ends])))

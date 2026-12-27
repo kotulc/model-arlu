@@ -1,0 +1,80 @@
+[
+ {
+  "group": "shapes",
+  "command": "unit.py --steps 900 --seed 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 1363,
+  "out": {
+   "k1": 0.731,
+   "k4": 0.463,
+   "k8": 0.247,
+   "grown": {
+    "levels": 0,
+    "copies": 0,
+    "make": 0,
+    "tally": 0,
+    "rounds": 4
+   },
+   "train": 1309
+  }
+ },
+ {
+  "group": "graphs",
+  "command": "graphs.py unit --steps 900 --seed 2000",
+  "plus": "--same 1 --tally 1",
+  "seconds": 1331,
+  "out": {
+   "domain": "graphs",
+   "kind": "unit",
+   "k1": 0.383,
+   "k4": 0.215,
+   "k8": 0.08,
+   "grown": {
+    "levels": 1,
+    "copies": 0,
+    "make": 0,
+    "tally": 0
+   },
+   "seconds": 1329
+  }
+ },
+ {
+  "group": "shapes",
+  "command": "unit.py --steps 900 --seed 2100",
+  "plus": "--same 1 --tally 1",
+  "seconds": 1403,
+  "out": {
+   "k1": 0.72,
+   "k4": 0.44,
+   "k8": 0.233,
+   "grown": {
+    "levels": 0,
+    "copies": 0,
+    "make": 0,
+    "tally": 0,
+    "rounds": 4
+   },
+   "train": 1349
+  }
+ },
+ {
+  "group": "graphs",
+  "command": "graphs.py unit --steps 900 --seed 2100",
+  "plus": "--same 1 --tally 1",
+  "seconds": 1404,
+  "out": {
+   "domain": "graphs",
+   "kind": "unit",
+   "k1": 0.407,
+   "k4": 0.231,
+   "k8": 0.087,
+   "grown": {
+    "levels": 1,
+    "copies": 0,
+    "make": 0,
+    "tally": 0
+   },
+   "seconds": 1402
+  }
+ }
+]
