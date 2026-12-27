@@ -39,7 +39,7 @@ Step 1 is done. Step 2 is done for what it can bring now: see [settings now](#fi
 | Video, common setting, overlap 1 / 10 steps | Not given | 0.499 / 0.089, 2 seeds | New |
 | Video, error after 10 steps, without / with making | 192 / 1,252 | 183 / 1,090, 1 seed | Same finding, now with a record |
 
-**Still open before step 4:** why one maze seed in 12 fails, and why a first task is either kept or lost entirely.
+Both open questions of the baseline are answered: [why one maze seed in 12 fails](#mazes), and [why a first task is lost](#keep).
 The other old number for video with free making (2,478) was not rerun.
 
 | Test | Guards |
@@ -52,29 +52,38 @@ The other old number for video with free making (2,478) was not rerun.
 
 ## Settings now [#final]
 
-**2026-12-27.** What the tests below led to, checked on the seeds of the baseline (`results/unit/final.json`, 67 runs):
+**2026-12-27.** What the tests below led to, checked on the seeds of the baseline (`results/unit/keep.json`, 73 runs, no failures):
 
 | | Baseline | Now |
 |---|---|---|
 | 12 of 14 puzzles | 1.00 | 1.00 (`last` 0.99) |
-| Majority, 3 seeds | 0.90 | **0.98** |
-| Mazes, 12 seeds | 0.94, worst 0.65 | 0.95, **worst 0.94** |
+| Majority, 3 seeds | 0.90 | **0.99** |
+| Mazes, 12 seeds | 0.94, worst 0.65 | 0.96, **worst 0.94** |
 | Answers to questions without one (`far`) | 0 | 0 |
 | Hold, delay 5, recall | 1.00 | 1.00 |
-| First of two tasks kept | 0.84 | 0.84 |
-| Shapes, 1 / 8 steps | 0.731 / 0.246 | 0.731 / 0.246 |
-| Graphs, 1 / 8 steps | 0.391 / 0.075 | 0.396 / 0.075 |
+| First of two tasks kept, 12 seeds | 0.84 | **1.00** |
+| Shapes, 1 / 8 steps | 0.731 / 0.246 | 0.736 / 0.246 |
+| Graphs, 1 / 8 steps | 0.391 / 0.075 | 0.403 / 0.082 |
+| Video, overlap 1 / 10 steps | 0.499 / 0.088 | 0.535 / 0.112 |
+| Video, error after 1 / 10 steps | 76 / 186 | 68 / 193 |
 | Computing time of all puzzles | 14.3 hours | **1.5 hours** |
 
-The baseline's time includes other work on the same machine. Video was not rerun with the final code. The settings were chosen on some of these same seeds.
+The baseline's time includes other work on the same machine. The settings were chosen on some of these same seeds; scenes have 2 seeds. After this check one line was
+rewritten for speed, equal but for rounding; forgetting was rerun with it (0 of 32), the rest was not.
 
-| Setting | Puzzles | Scenes, streams | Why |
-|---|---|---|---|
-| All rounds from the start (`--deepen 0`) | Yes | No | Growing them [stops too early](#mazes) at times |
-| Tally on trial (`--tally 1`) | Yes | No | Majority |
-| Hidden inputs in 1 of 4 lessons (`--hide 0.25`) | Yes | No | [Doubt has to be taught](#doubt) |
-| Stop once solved (`--done 0.998`) | Yes | No | Most puzzles need 150 to 1,000 steps, not 3,000 |
-| Growth | Today's rule | Today's rule | The same-step rule (`--same 1`) is for **one run**, where today's fails |
+**One setting for all.** Scenes and puzzles now use the same unit. Only the lessons of puzzles differ:
+
+| Setting | Where | Why |
+|---|---|---|
+| All rounds from the start | All | Growing them [stops too early](#mazes) at times; scenes score the same (`one-setting.json`) |
+| Tally on trial (`--tally 1`) | All | Majority; scenes never keep it, but pay about 14% more time per step for the trials |
+| Taught inputs hold back (`--keep 0.5`) | All | [Forgetting](#keep) |
+| Hidden inputs in 1 of 4 lessons (`--hide 0.25`) | Puzzles | [Doubt has to be taught](#doubt) |
+| Stop once solved (`--done 0.998`) | Puzzles | Most puzzles need 150 to 1,000 steps, not 3,000 |
+| Growth: today's rule | All | The same-step rule (`--same 1`) is for **one run**, where today's fails |
+
+**Removed from the unit:** growing rounds one by one (`--deepen`), the record of moves (`--trail`, still in the earlier scene model) and `--shy`. No score used the last two.
+**Tried to remove, but needed:** the falling learning rate and the division by use, both for mazes ([tests](#keep)); the second growth rule, for one run.
 
 - **Stopping has two traps.** Every kind of answer must be right by itself: in `move` most places are dark, and a unit that got every lit one wrong
   passed. And tests are answered by averaged weights, which lag by about 500 steps: they take over what is learned.
@@ -215,7 +224,7 @@ than the first. First run on shapes (seed 2000): no levels kept, 0.731 / 0.247, 
 Rounds are added one by one, while the last one lowers the error. Some runs reach a point where one more round brings nothing yet, and stay there: a
 traced run stopped at 3 rounds and scored 0.65; one that grew to 7 scored 0.98. Which seed fails changes with rounding, so few seeds say little.
 A high learning rate at the end goes with failing (15 of 17 runs), but the trace shows no jump of the rate: it is a symptom.
-With all 7 rounds from the start (`--deepen 0`), 3,000 steps:
+With all 7 rounds from the start (then `--deepen 0`, now the only way), 3,000 steps:
 
 | | Rounds grown | All rounds from the start |
 |---|---|---|
@@ -233,7 +242,33 @@ One run failed in another way: its error jumped to 11.6 within 200 steps at the 
 
 When the first of two tasks is lost, the unit gives the *second* task's answer to every question: the affected seeds score the same to three digits under
 all rules tried (0.508, 0.473, 0.519), the share where the two tasks happen to agree. So the new task overwrites the old one, although an input says which is
-asked. No learning rate rule tried changes that. Open.
+asked. No global learning rate rule tried changes that.
+
+### Sparing what was learned [#keep]
+
+2026-12-27, on by default (`--keep 0.5`). Each input of a map keeps one number: how much it was taught so far. The least taught of the inputs in
+use move most, the others less, by how much more they were taught. The step as a whole keeps its size. So a new task goes to the inputs that are
+new with it, such as the light that says "second task". Nothing is replayed, and no error travels further than before.
+
+Raw output: `results/keep/`. Two tasks, one after the other, 32 runs each (8 seeds, 4 groups). All runs learned both tasks. Shapes: 300 steps, one seed, only comparable with
+each other.
+
+| | First task lost | Mazes, 4 seeds | Shapes, 1 / 8 steps |
+|---|---|---|---|
+| Without | 12 | 0.95 | 0.693 / 0.185 |
+| Taught inputs hold back fully (1), step gets smaller | 0 | **0.98** | 0.651 / **0.118** |
+| The same, step keeps its size | 0 | 0.96 | 0.687 / 0.152 |
+| **Half (0.5), step keeps its size** | **0** | 0.96 | 0.701 / 0.182 |
+| Fully, but not in the map that moves values | **14** | 0.98 | 0.686 / 0.183 |
+
+- **In this memory task, forgetting happens in the map that moves values.** Leave it out, and forgetting is back.
+- **A fixed strength does not work.** Steps divided by the root of all past ones also kept every first task, but most puzzles were no longer
+  learned: look-ups 0.49, motion 0.00.
+- **It does not replace the other two rules.** With the smaller step, mazes fall to 0.78 without the falling rate (half strength), and to 0.94 or 0.85
+  if the division by use is off or complete (full strength).
+- Slower steps on direct inputs (17 to 20 of 32 lost) and fewer active features (13 to 14) did not help.
+- **One run** still grows its memory: recall and delay 5 solved on 6 of 6 seeds each, with and without the rule.
+- Tested on one pair of tasks, where an input tells which is asked. Without such an input nothing could keep them apart.
 
 ### In the code [#code]
 
@@ -244,7 +279,7 @@ Built on 2026-12-26 in `scripts/unit.py`, off by default (`--same 1`).
 | `Size` | The trials: growing, trimming, verdicts. The earlier scene model keeps its own `Trial` |
 | `Unit.compare` | The last step once more the other way, for each kind on trial; memory, tape and weights stay as they are |
 | `Unit.mask` | Which runs use which parts: levels, copies, making, tally |
-| Still separate | Rounds, which are judged by a rule of their own (`Layer.deepen`) and never trimmed |
+| Removed 2026-12-27 | Growing rounds one by one (`--deepen`): all rounds are there from the start |
 
 ### Pass marks [#marks]
 

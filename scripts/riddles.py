@@ -99,7 +99,7 @@ def run(job):
 
 def main():
     p = unit.parser()
-    p.set_defaults(seeds=2, steps=3000, device="cpu", deepen=0, tally=1)  # what puzzles need; scenes do without
+    p.set_defaults(seeds=2, steps=3000, device="cpu")
     for name, value in dict(first=0, runs=16, side=5, wait=11, delay=6, jobs=8).items():
         p.add_argument("--" + name, type=int, default=value)
     p.add_argument("--hide", type=float, default=0.25, help="share of the lessons in which some nodes are shown nothing")

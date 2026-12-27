@@ -22,7 +22,7 @@ How each part works and was tested: [the unit](/models/unit).
 | **Reading and memory** | Fixed summaries of the neighborhood (total, center, spread); recent changes, the last forecast, copies of the past | No |
 | **Deciding** | Four decisions, repeated each round | Yes |
 | **Learning** | One error for everything, truth × log(forecast) − forecast. It stays in the node, the round and the step it came from | — |
-| **Growth** | Tries a part in half of the runs, keeps it if it lowers the error twice in a row. Decides on levels, copies, rounds, making values | By trial |
+| **Growth** | Tries a part in half of the runs, keeps it if it lowers the error twice in a row. Decides on levels, copies, the tally, making values | By trial |
 
 **The four decisions**
 
@@ -54,16 +54,16 @@ Graphs: 4 seeds. Shapes and video: 1 seed, with the [scene setting](/archive/uni
 
 ## How it scores [#scores]
 
-Against the two models it was merged from ([details](/archive/unit-plan#merge)). Puzzles add three [settings](/plan#final) of their own.
+Against the two models it was merged from ([details](/archive/unit-plan#merge)). One [setting](/plan#final) for all; puzzles only add hidden inputs and an early stop.
 
 | | Before the merge | The unit |
 |---|---|---|
 | 12 of 14 puzzles | 1.00 | 1.00 |
-| Mazes, majority | 0.97, 0.96 | 0.95, 0.98 |
+| Mazes, majority | 0.97, 0.96 | 0.96, 0.99 |
 | Hold, delay 5, recall | 0.98, 1.00, 1.00 | 1.00, 1.00, 1.00 |
-| First of two tasks kept | 0.99 | 0.84 |
-| Shapes, overlap after 1 / 8 steps | 0.754 / 0.290 | 0.731 / 0.246 |
-| Graphs, overlap after 1 / 8 steps | 0.387 / 0.077 | 0.396 / 0.075 |
+| First of two tasks kept | 0.99 | 1.00 |
+| Shapes, overlap after 1 / 8 steps | 0.754 / 0.290 | 0.736 / 0.246 |
+| Graphs, overlap after 1 / 8 steps | 0.387 / 0.077 | 0.403 / 0.082 |
 
 The unit's scores are from the [final check](/plan#final) of 2026-12-27, on the seeds of the [baseline](/plan#baseline): puzzles 3 seeds, mazes and
 streams 12, scenes 2. These seeds were also used to choose the new settings. The table of parts above is older, so its full scores differ a little (mazes 0.98, majority 0.92).
@@ -76,7 +76,7 @@ streams 12, scenes 2. These seeds were also used to choose the new settings. The
 | **Growth is late** | On graphs, making pays on all 4 seeds, but is usually [missed](/models/unit#late) in 900 steps |
 | **Long video forecasts** | Making values helps or hurts by domain, and only long forecasts show the harm. Growth judges one step ahead |
 | Speed | About three times the time of the earlier scene model |
-| Forgetting | 0.84 of a first task kept, the earlier model 0.99. All or nothing: 8 of 12 seeds keep it fully, 4 answer [as if the second were asked](/plan#forget) |
+| Forgetting | [Solved](/plan#keep) for one pair of tasks. Longer rows of tasks are not run |
 | Weights are not shared across domains | One recipe, trained anew for each |
 | Not run in it yet | Digits, spoken digits, citations, acting |
 
@@ -86,4 +86,4 @@ In this order; details and pass marks are in the [plan](/plan).
 
 1. **Reward as a forecast,** then acting in four [tiny worlds](/studies/agent/act#worlds).
 
-Open: [forgetting](/plan#forget), and making values on graphs, which growth finds too late. Waiting: digits, spoken digits, citations, the dashboard (it shows an [earlier model](/dashboards/flow)), more tuning of the learning rate.
+Open: making values on graphs, which growth finds too late. Waiting: digits, spoken digits, citations, the dashboard (it shows an [earlier model](/dashboards/flow)), more tuning of the learning rate.

@@ -88,7 +88,7 @@ without (0.967 against 0.993 after 4 rounds). Answers mix fast there, and learne
 
 ### In the unit [#tally]
 
-`--tally 1`: nodes also pass on a sum of what they were shown and how many nodes it covers, echoes removed by the law above.
+`--tally 1`, on trial by default: nodes also pass on a sum of what they were shown and how many nodes it covers, echoes removed by the law above.
 Nothing in it is learned. 1,500 steps, 2 new seeds:
 
 | Puzzle | Without | With |
@@ -150,6 +150,10 @@ four ended at 0.63, and a first task did not come back after a short refresher. 
 
 It is the same principle as [growth](/plan#growth): compare on the same step. The unit already keeps such a mean (`--slow`), but only puzzles
 answer with it. Related: [step sizes from the variance of lessons](https://arxiv.org/pdf/1206.1106).
+
+**Which inputs should move** is a second question, apart from how large the step is. When a new task comes, the error could be mended on any input in use. Mending it
+on inputs that were taught nothing yet costs the old task nothing, as they were silent in it. So [the step keeps its size](/plan#keep) and goes to the least
+taught. Shrinking the step instead, input by input, also protects the old, but then hard tasks are never learned.
 
 ## Which of our rules limit us [#limits]
 

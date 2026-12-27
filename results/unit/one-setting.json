@@ -1,0 +1,126 @@
+[
+ {
+  "group": "shapes",
+  "command": "unit.py --steps 900 --seed 2000",
+  "plus": "--deepen 0 --tally 1",
+  "seconds": 713,
+  "out": {
+   "k1": 0.74,
+   "k4": 0.474,
+   "k8": 0.258,
+   "grown": {
+    "levels": 0,
+    "copies": 0,
+    "make": 0,
+    "tally": 0,
+    "rounds": 7
+   },
+   "train": 673
+  }
+ },
+ {
+  "group": "graphs",
+  "command": "graphs.py unit --steps 900 --seed 2000",
+  "plus": "--deepen 0 --tally 1",
+  "seconds": 860,
+  "out": {
+   "domain": "graphs",
+   "kind": "unit",
+   "k1": 0.38,
+   "k4": 0.212,
+   "k8": 0.081,
+   "grown": {
+    "levels": 1,
+    "copies": 0,
+    "make": 0,
+    "tally": 0
+   },
+   "seconds": 859
+  }
+ },
+ {
+  "group": "video",
+  "command": "video.py unit --seed 2000",
+  "plus": "--deepen 0 --tally 1",
+  "seconds": 668,
+  "out": {
+   "domain": "video",
+   "kind": "unit",
+   "mse1": 67,
+   "mse5": 153,
+   "mse10": 175,
+   "hit1": 0.531,
+   "hit5": 0.197,
+   "hit10": 0.095,
+   "grown": {
+    "levels": 2,
+    "copies": 0,
+    "make": 0,
+    "tally": 0
+   },
+   "seconds": 666
+  }
+ },
+ {
+  "group": "shapes",
+  "command": "unit.py --steps 900 --seed 2100",
+  "plus": "--deepen 0 --tally 1",
+  "seconds": 744,
+  "out": {
+   "k1": 0.721,
+   "k4": 0.441,
+   "k8": 0.232,
+   "grown": {
+    "levels": 0,
+    "copies": 0,
+    "make": 0,
+    "tally": 0,
+    "rounds": 7
+   },
+   "train": 703
+  }
+ },
+ {
+  "group": "graphs",
+  "command": "graphs.py unit --steps 900 --seed 2100",
+  "plus": "--deepen 0 --tally 1",
+  "seconds": 947,
+  "out": {
+   "domain": "graphs",
+   "kind": "unit",
+   "k1": 0.414,
+   "k4": 0.227,
+   "k8": 0.077,
+   "grown": {
+    "levels": 3,
+    "copies": 0,
+    "make": 0,
+    "tally": 0
+   },
+   "seconds": 946
+  }
+ },
+ {
+  "group": "video",
+  "command": "video.py unit --seed 2100",
+  "plus": "--deepen 0 --tally 1",
+  "seconds": 649,
+  "out": {
+   "domain": "video",
+   "kind": "unit",
+   "mse1": 71,
+   "mse5": 172,
+   "mse10": 203,
+   "hit1": 0.544,
+   "hit5": 0.225,
+   "hit10": 0.106,
+   "grown": {
+    "levels": 1,
+    "copies": 0,
+    "make": 0,
+    "tally": 0
+   },
+   "seconds": 647
+  }
+ }
+]

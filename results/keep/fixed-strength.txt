@@ -1,0 +1,43 @@
+firm1e-4 3002 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 36s
+firm1e-4 3001 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 39s
+firm1e-4 3004 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 40s
+firm1e-4 3003 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 0.88, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 43s
+firm1e-4 3005 first [1.0, 1.0, 1.0, 1.0] kept [0.51, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 44s
+firm1e-4 3008 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 47s
+firm1e-4 3007 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 47s
+firm1e-4 3006 first [1.0, 1.0, 1.0, 1.0] kept [0.48, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 49s
+firm1e-6 3004 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 44s
+firm1e-6 3003 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 44s
+firm1e-6 3002 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 44s
+firm1e-6 3001 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 45s
+firm1e-6 3005 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 39s
+firm1e-6 3008 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 40s
+firm1e-6 3007 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 41s
+firm1e-6 3006 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 41s
+firm1e-5pace0 3002 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 41s
+firm1e-5pace0 3001 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 44s
+firm1e-5pace0 3003 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 44s
+firm1e-5pace0 3004 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 46s
+firm1e-5pace0 3007 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 51s
+firm1e-5pace0 3006 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 53s
+firm1e-5pace0 3005 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 53s
+firm1e-5pace0 3008 first [1.0, 1.0, 1.0, 1.0] kept [1.0, 1.0, 1.0, 1.0] new [1.0, 1.0, 1.0, 1.0] 53s
+== 1e-5
+majority  0.72  rounds 8.0  0.71 0.72 0.72 0.71   (91s, steps [3000, 3000, 3000, 3000], rate [1.0, 1.0, 1.0, 0.5], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}])
+reach     0.52  rounds 8.0  0.59 0.50 0.50 0.50   (110s, steps [3000, 3000, 3000, 3000], rate [1.0, 0.5, 0.5, 0.5], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}])
+asked     0.46  rounds 8.0  0.43 0.47 0.46 0.48   (134s, steps [3000, 3000, 3000, 3000], rate [0.25, 0.25, 0.5, 0.25], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}])
+far       0.53  rounds 8.0  0.50 0.55 0.53 0.56   (284s, steps [3000, 3000, 3000, 3000], rate [0.25, 0.25, 0.25, 0.062], grown [{'copies': 2, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}])  made up: [0.0, 0.0, 0.0, 0.0]
+end       0.53  rounds 8.0  0.51 0.51 0.57 0.53   (283s, steps [3000, 3000, 3000, 3000], rate [0.25, 0.25, 0.25, 0.062], grown [{'copies': 2, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}])
+logic     1.00  rounds 8.0  1.00 1.00 1.00 1.00   (31s, steps [500, 900, 1300, 700], rate [1.0, 1.0, 0.5, 1.0], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}])
+rule      0.79  rounds 8.0  0.67 0.83 0.84 0.84   (103s, steps [3000, 3000, 3000, 3000], rate [0.062, 0.125, 0.062, 0.5], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}])
+match     0.49  rounds 8.0  0.50 0.48 0.46 0.50   (161s, steps [3000, 3000, 3000, 3000], rate [0.25, 0.25, 1.0, 0.5], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}])
+move      0.00  rounds 3.1  0.00 0.00 0.00 0.00   (478s, steps [3000, 3000, 3000, 3000], rate [0.5, 1.0, 0.5, 1.0], grown [{'copies': 5, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 6, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 6, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 2, 'make': 0, 'tally': 0, 'rounds': 7}])
+recall    0.75  rounds 8.0  1.00 0.50 1.00 0.50   (687s, steps [3000, 3000, 1850, 3000], rate [0.0, 0.002, 0.125, 0.016], grown [{'copies': 6, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 4, 'make': 0, 'tally': 0, 'rounds': 7}, {'copies': 6, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 6, 'make': 0, 'tally': 0, 'rounds': 7}])
+== 1e-5 --pace 0
+majority  0.73  rounds 8.0  0.72 0.75 0.74 0.72   (92s, steps [3000, 3000, 3000, 3000], rate [1.0, 1.0, 1.0, 1.0], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}])
+reach     0.59  rounds 8.0  0.59 0.59 0.59 0.59   (123s, steps [3000, 3000, 3000, 3000], rate [1.0, 1.0, 1.0, 1.0], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}])
+asked     0.47  rounds 8.0  0.46 0.48 0.45 0.49   (142s, steps [3000, 3000, 3000, 3000], rate [1.0, 1.0, 1.0, 1.0], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}])
+far       0.57  rounds 8.0  0.54 0.57 0.58 0.58   (321s, steps [3000, 3000, 3000, 3000], rate [1.0, 1.0, 1.0, 1.0], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}])  made up: [0.0, 0.0, 0.0, 0.0]
+end       0.58  rounds 8.0  0.56 0.57 0.59 0.58   (307s, steps [3000, 3000, 3000, 3000], rate [1.0, 1.0, 1.0, 1.0], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}])
+logic     1.00  rounds 8.0  1.00 1.00 1.00 1.00   (33s, steps [500, 850, 1300, 700], rate [1.0, 1.0, 1.0, 1.0], grown [{'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}])
+rule      0.86  rounds 7.8  0.92 0.83 0.84 0.84   (123s, steps [3000, 3000, 3000, 3000], rate [1.0, 1.0, 1.0, 1.0], grown [{'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 1, 'rounds': 7}, {'copies': 0, 'make': 1, 'tally': 0, 'rounds': 7}])
