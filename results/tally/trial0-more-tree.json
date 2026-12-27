@@ -1,0 +1,121 @@
+{
+ "options": {
+  "levels": 9,
+  "talk": 0,
+  "slots": 4,
+  "copies": 6,
+  "trail": 0,
+  "grow": 1,
+  "span": 50,
+  "mix": 64,
+  "rounds": 7,
+  "rate": 1.0,
+  "sight": 1,
+  "objects": 2,
+  "sides": [
+   2,
+   5
+  ],
+  "fill": 0.9,
+  "skin": 0.5,
+  "speed": [
+   1.0,
+   1.0
+  ],
+  "blocks": 2,
+  "texture": 0.3,
+  "scroll": 0,
+  "steer": 0,
+  "colors": 1,
+  "switch": "none",
+  "size": 20,
+  "seeds": 1,
+  "seed": 0,
+  "worlds": 32,
+  "steps": 1500,
+  "test": 100,
+  "export": "",
+  "device": "cpu",
+  "make": 1,
+  "match": 1,
+  "even": 0.5,
+  "move": 1,
+  "tell": 1,
+  "older": 1,
+  "tally": 0,
+  "same": 1,
+  "price": 0.02,
+  "sure": 0.03,
+  "pace": 1,
+  "look": 100,
+  "slow": 0.998,
+  "shy": 0.0,
+  "first": 4002,
+  "runs": 16,
+  "side": 5,
+  "wait": 11,
+  "delay": 6,
+  "puzzles": [
+   "tree",
+   "majority"
+  ]
+ },
+ "rows": [
+  {
+   "puzzle": "tree",
+   "seed": 4002,
+   "score": 0.679,
+   "rounds": 8.0,
+   "made_up": null,
+   "seconds": 146,
+   "rate": 0.25,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "rounds": 4
+   }
+  },
+  {
+   "puzzle": "tree",
+   "seed": 4003,
+   "score": 0.699,
+   "rounds": 8.0,
+   "made_up": null,
+   "seconds": 163,
+   "rate": 0.0625,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "rounds": 5
+   }
+  },
+  {
+   "puzzle": "majority",
+   "seed": 4002,
+   "score": 0.67,
+   "rounds": 7.4,
+   "made_up": null,
+   "seconds": 149,
+   "rate": 0.125,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "rounds": 6
+   }
+  },
+  {
+   "puzzle": "majority",
+   "seed": 4003,
+   "score": 0.785,
+   "rounds": 8.0,
+   "made_up": null,
+   "seconds": 143,
+   "rate": 0.125,
+   "grown": {
+    "copies": 0,
+    "make": 1,
+    "rounds": 5
+   }
+  }
+ ]
+}

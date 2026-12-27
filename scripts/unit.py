@@ -7,7 +7,8 @@ Deciding, every round: where its value goes and what it turns into, what it make
 how much it doubts the result. Nodes hear each other's decisions in the next round.
 Learning: one local error per node and round, truth * log(forecast) - forecast. No error passes between nodes, rounds or steps.
 Levels: clusters of nodes form a coarser graph that runs the same unit.
-Growth: levels, copies, making values and rounds are added only once they have lowered the error twice in a row.
+Growth: levels, copies, making values, the tally (--tally) and rounds are added only once they have lowered the error twice in
+a row; with --same 1, what doesn't pay goes again.
 """
 import json
 import sys
@@ -124,6 +125,7 @@ class Layer(fl.Level):
         for w in self.maps.values():
             w.requires_grad_()
         self.brew, self.making = None, args.make > 0  # which runs may make values (None: all), and whether any does
+        self.counts, self.counting = None, args.tally > 0  # the same for hearing the tally
         self.rounds, self.gains, self.paid = 1 if args.grow else args.rounds, [], False
         self.slow, self.pace = {k: w.detach().clone() for k, w in self.maps.items()}, Pace(args)
 
@@ -201,8 +203,10 @@ class Layer(fl.Level):
             s = torch.cat(s + ([g.over(share[:, None] * both[:, :, g.dst])] if args.match else []), 1)
             if args.tally:
                 many = tally[:, -1:].clamp(min=1)
-                s = torch.cat([s, (tally[:, :-1] / many).clamp(-2, 2), many.log() / 4], 1)
-                tally, older = self.count(tally, older), tally
+                news = torch.cat([(tally[:, :-1] / many).clamp(-2, 2), many.log() / 4], 1) * self.counting
+                s = torch.cat([s, news if self.counts is None else news * self.counts[:, :, None]], 1)
+                if self.counting:
+                    tally, older = self.count(tally, older), tally
             h = relu(self.use(s, "F"))
             e, out = torch.cat([s, h], 1), 0 * x
             if args.move:
@@ -320,44 +324,83 @@ class Layer(fl.Level):
                 self.slow[k].lerp_(self.maps[k], 1 - self.args.slow)
 
 
-class Pair(fl.Trial):
-    """Growth by the same step: a part on trial works in a random half of the runs, and each step of the second half of a trial
-    is also computed the other way, from the same memory. It stays if that shows a lower error with it by two standard
-    errors, twice in a row, each time over at least `least` steps. One number a step, the mean over the runs, so one run
-    or many are judged alike."""
+class Size:
+    """How many parts of one kind to use, out of `most`, found by trials on the same step: some runs, drawn anew each step,
+    work with the parts on trial, and each step of a trial's second half is also computed the other way, from the same memory. They pay
+    if that shows a lower error with them by two standard errors.
+    Grow: all parts left at once, since where only the fifth copy helps the first four look useless without it. They stay if
+    they pay twice in a row; if not, the next trial takes twice as long.
+    Trim: after every success. Half of the kept parts, the last ones, are on trial. They go if twice in a row they don't pay
+    and help no more than the time before: what is still being learned gets its time. If they pay, half as many are tried. Once some parts are kept, each has a price, the error it must save
+    per unit of value: a spare part always helps a little, and more so while the unit still learns.
+    Then the two take turns, each time for twice as long.
+    One number a step, the mean over the runs, so one run or many are judged alike."""
 
-    least = 10
+    least = 10  # steps a verdict needs
+
+    def __init__(self, most, span, seed, device, price=0.02):
+        self.most, self.kept, self.on, self.now, self.price = most, 0, None, span, price
+        self.gen, self.last = torch.Generator(device).manual_seed(seed), 0.0
+        self.begin(False, most)
+
+    def begin(self, trim, n, once=False):
+        """Put n parts on trial: kept ones to trim, or new ones. once: the last trial already spoke for the change."""
+        self.trim, self.n, self.once, self.t, self.gains = trim, n, once, 0, []
+
+    def mask(self):
+        """The parts each run uses, by who has the ones on trial (R, most)."""
+        rank, low = torch.arange(self.most, device=self.gen.device), self.kept - self.n * self.trim
+        return ((rank < low) | (self.on[:, None] & (rank < low + self.n))).float()
+
+    def draw(self, R):
+        """Which runs use which parts (R, most)."""
+        with_them = 0.875 if self.trim else 0.5  # few go without kept parts: enough to stay used to it, too few to slow learning
+        self.on = torch.rand(R, generator=self.gen, device=self.gen.device) < with_them
+        return self.mask()
+
+    def used(self):
+        """How many parts have to be computed: those kept and, while training, those on trial."""
+        return self.kept + (0 if self.on is None or self.trim else self.n)
+
+    def fixed(self):
+        """The kept parts only, for every run: (1, most)."""
+        self.on = None
+        return (torch.arange(self.most, device=self.gen.device) < self.kept).float()[None]
 
     def judging(self):
         """Is the coming verdict's step one to compute both ways?"""
-        return self.extra > 0 and self.on is not None and self.t + 1 > self.now // 2
+        return self.n > 0 and self.on is not None and self.t + 1 > self.now // 2
 
     def judge(self, less=None):
-        """less (R,): how much lower each run's error is with the part, NaN where nothing was asked; None: not computed."""
+        """less (R,): how much lower each run's error is with the parts, per unit of value; NaN where nothing was asked; None:
+        not computed."""
         self.t += 1
         if less is not None and not less.isnan().all():
-            self.errs[0].append(less.nanmean())
-        if self.t < self.now or not self.extra or len(self.errs[0]) < self.least:
+            self.gains.append(less.nanmean())
+        if self.t < self.now or not self.n or len(self.gains) < self.least:
             return
-        v = torch.stack(self.errs[0])
-        self.verdict = (v.mean() / (v.std() / len(v) ** 0.5 + 1e-12)).item()  # in standard errors
-        if self.verdict > 2 and not self.paid:
-            self.begin(self.extra, self.now, True)
-        elif self.verdict > 2:
-            self.kept += self.extra
-            self.begin(1, self.span)
-        elif self.kept + self.extra < self.most:
-            self.begin(2 * self.extra, self.now)
+        v = torch.stack(self.gains)
+        price = self.price * self.n * (self.kept > 0)  # the first parts are free: they have yet to be learned
+        pays = (v.mean() - price > 2 * v.std() / len(v) ** 0.5).item()
+        last, self.last = self.last, v.mean().item()
+        if pays != self.trim and (not self.once or self.trim and self.last > last):  # speaks for a change, but not yet clearly
+            self.begin(self.trim, self.n, True)
+        elif pays != self.trim:
+            self.kept += -self.n if self.trim else self.n
+            self.rest() if not self.kept else self.begin(True, max(self.kept // 2, 1))
+        elif self.trim and self.n > 1:
+            self.begin(True, self.n // 2)
         else:
-            self.begin(1, 2 * self.now)
+            self.rest()
 
-
-class Wide(Pair):
-    """The same, but all parts left are on trial at once, and a failed trial is followed by one twice as long: where only the
-    fifth copy helps, the first four look useless until it is there."""
-
-    def begin(self, extra, now, paid=False):
-        super().begin(self.most, now, paid)
+    def rest(self):
+        """Nothing more to change for now: the other kind of trial, for twice as long."""
+        self.now *= 2
+        left = self.most - self.kept
+        if self.kept and (not self.trim or not left):
+            self.begin(True, max(self.kept // 2, 1))
+        else:
+            self.begin(False, left)
 
 
 class Unit(fl.Medium):
@@ -375,9 +418,10 @@ class Unit(fl.Medium):
         self.top = Layer(args, graphs[-1], None, len(links) > 0, V, Z)
         for k in range(len(links) - 1, -1, -1):
             self.top = Layer(args, graphs[k], (self.top, *links[k]), k > 0, V, Z)
-        most = dict(levels=len(links), copies=args.copies, make=args.make) if args.grow else {}
+        most = dict(levels=len(links), copies=args.copies, make=args.make, tally=args.tally) if args.grow else {}
         self.same, self.asked = args.same, None
-        self.grow = {k: (fl.Trial, Pair, Wide)[args.same](n, args.span, args.seed + i, args.device) for i, (k, n) in enumerate(most.items()) if n}
+        kinds = [(k, n, args.span, args.seed + i, args.device) for i, (k, n) in enumerate(most.items()) if n]
+        self.grow = {k: Size(*rest, args.price) if args.same else fl.Trial(*rest) for k, *rest in kinds}
 
     maps = property(lambda self: self.top.maps, lambda self, maps: setattr(self.top, "maps", maps))
     slow, pace = property(lambda self: self.top.slow), property(lambda self: self.top.pace)
@@ -397,8 +441,10 @@ class Unit(fl.Medium):
     @torch.no_grad()
     def compare(self, true):
         """For every kind whose trial is being judged: the last step once more, each run with the part if it was without it and the
-        other way round. Changes neither memory nor what is learned. Returns how much lower each run's error is with it."""
-        out, err, state = {}, None, ("tape", "last", "above", "moved", "look", "link", "brew")
+        other way round. Changes neither memory nor what is learned. Returns how much lower each run's error is with it,
+        per unit of value shown."""
+        out, err, state = {}, None, ("tape", "last", "above", "moved", "look", "link", "brew", "counts")
+        value = true.nansum((1, 2)).mean().clamp(min=1e-6)
         if not true.isnan().all():
             for kind, trial in self.grow.items():
                 if not trial.judging():
@@ -408,7 +454,7 @@ class Unit(fl.Medium):
                 on, trial.on = trial.on, ~trial.on
                 self.mask(kind, trial, trial.mask())
                 self.top.step(*self.asked)
-                out[kind] = torch.where(on, self.error(true) - err, err - self.error(true))
+                out[kind] = torch.where(on, self.error(true) - err, err - self.error(true)) / value
                 trial.on = on
                 for level, old in zip(self.levels(), kept):
                     for k, v in old.items():
@@ -434,6 +480,8 @@ class Unit(fl.Medium):
                 level.look, level.reads = mask, trial.used()
             elif kind == "make":
                 level.brew, level.making = mask, trial.used() > 0
+            elif kind == "tally":
+                level.counts, level.counting = mask, trial.used() > 0
             elif level.up:
                 level.link, level.linked = mask[:, k], k < trial.used()
 
@@ -490,8 +538,9 @@ def parser():
     p.add_argument("--move", type=int, default=1, help="values can move and turn")
     p.add_argument("--tell", type=int, default=1, help="nodes say their answers and doubt every round")
     p.add_argument("--older", type=int, default=1, help="a node remembers what it said the round before the last")
-    p.add_argument("--tally", type=int, default=0, help="nodes also pass on a sum of what is shown and how many it counts")
-    p.add_argument("--same", type=int, default=0, help="growth compares each step with and without the part: 1 a few parts (Pair), 2 all left at once (Wide)")
+    p.add_argument("--tally", type=int, default=0, help="nodes can also pass on a sum of what is shown and how many it counts")
+    p.add_argument("--same", type=int, default=0, help="1: growth compares each step with and without the part, and trims (Size)")
+    p.add_argument("--price", type=float, default=0.02, help="error each kept part must save per unit of value (--same 1)")
     p.add_argument("--sure", type=float, default=0.03, help="a node stops, and says its leading answer, below this doubt")
     p.add_argument("--pace", type=int, default=1, help="the rate falls when errors stall (0 / 1)")
     p.add_argument("--look", type=int, default=100, help="how many lessons it looks back")

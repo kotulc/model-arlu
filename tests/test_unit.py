@@ -107,16 +107,16 @@ def test_looking_the_other_way_changes_nothing():
 
 
 @pytest.mark.parametrize("runs", [1, 32])
-def test_same_step_growth_keeps_what_helps_only(runs):
-    g = torch.Generator().manual_seed(1)
-    kept = []
-    for help in (0.1, 0.0):
-        trial = unit.Pair(6, 20, 0, "cpu")
-        for _ in range(80):
-            trial.draw(runs)
-            trial.judge(help + 0.1 * torch.randn(runs, generator=g) if trial.judging() else None)
-        kept.append(trial.kept)
-    assert kept[0] > 0 and kept[1] == 0
+@pytest.mark.parametrize("most, need", [(6, 0), (6, 1), (6, 5), (6, 6), (1, 0), (1, 1)])
+def test_grows_and_trims_to_what_is_needed(runs, most, need):
+    """Parts help only once `need` of them are there; more bring next to nothing."""
+    g, size = torch.Generator().manual_seed(1), unit.Size(most, 20, 0, "cpu")
+    for _ in range(1000):
+        size.draw(runs)
+        low = size.kept - size.n * size.trim
+        help = 0.4 * (need > 0) * ((low + size.n >= need) - float(low >= need)) + 0.004 * size.n * size.trim
+        size.judge(help + 0.1 * torch.randn(runs, generator=g) if size.judging() else None)
+    assert size.kept == need
 
 
 def test_tally_counts_every_node_once():
@@ -129,3 +129,14 @@ def test_tally_counts_every_node_once():
     for _ in range(8):  # the tree is 8 links wide
         now, before = layer.count(now, before), now
     assert torch.allclose(now[:, :2], shown.sum(2, keepdim=True).expand(-1, -1, 31)) and (now[:, 2] == 31).all()
+
+
+def test_tally_that_is_off_changes_nothing():
+    net, x = build("--same", "1", "--tally", "1", "--rounds", "2")
+    mem = net.see(net.start(x[0]), x[1])
+    off = net.step(mem)[0].detach()
+    net.top.maps["F"].data[:] += 0.1  # its inputs now reach every feature
+    before = net.step(mem)[0].detach()
+    net.top.counting = True
+    net.top.counts = torch.zeros(1, 1)
+    assert torch.equal(before, net.step(mem)[0].detach()) and off.shape == before.shape

@@ -62,7 +62,7 @@ def run(job):
     net = Solver(args, A, X.shape[3], whole.ANSWERS.get(name, 2))
     for _ in range(args.steps):
         net.play(*whole.draw(args, name, args.runs, g)[1:])
-    return *whole.grade(args, net, name, g), round(time.time() - start), net.net.pace.rate
+    return *whole.grade(args, net, name, g), round(time.time() - start), net.net.pace.rate, dict(net.net.grown(), rounds=net.net.top.rounds)
 
 
 def main():
@@ -76,13 +76,13 @@ def main():
     seeds, args.seeds, rows = range(args.first, args.first + args.seeds), 1, []
     jobs = [(args, q, s) for q in args.puzzles for s in seeds]
     with ProcessPoolExecutor(args.jobs) as ex:
-        for (_, q, s), (score, used, made_up, took, rate) in zip(jobs, ex.map(run, jobs)):
-            rows.append(dict(puzzle=q, seed=s, score=score, rounds=used, made_up=made_up, seconds=took, rate=rate))
+        for (_, q, s), (score, used, made_up, took, rate, grown) in zip(jobs, ex.map(run, jobs)):
+            rows.append(dict(puzzle=q, seed=s, score=score, rounds=used, made_up=made_up, seconds=took, rate=rate, grown=grown))
             if s == seeds[-1]:
                 c = [v for v in rows if v["puzzle"] == q]
                 mean = lambda k: sum(v[k] for v in c) / len(c)
                 print(f"{q:9}{mean('score'):5.2f}  rounds {mean('rounds'):3.1f}  " + " ".join(f"{v['score']:.2f}" for v in c)
-                    + f"   ({max(v['seconds'] for v in c)}s, rate {[round(v['rate'], 3) for v in c]})"
+                    + f"   ({max(v['seconds'] for v in c)}s, rate {[round(v['rate'], 3) for v in c]}, grown {[v['grown'] for v in c]})"
                     + (f"  made up: {[v['made_up'] for v in c]}" if q == "far" else ""), flush=True)
     if args.save:
         with open(args.save, "w") as f:

@@ -97,8 +97,7 @@ Nothing in it is learned. 1,500 steps, 2 new seeds:
 | Majority on a ring of 15 | 0.82, 0.76 | **0.97, 0.98** |
 | **Mazes** (many loops) | 0.85, 0.94 | **0.66, 0.65** |
 
-**It does harm on mazes,** where the exact count blows up, as the law says. So it can't simply be on: it should be a part on trial, kept
-where it pays, or be made safe on loops.
+**It does harm on mazes,** where the exact count blows up, as the law says. So it is now a part on trial: [results](/plan#first).
 
 The tally is made for counting, so a gain on majority is what it should bring. The finding is that a fixed message closes the gap
 that learning with local errors left open.
@@ -165,7 +164,7 @@ answer with it. Related: [step sizes from the variance of lessons](https://arxiv
 
 | # | Test | Passes if |
 |---|---|---|
-| 1 | **Tally as a part on trial**, judged on the same step ([first results](#tally)): all puzzles at full length, then scenes | Majority at 0.97 on ring and tree; nothing else loses 0.02 |
+| 1 | **Tally as a part on trial** ([first results](/plan#first)): all puzzles at full length, then scenes | Majority at 0.97 on ring and tree; nothing else loses 0.02 |
 | 2 | **Two learners** instead of the falling rate | Shapes within 0.02 of the full step **and** majority at 0.92, with one setting; the first of two tasks kept no worse |
 | 3 | **Three running numbers** instead of the record of moves | Way covered with fractional motion above 0.70 |
 | 4 | Pointers, levels from links | Later: today's puzzles are too small to need them |

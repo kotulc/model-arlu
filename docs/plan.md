@@ -52,8 +52,10 @@ the **same** step.
    the weights stay used to working with and without it.
 2. **Compare.** In the second half of a trial, the same step is also computed the other way, from the same memory and
    without learning. The gain is the error without the part minus the error with it.
-3. **Decide.** As today: the part stays if the mean gain is above two standard errors, twice in a row. If not, twice as many
-   parts are tried, then trials twice as long.
+3. **Grow.** All parts of a kind are tried at once. They stay if the mean gain is above two standard errors, twice in a row. If not, the
+   next trial takes twice as long.
+4. **Trim.** After every success, the last half of the kept parts is on trial. They go if twice in a row they don't pay and help no more
+   than the time before. If they pay, half as many are tried, down to one. Growing and trimming then take turns, each time for longer.
 
 With several runs, the gain of a step is the mean over runs. So one rule serves one run or many, and could replace both of
 today's rules.
@@ -73,34 +75,53 @@ today's rules.
 - The same idea already grew copies on one stream in an earlier [study](/studies/cell/composition#memory), 36 of 36.
 - **This is a check of the rule, not of the unit.** The reader has one layer and no neighbors, levels or rounds.
 
-### First results in the unit [#first]
+### Results in the unit [#first]
 
-2026-12-26, branch `same-step-growth`: memory streams learned from **one run**, 1,200 steps, 4 seeds (`scripts/grow_check.py`). Solved
-means 0.95 on a fresh stream.
+2026-12-26, branch `same-step-growth`. Memory streams learned from **one run**, 4 new seeds, 2,400 steps (`scripts/grow_check.py`; today's
+rule: 1,200 steps, other seeds). Solved means 0.95 on a fresh stream.
 
-| Way | Recall | Delay 5 | Last copies added after |
-|---|---|---|---|
-| Everything on from the start | 4 of 4 | 4 of 4 | — |
-| Today's growth | **0 of 4** | **0 of 4** | Never |
-| Same step, few parts first (`--same 1`) | 4 of 4 | 1 of 4 | 700 to 1,160 steps |
-| **Same step, all parts at once** (`--same 2`) | **4 of 4** | **4 of 4** | 210 to 400 steps |
+| | Today's growth | Same step: solved | Copies kept at the end | Copies needed |
+|---|---|---|---|---|
+| Recall | 0 of 4 | 4 of 4 | 6, 6, 6, 3 | 1 |
+| Delay 5 | 0 of 4 | 4 of 4 | **5, 5, 5, 5** | 5 |
+| Delay 3 | Not run | 4 of 4 | 3, 3, 3, 3 | Some: 0.88 and 0.94 without (2 seeds) |
 
-- One run is enough to learn from, so the fallback of shared weights isn't needed here.
-- Starting small fails where only the fifth copy helps: the first four look useless without it.
-- **Open: trimming.** Starting wide keeps all six copies, also on delay 3, where starting small keeps 4 to 6. A second trial that takes
-  parts away again, judged the same way, would settle the size.
-- Not run yet: many runs, scenes, making, time.
+**The tally on trial** (`--tally 1`), 16 parallel runs, 1,500 steps:
+
+| Mean (each seed) | No tally | **On trial** | Tally kept | Always on (first 2 seeds) |
+|---|---|---|---|---|
+| Majority, tree | 0.68 (0.69, 0.67, 0.68, 0.70) | **0.83 (0.78, 0.84, 0.87, 0.82)** | 4 of 4 | 0.95 |
+| Majority, ring | 0.74 (0.75, 0.77, 0.67, 0.79) | **0.90 (0.90, 0.90, 0.85, 0.95)** | 4 of 4 | 0.97 |
+| Mazes | 0.81 (0.83, 0.90, 0.74, 0.75) | **0.81 (0.85, 0.91, 0.72, 0.74)** | 2 of 4 | 0.65 |
+
+The first two seeds without the tally ran with an earlier version of the rule, without the price. **Mazes no longer suffer;** majority gains, but
+less than with the tally always on.
+
+What making it work took, each found by a run that failed:
+
+| Lesson | What went wrong without it |
+|---|---|
+| **Try all parts at once** | Where only the fifth copy helps, the first four look useless: delay 5 solved by 1 of 4 |
+| **A kept part has a price** (0.02 of error per unit of value) | A spare copy helps by 0.004, a needed one by 0.35 to 0.58; both are far beyond chance. *Significant is not worthwhile* |
+| **What is still getting better stays on trial** | The tally was thrown out again before the unit had learned to use it, on 2 of 4 seeds |
+| **Few runs go without a kept part** (1 in 8) | With half of the runs, repeated trimming slowed learning: tree 0.71 instead of 0.83, fewer rounds grown |
+
+**Open**
+
+- Copies of the same thing share the work, so each seems worth its price: recall keeps up to 6 where 1 is enough (2 seeds).
+- On trial, the tally comes later than when it is always on; the gap at 1,500 steps may close with more. Not run.
+- The price was chosen on these tasks. Scenes, many runs and time are not run yet.
 
 ### In the code [#code]
 
-| Where | Change |
-|---|---|
-| `Trial` (`scripts/flow.py`) | `judge` takes the gain of each step instead of the errors of all runs |
-| `Unit.judge`, `Unit.use` (`scripts/unit.py`) | Compute the step the other way, for one kind of part at a time: levels, copies and making take turns |
-| `Layer.step` | Must be able to answer without changing memory or the tape that learning reads |
-| `Layer.deepen` | Goes, if rounds can use the same `Trial` |
+Built on 2026-12-26 in `scripts/unit.py`, off by default (`--same 1`).
 
-The earlier scene model shares `Trial`, so the new rule gets a class of its own until it has passed.
+| Where | What |
+|---|---|
+| `Size` | The trials: growing, trimming, verdicts. The earlier scene model keeps its own `Trial` |
+| `Unit.compare` | The last step once more the other way, for each kind on trial; memory, tape and weights stay as they are |
+| `Unit.mask` | Which runs use which parts: levels, copies, making, tally |
+| Still separate | Rounds, which are judged by a rule of their own (`Layer.deepen`) and never trimmed |
 
 ### Pass marks [#marks]
 

@@ -390,10 +390,6 @@ class Trial:
     def draw(self, R):
         """Which runs use which parts (R, most)."""
         self.on = torch.rand(R, generator=self.gen, device=self.gen.device) < 0.5
-        return self.mask()
-
-    def mask(self):
-        """The parts each run uses, by who has the ones on trial (R, most)."""
         rank = torch.arange(self.most, device=self.gen.device)
         return ((rank < self.kept) | (self.on[:, None] & (rank < self.kept + self.extra))).float()
 

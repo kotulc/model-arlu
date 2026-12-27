@@ -1,8 +1,8 @@
 """How soon does the unit grow what a memory stream needs, with few runs? Every seed is a model of its own.
 Ways: on (nothing grown, all copies and making from the start), today (each run against its usual error), same (each
-step with and without the part), wide (the same, all parts at once).
+step with and without the part, then trimmed).
 Usage: python scripts/grow_check.py [--runs 1] [--seeds N] [--steps N] [--tasks recall delay5]
-[--ways on today same wide] [--jobs J] [--save FILE]. Prints solved seeds (0.95 on a fresh stream), parts kept, and when the last came."""
+[--ways on today same] [--jobs J] [--save FILE]. Prints solved seeds (0.95 on a fresh stream) and every change as (parts, step)."""
 import argparse
 import json
 import sys
@@ -13,7 +13,7 @@ import torch
 
 import streams
 
-WAYS = dict(on=["--grow", "0"], today=["--same", "0"], same=["--same", "1"], wide=["--same", "2"])
+WAYS = dict(on=["--grow", "0"], today=["--same", "0"], same=["--same", "1"])
 
 
 def run(job):
@@ -30,8 +30,8 @@ def run(job):
         learn(*a)
         watch.t += 1
         for kind, n in net.grown().items():
-            if n and when.get(kind, (0, 0))[0] != n:
-                when[kind] = (n, watch.t)
+            if when.get(kind, [(0, 0)])[-1][0] != n:
+                when.setdefault(kind, []).append((n, watch.t))
     watch.t, net.learn = 0, watch
     X, T, _ = streams.draw(task, steps, args, seed)
     model.run(X, T)
