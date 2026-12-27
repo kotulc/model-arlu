@@ -61,7 +61,7 @@ The circuit direction, as of 2026-12-14.
 
 ## What comes next [#next]
 
-A baseline that can be rerun, quicker growth, then acting, with reward as one more forecast ([plan](/plan)).
+Quicker growth, then acting, with reward as one more forecast ([plan](/plan)).
 
 ## Find your way [#map]
 

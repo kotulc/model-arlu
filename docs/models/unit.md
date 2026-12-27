@@ -59,7 +59,7 @@ steps: it only starts to pay after a few hundred, and each failed trial makes th
 
 - Each run is now compared with its own usual error, as runs differ in difficulty more than a part changes them. On graphs this raised one
   verdict from 0.7 to 2.5 standard errors.
-- Turning it on everywhere is no way out: on video it raises the error 10 steps ahead from 192 to 1,252 (no raw record was saved; to be [rerun](/plan#baseline)).
+- Turning it on everywhere is no way out: on video it raises the error 10 steps ahead from 183 to 1,090 (one seed; an earlier run without a raw record gave 192 and 1,252).
 - With a single run it is likely later still, as there are fewer errors to compare. [Planned change](/plan#growth).
 
 ## What breaks without each part [#off]
@@ -97,9 +97,8 @@ Results in one table, and the search for one learning rule: [plan](/archive/unit
 | No learning rule fits both halves | Scenes want full steps and a constant rate, puzzles gentle steps and a falling one ([tests](/archive/unit-plan#step)) |
 | Speed | About three times the time of the earlier scene model |
 | Growth is late | Making values on graphs is [usually missed](#late) in 900 steps |
-| Forgets more | The first of two tasks: 0.89 kept, the earlier model 0.99 |
-| Mazes may be unstable | Without copies, one of 6 seeds ended at 0.64, the others at 0.93 or more. Cause unknown |
-| Not reproducible yet | The runs on graphs, video and memory streams used a script that was not saved ([plan](/plan#baseline)) |
+| Forgets more | The first of two tasks: 0.84 kept, the earlier model 0.99. All or nothing: 4 of 12 seeds fall to guessing |
+| Mazes can fail | 1 of 12 seeds ended at 0.65, the others at 0.94 to 0.99; the same was seen without copies. Cause unknown |
 | Each domain learns its own weights | One recipe, not one trained model |
 | Small puzzles | At most 25 nodes |
 | Not run in it yet | Digits, spoken digits, citations; acting |

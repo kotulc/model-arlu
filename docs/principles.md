@@ -36,7 +36,7 @@ From merging scenes and puzzles into [one unit](/models/unit), 2026-12-24:
 
 | # | Principle | Evidence | What failed instead |
 |---|---|---|---|
-| 11 | **Conserve first; create only where it pays** | Making values: puzzles need it, video blows up with it (error after 10 steps 192 → 1,252) | Free making for everyone |
+| 11 | **Conserve first; create only where it pays** | Making values: puzzles need it, video blows up with it (error after 10 steps 183 → 1,090) | Free making for everyone |
 | 12 | **Judge a part by the error it learns from** | By the absolute difference, "no answer" and "50/50" count the same: puzzles never started | A separate score for growth |
 | 13 | **Compare like with like** | Each run against its own usual error: a verdict rose from 0.7 to 2.5 standard errors | Runs with a part against other runs without it |
 | 14 | **Learn with the rounds that pay, answer with as many as needed** | Chains longer than any seen: 0.86 → 1.00 | Stopping where training stopped |

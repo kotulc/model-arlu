@@ -59,11 +59,14 @@ One setting for all, against the two models it was merged from ([details](/archi
 | | Before the merge | The unit |
 |---|---|---|
 | 12 of 14 puzzles | 1.00 | 1.00 |
-| Mazes, majority | 0.97, 0.96 | 0.98, 0.92 |
+| Mazes, majority | 0.97, 0.96 | 0.94, 0.90 |
 | Hold, delay 5, recall | 0.98, 1.00, 1.00 | 1.00, 1.00, 1.00 |
-| First of two tasks kept | 0.99 | 0.89 |
-| Shapes, overlap after 1 / 8 steps | 0.754 / 0.290 | 0.725 / 0.244 |
-| Graphs, overlap after 1 / 8 steps | 0.387 / 0.077 | 0.387 / 0.079 |
+| First of two tasks kept | 0.99 | 0.84 |
+| Shapes, overlap after 1 / 8 steps | 0.754 / 0.290 | 0.731 / 0.246 |
+| Graphs, overlap after 1 / 8 steps | 0.387 / 0.077 | 0.391 / 0.075 |
+
+The unit's scores are from the [baseline](/plan#baseline) of 2026-12-26, on seeds not used while building it: puzzles 3 seeds, mazes and
+streams 12, scenes 2. The table of parts above is older, so its full scores differ a little (mazes 0.98, majority 0.92).
 
 ## Weaknesses [#weak]
 
@@ -73,8 +76,8 @@ One setting for all, against the two models it was merged from ([details](/archi
 | **Growth is late** | On graphs, making pays on all 4 seeds, but is usually [missed](/models/unit#late) in 900 steps |
 | **Long video forecasts** | Making values helps or hurts by domain, and only long forecasts show the harm. Growth judges one step ahead |
 | Speed | About three times the time of the earlier scene model |
-| Forgetting | 0.89 of a first task kept, the earlier model 0.99 |
-| Not reproducible yet | Graphs, video and memory streams were run with a script that was not saved |
+| Forgetting | 0.84 of a first task kept, the earlier model 0.99. It is all or nothing: 8 of 12 seeds keep it fully, 4 fall to guessing |
+| Mazes can fail | 1 of 12 seeds ended at 0.65, the others at 0.94 to 0.99. Cause unknown |
 | Weights are not shared across domains | One recipe, trained anew for each |
 | Not run in it yet | Digits, spoken digits, citations, acting |
 
@@ -82,8 +85,7 @@ One setting for all, against the two models it was merged from ([details](/archi
 
 In this order; details and pass marks are in the [plan](/plan).
 
-1. **Lock the baseline:** every score of the unit from a saved command.
-2. **Quicker growth,** above all with one run: compare with and without a part on the same step.
-3. **Reward as a forecast,** then acting in four [tiny worlds](/studies/agent/act#worlds).
+1. **Quicker growth,** above all with one run: compare with and without a part on the same step.
+2. **Reward as a forecast,** then acting in four [tiny worlds](/studies/agent/act#worlds).
 
 Waiting: digits, spoken digits, citations, the dashboard (it shows an [earlier model](/dashboards/flow)), more tuning of the learning rate.
