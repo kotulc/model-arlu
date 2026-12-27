@@ -190,10 +190,6 @@ def test_link_sums_have_the_slope_autograd_gives():
         assert torch.allclose(*(torch.autograd.grad((out * v.detach()).sum(), u)[0] for out in (take(u), u[..., ends])))
 
 
-def test_all_rounds_from_the_start_if_not_grown():
-    assert build("--deepen", "0")[0].top.rounds == unit.parser().get_default("rounds") and build()[0].top.rounds == 1
-
-
 def test_kept_parts_rest_between_removal_trials():
     size, _, _ = trials(0.1, 4000)
     size.begin(True, 1)

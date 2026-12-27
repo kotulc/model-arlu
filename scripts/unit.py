@@ -2,13 +2,12 @@
 
 Reading: a node hears its neighborhood through fixed looks (one per number that describes a link) and one learned look: the
 match, a linked node found by comparing what both hold. Memory, none of it learned: its last changes, copies of what it was
-shown, what brought its value here, its last forecast, the trail of its value's moves.
+shown, what brought its value here, its last forecast.
 Deciding, every round: where its value goes and what it turns into, what it makes itself (its own answer or the match's), and
 how much it doubts the result. Nodes hear each other's decisions in the next round.
 Learning: one local error per node and round, truth * log(forecast) - forecast. No error passes between nodes, rounds or steps.
 Levels: clusters of nodes form a coarser graph that runs the same unit.
-Growth: levels, copies, making values, the tally (--tally) and rounds are added only once they have lowered the error twice in
-a row; with --same 1, what doesn't pay goes again.
+Growth: levels, copies, making values and the tally are added only once they have lowered the error twice in a row; with --same 1, what doesn't pay goes again.
 """
 import json
 import sys
@@ -104,7 +103,7 @@ class Layer(fl.Level):
         self.V, self.B, self.H = V, B, (3 + Z) * args.move
         self.says = 2 * Z + 1 if args.tell else 0  # leading answer, shares, doubt
         self.D = V * (1 + args.copies) + Z  # what a node holds: what it is shown, its copies, its last forecast
-        C = 1 + B * V * args.copies + B * (2 * V * args.slots + V * args.sight + Z) + MODES * args.steer + 4 * args.trail
+        C = 1 + B * V * args.copies + B * (2 * V * args.slots + V * args.sight + Z) + MODES * args.steer
         C += 2 * B * args.move + args.mix * child + self.H * (parent is not None)
         C += (V + 1) * args.tally
         C += B * self.H + (B + args.older) * self.says + (self.D + self.says) * args.match
@@ -119,7 +118,6 @@ class Layer(fl.Level):
             W[:, 0, B:B + Z * Z:Z + 1] = odds(Z)
         if args.make:  # amount made, how much to trust itself over the match, own colors
             self.maps["O"] = zero(C + args.mix, 2 + Z)
-            self.maps["O"][:, 0, 0] = -args.shy
         if args.match:
             self.maps["look"], self.maps["take"] = 0.01 * draw(self.D, self.D), 0.01 * draw(self.D + self.says, Z)
         if args.tell:
@@ -128,7 +126,7 @@ class Layer(fl.Level):
             w.requires_grad_()
         self.brew, self.making = None, args.make > 0  # which runs may make values (None: all), and whether any does
         self.counts, self.counting = None, args.tally > 0  # the same for hearing the tally
-        self.rounds, self.gains, self.paid = 1 if args.grow and args.deepen else args.rounds, [], False
+        self.rounds = args.rounds
         self.slow, self.pace = {k: w.detach().clone() for k, w in self.maps.items()}, Pace(args)
 
     def use(self, s, name):
@@ -140,36 +138,31 @@ class Layer(fl.Level):
             w = torch.cat([w[:, :lo], w[:, lo + gap:]], 1)
         return Step.apply(s.transpose(1, 2).reshape(self.G, -1, C), w, self.args.even).view(R, N, -1).transpose(1, 2)
 
-    # Memory: (past changes, value, carry, last shown, copies (R, K, V, N), trail (R, K, 2, N), what was sent, last forecast)
+    # Memory: (past changes, value, carry, last shown, copies (R, K, V, N), last forecast)
     def start(self, x, value=None):
         value, blank = x if value is None else value, lambda *s: x.new_zeros(len(x), *s, self.g.N)
         past, carry, copies = blank(2 * self.V * self.args.slots), blank(2 * self.B), blank(self.args.copies, self.V)
-        return past, value, carry, x, copies, blank(self.args.trail, 2), None, value
+        return past, value, carry, x, copies, value
 
     def see(self, mem, x, value=None):
         """Take in what the world shows; a node's value is that, unless given."""
-        past, said, carry, last, copies, trail, sent, _ = mem
+        past, said, carry, last, copies, _ = mem
         if self.args.copies:
             source = torch.cat([last[:, None], copies[:, :-1]], 1)
             copies = torch.where(source.amax(2, keepdim=True) > 0, source, copies)
         if self.args.slots:
             past = torch.cat([past[:, 2 * self.V:], relu(x - last), relu(last - x)], 1)
-        if self.args.trail and sent:
-            trail = self.travel(trail, *self.settle(sent, x))
-        return past, x if value is None else value, carry, x, copies, trail, None, said
+        return past, x if value is None else value, carry, x, copies, said
 
     def observe(self, mem, mode=None):
         """What a node knows before the rounds: its inputs (R, C, N), what it holds, and where anything changed around it."""
-        g, args, (past, x, carry, shown, copies, trail, _, said) = self.g, self.args, mem
+        g, args, (past, x, carry, shown, copies, said) = self.g, self.args, mem
         if self.look is not None:
             copies = copies * self.look[:, :, None, None]
         parts = [torch.ones_like(x[:, :1]), g.moments(copies[:, :self.reads].flatten(1, 2))]
         parts += [g.moments(past)] * (args.slots > 0) + [g.moments(shown)] * args.sight + [g.moments(said)]
         if args.steer:
             parts.append(one_hot(mode, MODES).float()[:, :, None].expand(-1, -1, g.N))
-        if args.trail:
-            own = trail.flatten(1, 2)  # one history per object: its own and its neighbors' sum say it all
-            parts += [own, g.over(own[:, :, g.dst])]
         act = g.over(past.amax(1)[:, g.dst]) > 0 if args.slots else torch.ones_like(x[:, 0]) > 0
         return torch.cat(parts + [carry] * args.move, 1), torch.cat([shown, said, copies.flatten(1, 2)], 1), act
 
@@ -242,30 +235,11 @@ class Layer(fl.Level):
         out = super().forecast(x, P, U, Q, Pc) if self.args.move else 0 * x
         return out if made is None else (1 - made[0]) * out + made[0] * made[1]
 
-    def settle(self, sent, true):
-        """What each node should have sent, now that the truth is known: shares times truth / forecast, made to sum to 1
-        again. Returns the mass on each edge (R, E) and on each jump of the cluster move, or None."""
-        g, (x, P, U, Q, Pc, made) = self.g, sent
-        turned, keep = (x[:, :, None] * Q).sum(1), 1 if made is None else 1 - made[0]
-        i, land, e = self.up[3] if self.up else (None, None, None)
-        for _ in range(fl.SETTLE):
-            ratio = keep * (true.nan_to_num(0.0) + 1e-2) / (self.forecast(x, P, U, Q, Pc, made) + 1e-2)
-            P = P * ((turned[:, :, g.src] * ratio[:, :, g.dst]).sum(1) + 1e-6)
-            total = g.over(P)
-            if U is not None:
-                worth = (turned[:, :, i] * ratio[:, :, land]).sum(1) * Pc[:, e]
-                U = U * (torch.zeros_like(U).index_add_(1, i, worth) + 1e-6)
-                total = total + U
-                U = U / total
-            P = P / total[:, g.src]
-        mass = turned.sum(1)
-        return mass[:, g.src] * P, None if U is None else mass[:, i] * U[:, i] * Pc[:, e]
-
     def step(self, mem, mode=None, below=None):
         """Forecast the next frame, or answer. With a parent level, that decides first, after reading this level's features
         from a first pass. Returns the forecast (R, Z, N) and the new memory; keeps every round's forecast for learning."""
         own, top = mem if self.up else (mem, None)
-        g, (past, x, carry, last, copies, trail, _, said), above, self.above = self.g, own, None, None
+        g, (past, x, carry, last, copies, said), above, self.above = self.g, own, None, None
         seen = self.observe(own, mode)
         if self.linked:
             level, parent, count, _ = self.up
@@ -279,24 +253,15 @@ class Layer(fl.Level):
         rounds = self.route(x, seen, above, below)
         self.tape = [(out, doubt) for *_, out, doubt in rounds]
         off = lambda v: v.detach() if torch.is_tensor(v) else v and tuple(w.detach() for w in v)
-        _, P, U, Q, made, *_ = self.last = [off(v) for v in rounds[-1]]
-        self.moved, out, sent = x, self.tape[-1][0].detach(), None
+        _, P, U, Q, *_ = self.last = [off(v) for v in rounds[-1]]
+        self.moved, out = x, self.tape[-1][0].detach()
         if self.args.move:  # the carry: the moments of the sender's intention and of the arrival direction, by mass
-            flow, sent = (x[:, :, None] * Q).sum((1, 2))[:, g.src] * P, (x, P, U, Q, self.above, made)
+            flow = (x[:, :, None] * Q).sum((1, 2))[:, g.src] * P
             shape = g.over(P[:, None] * g.score.T[None])[:, :, g.src]
             carry = torch.cat([g.into(flow[:, None] * shape), g.into(flow[:, None] * g.score.T[None])], 1)
             carry = carry / (out.sum(1, keepdim=True) + 1e-3)
-        own = (past, out, carry, last, copies, trail, sent, said)
+        own = (past, out, carry, last, copies, said)
         return out, ((own, top) if self.up else own)
-
-    def deepen(self, gain):
-        """One more round once the last one has clearly lowered the error over --span lessons, twice in a row."""
-        self.gains.append(gain)
-        if len(self.gains) == self.args.span:
-            v, self.gains = torch.tensor(self.gains), []
-            pays = bool(v.mean() > 2 * v.std() / len(v) ** 0.5)
-            self.rounds = min(self.rounds + (pays and self.paid), self.args.rounds)
-            self.paid = pays and not self.paid
 
     def learn(self, true):
         """Teach every round the truth (R, Z, N), NaN where the world shows none, and its doubt whether it was wrong; the parent
@@ -308,8 +273,6 @@ class Layer(fl.Level):
         if not known.any():
             return
         worth = [((true * (out + 1e-2).log() - out) * known).sum() for out, _ in self.tape]
-        if self.args.grow and self.args.deepen:
-            self.deepen((worth[-1] - worth[-2]).item())
         for w, (out, doubt) in zip(worth, self.tape):
             good = good + w
             if self.args.tell:
@@ -555,15 +518,13 @@ def parser():
     p.add_argument("--move", type=int, default=1, help="values can move and turn")
     p.add_argument("--tell", type=int, default=1, help="nodes say their answers and doubt every round")
     p.add_argument("--older", type=int, default=1, help="a node remembers what it said the round before the last")
-    p.add_argument("--tally", type=int, default=0, help="nodes can also pass on a sum of what is shown and how many it counts")
+    p.add_argument("--tally", type=int, default=1, help="nodes can also pass on a sum of what is shown and how many it counts")
     p.add_argument("--same", type=int, default=0, help="1: growth compares each step with and without the part, and trims (Size)")
-    p.add_argument("--deepen", type=int, default=1, help="1: rounds are grown one by one; 0: all --rounds from the start, safer in puzzles")
     p.add_argument("--price", type=float, default=0.02, help="error each kept part must save per unit of value (--same 1)")
     p.add_argument("--sure", type=float, default=0.03, help="a node stops, and says its leading answer, below this doubt")
     p.add_argument("--pace", type=int, default=1, help="the rate falls when errors stall (0 / 1)")
     p.add_argument("--look", type=int, default=100, help="how many lessons it looks back")
     p.add_argument("--slow", type=float, default=0.998, help="share the averaged maps keep each lesson")
-    p.add_argument("--shy", type=float, default=0.0, help="how little a node makes at first (log odds)")
     return p
 
 
