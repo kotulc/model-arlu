@@ -1,0 +1,86 @@
+{
+ "options": {
+  "runs": 1,
+  "seeds": 4,
+  "first": 3400,
+  "steps": 2400,
+  "tasks": [
+   "recall"
+  ],
+  "ways": [
+   "same"
+  ],
+  "jobs": 1,
+  "save": "../results/growth/size-recall.json"
+ },
+ "rows": [
+  {
+   "task": "recall",
+   "way": "same",
+   "seed": 3400,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     [
+      6,
+      490
+     ],
+     [
+      3,
+      754
+     ]
+    ]
+   },
+   "seconds": 50
+  },
+  {
+   "task": "recall",
+   "way": "same",
+   "seed": 3401,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     [
+      6,
+      229
+     ]
+    ]
+   },
+   "seconds": 50
+  },
+  {
+   "task": "recall",
+   "way": "same",
+   "seed": 3402,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     [
+      6,
+      511
+     ]
+    ]
+   },
+   "seconds": 51
+  },
+  {
+   "task": "recall",
+   "way": "same",
+   "seed": 3403,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     [
+      6,
+      495
+     ]
+    ]
+   },
+   "seconds": 50
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+ "options": {
+  "runs": 1,
+  "seeds": 4,
+  "first": 3400,
+  "steps": 2400,
+  "tasks": [
+   "delay3"
+  ],
+  "ways": [
+   "same"
+  ],
+  "jobs": 1,
+  "save": "../results/growth/size-delay3.json"
+ },
+ "rows": [
+  {
+   "task": "delay3",
+   "way": "same",
+   "seed": 3400,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     [
+      6,
+      101
+     ],
+     [
+      3,
+      301
+     ]
+    ]
+   },
+   "seconds": 260
+  },
+  {
+   "task": "delay3",
+   "way": "same",
+   "seed": 3401,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     [
+      6,
+      551
+     ],
+     [
+      3,
+      951
+     ]
+    ]
+   },
+   "seconds": 243
+  },
+  {
+   "task": "delay3",
+   "way": "same",
+   "seed": 3402,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     [
+      6,
+      301
+     ],
+     [
+      3,
+      601
+     ]
+    ]
+   },
+   "seconds": 141
+  },
+  {
+   "task": "delay3",
+   "way": "same",
+   "seed": 3403,
+   "runs": 1,
+   "acc": 1.0,
+   "grown": {
+    "copies": [
+     [
+      6,
+      101
+     ],
+     [
+      3,
+      201
+     ]
+    ]
+   },
+   "seconds": 123
+  }
+ ]
+}

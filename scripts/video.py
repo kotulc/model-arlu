@@ -1,7 +1,7 @@
 """Moving MNIST: two digits bounce on a 64 x 64 canvas (train digits to learn, test digits to score).
 The flow medium (local, online, one pass) vs ConvLSTM (backprop through time on 20-frame clips), copying the
 last frame and a blank frame. Score: after 10 seen frames, roll out 10 blind; per-frame squared error (sum
-over pixels) and overlap. Usage: python video.py flow|convlstm|copy|blank [--steps S] [--updates U] ..."""
+over pixels) and overlap. Usage: python video.py unit|flow|convlstm|copy|blank [--steps S] [--updates U] ..."""
 import gzip
 import json
 import time
@@ -11,6 +11,7 @@ import numpy as np
 import torch
 
 import flow as fl
+import unit
 from scenes import overlap
 
 DATA = Path(__file__).resolve().parents[1] / "downloads" / "mnist"
@@ -145,9 +146,9 @@ def score(net, args, pool, warm=10, K=10, windows=3):
 
 
 def parser():
-    p = fl.parser()
+    p = (unit if unit.chosen() else fl).parser()
     p.set_defaults(worlds=8, steps=300)
-    p.add_argument("kind", choices=["flow", "convlstm", "copy", "blank"])
+    p.add_argument("kind", choices=["unit", "flow", "convlstm", "copy", "blank"])
     p.add_argument("--mspeed", type=float, default=2.0, help="pixels a step")
     p.add_argument("--updates", type=int, default=300, help="ConvLSTM clips")
     return p
@@ -162,13 +163,13 @@ def main():
     elif args.kind == "convlstm":
         net = train_lstm(args, train)
     else:
-        net = fl.Medium(args, fl.grid(64, args.device))
-        with torch.no_grad():
+        net = (unit.Unit if args.kind == "unit" else fl.Medium)(args, fl.grid(64, args.device))
+        with torch.set_grad_enabled(args.kind == "unit"):
             fl.train(net, args, Moving(args.seeds * args.worlds, train, args, args.seed))
     err, hit = score(net, args, test)
     row = {f"mse{k}": round(err[k - 1].item()) for k in (1, 5, 10)}
     row.update({f"hit{k}": round(hit[k - 1].item(), 3) for k in (1, 5, 10)})
-    row.update(dict(grown=net.grown()) if args.kind == "flow" else {})
+    row.update(dict(grown=net.grown()) if args.kind in ("unit", "flow") else {})
     print(json.dumps(dict(domain="video", kind=args.kind, **row, seconds=round(time.time() - start))), flush=True)
 
 

@@ -1,20 +1,20 @@
 ---
 title: Principles
-description: "The findings so far, distilled: the adaptive medium (current direction), then one pattern repeated at the cell, circuit, population, and agent level, eight principles that hold across them, what failed, and what is still set by hand."
+description: "The findings so far, distilled: the unit and the models it came from (current direction), then one pattern repeated at the cell, circuit, population, and agent level, eight principles that hold across them, what failed, and what is still set by hand."
 ---
 
 # Principles
 
-Distilled from the [studies](/studies). The medium section is from 2026-12-20 to 24, the levels below from 2026-12-14.
+Distilled from the [studies](/studies). The first section is from 2026-12-20 to 24, the levels below from 2026-12-14.
 
-## The medium [#medium]
+## The unit [#unit]
 
-The current direction: a grid of cells as an adaptive medium ([model](/models/medium),
+First learned on a grid of cells that pass activity on ([model](/models/medium),
 [study](/studies/cell/grid)).
 
 | # | Principle | Evidence | What failed instead |
 |---|---|---|---|
-| 1 | **Information travels; it is not read from a patch** | Medium near h8 0.79, lean +0.68 | Local fields stop at the backprop ceiling (0.71, +0.08) |
+| 1 | **Information travels; it is not read from a patch** | Near h8 0.79, lean +0.68 | Local fields stop at the backprop ceiling (0.71, +0.08) |
 | 2 | **Learn routing from the next frame, forecast by running forward** | Delta rule on links; one rollout gives every horizon | Sign targets per horizon; rollouts of rules trained on real frames only |
 | 3 | **State and knowledge apart: tags record, links remember** | Blended tags (9 channels) beat 81 two-step channels | Wakes and fading memories in the input: read as a fainter ball |
 | 4 | **A resource limit keeps state readable** | Each lit cell holding activity 1 made the links learn | Unbounded injection swamped the tags |
@@ -23,26 +23,32 @@ The current direction: a grid of cells as an adaptive medium ([model](/models/me
 
 Open: speed, memory without input, interaction, reward as a learned signal.
 
-From the [flow medium](/models/flow) and the [survey](/studies/cell/survey), 2026-12-23:
+From the same idea on [any graph](/models/flow) and the [survey](/studies/cell/survey), 2026-12-23:
 
 | # | Principle | Evidence | What failed instead |
 |---|---|---|---|
 | 7 | **Keep without learning, learn the combination** | Stored samples match learned prototypes; plain copies solve delays and recall | Fixed features: moving shapes 0.74 → 0.51 |
 | 8 | **Let a reader answer for the whole** | Sound 0.29 → 0.98, digits 0.71 → 0.91 ([study](/studies/cell/frozen#reader)) | Each node naming its own part |
-| 9 | **A part must pay twice** | Grown media match full ones with fewer parts; the second trial tells use from luck ([plan](/plan#step3)) | One trial, strict or generous |
+| 9 | **A part must pay twice** | Grown models match full ones with fewer parts; the second trial tells use from luck ([plan](/archive/unit-plan#step3)) | One trial, strict or generous |
 | 10 | **One rule for every round; short cases replace deep credit** | Shown one and two steps, a shared match answers eight ([study](/studies/cell/composition#depth)) | A rule per round; showing only one step |
 
-From merging the medium with the puzzle unit into [one unit](/models/unit), 2026-12-24:
+From merging scenes and puzzles into [one unit](/models/unit), 2026-12-24:
 
 | # | Principle | Evidence | What failed instead |
 |---|---|---|---|
-| 11 | **Conserve first; create only where it pays** | Making values: puzzles need it, video blows up with it (error after 10 steps 192 → 1,252) | Free making for everyone |
+| 11 | **Conserve first; create only where it pays** | Making values: puzzles need it, video blows up with it (error after 10 steps 183 → 1,090) | Free making for everyone |
 | 12 | **Judge a part by the error it learns from** | By the absolute difference, "no answer" and "50/50" count the same: puzzles never started | A separate score for growth |
 | 13 | **Compare like with like** | Each run against its own usual error: a verdict rose from 0.7 to 2.5 standard errors | Runs with a part against other runs without it |
 | 14 | **Learn with the rounds that pay, answer with as many as needed** | Chains longer than any seen: 0.86 → 1.00 | Stopping where training stopped |
 | 15 | **Say "don't know" rather than guess** | Nothing made up in any variant tested | — |
 
-Open: scenes learn best with full steps and a constant rate, puzzles with gentle steps and a falling one ([tests](/plan#step)).
+From a small check with one run, 2026-12-25:
+
+| # | Principle | Evidence | What failed instead |
+|---|---|---|---|
+| 16 | **Judge a part on the same step, with and without it** | One run: 40 of 40 grew the copies they needed, in 250 steps ([plan](/plan#growth)). Not yet tested in the unit | Not a failure, but slower: comparing steps with the part to steps without it, as today, takes 600 steps |
+
+Open: scenes learn best with full steps and a constant rate, puzzles with gentle steps and a falling one ([tests](/archive/unit-plan#step)).
 
 ## One pattern, four levels [#pattern]
 

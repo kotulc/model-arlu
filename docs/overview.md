@@ -34,7 +34,7 @@ How each part works and was tested: [the unit](/models/unit).
 | Doubt | How likely am I wrong? | Stopping, and saying "don't know" |
 
 Nodes always share their graded answer and their doubt. Their plain leading answer follows once the doubt is below 3 %.
-The learning rate and growth look at the average error; nothing else is shared.
+The learning rate and growth look at the average error; besides these, only the weights are shared.
 
 ## What each part is for [#parts]
 
@@ -50,36 +50,40 @@ The score without the part, next to the full unit. All domains and seeds: [table
 | Copies | Recall 1.00 → 0.50, vote 1.00 → 0.75 | Not used |
 | Recent changes | No loss | Shapes, 1 step: 0.76 → 0.70 |
 
-Graphs: 4 seeds. Shapes and video: 1 seed, with the [scene setting](/plan#step).
+Graphs: 4 seeds. Shapes and video: 1 seed, with the [scene setting](/archive/unit-plan#step).
 
 ## How it scores [#scores]
 
-One setting for all, against the two models it was merged from ([details](/plan#merge)).
+Against the two models it was merged from ([details](/archive/unit-plan#merge)). Puzzles add three [settings](/plan#final) of their own.
 
 | | Before the merge | The unit |
 |---|---|---|
 | 12 of 14 puzzles | 1.00 | 1.00 |
-| Mazes, majority | 0.97, 0.96 | 0.98, 0.92 |
+| Mazes, majority | 0.97, 0.96 | 0.95, 0.98 |
 | Hold, delay 5, recall | 0.98, 1.00, 1.00 | 1.00, 1.00, 1.00 |
-| First of two tasks kept | 0.99 | 0.89 |
-| Shapes, overlap after 1 / 8 steps | 0.754 / 0.290 | 0.725 / 0.244 |
-| Graphs, overlap after 1 / 8 steps | 0.387 / 0.077 | 0.387 / 0.079 |
+| First of two tasks kept | 0.99 | 0.84 |
+| Shapes, overlap after 1 / 8 steps | 0.754 / 0.290 | 0.731 / 0.246 |
+| Graphs, overlap after 1 / 8 steps | 0.387 / 0.077 | 0.396 / 0.075 |
+
+The unit's scores are from the [final check](/plan#final) of 2026-12-27, on the seeds of the [baseline](/plan#baseline): puzzles 3 seeds, mazes and
+streams 12, scenes 2. These seeds were also used to choose the new settings. The table of parts above is older, so its full scores differ a little (mazes 0.98, majority 0.92).
 
 ## Weaknesses [#weak]
 
 | Weakness | Detail |
 |---|---|
-| **No learning rule fits both halves** | Scenes want full steps and a constant rate, puzzles gentle steps and a falling one. The common setting costs shapes 0.03 to 0.05 |
+| **No learning rule fits both halves** | Scenes want full steps and a constant rate, puzzles gentle steps and a falling one. The common rule costs shapes 0.03 to 0.05 |
 | **Growth is late** | On graphs, making pays on all 4 seeds, but is usually [missed](/models/unit#late) in 900 steps |
 | **Long video forecasts** | Making values helps or hurts by domain, and only long forecasts show the harm. Growth judges one step ahead |
-| Speed | About three times the medium's time |
-| Forgetting | 0.89 of a first task kept, the medium 0.99 |
+| Speed | About three times the time of the earlier scene model |
+| Forgetting | 0.84 of a first task kept, the earlier model 0.99. All or nothing: 8 of 12 seeds keep it fully, 4 answer [as if the second were asked](/plan#forget) |
 | Weights are not shared across domains | One recipe, trained anew for each |
 | Not run in it yet | Digits, spoken digits, citations, acting |
 
 ## Next steps [#next]
 
-1. **Acting (RL).** Start with the simplest [tiny world](/studies/agent/act) and one more forecast: "how much reward follows?"
-2. **The weakness that hurts acting most.** Late growth and forgetting are the likely ones: an agent's world changes as it learns.
-3. **The rest of the domains** in the unit: digits, spoken digits, citations.
-4. **Dashboard.** It still shows the [flow medium](/dashboards/flow).
+In this order; details and pass marks are in the [plan](/plan).
+
+1. **Reward as a forecast,** then acting in four [tiny worlds](/studies/agent/act#worlds).
+
+Open: [forgetting](/plan#forget), and making values on graphs, which growth finds too late. Waiting: digits, spoken digits, citations, the dashboard (it shows an [earlier model](/dashboards/flow)), more tuning of the learning rate.

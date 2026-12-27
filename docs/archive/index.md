@@ -15,6 +15,7 @@ look are collected in [Ideas](/archive/ideas).
 | [Background](/archive/background) | The original hypothesis: local regulation across scales |
 | [Framework](/archive/framework/overview) | The single-neuron simulator |
 | [Dashboards](/archive/dashboards) | One v3 cell, live, and recorded populations of v3 cells |
+| [Building the unit](/archive/unit-plan) | The finished plan behind the current model: six steps, the merge, learning rules, why long forecasts fail |
 | [Ideas](/archive/ideas) | Ideas to reconsider from the cell, circuit, and population levels, what is closed, and the echo-state media survey |
 
 ## How the model got here [#history]
@@ -26,4 +27,6 @@ look are collected in [Ideas](/archive/ideas).
 | 2026-12-10 | New direction: capability, not biology. The estimator cell | — |
 | 2026-12-11 | Pools that compete, recruit, and form an agent | Roles and wiring were still designed by hand |
 | 2026-12-12 | Circuits that form by themselves | Growing rules were many and slow on grids |
-| 2026-12-13 | Many random circuits, all learning, the most accurate answers | Current |
+| 2026-12-13 | Many random circuits, all learning, the most accurate answers | Replaced by nodes that learn from the next frame |
+| 2026-12-16 to 12-23 | Grids and graphs of nodes that move values (the "medium") | Good at scenes, no answers of its own to puzzles |
+| 2026-12-24 | [The unit](/models/unit): scenes, puzzles and memory in one kind of node | Current |

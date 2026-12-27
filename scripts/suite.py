@@ -3,7 +3,8 @@ Every change to the medium is judged on all of them. Domains: scenes (moving sha
 random graph), video (Moving MNIST), digits and sound (answered by reader.py), cora (match.py); on the CPU,
 streams (streams.py): hold, delay5 and recall need memory beyond --slots, again tests what is kept; chain and noisy
 (match.py): lookups in up to 8 steps, scored at the worst depth.
-Usage: python suite.py [--baselines] [--name N] [--jobs J] [-- medium options, e.g. --talk 8]
+Usage: python suite.py [--baselines] [--unit] [--name N] [--jobs J] [-- medium options, e.g. --talk 8]
+--unit runs the unit instead of the earlier scene model, on the domains it knows.
 Baselines (backprop and simple rules at the same budgets) are run with --baselines and kept in
 results/suite/baselines.json; their rows are shown beside the medium's."""
 import argparse
@@ -81,10 +82,14 @@ def main():
     p.add_argument("--name", default="", help="save the medium's rows to results/suite/<name>.json")
     p.add_argument("--jobs", type=int, default=1, help="screens at once (the GPU faults with several)")
     p.add_argument("--only", nargs="*", default=list(DOMAINS), help="domains to run")
+    p.add_argument("--unit", action="store_true", help="run the unit, where it can")
     args, extra = p.parse_known_args()
     extra = [a for a in extra if a != "--"]
     start = time.time()
     jobs = [(name, DOMAINS[name][0], DOMAINS[name][1] + extra * (DOMAINS[name][0] != "match.py")) for name in args.only]
+    if args.unit:
+        jobs = [(name, "unit.py" if s == "flow.py" else s, ["unit" if a == "flow" else a for a in opts])
+            for name, s, opts in jobs if s not in ("reader.py", "match.py")]
     if args.baselines:
         for name in args.only:
             for b in DOMAINS[name][2]:  # a baseline names its script if it isn't the medium's

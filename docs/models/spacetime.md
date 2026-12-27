@@ -6,6 +6,8 @@ level: Cell
 
 # Space-time medium
 
+> An earlier model, kept as written. The current one is [the unit](/models/unit).
+
 Every pixel is a cell. A cell holds the pixel's value and makes two decisions each step: **where does my value
 go next**, and **what does it turn into**? It can stay, go to any of its 8 neighbors, or split between them; with
 several colors, a share of each can turn into another. If every cell decides well, the values land where the next

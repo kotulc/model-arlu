@@ -5,26 +5,26 @@ description: "The goal of model-arlu, how the model is built, where it stands, a
 
 # Introduction
 
-**Goal:** one simple learning cell and one strategy for growing and selecting circuits, applied to any
-problem, with no architecture designed in advance.
+**Goal:** find out how far one kind of node gets when it learns only from its own error, one step at a time, and what it
+must remember to do without backprop through rounds and time.
 
-Networks are usually designed first and trained second. Here cells are wired at random into small
-circuits, many circuits learn side by side from the same experience, and the ones that predict best
-speak for the group. What they compute matters; matching biology does not.
+The node is designed by hand; how many levels, copies and rounds it uses is not: it adds parts that pay. What it computes
+matters; matching biology does not.
 
-## Current direction: one model for many domains [#direction]
+## Current direction: the unit [#direction]
 
-Since 2026-12-16 the work has centered on nodes that learn from the next frame alone. The current model is [the unit](/models/unit),
-which joins the [flow medium](/models/flow) (moving scenes) with a unit that solves puzzles. **Start with the [overview](/overview).**
+Every problem is a graph, and every place in it runs the same node, [the unit](/models/unit). **Start with the [overview](/overview).**
 
 | Question | Result, 2026-12-24 |
 |---|---|
-| Can one local model run in many domains? | Yes. The unit: shapes, graphs, video, 14 puzzles, 4 memory tasks. The medium also ran digits, spoken digits and citations with [readers](/models/flow#readers) and a [match](/models/flow#matching) |
-| With one setting? | Yes, but shapes lose 0.03 to 0.05: scenes and puzzles want [different learning steps](/plan#step) |
-| Can it size itself? | Mostly: a part stays only if it [pays twice](/plan#step3), but it can come [late](/models/unit#late) |
-| What is missing? | Acting, long forecasts, one learning rule for all, speed |
+| Can one local model run in many domains? | Yes. The unit: shapes, graphs, video, 14 puzzles, 4 memory tasks. An earlier model also ran digits, spoken digits and citations with [readers](/models/flow#readers) and a [match](/models/flow#matching) |
+| With one setting? | Yes, but shapes lose 0.03 to 0.05: scenes and puzzles want [different learning steps](/archive/unit-plan#step) |
+| Can it size itself? | Mostly: a part stays only if it [pays twice](/archive/unit-plan#step3), but it can come [late](/models/unit#late) |
+| What is missing? | Acting, quick growth, long forecasts, one learning rule for all, speed |
 
-## The model in four levels [#levels]
+## Earlier direction: circuits in four levels [#levels]
+
+Until 2026-12-14: cells wired at random into small circuits, many learning side by side, the best ones answering.
 
 | Level | What it is | What it adds |
 |---|---|---|
@@ -52,7 +52,7 @@ The circuit direction, as of 2026-12-14.
 | Principle | Meaning |
 |---|---|
 | Capability over fidelity | A mechanism is judged by accuracy, generalization, scaling, and adaptation |
-| No hand-made architecture | Choices become random draws within bounds, then selection |
+| Size is grown, not set | A part stays only if it pays; the node itself is designed |
 | Learn from the present | No stored experience, no replay |
 | Any units | Every signal is scaled automatically, rewards included |
 | Local rules at every scale | Cells, circuits, and populations are corrected and selected by their own errors |
@@ -61,15 +61,15 @@ The circuit direction, as of 2026-12-14.
 
 ## What comes next [#next]
 
-**Acting**: the unit in the tiny worlds, with reward as one more forecast. Then the weakness that hurts acting most
-([next steps](/overview#next)).
+Quicker growth, then acting, with reward as one more forecast ([plan](/plan)).
 
 ## Find your way [#map]
 
 | Page | Contents |
 |---|---|
 | [Overview](/overview) | The model today: components, scores, weaknesses, next steps |
-| [Plan](/plan) | The next iteration, step by step |
+| [Plan](/plan) | What comes next, step by step |
+| [Theory](/theory) | What nodes must remember and say, and which of our rules limit them |
 | [Principles](/principles) | The findings distilled: one pattern at every level, eight principles |
 | [Models](/models) | The unit, the four levels, shared rules, decisions |
 | [Ideas](/archive/ideas) | Promising ideas to reconsider, and those that are closed |

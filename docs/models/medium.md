@@ -6,6 +6,8 @@ level: Cell
 
 # Medium
 
+> An earlier model, kept as written. The current one is [the unit](/models/unit).
+
 The grid is a sheet of cells that activity flows through. A ball lights a pixel; the activity there moves on
 to neighbors along links; the links learn where activity should go so that it arrives where the ball shows up
 next. A cell's forecast is simply how much activity will reach it. Study and results: [grid
