@@ -5,8 +5,8 @@ description: "What comes next for the unit: a baseline that can be rerun, quicke
 
 # Plan
 
-From 2026-12-25. [The unit](/models/unit) solves puzzles and forecasts scenes; the goal of this plan is to let it **act**. Two gaps
-come first: some of its scores can't be rerun, and growth is slow, above all when there is only one of it. How the unit was built:
+From 2026-12-25. [The unit](/models/unit) solves puzzles and forecasts scenes; the goal of this plan is to let it **act**. One gap
+comes first: growth is slow, above all when there is only one unit. How the unit was built:
 [finished plan](/archive/unit-plan).
 
 ## Steps [#steps]
@@ -18,16 +18,29 @@ come first: some of its scores can't be rerun, and growth is slow, above all whe
 | 3 | **[Reward as a forecast](#reward).** Decide how a node holds a value | It forecasts the reward of a fixed policy in `walk`, `trap` and `casino` | Laptop, small |
 | 4 | **[Acting](#acting).** Four tiny worlds, one at a time | Within 0.05 of the circuit agent in each | GPU, or long CPU runs |
 
-Steps 1 and 2 can be written side by side, but the old scores are needed to judge the new growth.
+Step 1 is done; its scores judge the new growth.
 
 ## 1. Baseline [#baseline]
 
-| Gap | What to do |
-|---|---|
-| Graphs, video and memory streams can't run the unit | A `--model unit` option in `graphs.py`, `video.py`, `streams.py` and `suite.py`; the scripts now always build the earlier model |
-| Two video errors have no raw record (1,252 and 2,478 with free making) | Rerun once, save to `results/unit/` |
-| Mazes: one seed of 6 ended at 0.64 without copies | 12 seeds with the default setting. If any fails, find out why before step 4 |
-| No tests of the unit | Small ones on the CPU, seconds in all, listed below |
+**Done 2026-12-26.** `python scripts/baseline.py` runs every score below and saves it with its command to
+`results/unit/baseline.json`: 73 runs on new seeds, no failures.
+
+| Score | In the docs before | Baseline | |
+|---|---|---|---|
+| 12 of 14 puzzles | 1.00 | 1.00, 3 seeds each | Holds |
+| Majority | 0.92 | 0.90 (0.94, 0.82, 0.94) | Holds, but seeds differ widely |
+| Mazes | 0.98 | **0.94**, 12 seeds | Corrected: 11 seeds at 0.94 to 0.99, one at 0.65 |
+| Hold, delay 5, recall | 1.00 | 1.00, 12 seeds each | Holds |
+| First of two tasks kept | 0.89 | **0.84**, 12 seeds | Corrected: 8 seeds at 1.00, four at 0.47 to 0.56 |
+| Shapes, 1 / 8 steps | 0.725 / 0.244 | 0.731 / 0.246, 2 seeds | Holds |
+| Shapes, scene setting | 0.748 / 0.278 | 0.753 / 0.278, 2 seeds | Holds |
+| Graphs, 1 / 8 steps | 0.387 / 0.079 | 0.391 / 0.075, 2 seeds | Holds |
+| Video, scene setting, overlap 1 / 10 steps | 0.543 / 0.097 | 0.551 / 0.108, 1 seed | Holds |
+| Video, common setting, overlap 1 / 10 steps | Not given | 0.499 / 0.089, 2 seeds | New |
+| Video, error after 10 steps, without / with making | 192 / 1,252 | 183 / 1,090, 1 seed | Same finding, now with a record |
+
+**Still open before step 4:** why one maze seed in 12 fails, and why a first task is either kept or lost entirely.
+The other old number for video with free making (2,478) was not rerun.
 
 | Test | Guards |
 |---|---|
