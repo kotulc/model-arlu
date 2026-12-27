@@ -43,7 +43,8 @@ def scores(row):
     """The numbers of a run worth comparing."""
     out = row["out"]
     if isinstance(out, str):
-        return dict(score=float(out.split()[1]))
+        made_up = {"made_up": float(out.split("made up: [")[1].rstrip("]"))} if "made up" in out else {}  # answers without a question
+        return dict(score=float(out.split()[1]), **made_up)
     return {k: v for k, v in out.items() if k in ("k1", "k8", "mse1", "mse10", "hit1", "hit10", "acc", "kept", "new")}
 
 

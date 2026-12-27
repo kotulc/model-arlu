@@ -367,13 +367,15 @@ class Size:
     Trim: after every success. Half of the kept parts, the last ones, are on trial. They go if twice in a row they don't pay
     and help no more than the time before: what is still being learned gets its time. If they pay, half as many are tried. Once some parts are kept, each has a price, the error it must save
     per unit of value: a spare part always helps a little, and more so while the unit still learns.
-    Then the two take turns, each time for twice as long.
+    Then the two take turns, each time for twice as long. Parts that were all thrown out again pay their price from the start.
+    Longer trials give parts more time to be learned, not more comparisons: those are as many as in the first, spread out.
     One number a step, the mean over the runs, so one run or many are judged alike."""
 
     least = 10  # steps a verdict needs
 
     def __init__(self, most, span, seed, device, price=0.02):
         self.most, self.kept, self.on, self.now, self.price = most, 0, None, span, price
+        self.looks, self.known = max(span // 2, self.least), False  # comparisons per trial; were these parts thrown out before
         self.gen, self.last = torch.Generator(device).manual_seed(seed), 0.0
         self.begin(False, most)
 
@@ -403,7 +405,9 @@ class Size:
 
     def judging(self):
         """Is the coming verdict's step one to compute both ways?"""
-        return self.n > 0 and self.on is not None and self.t + 1 > self.now // 2
+        half = self.now // 2
+        due = self.looks * (self.t + 1 - half) / (self.now - half)
+        return self.n > 0 and self.on is not None and len(self.gains) < due
 
     def judge(self, less=None):
         """less (R,): how much lower each run's error is with the parts, per unit of value; NaN where nothing was asked; None:
@@ -414,13 +418,14 @@ class Size:
         if self.t < self.now or not self.n or len(self.gains) < self.least:
             return
         v = torch.stack(self.gains)
-        price = self.price * self.n * (self.kept > 0)  # the first parts are free: they have yet to be learned
+        price = self.price * self.n * (self.kept > 0 or self.known)  # new parts are free: they have yet to be learned
         pays = (v.mean() - price > 2 * v.std() / len(v) ** 0.5).item()
         last, self.last = self.last, v.mean().item()
         if pays != self.trim and (not self.once or self.trim and self.last > last):  # speaks for a change, but not yet clearly
             self.begin(self.trim, self.n, True)
         elif pays != self.trim:
             self.kept += -self.n if self.trim else self.n
+            self.known = self.known or not self.kept
             self.rest() if not self.kept else self.begin(True, max(self.kept // 2, 1))
         elif self.trim and self.n > 1:
             self.begin(True, self.n // 2)

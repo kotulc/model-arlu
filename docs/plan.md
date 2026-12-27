@@ -112,6 +112,40 @@ What making it work took, each found by a run that failed:
 - On trial, the tally comes later than when it is always on; the gap at 1,500 steps may close with more. Not run.
 - The price was chosen on these tasks. Scenes, many runs and time are not run yet.
 
+### The full comparison [#full]
+
+2026-12-26, `--same 1 --tally 1` on the seeds of the baseline (`results/unit/grown.json`, 71 runs). Scenes: 2 seeds each.
+
+| | Today's growth | Same step, tally on trial |
+|---|---|---|
+| Memory streams, 11 of 14 puzzles | 1.00 | 1.00 (`last` 1.00, 1.00, 0.99) |
+| Majority, 3 seeds | 0.90 | **0.95** |
+| Mazes, 12 seeds | 0.94, one at 0.65 | 0.93, one at 0.84; 9 seeds are a little lower |
+| First of two tasks kept, 12 seeds | 0.84 | 0.79 (5 seeds lose it instead of 4) |
+| Graphs, 1 / 8 steps | 0.391 / 0.075 | 0.396 / **0.097** (0.108, 0.086); making kept on 1 of 2 |
+| Video, 1 / 10 steps | 0.499 / 0.088 | 0.503 / 0.092 |
+| Shapes, 1 / 8 steps | 0.731 / 0.246 | 0.728 / 0.243 |
+| Shapes, scene setting | 0.752 / 0.278 | 0.746 / 0.273 |
+| Answers to questions without one (`far`) | **0** | **0.79** |
+
+**Not yet the default.** It fails two pass marks: all four runs on shapes kept two levels that bring nothing, and scenes took 17 to 80% longer. And it
+broke "don't know".
+
+### Doubt has to be taught [#doubt]
+
+`far` asks for the value at the end of a chain; a test also asks it where the ends hold nothing. No lesson ever does, so the doubt there is a
+by-product. A node answers below a doubt of 0.03:
+
+| `far`, seeds 2000 and 2001 | Steps | Doubt in the last round | Answers anyway |
+|---|---|---|---|
+| Today's growth | 6,000 | 0.12, 0.10 | 0, 0.01 |
+| Same step + tally | 3,000 | Not saved | 0.79, 0.77 |
+| **Same step + tally, some nodes hidden in 1 of 4 lessons** (`--hide 0.25`) | 3,000 | **0.39, 0.45** | **0, 0** |
+
+- Right answers stay at 1.00 in all of them.
+- It is not the number of rounds, and it also happens where the tally isn't kept. Why the new growth makes the unit surer is not known.
+- Today's growth was expected to break as well with longer training. It did not: its doubt stays near 0.1 over 6,000 steps.
+
 ### In the code [#code]
 
 Built on 2026-12-26 in `scripts/unit.py`, off by default (`--same 1`).

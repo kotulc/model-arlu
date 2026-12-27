@@ -52,16 +52,23 @@ class Solver:
         return done.long().argmax(0)
 
 
+def hide(X, share, g, nodes=0.3):
+    """In a share of the examples X (T, R, N, C), some nodes are shown nothing, so that doubt meets questions out of reach."""
+    gone = (torch.rand(X.shape[1], 1, generator=g) < share) & (torch.rand(X.shape[1:3], generator=g) < nodes)
+    return X.masked_fill(gone[:, :, None], 0.0)
+
+
 def run(job):
     args, name, seed = job
     torch.set_num_threads(1)
     torch.manual_seed(seed)
     args.seed, args.doubt = seed, args.sure
-    g, start = torch.Generator().manual_seed(seed), time.time()
+    g, blind, start = torch.Generator().manual_seed(seed), torch.Generator().manual_seed(seed + 1), time.time()
     A, X, _ = whole.draw(args, name, 2, g)
     net = Solver(args, A, X.shape[3], whole.ANSWERS.get(name, 2))
     for _ in range(args.steps):
-        net.play(*whole.draw(args, name, args.runs, g)[1:])
+        _, X, Y = whole.draw(args, name, args.runs, g)
+        net.play(hide(X, args.hide, blind) if args.hide else X, Y)
     return *whole.grade(args, net, name, g), round(time.time() - start), net.net.pace.rate, dict(net.net.grown(), rounds=net.net.top.rounds)
 
 
@@ -70,6 +77,7 @@ def main():
     p.set_defaults(seeds=2, steps=3000, device="cpu")
     for name, value in dict(first=0, runs=16, side=5, wait=11, delay=6, jobs=8).items():
         p.add_argument("--" + name, type=int, default=value)
+    p.add_argument("--hide", type=float, default=0.0, help="share of the lessons in which some nodes are shown nothing")
     p.add_argument("--puzzles", nargs="*", default=whole.PUZZLES, choices=(*whole.PUZZLES, "tree"))
     p.add_argument("--save", default="")
     args = p.parse_args()

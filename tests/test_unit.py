@@ -153,3 +153,38 @@ def test_twin_learns_and_judging_leaves_no_trace(options):
     with torch.no_grad():  # tests are answered by the slow maps, and the learning ones come back
         net.step(net.see(net.start(x[0]), x[1]))
     assert net.maps is maps and all(w.requires_grad for w in maps.values())
+
+
+def test_hidden_lessons_blank_whole_nodes_in_a_share_of_the_examples():
+    import riddles
+    X = torch.ones(3, 400, 10, 2)
+    gone = riddles.hide(X, 0.25, torch.Generator().manual_seed(1)) == 0
+    assert (gone == gone[:1, :, :, :1]).all()  # a node is hidden all along, or not at all
+    some = gone[0, :, :, 0].any(1).float().mean()
+    assert 0.15 < some < 0.35 and (X == 1).all()
+
+
+def trials(gain, steps, asked=1):
+    """Feed a Size of 3 parts the same gain per part at every step that asks something; returns it and what it kept over time."""
+    size, kept, compared = unit.Size(3, 20, 0, "cpu"), [], 0
+    g = torch.Generator().manual_seed(3)
+    for t in range(steps):
+        size.draw(4)
+        less = None
+        if size.judging() and t % asked == asked - 1:
+            less, compared = gain * size.n + 0.1 * gain * torch.randn(4, generator=g), compared + 1
+        size.judge(less)
+        kept.append(size.kept)
+    return size, kept, compared
+
+
+def test_parts_that_barely_help_are_not_added_again():
+    size, kept, _ = trials(0.0003, 4000)
+    assert max(kept) == 3 and kept[-1] == 0
+    assert sum(b > a for a, b in zip(kept, kept[1:])) == 1  # added once, for free
+
+
+def test_parts_that_help_stay_and_long_trials_compare_no_more():
+    size, kept, compared = trials(0.1, 4000)
+    assert kept[-1] == 3 and compared < 400
+    assert trials(0.1, 4000, asked=24)[1][-1] == 3  # also if only every 24th step asks something
