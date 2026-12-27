@@ -282,7 +282,7 @@ def gain(dim=20, steps=4000, runs=64):
         g = torch.Generator().manual_seed(0)
         truth, w = torch.randn(runs, dim, generator=g), torch.zeros(runs, dim)
         m, v, rate = torch.zeros(runs, dim), torch.full((runs, dim), 1e-6), torch.ones(runs, 1)
-        slow, n, stat = torch.zeros(runs, dim), torch.zeros(runs, 1), [torch.zeros(runs, 1), torch.zeros(runs, 1)]
+        seen, slow, n, stat = 0, torch.zeros(runs, dim), torch.zeros(runs, 1), [torch.zeros(runs, 1), torch.zeros(runs, 1)]
         out, fast = [], []
         for t in range(steps):
             if t == steps // 2:
@@ -300,6 +300,18 @@ def gain(dim=20, steps=4000, runs=64):
                 share = (m.pow(2).sum(1, keepdim=True) / v.sum(1, keepdim=True)).clamp(0, 1)
                 rate = rate + 0.05 * ((dim * share).clamp(0.002, 1) - rate)
                 w = w + rate * d
+            elif rule == "twin":  # the same pair, but the better one hands its weights over and sets the rate: slow halves, fast doubles
+                w, n = w + rate * d, n + 1
+                slow = slow + (w - slow) / n
+                gap, seen = e.pow(2) - es.pow(2), seen + 1
+                stat[0], stat[1] = stat[0] + gap, stat[1] + gap ** 2
+                if seen == 50:
+                    mean = stat[0] / seen
+                    sure = 2 * ((stat[1] / seen - mean ** 2).clamp(min=0) / seen).sqrt()
+                    calm, new = (mean > sure).float(), (mean < -sure).float()
+                    rate = (rate * (1 - calm / 2) * (1 + new)).clamp(max=1)
+                    w, slow = calm * slow + (1 - calm) * w, new * w + (1 - new) * slow
+                    n, seen, stat = n * (1 - calm) * (1 - new) + calm + new, 0, [0 * mean, 0 * mean]
             else:  # two: a fast learner and the mean of where it has been; the mean starts over once the fast one errs less
                 new = w + d
                 n = n + 1
@@ -311,7 +323,7 @@ def gain(dim=20, steps=4000, runs=64):
                 back = ((stat[0] < -2 * sure) & (n > 100)).float()
                 slow, n = back * new + (1 - back) * slow, (1 - back) * n + back
                 w = new
-            says = slow if rule == "two" else w
+            says = slow if rule in ("two", "twin") else w
             if t in (steps // 2 - 1, steps - 1):
                 out.append(((says - truth).pow(2).sum(1) / truth.pow(2).sum(1)).median().item())
             if t == steps // 2 + 200:
@@ -319,7 +331,7 @@ def gain(dim=20, steps=4000, runs=64):
         return out[0], fast[0], out[1]
 
     print("gain   error left: before the change, 200 steps after it, at the end")
-    for rule in ("full", "falling", "signal", "two"):
+    for rule in ("full", "falling", "signal", "two", "twin"):
         print(f"gain   {rule:8}", "  |  ".join(f"{name} " + " / ".join(f"{e:.1e}" for e in job(noise, rule)) for name, noise in
             (("exact", 0.0), ("noisy", 3.0))), flush=True)
 

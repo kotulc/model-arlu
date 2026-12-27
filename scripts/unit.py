@@ -73,6 +73,35 @@ class Pace:
         return self.rate
 
 
+class Twin:
+    """The learning rate (--pace 2). Two sets of maps: the one that learns, and the slow one, the mean of where it has been, which
+    answers. Every third lesson both are judged on the same step. After --look verdicts, if one clearly errs less, both
+    go on from it: the slow one at half the rate (lessons are noisy), the learning one at double the rate (still far away)."""
+
+    def __init__(self, args):
+        self.args, self.rate, self.n, self.t, self.gaps = args, args.rate, 0, 0, []
+
+    def due(self):
+        self.t += 1
+        return self.t % 3 == 0
+
+    def see(self, gap, levels):
+        """gap: how much more the learning maps erred than the slow ones, per unit of value."""
+        self.gaps.append(gap)
+        if len(self.gaps) < self.args.look:
+            return
+        v, self.gaps = torch.tensor(self.gaps), []
+        sure = 2 * v.std() / len(v) ** 0.5
+        if abs(v.mean()) <= sure:
+            return
+        calm = bool(v.mean() > 0)
+        self.rate, self.n = min(self.rate * (0.5 if calm else 2), self.args.rate), 0
+        for level in levels:
+            for k, w in level.maps.items():
+                a, b = (w, level.slow[k]) if calm else (level.slow[k], w)
+                a.data.copy_(b)
+
+
 class Links(fl.Graph):
     """Nodes linked by K kinds of links A (K, N, N), 1 where node i reads node j. Each kind is one number of a link, read as
     an average; a node also reads itself. There are no positions."""
@@ -128,6 +157,7 @@ class Layer(fl.Level):
         self.counts, self.counting = None, args.tally > 0  # the same for hearing the tally
         self.rounds, self.gains, self.paid = 1 if args.grow else args.rounds, [], False
         self.slow, self.pace = {k: w.detach().clone() for k, w in self.maps.items()}, Pace(args)
+        self.twin = None  # shared by all levels, set by the unit
 
     def use(self, s, name):
         """s w per seed group: (R, C, N) x (G, C, D) -> (R, D, N). Inputs of copies nobody reads are left out."""
@@ -316,12 +346,16 @@ class Layer(fl.Level):
                 good = good + (right * known.any(1, keepdim=True)).sum()
         good, names = good / len(self.tape), list(self.maps)
         steps = torch.autograd.grad(good, [self.maps[k] for k in names], allow_unused=True)
-        rate = self.pace.see(-good.item() / known.any(1).sum().item()) if self.args.pace else self.args.rate
+        rate, keep = self.args.rate, self.args.slow
+        if self.twin:
+            rate, keep = self.twin.rate, 1 - 1 / self.twin.n
+        elif self.args.pace:
+            rate = self.pace.see(-good.item() / known.any(1).sum().item())
         with torch.no_grad():
             for k, d in zip(names, steps):
                 if d is not None:
                     self.maps[k] += rate * d
-                self.slow[k].lerp_(self.maps[k], 1 - self.args.slow)
+                self.slow[k].lerp_(self.maps[k], 1 - keep)
 
 
 class Size:
@@ -420,6 +454,9 @@ class Unit(fl.Medium):
             self.top = Layer(args, graphs[k], (self.top, *links[k]), k > 0, V, Z)
         most = dict(levels=len(links), copies=args.copies, make=args.make, tally=args.tally) if args.grow else {}
         self.same, self.asked = args.same, None
+        self.twin = Twin(args) if args.pace == 2 else None
+        for level in self.levels():
+            level.twin = self.twin
         kinds = [(k, n, args.span, args.seed + i, args.device) for i, (k, n) in enumerate(most.items()) if n]
         self.grow = {k: Size(*rest, args.price) if args.same else fl.Trial(*rest) for k, *rest in kinds}
 
@@ -438,27 +475,42 @@ class Unit(fl.Medium):
             yield level
             level = level.up and level.up[0]
 
+    def swap(self, maps=None):
+        """Use these maps, one set per level, or the slow ones. Returns the ones used so far."""
+        kept = [level.maps for level in self.levels()]
+        for level, new in zip(self.levels(), maps or [level.slow for level in self.levels()]):
+            level.maps = new
+        return kept
+
+    @torch.no_grad()
+    def again(self, true):
+        """Each run's error if the last step is done once more as the unit is set now; leaves no trace."""
+        kept = [{k: getattr(level, k) for k in ("tape", "last", "above", "moved")} for level in self.levels()]
+        self.top.step(*self.asked)
+        err = self.error(true)
+        for level, old in zip(self.levels(), kept):
+            for k, v in old.items():
+                setattr(level, k, v)
+        return err
+
     @torch.no_grad()
     def compare(self, true):
         """For every kind whose trial is being judged: the last step once more, each run with the part if it was without it and the
         other way round. Changes neither memory nor what is learned. Returns how much lower each run's error is with it,
         per unit of value shown."""
-        out, err, state = {}, None, ("tape", "last", "above", "moved", "look", "link", "brew", "counts")
-        value = true.nansum((1, 2)).mean().clamp(min=1e-6)
-        if not true.isnan().all():
-            for kind, trial in self.grow.items():
-                if not trial.judging():
-                    continue
-                err = self.error(true) if err is None else err
-                kept = [{k: getattr(level, k, None) for k in state} for level in self.levels()]
-                on, trial.on = trial.on, ~trial.on
+        out, err, value = {}, None, true.nansum((1, 2)).mean().clamp(min=1e-6)
+        if true.isnan().all():
+            return out
+        for kind, trial in self.grow.items():
+            if trial.judging():
+                err, on = self.error(true) if err is None else err, trial.on
+                kept = trial.mask()
+                trial.on = ~on
                 self.mask(kind, trial, trial.mask())
-                self.top.step(*self.asked)
-                out[kind] = torch.where(on, self.error(true) - err, err - self.error(true)) / value
+                other = self.again(true)
                 trial.on = on
-                for level, old in zip(self.levels(), kept):
-                    for k, v in old.items():
-                        setattr(level, k, v)
+                self.mask(kind, trial, kept)
+                out[kind] = torch.where(on, other - err, err - other) / value
         return out
 
     def judge(self, true):
@@ -497,13 +549,27 @@ class Unit(fl.Medium):
     def step(self, mem, mode=None):
         """Forecast; the tape holds every round's forecast and doubt."""
         self.asked = (mem, mode)
+        calm = self.twin and not torch.is_grad_enabled()  # not learning: the slow maps answer
+        kept = self.swap() if calm else None
         out, mem = self.top.step(mem, mode)
+        if calm:
+            self.swap(kept)
         return (out.view(*out.shape[:2], self.n, self.n) if self.n else out), mem, self.top.tape
 
     def learn(self, tape, value, true):
         true = self.flat(true)
         less = self.compare(true) if self.grow and self.same else {}  # before the maps change
+        gap = None
+        if self.twin and not true.isnan().all():
+            if self.twin.due() and self.twin.n:
+                kept = self.swap()
+                slow = self.again(true)
+                self.swap(kept)
+                gap = ((self.error(true) - slow).nanmean() / true.nansum((1, 2)).mean().clamp(min=1e-6)).item()
+            self.twin.n += 1
         self.top.learn(true)
+        if gap is not None:
+            self.twin.see(gap, list(self.levels()))
         if self.grow:
             if self.same:
                 for kind, trial in self.grow.items():
@@ -542,7 +608,7 @@ def parser():
     p.add_argument("--same", type=int, default=0, help="1: growth compares each step with and without the part, and trims (Size)")
     p.add_argument("--price", type=float, default=0.02, help="error each kept part must save per unit of value (--same 1)")
     p.add_argument("--sure", type=float, default=0.03, help="a node stops, and says its leading answer, below this doubt")
-    p.add_argument("--pace", type=int, default=1, help="the rate falls when errors stall (0 / 1)")
+    p.add_argument("--pace", type=int, default=1, help="1: the rate falls when errors stall (Pace), 2: a slow and a fast set of maps decide (Twin)")
     p.add_argument("--look", type=int, default=100, help="how many lessons it looks back")
     p.add_argument("--slow", type=float, default=0.998, help="share the averaged maps keep each lesson")
     p.add_argument("--shy", type=float, default=0.0, help="how little a node makes at first (log odds)")

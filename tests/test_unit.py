@@ -140,3 +140,16 @@ def test_tally_that_is_off_changes_nothing():
     net.top.counting = True
     net.top.counts = torch.zeros(1, 1)
     assert torch.equal(before, net.step(mem)[0].detach()) and off.shape == before.shape
+
+
+@pytest.mark.parametrize("options", [[], ["--grow", "0", "--levels", "1"]], ids=["levels", "one level"])
+def test_twin_learns_and_judging_leaves_no_trace(options):
+    net, x = build("--pace", "2", "--look", "5", "--same", "1", *options)
+    first = {k: w.detach().clone() for k, w in net.top.slow.items()}
+    for _ in range(4):
+        learn(net, x)
+    assert net.twin.t > 0 and any(not torch.equal(first[k], w) for k, w in net.top.slow.items())
+    maps = net.maps
+    with torch.no_grad():  # tests are answered by the slow maps, and the learning ones come back
+        net.step(net.see(net.start(x[0]), x[1]))
+    assert net.maps is maps and all(w.requires_grad for w in maps.values())
