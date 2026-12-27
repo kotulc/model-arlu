@@ -288,7 +288,8 @@ class Layer(fl.Level):
         d = d / size
         both = lambda i, v: torch.cat([fl.times(a[i].transpose(1, 2), b) for a, b in [(fixed, rounds(v).sum(1))] + [(m, v) for m in more]], 1)
         use, d = both(1, learns), both(0, d)
-        d = d / (use ** self.args.even * use.mean(1, keepdim=True) ** (1 - self.args.even) + 1)
+        mean = use.sum(1, keepdim=True) / self.maps[k].shape[1]  # over all inputs, also those not computed now: models don't notice each other
+        d = d / (use ** self.args.even * mean ** (1 - self.args.even) + 1)
         n = fixed[0].shape[2]
         gap = len(self.maps[k][0]) - d.shape[1]  # inputs of copies nobody reads
         part = lambda v: (v[:, :n], v[:, n + gap:])
@@ -410,7 +411,7 @@ class Unit(fl.Medium):
             self.top = Layer(args, graphs[k], (self.top, *links[k]), k > 0, V, Z)
         most = dict(levels=len(links), copies=args.copies, make=args.make, tally=args.tally) if args.grow else {}
         self.same, self.asked, self.G = args.same, None, args.seeds
-        make = (lambda *a: Size(*a, args.price)) if args.same else fl.Trial
+        make = (lambda *a: Size(*a, args.price)) if args.same else (lambda *a: fl.Trial(*a, args.rest))
         self.grow = {k: [make(n, args.span, args.seed + i + 10 * g, "cpu") for g in range(self.G)] for i, (k, n) in enumerate(most.items()) if n}
 
     maps, pace = property(lambda self: self.top.maps), property(lambda self: self.top.pace)
@@ -559,6 +560,7 @@ def parser():
     p.add_argument("--tally", type=int, default=1, help="nodes can also pass on a sum of what is shown and how many it counts")
     p.add_argument("--same", type=int, default=0, help="1: growth compares each step with and without the part, and trims (Size)")
     p.add_argument("--price", type=float, default=0.02, help="error each kept part must save per unit of value (--same 1)")
+    p.add_argument("--rest", type=float, default=1.0, help="how long growth rests after a round of failed trials, next to the round")
     p.add_argument("--keep", type=float, default=0.5, help="how far inputs that were taught much hold back for new ones (0 to 1)")
     p.add_argument("--sure", type=float, default=0.03, help="a node stops, and says its leading answer, below this doubt")
     p.add_argument("--pace", type=int, default=1, help="the rate falls when errors stall (0 / 1)")

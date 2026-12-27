@@ -90,6 +90,17 @@ def test_helpful_part_is_kept(runs):
     assert grow(runs) > 0
 
 
+def test_growth_rests_after_failed_trials_but_not_after_the_first():
+    trial, busy = fl.Trial(1, 20, 0, "cpu", rest=1.0), []
+    g = torch.Generator().manual_seed(1)
+    for _ in range(1500):
+        trial.draw(8)
+        busy.append(trial.extra > 0)
+        trial.judge(0.1 * torch.rand(8, generator=g))
+    assert all(busy[:60]) and trial.kept == 0  # 20 steps, then 40 at once
+    assert not all(busy[60:80]) and 0.4 < sum(busy[60:]) / len(busy[60:]) < 0.75
+
+
 def test_looking_the_other_way_changes_nothing():
     """The same-step comparison leaves memory, tape and maps as they were, and both ways really differ."""
     net, x = build("--same", "1", "--rounds", "2", "--span", "4")
@@ -201,10 +212,11 @@ def test_new_inputs_take_the_steps_and_taught_ones_are_spared():
 
 
 def test_models_side_by_side_learn_as_if_alone():
-    """Two models in one, each with its own examples, against each by itself: same growth, same rate, same maps but for rounding."""
-    nets = [build("--seeds", n, "--seed", s, "--rounds", "2", "--span", "4", "--look", "4")[0] for n, s in (("2", "0"), ("1", "0"), ("1", "1"))]
+    """Two models in one, each with its own examples, against each by itself: same growth, same rate, same maps but for rounding.
+    Without levels: one that is off for a model still learns, from that model's own examples, while a neighbor uses it."""
+    nets = [build("--seeds", n, "--seed", s, "--rounds", "2", "--span", "4", "--look", "4", "--levels", "1")[0] for n, s in (("2", "0"), ("1", "0"), ("1", "1"))]
     frames = [(torch.rand(20, 3, 1, 6, 6, generator=torch.Generator().manual_seed(k)) < 0.3).float() for k in (1, 2)]
-    for i, trials in enumerate(nets[2].grow.values()):  # the same coins as the second of the pair
+    for i, trials in enumerate(nets[2].grow.values(), 1):  # the same coins as the second of the pair
         trials[0].gen = torch.Generator().manual_seed(i + 10)
     learn(nets[0], torch.cat(frames, 1))
     for k, alone in enumerate(nets[1:]):

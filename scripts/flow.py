@@ -419,10 +419,11 @@ class Trial:
     """How many parts of one kind to use, out of `most`. The next ones are on trial: each step they work in a random
     half of the runs. They stay if, twice in a row, runs erred less with them than without by two standard errors, each
     compared with its own usual error, over the second half of `span` steps. If not, twice as many are tried; when
-    all have been, one again, twice as long."""
+    all have been, one again, twice as long. With `rest`, there is a break before that: none after the first round of trials,
+    then ever closer to as long as the round took."""
 
-    def __init__(self, most, span, seed, device):
-        self.most, self.span, self.kept, self.on = most, span, 0, None
+    def __init__(self, most, span, seed, device, rest=0):
+        self.most, self.span, self.kept, self.on, self.rest, self.took = most, span, 0, None, rest, 0
         self.gen = torch.Generator(device).manual_seed(seed)
         self.begin(1, span)
 
@@ -446,11 +447,16 @@ class Trial:
 
     def judge(self, err):
         """err (R,): this step's error per run, NaN where nothing was asked."""
-        self.t += 1
+        self.t, self.took = self.t + 1, self.took + 1
+        if not self.extra and self.t == self.now and self.kept < self.most:  # the break is over
+            self.took = 0
+            self.begin(1, self.next)
+        if not self.extra:
+            return
         if self.t > self.now // 2:
             self.errs[0].append(err)
             self.errs[1].append(self.on)
-        if self.t < self.now or not self.extra:
+        if self.t < self.now:
             return
         err, on = (torch.stack(e).to(self.gen.device) for e in self.errs)
         err, known = err - err.nanmean(0), ~err.isnan()  # runs differ in difficulty
@@ -460,11 +466,14 @@ class Trial:
             self.begin(self.extra, self.now, True)
         elif less > 2 * noise:
             self.kept += self.extra
+            self.took = 0
             self.begin(1, self.span)
         elif self.kept + self.extra < self.most:
             self.begin(2 * self.extra, self.now)
         else:
-            self.begin(1, 2 * self.now)
+            self.next, pause = 2 * self.now, round(self.rest * self.took * (1 - self.span / self.now))
+            self.begin(1 if not pause else 0, pause or self.next)
+            self.took = 0
 
 
 class Medium:

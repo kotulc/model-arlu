@@ -32,7 +32,7 @@ def plan(seed, quick=False):
     runs += [("shapes", True, ["unit.py", *steps, *seed])]
     if quick:
         runs += [puzzle("reach", 4, "1000", True)] + [puzzle(name, 3, "1000", True) for name in ("asked", "far")]
-        return runs + [puzzle(name, 3, "600", False) for name in ("recall", "move")] + [("streams", False, ["streams.py", "unit", "--task", "again", *few, "--steps", "900", *seed])]
+        return runs + [puzzle(name, 3, "1000", False) for name in ("recall", "move")] + [("streams", False, ["streams.py", "unit", "--task", "again", *few, "--steps", "900", *seed])]
     runs += [("graphs", True, ["graphs.py", "unit", *steps, *seed]), ("video", True, ["video.py", "unit", *seed]), ("scene setting", True, ["unit.py", *steps, *SCENE, *seed])]
     runs += [("video making", True, ["video.py", "unit", *SCENE, *FREE, m, *seed]) for m in "01"]
     runs += [puzzle(name, 12 if name == "reach" else 4, "3000", True) for name in STATIC]
