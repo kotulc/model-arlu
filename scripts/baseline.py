@@ -1,8 +1,10 @@
-"""Every score of the unit from one command: scenes one at a time on the GPU while puzzles and memory streams share the CPU.
+"""Every score of the unit from one command. Seeds learn side by side in one run, each a model of its own: scenes and quick puzzles
+one run at a time on the GPU, puzzles in time and memory streams next to them on the CPU.
 Each finished run is saved with its command to results/unit/baseline.json, and skipped next time, so it can be stopped at will.
-Usage: python scripts/baseline.py [--seed S] [--jobs J] [--only shapes graphs ...] [--list]
-Seeds default to ones not used while building the unit. To compare a change on the same runs: --name tally --plus "--same 1 --tally 1"
-saves to results/unit/tally.json; --against baseline prints both side by side."""
+Usage: python scripts/baseline.py [--quick] [--seed S] [--jobs J] [--only shapes graphs ...] [--list]
+--quick: a few minutes, shorter and with fewer seeds, to catch what a change breaks; saved as <name>-quick.
+To compare a change on the same runs: --name tally --plus "--tally 0" saves to results/unit/tally.json; --against baseline prints
+both side by side."""
 import argparse
 import json
 import os
@@ -15,36 +17,35 @@ from threading import Lock
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "results" / "unit"
-STATIC = ("logic", "rule", "match", "asked", "reach", "majority", "end", "far")
-TIMED = ("move", "toggle", "recall", "delay", "last", "vote")
+STATIC = ("reach", "majority", "asked", "far", "end", "logic", "rule", "match")
+TIMED = ("last", "delay", "vote", "recall", "toggle", "move")
+CPU = ["--device", "cpu"]
 SCENE = ["--even", "1", "--pace", "0"]  # the scene setting
 FREE = ["--grow", "0", "--copies", "0", "--make"]  # nothing on trial: values made from the start (1) or never (0)
 
 
-def plan(seed):
-    """(group, on the GPU, command) of every run."""
-    runs = []
-    for s in (seed, seed + 100):
-        s = ["--seed", str(s)]
-        runs += [("shapes", True, ["unit.py", "--steps", "900", *s]), ("graphs", True, ["graphs.py", "unit", "--steps", "900", *s]),
-            ("scene setting", True, ["unit.py", "--steps", "900", *SCENE, *s]), ("video", True, ["video.py", "unit", *s])]
-    runs += [("video making", True, ["video.py", "unit", *SCENE, *FREE, m, "--seed", str(seed)]) for m in "01"]
-    for task in ("hold", "delay5", "recall", "again"):
-        runs += [("streams", False, ["streams.py", "unit", "--task", task, "--steps", "900", "--seed", str(seed + 100 * k)])
-            for k in range(3)]
-    for names, steps in ((STATIC, "3000"), (TIMED, "1500")):
-        for name in names:
-            runs += [("puzzles", False, ["riddles.py", "--jobs", "1", "--seeds", "1", "--puzzles", name, "--steps", steps, "--first",
-                str(seed + k)]) for k in range(12 if name == "reach" else 3)]
-    return runs
+def plan(seed, quick=False):
+    """(group, on the GPU, command) of every run, the longest first."""
+    runs, seed = [], ["--seed", str(seed)]
+    steps, few = ["--steps", "300" if quick else "900"], ["--seeds", "8" if quick else "12"]
+    puzzle = lambda name, n, steps, gpu: ("puzzles", gpu, ["riddles.py", "--puzzles", name, "--seeds", str(n), "--steps", steps, *([] if gpu else CPU), "--first", seed[1]])
+    runs += [("shapes", True, ["unit.py", *steps, *seed])]
+    if quick:
+        runs += [puzzle("reach", 4, "1000", True)] + [puzzle(name, 3, "1000", True) for name in ("asked", "far")]
+        return runs + [puzzle(name, 3, "600", False) for name in ("recall", "move")] + [("streams", False, ["streams.py", "unit", "--task", "again", *few, "--steps", "900", *seed])]
+    runs += [("graphs", True, ["graphs.py", "unit", *steps, *seed]), ("video", True, ["video.py", "unit", *seed]), ("scene setting", True, ["unit.py", *steps, *SCENE, *seed])]
+    runs += [("video making", True, ["video.py", "unit", *SCENE, *FREE, m, *seed]) for m in "01"]
+    runs += [puzzle(name, 12 if name == "reach" else 4, "3000", True) for name in STATIC]
+    runs += [("streams", False, ["streams.py", "unit", "--task", task, *few, *steps, *seed]) for task in ("again", "hold", "delay5", "recall")]
+    return runs + [puzzle(name, 4, "1500", False) for name in TIMED]
 
 
 def scores(row):
     """The numbers of a run worth comparing."""
     out = row["out"]
     if isinstance(out, str):
-        made_up = {"made_up": float(out.split("made up: [")[1].rstrip("]"))} if "made up" in out else {}  # answers without a question
-        return dict(score=float(out.split()[1]), **made_up)
+        made_up = {"made_up": sum(json.loads(out.split("made up ")[1]))} if "made up" in out else {}  # answers without a question
+        return dict(score=float(out.split()[1]), worst=min(float(v) for v in out.split("  (")[0].split()[4:]), **made_up)
     return {k: v for k, v in out.items() if k in ("k1", "k8", "mse1", "mse10", "hit1", "hit10", "acc", "kept", "new")}
 
 
@@ -68,20 +69,22 @@ def mean_time(pairs, i):
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--seed", type=int, default=2000)
-    p.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2), help="CPU runs at once, one thread each")
+    p.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2 - 1), help="CPU runs at once, one thread each")
     p.add_argument("--only", nargs="*", default=[], help="groups to run")
     p.add_argument("--list", action="store_true", help="show the runs that are left, run nothing")
     p.add_argument("--name", default="baseline", help="results/unit/<name>.json")
     p.add_argument("--plus", default="", help="more options for every run")
     p.add_argument("--against", default="", help="compare the saved runs with those of another name, run nothing")
+    p.add_argument("--quick", action="store_true", help="a few minutes instead of all")
     args = p.parse_args()
+    args.name += "-quick" * args.quick
     path = OUT / f"{args.name}.json"
     rows, lock = json.loads(path.read_text()) if path.exists() else [], Lock()
     if args.against:
         table(json.loads((OUT / f"{args.against}.json").read_text()), rows)
         return
     done = {r["command"] for r in rows}
-    left = [r for r in plan(args.seed) if " ".join(r[2]) not in done and (not args.only or r[0] in args.only)]
+    left = [r for r in plan(args.seed, args.quick) if " ".join(r[2]) not in done and (not args.only or r[0] in args.only)]
     if args.list:
         print("\n".join(f"{g:14}{' '.join(c)}" for g, _, c in left))
         return

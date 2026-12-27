@@ -99,13 +99,13 @@ class Layer(fl.Level):
         draw = lambda *s: torch.stack([torch.randn(*s, generator=gen, device=args.device) for gen in gens])
         zero = lambda *s: torch.zeros(self.G, *s, device=args.device)
         odds = lambda k: torch.log(torch.tensor(max(k - 1.0, 1.0))).item()
-        W = zero(C + args.mix, B + Z * Z + (parent is not None))  # where a value goes, what it turns into
+        # What a node decides: where its value goes and what it turns into; its doubt; what it makes: how much, how far to trust itself
+        # over the match, and its own colors
+        self.parts = [B, Z * Z, int(parent is not None), 1, 1, 1, Z]
+        W = zero(C + args.mix, sum(self.parts))
         W[:, 0, :B] = odds(len(g.src) / g.N) * torch.linalg.pinv(g.score, rtol=1e-4) @ g.own  # the first input is the constant
         W[:, 0, B:B + Z * Z:Z + 1] = odds(Z)
-        self.maps = dict(F=draw(C, args.mix) / C ** 0.5, W=W, look=0.01 * draw(self.D, self.D), take=0.01 * draw(self.D + self.says, Z),
-            doubt=zero(C + args.mix + Z, 1))
-        if args.make:  # amount made, how much to trust itself over the match, own colors
-            self.maps["O"] = zero(C + args.mix, 2 + Z)
+        self.maps = dict(F=draw(C, args.mix) / C ** 0.5, W=W, look=0.01 * draw(self.D, self.D), take=0.01 * draw(self.D + self.says, Z))
         self.brew, self.making = None, args.make > 0  # which runs may make values (None: all), and whether any does
         self.counts, self.counting = None, args.tally > 0  # the same for hearing the tally
         self.rounds, self.taught = args.rounds, {k: torch.zeros_like(w[:, :, :1]) for k, w in self.maps.items()}
@@ -179,7 +179,7 @@ class Layer(fl.Level):
         leaf = lambda v: v.detach().requires_grad_(teach)
         fixed, holds, act = self.observe(own, mode, below)
         R, one, used, held = len(x), torch.ones_like(x[:, :1]), fixed.shape[2], self.rows(holds)
-        base = {k: fl.times(fixed, w[k][:, :used]) for k in ("F", "W", "doubt") + ("O",) * self.making}
+        base = {k: fl.times(fixed, w[k][:, :used]) for k in "FW"}
         read = lambda k, v, at=C0: fl.times(v, w[k][:, at:at + v.shape[2]])
         seek, known = leaf(fl.times(held, w["look"])), fl.times(held, w["take"][:, :self.D]) if self.making else None
         score = (g.start(self.nodes(seek)) * holds[:, :, g.dst]).sum(1)  # one linked node, by all that both hold
@@ -202,32 +202,30 @@ class Layer(fl.Level):
             h = relu(base["F"] + read("F", s))
             s = torch.cat([s, h], 2)
             out = {"W": leaf(base["W"] + read("W", s))}
-            a = self.nodes(out["W"])
-            with_up = a[:, -1] if asked else None  # in the first round the parent hasn't decided yet
+            a, turn, up, doubt, much, alone, mine = self.nodes(out["W"]).split(self.parts, 1)
+            with_up = up[:, 0] if asked else None  # in the first round the parent hasn't decided yet
             if asked and self.link is not None:
                 with_up = with_up.masked_fill(self.link[:, None] == 0, -1e9)
-            P, U = g.softmax((g.start(a[:, :B]) * g.score.T).sum(1), with_up)
-            Q = a[:, B:B + Z * Z].view(R, Z, Z, g.N).softmax(2)
+            P, U = g.softmax((g.start(a) * g.score.T).sum(1), with_up)
+            Q = turn.reshape(R, Z, Z, g.N).softmax(2)
             P = torch.where(act[:, g.src], P, g.own)
             U = None if U is None else torch.where(act, U, 0.0)
             Q = torch.where(act[:, None, None], Q, torch.eye(Z, device=x.device)[None, :, :, None])
             heard, told = self.intent(P.detach(), Q.detach(), x), self.rows(says)
             p = self.forecast(x, P, U, Q, self.above)
             if self.making:  # by the amount made, its own answer or the match's in place of what arrives
-                out["O"], out["take"] = leaf(base["O"] + read("O", s)), leaf(known + read("take", told, self.D))
-                o = self.nodes(out["O"])
-                mate, alone = g.softmax(score, o[:, 1])
-                own_ = g.over(mate[:, None] * g.end(self.nodes(out["take"]).softmax(1))) + alone[:, None] * o[:, 2:].softmax(1)
-                much = o[:, :1].sigmoid() * (1 if self.brew is None else self.brew[:, :, None])
-                p = (1 - much) * p + much * own_
+                out["take"] = leaf(known + read("take", told, self.D))
+                mate, alone = g.softmax(score, alone[:, 0])
+                made = g.over(mate[:, None] * g.end(self.nodes(out["take"]).softmax(1))) + alone[:, None] * mine.softmax(1)
+                much = much.sigmoid() * (1 if self.brew is None else self.brew[:, :, None])
+                p = (1 - much) * p + much * made
             now = p.detach()
-            out["doubt"] = leaf(base["doubt"] + read("doubt", s) + read("doubt", self.rows(now), C0 + C1 + args.mix))
-            doubt, before = self.nodes(out["doubt"]).sigmoid(), says
+            doubt, before = doubt.sigmoid(), says
             sure = doubt.detach()
             says = torch.cat([lead(now) * (sure < args.sure), torch.tanh(torch.logit(now, 1e-4) / 4), sure], 1)
             self.tape.append((p, doubt))
             if teach:
-                notes.append((s, self.rows(now), told, out))
+                notes.append((s, told, out))
             if self.linked and not asked:
                 above, top = self.ask(h, top, mode)
                 asked = True
@@ -254,23 +252,23 @@ class Layer(fl.Level):
             right = wrong * (doubt + 1e-6).log() + (1 - wrong) * (1 - doubt + 1e-6).log()
             good = good + ((true * (out + 1e-2).log() - out) * known).sum((1, 2)) + (right * known.any(1, keepdim=True)).sum((1, 2))
         fixed, held, seek, notes = self.notes
-        kinds = list(notes[0][3])
-        d = iter(torch.autograd.grad(good.sum(), [n[3][k] for n in notes for k in kinds] + [seek] * self.making))
+        kinds = list(notes[0][2])
+        d = iter(torch.autograd.grad(good.sum(), [n[2][k] for n in notes for k in kinds] + [seek] * self.making))
         with torch.no_grad():
             asked = known.any(1).view(self.G, -1).sum(1)
             rate = self.pace.see(torch.where(asked > 0, -good.view(self.G, -1).sum(1) / len(notes) / asked, torch.nan))
             d, seek = [{k: next(d) for k in kinds} for _ in notes], next(d, None)
             every = lambda vs: torch.stack(list(vs), 1).flatten(1, 2)  # all rounds of a model as one set of examples (G, T M, C)
             d = {k: every(v[k] for v in d) for k in kinds}
-            s, now, told = (every(n[i] for n in notes) for i in range(3))
+            s, told = (every(n[i] for n in notes) for i in range(2))
             h, C1 = s[:, :, self.C1:], self.C1
-            back = sum(fl.times(d[k], self.maps[k][:, self.C0 + C1:].transpose(1, 2)) for k in ("W", "O") if k in d)
-            fixed, held, s, now, told = ((v, v * v) for v in (fixed, held, s, now, told))
+            cares = d["W"].clone()  # features learn what moves and makes need, not what doubt needs
+            cares[:, :, sum(self.parts[:3])] = 0
+            back = fl.times(cares, self.maps["W"][:, self.C0 + C1:].transpose(1, 2))
+            fixed, held, s, told = ((v, v * v) for v in (fixed, held, s, told))
             self.teach("F", back * (h > 0), rate, fixed, [v[:, :, :C1] for v in s])
             self.teach("W", d["W"], rate, fixed, s)
-            self.teach("doubt", d["doubt"], rate, fixed, s, now)
-            if "O" in d:
-                self.teach("O", d["O"], rate, fixed, s)
+            if self.making:
                 self.teach("take", d["take"], rate, held, told)
                 self.teach("look", seek / len(notes), rate, held)
             for k, w in self.maps.items():

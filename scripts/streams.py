@@ -67,8 +67,8 @@ def draw(task, steps, args, seed, share=0.0):
         out = recall(steps, R, rng)
     else:
         out = puzzle(task.replace("delay", "delay "), steps, R, rng, args.slots + 1)
-    X, T, scored = (torch.tensor(np.ascontiguousarray(v), device=args.device) for v in out)
-    return X.float(), T.float(), scored
+    X, T, scored = (torch.tensor(np.ascontiguousarray(v)) for v in out)
+    return X.float().to(args.device), T.float().to(args.device), scored.to(args.device)
 
 
 # Models: both run a stream from an empty memory, learning when given the answers
