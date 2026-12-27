@@ -69,7 +69,7 @@ def test_only_known_nodes_teach():
 def test_copies_that_are_off_change_nothing():
     outs = []
     for copies in (0, 6):
-        net, x = build("--copies", str(copies), "--make", "0", "--levels", "1", "--match", "0")
+        net, x = build("--copies", str(copies), "--make", "0", "--levels", "1")
         net.top.maps["F"].data.fill_(0.01)  # the two differ in size, so random first weights would too
         outs.append(net.step(net.see(net.start(x[0]), x[1]))[0].detach())
     assert torch.allclose(*outs, atol=1e-6)
@@ -192,14 +192,37 @@ def test_link_sums_have_the_slope_autograd_gives():
 
 def test_new_inputs_take_the_steps_and_taught_ones_are_spared():
     layer = build("--keep", "1")[0].top
-    d = torch.zeros(1, 3, 2)
-    d[:, 0] = 1.0  # only the first input is in use: however long it was taught, its steps stay full
-    for _ in range(50):
-        assert torch.allclose(layer.spare("F", d), d)
-    d[:, 1] = 1.0  # the second is new
-    step = layer.spare("F", d)
-    assert step[0, 1, 0] > 0.9 and step[0, 0, 0] < 0.1 and not step[0, 2].any()
-    assert torch.allclose(step.norm(), d.norm())  # shared out differently, not smaller
+    now = torch.tensor([1.0, 0, 0]).view(1, 3, 1)  # only the first input is in use: however long it was taught, its steps stay full
+    assert layer.spare(now, 50 * now + 1e-30)[0, 0, 0] == 1
+    new = torch.tensor([1.0, 1, 0]).view(1, 3, 1)  # the second is new
+    share = layer.spare(new, 50 * now + new + 1e-30)
+    assert share[0, 1, 0] > 0.9 and share[0, 0, 0] < 0.1
+    assert torch.allclose((new * share ** 2).sum(), new.sum())  # shared out differently, not smaller
+
+
+def test_models_side_by_side_learn_as_if_alone():
+    """Two models in one, each with its own examples, against each by itself: same growth, same rate, same maps but for rounding."""
+    nets = [build("--seeds", n, "--seed", s, "--rounds", "2", "--span", "4", "--look", "4")[0] for n, s in (("2", "0"), ("1", "0"), ("1", "1"))]
+    frames = [(torch.rand(20, 3, 1, 6, 6, generator=torch.Generator().manual_seed(k)) < 0.3).float() for k in (1, 2)]
+    for i, trials in enumerate(nets[2].grow.values()):  # the same coins as the second of the pair
+        trials[0].gen = torch.Generator().manual_seed(i + 10)
+    learn(nets[0], torch.cat(frames, 1))
+    for k, alone in enumerate(nets[1:]):
+        learn(alone, frames[k])
+        assert [v[k] for v in nets[0].grown().values()] == list(alone.grown().values())
+        assert nets[0].pace.rate[k] == alone.pace.rate[0]
+        far = max((w[k] - alone.maps[i][0]).abs().max().item() for i, w in nets[0].maps.items())
+        assert far < 1e-4, far
+
+
+def test_a_finished_model_stays_as_it_is():
+    net, x = build("--seeds", "2", "--rounds", "2")
+    learn(net, x)
+    net.finish(0)
+    before = {k: w.clone() for k, w in net.maps.items()}
+    learn(net, x)
+    assert all(torch.equal(before[k][0], w[0]) and torch.allclose(net.top.slow[k][0], w[0]) for k, w in net.maps.items())
+    assert any(not torch.equal(before[k][1], w[1]) for k, w in net.maps.items())
 
 
 def test_kept_parts_rest_between_removal_trials():
@@ -212,12 +235,13 @@ def test_kept_parts_rest_between_removal_trials():
 def test_stopping_needs_every_kind_of_answer_and_hands_over_the_weights():
     import riddles
     args = unit.parser().parse_args(["--device", "cpu", "--seeds", "1", "--mix", "16"])
-    net = riddles.Solver(args, 1 - torch.eye(3)[None], 2, 2)
-    net.seen = torch.tensor([[990.0, 10.0], [990.0, 0.0]])  # 99% right, but never the rare answer
+    net = riddles.Solver(args, unit.Unit(args, unit.Links(1 - torch.eye(3)[None]), 2, 2), 2)
+    net.seen = torch.tensor([[[990.0, 10.0]], [[990.0, 0.0]]])  # 99% right, but never the rare answer
     assert not net.solved(0.98) and net.solved(0.98)  # the count starts anew
     x = torch.ones(1, 4, 3, 2)
-    net.play(x, torch.ones(1, 4, 3, dtype=torch.long))
+    with torch.enable_grad():
+        net.play(x, torch.ones(1, 4, 3, dtype=torch.long))
     top = net.net.top
     assert any(not torch.equal(top.slow[k], w) for k, w in top.maps.items())
-    net.finish()
+    net.net.finish(0)
     assert all(torch.equal(top.slow[k], w) for k, w in top.maps.items())

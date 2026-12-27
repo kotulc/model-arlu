@@ -39,6 +39,12 @@ torch.set_flush_denormal(True)  # vanishing numbers make CPU steps many times sl
 SETTLE = 4  # times the shares are corrected by what came, before the trail moves
 
 
+def times(x, w):
+    """x @ w in batches (G, M, C) x (G, C, D). On Apple GPUs a plain @ becomes 40 times slower once a program multiplies more than
+    14 different shapes; this way it doesn't."""
+    return torch.baddbmm(x.new_zeros(()), x, w, beta=0)
+
+
 def whiten(phi):
     """phi (E, k) made orthonormal over the graph's edges: phi G^-1/2 with G = phi^T phi / E."""
     vals, vecs = torch.linalg.eigh(phi.T @ phi / phi.shape[0])
@@ -114,7 +120,9 @@ class Graph:
 
     def moments(self, v):
         """(R, C, N) -> (R, B C, N): each channel's B moments over each node's edges."""
-        return torch.einsum("rcnk,nkb->rcbn", v[:, :, self.near], self.weigh).flatten(1, 2)
+        R, C, N = v.shape
+        B = self.weigh.shape[2]
+        return times(v.reshape(R * C, N)[:, self.near].transpose(0, 1), self.weigh).reshape(N, R, C * B).permute(1, 2, 0)
 
     def softmax(self, score, extra=None):
         """Shares over each node's edges (R, E), and over one extra option per node (R, N) if given."""
@@ -444,7 +452,7 @@ class Trial:
             self.errs[1].append(self.on)
         if self.t < self.now or not self.extra:
             return
-        err, on = (torch.stack(e) for e in self.errs)
+        err, on = (torch.stack(e).to(self.gen.device) for e in self.errs)
         err, known = err - err.nanmean(0), ~err.isnan()  # runs differ in difficulty
         a, b = err[on & known], err[~on & known]
         less, noise = (b.mean() - a.mean()).item(), (a.var() / len(a) + b.var() / len(b)).sqrt().item()
