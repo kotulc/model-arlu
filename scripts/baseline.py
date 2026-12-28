@@ -1,5 +1,5 @@
-"""Every score of the unit from one command. Seeds learn side by side in one run, each a model of its own: scenes and quick puzzles
-one run at a time on the GPU, puzzles in time and memory streams next to them on the CPU.
+"""Every score of the unit from one command. Seeds learn side by side in one run, each a model of its own: scenes one run
+at a time on the GPU, puzzles and memory streams next to them on the CPU, which is as fast for small graphs.
 Each finished run is saved with its command to results/unit/baseline.json, and skipped next time, so it can be stopped at will.
 Usage: python scripts/baseline.py [--quick] [--seed S] [--jobs J] [--only shapes graphs ...] [--list]
 --quick: a few minutes, shorter and with fewer seeds, to catch what a change breaks; saved as <name>-quick.
@@ -17,24 +17,23 @@ from threading import Lock
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "results" / "unit"
-STATIC = ("reach", "majority", "asked", "far", "end", "logic", "rule", "match")
-TIMED = ("last", "delay", "vote", "recall", "toggle", "move")
+STEPS = dict(reach=3000, last=1500, recall=1500, majority=3000, toggle=1500, delay=1500, vote=1500, move=1500, asked=3000, far=3000,
+    end=3000, logic=3000, rule=3000, match=3000)  # most a puzzle may take, the slowest first
 CPU = ["--device", "cpu"]
 
 
 def plan(seed, quick=False):
     """(group, on the GPU, command) of every run, the longest first."""
-    runs, seed = [], ["--seed", str(seed)]
+    seed = ["--seed", str(seed)]
     steps, few = ["--steps", "300" if quick else "900"], ["--seeds", "8" if quick else "12"]
-    puzzle = lambda name, n, steps, gpu: ("puzzles", gpu, ["riddles.py", "--puzzles", name, "--seeds", str(n), "--steps", steps, *([] if gpu else CPU), "--first", seed[1]])
-    runs += [("shapes", True, ["unit.py", *steps, *seed])]
+    puzzle = lambda name, n, steps: ("puzzles", False, ["riddles.py", "--puzzles", name, "--seeds", str(n), "--steps", str(steps), *CPU, "--first", seed[1]])
+    stream = lambda task: ("streams", False, ["streams.py", "unit", "--task", task, *few, "--steps", "900", *seed])
+    runs = [("shapes", True, ["unit.py", *steps, *seed])]
     if quick:
-        runs += [puzzle("reach", 4, "1000", True)] + [puzzle(name, 3, "1000", True) for name in ("asked", "far")]
-        return runs + [puzzle(name, 3, "1000", False) for name in ("recall", "move")] + [("streams", False, ["streams.py", "unit", "--task", "again", *few, "--steps", "900", *seed])]
+        return runs + [stream("again"), puzzle("reach", 4, 1000)] + [puzzle(name, 3, 1000) for name in ("recall", "move", "asked", "far")]
     runs += [("graphs", True, ["graphs.py", "unit", *steps, *seed]), ("video", True, ["video.py", "unit", *seed])]
-    runs += [puzzle(name, 12 if name == "reach" else 4, "3000", True) for name in STATIC]
-    runs += [("streams", False, ["streams.py", "unit", "--task", task, *few, *steps, *seed]) for task in ("again", "hold", "delay5", "recall")]
-    return runs + [puzzle(name, 4, "1500", False) for name in TIMED]
+    runs += [puzzle(name, 12 if name == "reach" else 4, n) for name, n in STEPS.items()]
+    return runs + [stream(task) for task in ("again", "hold", "delay5", "recall")]
 
 
 def scores(row):

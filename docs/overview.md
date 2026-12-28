@@ -63,7 +63,7 @@ Against the two models it was merged from ([details](/archive/unit-plan#merge)).
 | Hold, delay 5, recall | 0.98, 1.00, 1.00 | 0.99, 1.00, 1.00 |
 | First of two tasks kept | 0.99 | 1.00 |
 | Shapes, overlap after 1 / 8 steps | 0.754 / 0.290 | 0.731 / 0.245 |
-| Graphs, overlap after 1 / 8 steps | 0.387 / 0.077 | 0.387 / 0.087 |
+| Graphs, overlap after 1 / 8 steps | 0.387 / 0.077 | 0.388 / 0.087 |
 
 The unit's scores are from the [full check](/models/unit#settings) of 2026-12-27: 4 models each, mazes and streams 12. Some of
 these seeds were also used to choose the settings. The table of parts above is older, so its full scores differ a little.
@@ -75,7 +75,7 @@ these seeds were also used to choose the settings. The table of parts above is o
 | **No learning rule fits both halves** | Scenes want full steps and a constant rate, puzzles gentle steps and a falling one. The common rule costs shapes 0.02 to 0.05 |
 | **Growth is late** | On graphs, making pays on all 4 seeds, but is usually [missed](/models/unit#late) in 900 steps |
 | **Long video forecasts** | Making values helps or hurts by domain, and only long forecasts show the harm. Growth judges one step ahead |
-| Forgetting | [Rare](/archive/growth-plan#keep), 1 model in 64, for one pair of tasks. Longer rows of tasks are not run |
+| Forgetting | [Rare](/archive/growth-plan#keep), about 1 model in 100, for one pair of tasks. Longer rows of tasks are not run |
 | Weights are not shared across domains | One recipe, trained anew for each |
 | Not run in it yet | Digits, spoken digits, citations, acting |
 

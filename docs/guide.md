@@ -14,8 +14,8 @@ From the repository root. Runs use up to 10 workers at low priority. Circuits ne
 | `python scripts/unit.py --steps 900` | The unit on moving shapes, about 2 minutes on a GPU |
 | `python scripts/riddles.py --puzzles majority` | The unit on puzzles (all 14 without the option) |
 | `python scripts/one_run.py` | Two ways growth can judge a part, with one run; seconds on a CPU, no packages needed |
-| `python scripts/baseline.py --quick` | What a change breaks, about 2.5 minutes |
-| `python scripts/baseline.py --name N` | Every score of the unit, 21 saved runs, about 16 minutes on an M4 laptop; `--list` shows what is left, `--against fast` compares with the last full check |
+| `python scripts/baseline.py --quick` | What a change breaks, about 1.5 minutes |
+| `python scripts/baseline.py --name N` | Every score of the unit, 21 saved runs, about 13 minutes on an M4 laptop; `--list` shows what is left, `--against fast` compares with the last full check |
 | `python scripts/theory.py` | The checks behind [theory](/theory), seconds |
 | `python scripts/grow_check.py` | Growth from one run, about 10 minutes on a CPU; copies kept and when |
 | `python scripts/suite.py` | The earlier scene model on twelve domains, about 5 minutes on a GPU (`--name N -- <options>` saves the scores) |
@@ -93,7 +93,7 @@ Plain `pip install torch` is enough. Start long runs with `caffeinate -s -i`, so
 | `@` and `bmm` become up to 40 times slower once a program has used more than about 14 shapes | `flow.times`, the same product through `baddbmm` |
 | `x.T @ d` with few columns in `d`: up to 7 times slower | `(d.T @ x).T` |
 | Arrays beyond about 400 MB | Portions (`--batch`) |
-| Small graphs in time: many short steps | The CPU, one thread per run, next to the GPU |
+| Small graphs | The CPU, one thread per run: as fast for puzzles (mazes 2.5 times slower), and the GPU stays free for scenes |
 
 ## Site [#site]
 

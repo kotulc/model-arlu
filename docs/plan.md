@@ -23,8 +23,8 @@ description: "What comes next for the unit: reward as a forecast, then acting in
 
 | | Before | Now |
 |---|---|---|
-| Full check | 73 runs, about 1 h 50 min | **21 runs, 16 min** |
-| Quick check (`--quick`) | None | About 2.5 min |
+| Full check | 73 runs, about 1 h 50 min | **21 runs, 13 min** |
+| Quick check (`--quick`) | None | About 1.5 min |
 | One step on shapes, every part in use | 755 ms | **236 ms** |
 | One step on shapes, no part added | 205 ms | 133 ms |
 | One step on video | 727 ms | 584 ms |
@@ -38,10 +38,11 @@ Part of the shorter full check is a smaller one: the separate scene setting is n
 | Inputs that stay the same in all rounds are read and taught once a step | |
 | All rounds are taught together, in portions that fit in memory | `--batch` |
 | One map for moving, making and doubting, instead of three | Same scores: mazes 0.965 against 0.957, majority 0.996 against 0.993 (4 seeds) |
+| Puzzles run on the CPU cores, the GPU only runs scenes | Small graphs are as fast there, mazes 2.5 times slower, but those cores were idle |
 | Growth rests after a round of failed trials | `--rest` |
 | Products written the way Apple GPUs like them | [Guide](/guide#apple) |
 
-**What is slow now:** puzzles that run in time (`last` 273 s, `recall` 218 s), and video, whose step gained least.
+**What is slow now:** the three scenes, 4 to 5 minutes each, one after another on the GPU. Video gained least per step.
 
 ## 1. Reward as a forecast [#reward]
 

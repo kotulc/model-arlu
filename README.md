@@ -13,7 +13,7 @@ The question behind it: how far does local, one-step learning get, and what must
 | Moving scenes? | Shapes, graphs and video with the same setting; shapes lose 0.02 to 0.05 against the earlier scene model |
 | Does it size itself? | Mostly: a part stays if it pays twice. It can come late |
 | Act? | Not yet |
-| How long does a full check take? | 16 minutes on a laptop, 2.5 for a quick one |
+| How long does a full check take? | 13 minutes on a laptop, 1.5 for a quick one |
 | Next | Reward as a forecast, then acting ([plan](docs/plan.md)) |
 
 Start with the [overview](docs/overview.md), then [the unit](docs/models/unit.md).

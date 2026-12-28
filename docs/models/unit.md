@@ -46,7 +46,7 @@ Code: `scripts/unit.py`; puzzles: `scripts/riddles.py`.
 One setting for scenes and puzzles. Puzzles only have other lessons: some nodes are shown nothing in 1 of 4
 ([why](/archive/growth-plan#doubt)), and they stop once solved.
 
-Full check of 2026-12-27, `python scripts/baseline.py`, 16 minutes on a laptop (`results/unit/fast.json`):
+Full check of 2026-12-27, `python scripts/baseline.py`, 13 minutes on a laptop (`results/unit/fast.json`):
 
 | Test | Score | Models |
 |---|---|---|
@@ -55,11 +55,11 @@ Full check of 2026-12-27, `python scripts/baseline.py`, 16 minutes on a laptop (
 | Mazes | 0.96, worst 0.91 | 12 |
 | Answers to questions without one (`far`) | 0 | 4 |
 | Hold, delay 5, recall | 0.99, 1.00, 1.00 | 12 |
-| First of two tasks kept | 1.00 on all 12; in a longer test, 1 of 64 models lost it | 12, 64 |
+| First of two tasks kept | 1.00 on all 12; in separate tests 2 of 192 lost it (`results/keep/again-128.json`) | 12, 192 |
 | Shapes, overlap after 1 / 8 steps | 0.731 / 0.245 | 4 |
-| Graphs, overlap after 1 / 8 steps | 0.387 / 0.087 | 4 |
-| Video, overlap after 1 / 10 steps | 0.580 / 0.124 | 4 |
-| Video, error after 1 / 10 steps | 54 / 176 | 4 |
+| Graphs, overlap after 1 / 8 steps | 0.388 / 0.087 | 4 |
+| Video, overlap after 1 / 10 steps | 0.579 / 0.117 | 4 |
+| Video, error after 1 / 10 steps | 53 / 178 | 4 |
 
 The settings were chosen on some of these seeds.
 
@@ -119,9 +119,9 @@ Results in one table, and the search for one learning rule: [plan](/archive/unit
 | Limit | Detail |
 |---|---|
 | No learning rule fits both halves | Scenes want full steps and a constant rate, puzzles gentle steps and a falling one ([tests](/archive/unit-plan#step)) |
-| Speed | A full check takes 16 minutes; puzzles in time and video are [the slowest](/plan#speed) |
+| Speed | A full check takes 13 minutes; scenes are [the slowest](/plan#speed) |
 | Growth is late | Making values on graphs is [usually missed](#late) in 900 steps |
-| Forgetting | [Rare](/archive/growth-plan#keep), 1 model in 64, for one pair of tasks where an input tells which is asked. Longer rows of tasks are not run |
+| Forgetting | [Rare](/archive/growth-plan#keep), about 1 model in 100, for one pair of tasks where an input tells which is asked. Longer rows of tasks are not run |
 | Lessons differ | Puzzles hide inputs in 1 of 4 lessons and stop once solved ([why](#settings)); the unit is the same |
 | Each domain learns its own weights | One recipe, not one trained model |
 | Small puzzles | At most 25 nodes |

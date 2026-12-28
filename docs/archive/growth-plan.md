@@ -8,8 +8,8 @@ description: "The finished steps 1 and 2 of the plan: a baseline that can be rer
 Steps 1 and 2 of the [plan](/plan), done 2026-12-25 to 12-27 and kept as written. "Today" means those days. Current settings and
 scores: [the unit](/models/unit#settings).
 
-> **Corrected 2026-12-27:** keeping the first of two tasks is not solved in every case. The 0 of 32 below was luck: over
-> 64 models, on two sets of seeds, 1 loses it, with the code of this page and with the faster one after it.
+> **Corrected 2026-12-27:** keeping the first of two tasks is not solved in every case. The 0 of 32 below was luck: with the
+> faster code after it, 2 of 192 models lose it, about 1 in 100. The one looked at had it back after a short refresher.
 
 ## Baseline [#baseline]
 
