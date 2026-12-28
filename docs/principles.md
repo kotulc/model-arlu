@@ -46,7 +46,7 @@ From a small check with one run, 2026-12-25:
 
 | # | Principle | Evidence | What failed instead |
 |---|---|---|---|
-| 16 | **Judge a part on the same step, with and without it** | One run: 40 of 40 grew the copies they needed, in 250 steps ([plan](/plan#growth)). Not yet tested in the unit | Not a failure, but slower: comparing steps with the part to steps without it, as today, takes 600 steps |
+| 16 | **Judge a part on the same step, with and without it** | One run: 40 of 40 grew the copies they needed, in 250 steps ([plan](/archive/growth-plan#growth)). In the unit, one run then solved recall and delay 5 on 4 of 4 seeds | Not a failure, but slower: comparing steps with the part to steps without it, as today, takes 600 steps |
 
 Open: scenes learn best with full steps and a constant rate, puzzles with gentle steps and a falling one ([tests](/archive/unit-plan#step)).
 

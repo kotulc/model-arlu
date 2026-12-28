@@ -17,7 +17,7 @@ Code: `scripts/unit.py`; puzzles: `scripts/riddles.py`.
 | Runs on | Any graph: nodes with positions, or only links of several kinds |
 | Learns from | The next frame, or the answer once it is shown. No replay |
 | Shared by all | The weights: each step adds up the lessons of all nodes and parallel runs. The learning rate and growth look at the average error. No error passes between nodes, rounds or steps |
-| Trained weights | Six maps: features, moves, own answer, two for the match, doubt |
+| Trained weights | Four maps: features, decisions (moves, own answer, doubt), and two for the match |
 
 ## One step [#step]
 
@@ -38,13 +38,35 @@ Code: `scripts/unit.py`; puzzles: `scripts/riddles.py`.
 | What is the error? | truth × log(forecast) − forecast, for each node and round |
 | Where does it travel? | Through the node's own two layers in that round. Never to another node, an earlier round or an earlier step |
 | How large is a step? | Divided by the size of the input, and by the root of how much each input is used |
-| Which inputs move? | Those that were taught least; what was taught much [holds back](/plan#keep), so a new task doesn't overwrite an old one |
+| Which inputs move? | Those that were taught least; what was taught much [holds back](/archive/growth-plan#keep), so a new task rarely overwrites an old one |
 | How does it settle? | The rate halves when errors stall, and starts over when they jump |
+
+## Settings and scores [#settings]
+
+One setting for scenes and puzzles. Puzzles only have other lessons: some nodes are shown nothing in 1 of 4
+([why](/archive/growth-plan#doubt)), and they stop once solved.
+
+Full check of 2026-12-27, `python scripts/baseline.py`, 16 minutes on a laptop (`results/unit/fast.json`):
+
+| Test | Score | Models |
+|---|---|---|
+| 12 of 14 puzzles | 1.00 (`last` 0.99) | 4 |
+| Majority | 0.99 | 4 |
+| Mazes | 0.96, worst 0.91 | 12 |
+| Answers to questions without one (`far`) | 0 | 4 |
+| Hold, delay 5, recall | 0.99, 1.00, 1.00 | 12 |
+| First of two tasks kept | 1.00 on all 12; in a longer test, 1 of 64 models lost it | 12, 64 |
+| Shapes, overlap after 1 / 8 steps | 0.731 / 0.245 | 4 |
+| Graphs, overlap after 1 / 8 steps | 0.387 / 0.087 | 4 |
+| Video, overlap after 1 / 10 steps | 0.580 / 0.124 | 4 |
+| Video, error after 1 / 10 steps | 54 / 176 | 4 |
+
+The settings were chosen on some of these seeds.
 
 ## Growth [#growth]
 
 A unit starts with one level, no copies, no tally, and nodes that can only pass values on. A part is added once it has lowered the error
-twice in a row. All 8 rounds are there from the start: grown one by one, they sometimes [stop too early](/plan#mazes).
+twice in a row. All 8 rounds are there from the start: grown one by one, they sometimes [stop too early](/archive/growth-plan#mazes).
 
 | Part | Added in | Not added in |
 |---|---|---|
@@ -60,12 +82,13 @@ steps: it only starts to pay after a few hundred, and each failed trial makes th
 
 - Each run is now compared with its own usual error, as runs differ in difficulty more than a part changes them. On graphs this raised one
   verdict from 0.7 to 2.5 standard errors.
-- Turning it on everywhere is no way out: on video it raised the error 10 steps ahead from 183 to 1,090, and since [inputs hold back](/plan#keep) from 192 to 241 (one seed each; an earlier run without a raw record gave 192 and 1,252).
-- With a single run it is likely later still, as there are fewer errors to compare. [Planned change](/plan#growth).
+- Turning it on everywhere is no way out: on video it raised the error 10 steps ahead from 183 to 1,090, and since [inputs hold back](/archive/growth-plan#keep) from 192 to 241 (one seed each; an earlier run without a raw record gave 192 and 1,252).
+- With a single run it fails: recall and delay 5 were never solved. There, [comparing on the same step](/archive/growth-plan#first) (`--same 1`) solved both on 4 of 4 seeds.
 
 ## What breaks without each part [#off]
 
-One part off at a time. Puzzles: broken cells 3 seeds, the others mostly one. Scenes: 900 steps (video 300), one seed;
+Measured on 2026-12-24, before the current settings, so full scores differ a little. The switches for match, telling and the round
+before last are gone from the code since: these parts are always on. One part off at a time. Puzzles: broken cells 3 seeds, the others mostly one. Scenes: 900 steps (video 300), one seed;
 graphs without match, telling or levels: the mean of 4 seeds, next to 0.410 / 0.103 with everything on, the
 [scene setting](/archive/unit-plan#step); differences below 0.02 are noise. "Same" means no loss.
 
@@ -96,10 +119,10 @@ Results in one table, and the search for one learning rule: [plan](/archive/unit
 | Limit | Detail |
 |---|---|
 | No learning rule fits both halves | Scenes want full steps and a constant rate, puzzles gentle steps and a falling one ([tests](/archive/unit-plan#step)) |
-| Speed | About three times the time of the earlier scene model |
+| Speed | A full check takes 16 minutes; puzzles in time and video are [the slowest](/plan#speed) |
 | Growth is late | Making values on graphs is [usually missed](#late) in 900 steps |
-| Forgetting | [Solved](/plan#keep) for one pair of tasks, where an input tells which is asked. Longer rows of tasks are not run |
-| Lessons differ | Puzzles hide inputs in 1 of 4 lessons and stop once solved ([why](/plan#final)); the unit is the same |
+| Forgetting | [Rare](/archive/growth-plan#keep), 1 model in 64, for one pair of tasks where an input tells which is asked. Longer rows of tasks are not run |
+| Lessons differ | Puzzles hide inputs in 1 of 4 lessons and stop once solved ([why](#settings)); the unit is the same |
 | Each domain learns its own weights | One recipe, not one trained model |
 | Small puzzles | At most 25 nodes |
 | Not run in it yet | Digits, spoken digits, citations; acting |

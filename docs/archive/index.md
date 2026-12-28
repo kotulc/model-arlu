@@ -16,6 +16,7 @@ look are collected in [Ideas](/archive/ideas).
 | [Framework](/archive/framework/overview) | The single-neuron simulator |
 | [Dashboards](/archive/dashboards) | One v3 cell, live, and recorded populations of v3 cells |
 | [Building the unit](/archive/unit-plan) | The finished plan behind the current model: six steps, the merge, learning rules, why long forecasts fail |
+| [Baseline and growth](/archive/growth-plan) | The finished steps after it: a baseline that can be rerun, growth on the same step, the tally, why mazes failed, forgetting |
 | [Ideas](/archive/ideas) | Ideas to reconsider from the cell, circuit, and population levels, what is closed, and the echo-state media survey |
 
 ## How the model got here [#history]

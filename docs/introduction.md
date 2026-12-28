@@ -18,7 +18,7 @@ Every problem is a graph, and every place in it runs the same node, [the unit](/
 | Question | Result, 2026-12-24 |
 |---|---|
 | Can one local model run in many domains? | Yes. The unit: shapes, graphs, video, 14 puzzles, 4 memory tasks. An earlier model also ran digits, spoken digits and citations with [readers](/models/flow#readers) and a [match](/models/flow#matching) |
-| With one setting? | Yes, but shapes lose 0.03 to 0.05: scenes and puzzles want [different learning steps](/archive/unit-plan#step) |
+| With one setting? | Yes, but shapes lose 0.02 to 0.05: scenes and puzzles want [different learning steps](/archive/unit-plan#step) |
 | Can it size itself? | Mostly: a part stays only if it [pays twice](/archive/unit-plan#step3), but it can come [late](/models/unit#late) |
 | What is missing? | Acting, quick growth, long forecasts, one learning rule for all, speed |
 

@@ -17,7 +17,7 @@ can be said with a little mathematics. Each claim has a check of seconds to minu
 | What must a node say? | More than its answer: also how much evidence is behind it. **This is our most limiting rule** |
 | What must it remember between rounds? | One thing: what it said the round before the last |
 | How fast can an answer travel? | One link a round over fixed links; far faster over levels, or if nodes pass on where to look |
-| How large should a learning step be? | Full for exact lessons, ever smaller for noisy ones. Two learners side by side can find out which here, but [failed in the unit](/plan#twin) |
+| How large should a learning step be? | Full for exact lessons, ever smaller for noisy ones. Two learners side by side can find out which here, but [failed in the unit](/archive/growth-plan#twin) |
 
 ## Two kinds of question [#kinds]
 
@@ -56,7 +56,7 @@ travels like a wave.
 | **Rounds, remembering one round** | 17 | 76 | **342** |
 
 This is known: *second-order gossip* or [Chebyshev acceleration](https://arxiv.org/pdf/1805.08531), and echoes are what
-[non-backtracking networks](https://arxiv.org/pdf/2310.07430) avoid. What it adds here is the reason why `older` belongs in the unit.
+[non-backtracking networks](https://arxiv.org/pdf/2310.07430) avoid. What it adds here is the reason why the unit remembers the round before last.
 
 ## Say the evidence, not only the answer [#evidence]
 
@@ -97,7 +97,7 @@ Nothing in it is learned. 1,500 steps, 2 new seeds:
 | Majority on a ring of 15 | 0.82, 0.76 | **0.97, 0.98** |
 | **Mazes** (many loops) | 0.85, 0.94 | **0.66, 0.65** |
 
-**It does harm on mazes,** where the exact count blows up, as the law says. So it is now a part on trial: [results](/plan#first).
+**It does harm on mazes,** where the exact count blows up, as the law says. So it is now a part on trial: [results](/archive/growth-plan#first).
 
 The tally is made for counting, so a gain on majority is what it should bring. The finding is that a fixed message closes the gap
 that learning with local errors left open.
@@ -146,13 +146,13 @@ Error left in the weights of a linear cell, 20 inputs; all weights change halfwa
 | **Two learners** | 0 / 0.0007 / 0 | **0.010 / 0.13 / 0.011** |
 
 **In the unit it failed** (2026-12-27): in the version tested, where the better learner hands its weights over and sets the rate, one maze seed in
-four ended at 0.63, and a first task did not come back after a short refresher. [Results](/plan#twin).
+four ended at 0.63, and a first task did not come back after a short refresher. [Results](/archive/growth-plan#twin).
 
-It is the same principle as [growth](/plan#growth): compare on the same step. The unit already keeps such a mean (`--slow`), but only puzzles
+It is the same principle as [growth](/archive/growth-plan#growth): compare on the same step. The unit already keeps such a mean (`--slow`), but only puzzles
 answer with it. Related: [step sizes from the variance of lessons](https://arxiv.org/pdf/1206.1106).
 
 **Which inputs should move** is a second question, apart from how large the step is. When a new task comes, the error could be mended on any input in use. Mending it
-on inputs that were taught nothing yet costs the old task nothing, as they were silent in it. So [the step keeps its size](/plan#keep) and goes to the least
+on inputs that were taught nothing yet costs the old task nothing, as they were silent in it. So [the step keeps its size](/archive/growth-plan#keep) and goes to the least
 taught. Shrinking the step instead, input by input, also protects the old, but then hard tasks are never learned.
 
 ## Which of our rules limit us [#limits]
@@ -171,8 +171,8 @@ taught. Shrinking the step instead, input by input, also protects the old, but t
 
 | # | Test | Passes if |
 |---|---|---|
-| 1 | **Tally as a part on trial** ([first results](/plan#first)): all puzzles at full length, then scenes | Majority at 0.97 on ring and tree; nothing else loses 0.02 |
-| 2 | ~~**Two learners** instead of the falling rate~~ Tried and [rejected](/plan#twin) | Shapes within 0.02 of the full step **and** majority at 0.92, with one setting; the first of two tasks kept no worse |
+| 1 | **Tally as a part on trial** ([first results](/archive/growth-plan#first)): all puzzles at full length, then scenes | Majority at 0.97 on ring and tree; nothing else loses 0.02 |
+| 2 | ~~**Two learners** instead of the falling rate~~ Tried and [rejected](/archive/growth-plan#twin) | Shapes within 0.02 of the full step **and** majority at 0.92, with one setting; the first of two tasks kept no worse |
 | 3 | **Three running numbers** instead of the record of moves | Way covered with fractional motion above 0.70 |
 | 4 | Pointers, levels from links | Later: today's puzzles are too small to need them |
 
