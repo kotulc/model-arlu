@@ -11,7 +11,7 @@ from numba import njit
 LOOK = 600  # steps of random play
 
 
-# points a game of random play and of a person (Mnih et al. 2015 and later tables): 0 and 1 on the usual scale
+# points a game of random play and of a person (table 4 of arxiv.org/abs/2007.05929): 0 and 1 on the usual scale
 PEOPLE = dict(Pong=(-20.7, 14.6), Breakout=(1.7, 30.5), Freeway=(0.0, 29.6), Asterix=(210.0, 8503.3), Krull=(1598.0, 2665.5), Boxing=(0.1, 12.1),
     Seaquest=(68.4, 42054.7), Hero=(1027.0, 30826.4), Assault=(222.4, 742.0), Qbert=(163.9, 13455.0), Kangaroo=(52.0, 3035.0),
     CrazyClimber=(10780.5, 35829.4), RoadRunner=(11.5, 7845.0), Jamesbond=(29.0, 302.8), Gopher=(257.6, 2412.5), MsPacman=(307.3, 6951.6))
@@ -84,6 +84,16 @@ class Atari:
         for ale in self.all:
             ale.reset_game()
         self.points[:], self.games = 0, [[] for _ in range(B)]
+
+    def keep(self):
+        self.kept = [ale.cloneState() for ale in self.all], self.points.copy(), [len(g) for g in self.games]
+
+    def back_to(self):
+        """Back to where it was at keep, as after a try in a copy of the game."""
+        states, self.points, n = self.kept
+        for ale, state in zip(self.all, states):
+            ale.restoreState(state)
+        self.games = [g[:k] for g, k in zip(self.games, n)]
 
     def blank(self):
         return torch.zeros(self.B, self.channels, self.N, self.N)

@@ -91,7 +91,7 @@ def teach(W, U, E, on, m, use, seen, idx, n, act, told, then, r, s, rate, gamma,
 
 
 @njit(cache=True)
-def trace(E, on, m, keep, idx, n, parts, use):
+def trace(E, on, m, keep, idx, n, parts, use, live):
     """Traces fade by keep, the small ones are dropped, and what is on now for the parts of this action is added."""
     D, left = E.shape[1], 0
     for i in range(m):
@@ -108,8 +108,9 @@ def trace(E, on, m, keep, idx, n, parts, use):
                 on[left] = q * D + idx[i]
                 left += 1
             E[q, idx[i]] += 1
-    for i in range(n):
-        use[idx[i]] += 1
+    if live:
+        for i in range(n):
+            use[idx[i]] += 1
     return left
 
 
@@ -137,13 +138,14 @@ class Quick:
         self.W, self.U, self.E = np.zeros((R, D, 4), np.float32), np.zeros((A, D), np.float32), np.zeros((R, D), np.float32)
         self.use, self.mark, self.idx, self.on = np.zeros(D), np.full(D, -1), np.zeros(FEW, np.int64), np.zeros(R * FEW, np.int64)
         self.p, self.told, self.s = np.zeros((A, 4)), None, np.array([1e-6])
+        self.n, self.clock, self.after = 0, 0, np.array([1.0, 0, 0, 0])
         self.t, self.m, self.last, self.whim, self.act = 0, 0, np.zeros((K, N, N), bool), False, 0
 
-    def step(self, f, r=0.0):
-        a = self.a
-        n0 = getattr(self, "n", 0)
+    def step(self, f, r=0.0, live=True):
+        """Learn from the reward r of the last action, then act on the frame. live: not in the head."""
+        a, n0 = self.a, self.n
         old = self.idx[:n0].copy()
-        self.n = n = look(f, self.last, self.mark, self.t, self.idx, self.slot, self.W2)
+        self.n = n = look(f, self.last, self.mark, self.clock, self.idx, self.slot, self.W2)
         shares(self.W, self.parts, self.idx, n, self.p)
         worth = self.p[:, 1] - self.p[:, 2] + a.curious * self.p[:, 3]
         best = int((worth + 1e-5 * self.rng.random(self.A)).argmax())
@@ -153,12 +155,33 @@ class Quick:
         self.whim = self.whim and self.rng.random() < a.hold
         goes = act if a.own else best  # the move that the forecast is about: the one made, or the best one
         if self.told is not None:
-            teach(self.W, self.U, self.E, self.on, self.m, self.use, self.t, old, n0, self.act, self.told, self.p[goes], r, self.s,
+            then = self.p[goes]
+            if r and live:
+                self.after += 0.05 * (then - self.after)
+            elif r:
+                then = self.after  # a run in the head ends at a reward: what comes after is worth what it is on average
+            teach(self.W, self.U, self.E, self.on, self.m, self.use, self.t, old, n0, self.act, self.told, then, r, self.s,
                 a.rate / (1 + self.t / a.calm) if a.calm else a.rate, a.gamma, a.curious, a.bored, a.forget, a.even)
-        self.m = trace(self.E, self.on, self.m, a.gamma * a.lam * (act == goes), self.idx, n, self.parts[act], self.use)
+        self.m = trace(self.E, self.on, self.m, a.gamma * a.lam * (act == goes), self.idx, n, self.parts[act], self.use, live)
         self.told, self.act, self.last = self.p[act].copy(), act, f
-        self.t += 1
+        self.t, self.clock = self.t + live, self.clock + 1
         return act
+
+    def practice(self, f, go, steps):
+        """Go on in the head from the frame f for a few steps, or up to a reward, and learn from them; go(act) tells what follows."""
+        kept = {k: getattr(self, k) for k in ("last", "whim", "act", "told", "n", "m")}
+        idx, on = self.idx[:self.n].copy(), self.on[:self.m].copy()
+        E = self.E.reshape(-1)
+        faded, E[on] = E[on], 0
+        self.told, self.m, r = None, 0, 0.0
+        for i in range(steps + 1):
+            act = self.step(f, r, False)
+            if r or i == steps:
+                break
+            f, r = go(act)
+        E[self.on[:self.m]] = 0
+        vars(self).update(kept)
+        self.idx[:self.n], self.on[:self.m], E[on] = idx, on, faded
 
 
 def run(job):
@@ -175,12 +198,21 @@ def run(job):
     life, r, got = Quick(args, *f.shape[:2], world.actions, seed, getattr(world, 'sticks', None)), 0.0, np.zeros(args.steps, np.float32)
     said = np.zeros(args.steps)
     act = torch.zeros(1, dtype=torch.long)
+
+    def go(a):
+        new, q = world.step(torch.tensor([a]))
+        return new[0].numpy() > 0, float(q[0])
+
     for t in range(args.steps):
         act[0] = life.step(f, r)
         said[t] = (life.told[1] - life.told[2]) * life.s[0]
         new, q = world.step(act)
         f, r = new[0].numpy() > 0, float(q[0])
         got[t] = r
+        if args.dream:
+            world.keep()
+            life.practice(f, go, args.dream)
+            world.back_to()
         if args.life and name not in GAMES and world.lost[0]:
             r = -1.0
     after, true = 0.0, np.zeros(args.steps)  # the return that did follow, and how the forecast goes with it
@@ -193,7 +225,7 @@ def run(job):
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    for name, v in dict(seeds=2, steps=20000, seed=0, jobs=8, cells=21, colors=4, near=4, life=0, things=0, parts=0, own=0).items():
+    for name, v in dict(seeds=2, steps=20000, seed=0, jobs=8, cells=21, colors=4, near=4, life=0, things=0, parts=0, own=0, dream=0).items():
         p.add_argument("--" + name, type=int, default=v)
     for name, v in dict(rate=2.0, lam=0.9, gamma=0.98, whim=0.05, hold=0.7, curious=1, bored=0.1, even=1, forget=1e-4, calm=50000).items():
         p.add_argument("--" + name, type=float, default=v)

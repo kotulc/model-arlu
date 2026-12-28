@@ -37,3 +37,15 @@ def test_it_learns_to_catch():
     args = quick.parser().parse_args(["--steps", "5000", "--gamma", "0.9", "--lam", "0.8"])
     rate = quick.run((args, "catch", 0))["rate"]
     assert rate[-1] > rate[0] + 30
+
+
+def test_practice_leaves_the_real_stream_alone():
+    args = quick.parser().parse_args([])
+    m, rng = quick.Quick(args, 2, 6, 3, 0), np.random.default_rng(0)
+    for t in range(30):
+        m.step(rng.random((2, 6, 6)) < 0.1, float(t % 5 == 0))
+    before = m.E.copy(), m.use.copy(), m.idx[:m.n].copy(), m.told.copy(), m.t, m.m, m.last
+    W = m.W.copy()
+    m.practice(rng.random((2, 6, 6)) < 0.1, lambda a: (rng.random((2, 6, 6)) < 0.1, float(rng.random() < 0.3)), 3)
+    after = m.E, m.use, m.idx[:m.n], m.told, m.t, m.m, m.last
+    assert all(np.array_equal(a, b) for a, b in zip(before, after)) and not np.array_equal(W, m.W)

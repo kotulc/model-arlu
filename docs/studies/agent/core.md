@@ -1,6 +1,6 @@
 ---
 title: A minimal core
-description: "The unit's learning rule cut down to one node learns 13 of 14 tiny worlds from one life each, and five small pixel games. On Atari it learns Freeway and makes slow progress on Pong and Breakout."
+description: "The unit's learning rule cut down to one node learns 13 of 14 tiny worlds from one life each, and five small pixel games. On Atari it beats random play in 13 of 14 games, at about half the score of a simple deep Q-learner."
 date: 2026-12-28
 level: Agent
 tags: [reward, traces, curiosity, world model, evolution, atari]
@@ -20,7 +20,7 @@ Code: `scripts/play.py` (the full unit), `scripts/core.py` (the core), `scripts/
 | Does the same rule play from pixels? | Yes, in five small games, once it is told what is where *relative to what* |
 | Policy, value or world model? | One forecast gives value and policy. A world model on top speeds up learning most: 0.46 → 0.65 after 2,500 steps |
 | Evolution? | A small gain (0.46 → 0.47 to 0.50), far less than practicing in the head |
-| Atari? | Freeway yes, 0 → about 22 points. Pong and Breakout only slowly. **Not solved** |
+| Atari? | Above random play in 13 of 14 games after 100,000 steps, but only about half the score of a simple deep Q-learner. **Not solved** |
 
 ## The core [#core]
 
@@ -59,25 +59,68 @@ After 2,500 steps, 16 lives, no hidden layer.
 ## Atari [#atari]
 
 The screen becomes 21 x 21 cells in 4 colors. An action lasts 4 frames, and a quarter of the time the last one is repeated. Only what is on is read and taught (`quick.py`),
-which makes a step about 100 times faster: 10,000 steps in about 3 seconds.
+which makes a step about 100 times faster.
+
+### Benchmark: 100,000 steps [#benchmark]
+
+The common test for learning fast. 0 is random play, 1 a person. The core: 3 lives per game, new seeds, points in the last quarter of its games, *while learning*.
+The other columns are published scores ([SPR paper, table 4](https://arxiv.org/abs/2007.05929)).
+
+| Games | | **Core** | DER | SimPLe | SPR |
+|---|---|---|---|---|---|
+| 6 used for choosing settings | Median | 0.06 | 0.04 | 0.72 | 0.68 |
+| **8 held back** | **Median** | **0.10** | 0.23 | 0.30 | 0.88 |
+| All 14 | Median | 0.08 | 0.18 | 0.55 | 0.75 |
+| All 14 | Mean | 0.22 | 0.40 | 0.72 | 0.95 |
+
+**Above random play in 13 of 14 games, but only about half of DER**, a deep Q-learner tuned for few steps, and far below newer ones. It beats DER in 6 of 14.
+The comparison is rough: the core is scored while learning, with 5% random moves and repeated actions. What it has going for it: a game takes about a minute on one CPU core, with no replay and no deep network.
+
+| Game | Random | **Core** | DER | Person |
+|---|---|---|---|---|
+| Freeway | 0 | 17.9 | 27.9 | 29.6 |
+| Krull | 1,598 | 3,185 | 2,852 | 2,666 |
+| Asterix | 210 | 568 | 471 | 8,503 |
+| Pong | -20.7 | -18.2 | -19.3 | 14.6 |
+| Breakout | 1.7 | 2.3 | 1.9 | 30.5 |
+| Boxing | 0.1 | 0.4 | 0.2 | 12.1 |
+| Assault, held back | 222 | 403 | 431 | 742 |
+| Qbert, held back | 164 | 482 | 1,153 | 13,455 |
+| Kangaroo, held back | 52 | 226 | 779 | 3,035 |
+| Crazy Climber, held back | 10,781 | 14,442 | 16,185 | 35,829 |
+| Road Runner, held back | 12 | 785 | 9,600 | 7,845 |
+| James Bond, held back | 29 | 19 | 302 | 303 |
+| Gopher, held back | 258 | 487 | 350 | 2,413 |
+| Ms Pacman, held back | 307 | 955 | 1,204 | 6,952 |
+
+### What helps [#helps]
+
+40,000 steps, 3 lives, the six games used for choosing. Differences between single games are often luck.
+
+| Try | Median | Mean | Verdict |
+|---|---|---|---|
+| Plain | 0.04 | 0.26 | |
+| Learning from the move that was made (Sarsa) | 0.14 | 0.35 | Mostly one lucky Boxing life; Freeway fails in 1 of 3 lives. Not taken |
+| A quarter of the step | 0.08 | 0.18 | Freeway fails in 2 of 3 lives |
+| Both | 0.02 | 0.12 | Worse |
+| **Practice, 3 steps ahead, in a copy of the real game** | **0.18** | **0.35** | Better in Pong, Asterix and Boxing, worse in Freeway and Krull |
+
+The last row is not allowed in the benchmark. It shows what a *perfect* world model could give at best with this kind of practice: something, but not the missing factor of ten.
+
+### Earlier tries [#earlier]
+
+1 to 3 lives; logs not kept, so these are directions only.
 
 | Finding | Evidence |
 |---|---|
 | **Curiosity makes Freeway possible** | 17 points a game with it, 0 without (60,000 steps, 2 lives) |
-| A step that never shrinks wears learning down | Freeway falls from 24 to 11–18 points; with a shrinking step it stays at about 22 |
+| A step that never shrinks wears learning down | Freeway falls from 24 to 11-18 points |
 | Shrinking too early stops learning | At 300,000 steps: Breakout 4.1 against 3.0 points, Pong -16.8 against -18.4, with later shrinking and more foresight, changed together |
 | Punishing lost lives backfires | In Breakout it stops serving |
-| Coarser distances further away, stick and button learned apart | No clear gain |
-| Things instead of cells | No gain, and Freeway fails |
-
-These are **first tries, with 1 to 3 lives, on the games they were chosen on.** The logs were not kept as result files. They point to directions and are no scores to quote.
-Random play gets about -20.7 in Pong and 1.7 in Breakout; a person 14.6 and 30.5.
-
-**Forecasts are the weak spot.** With about half of the moves random, the forecast and the return that follows go together at only 0.3 to 0.6 in Pong, Breakout, Asterix and Krull, and hardly at all in Boxing.
+| No clear gain | Coarser distances further away; stick and button learned apart; things instead of cells (Freeway fails); inputs for two things at once, picked at random |
 
 ## Next [#next]
 
-1. Is learning from the move that was made (Sarsa), or a smaller step, better on Atari? The test was interrupted.
-2. The world model on Atari: it helped most in the small games.
-3. Traces and the step for rare inputs in the unit itself, so that there is one model again.
-4. A fixed set of Atari games, with others held back for the final score.
+1. Traces and the step for rare inputs in the unit itself, so that there is one model again.
+2. Better features for Atari: the core has none that it learned itself, and neither smaller steps nor a perfect world model closes the gap.
+3. Until then, no world model for Atari: it could give a moderate gain at most.

@@ -91,8 +91,8 @@ Moves are random now and then, and kept up for a while, as in the circuit agent.
 
 ## 3. Atari [#atari]
 
-First tries: Freeway is learned, Pong and Breakout slowly ([results](/studies/agent/core#atari)). In order: better forecasts, the world model, then a final score
-on games that were not used for choosing anything.
+**State 2026-12-28:** above random play in 7 of 8 held-back games after 100,000 steps, but about half the score of a simple deep Q-learner
+([results](/studies/agent/core#atari)). A perfect world model would add only a moderate gain, so features come first: they should be learned, not given.
 
 **Load:** the laptop has no fan. Long runs with all cores only with the lid open.
 
