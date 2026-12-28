@@ -227,6 +227,15 @@ def test_models_side_by_side_learn_as_if_alone():
         assert far < 1e-4, far
 
 
+def test_rounds_can_be_taught_in_portions():
+    maps = []
+    for batch in ("1", "20000000"):
+        net, x = build("--batch", batch)
+        learn(net, x)
+        maps.append(net.maps)
+    assert all(torch.allclose(w, maps[1][k], atol=1e-5) for k, w in maps[0].items())
+
+
 def test_a_finished_model_stays_as_it_is():
     net, x = build("--seeds", "2", "--rounds", "2")
     learn(net, x)

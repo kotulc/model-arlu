@@ -22,6 +22,15 @@ from flow import parser as options
 from scenes import MODES, test
 
 
+def every(rounds):
+    """Several rounds (G, M, C) as one set of examples of each model (G, t M, C)."""
+    return torch.stack(list(rounds), 1).flatten(1, 2)
+
+
+def squares(v):
+    return v, v * v
+
+
 def lead(p):
     """1 for the largest color, 0 for the others."""
     return torch.zeros_like(p).scatter_(1, p.argmax(1, keepdim=True), 1.0)
@@ -255,43 +264,50 @@ class Layer(fl.Level):
         kinds = list(notes[0][2])
         d = iter(torch.autograd.grad(good.sum(), [n[2][k] for n in notes for k in kinds] + [seek] * self.making))
         with torch.no_grad():
-            asked = known.any(1).view(self.G, -1).sum(1)
-            rate = self.pace.see(torch.where(asked > 0, -good.view(self.G, -1).sum(1) / len(notes) / asked, torch.nan))
+            asked, T, C1 = known.any(1).view(self.G, -1).sum(1), len(notes), self.C1
+            rate = self.pace.see(torch.where(asked > 0, -good.view(self.G, -1).sum(1) / T / asked, torch.nan))
             d, seek = [{k: next(d) for k in kinds} for _ in notes], next(d, None)
-            every = lambda vs: torch.stack(list(vs), 1).flatten(1, 2)  # all rounds of a model as one set of examples (G, T M, C)
-            d = {k: every(v[k] for v in d) for k in kinds}
-            s, told = (every(n[i] for n in notes) for i in range(2))
-            h, C1 = s[:, :, self.C1:], self.C1
-            cares = d["W"].clone()  # features learn what moves and makes need, not what doubt needs
-            cares[:, :, sum(self.parts[:3])] = 0
-            back = fl.times(cares, self.maps["W"][:, self.C0 + C1:].transpose(1, 2))
-            fixed, held, s, told = ((v, v * v) for v in (fixed, held, s, told))
-            self.teach("F", back * (h > 0), rate, fixed, [v[:, :, :C1] for v in s])
-            self.teach("W", d["W"], rate, fixed, s)
-            if self.making:
-                self.teach("take", d["take"], rate, held, told)
-                self.teach("look", seek / len(notes), rate, held)
+            told, fixed, held = {}, squares(fixed), squares(held)
+            deep = max(1, self.args.batch // notes[0][0].numel())  # rounds taught at once: huge arrays are slow
+            for t in range(0, T, deep):
+                s, says = (every(n[i] for n in notes[t:t + deep]) for i in range(2))
+                errs, h = {k: every(v[k] for v in d[t:t + deep]) / T for k in kinds}, s[:, :, C1:]
+                cares = errs["W"].clone()  # features learn what moves and makes need, not what doubt needs
+                cares[:, :, sum(self.parts[:3])] = 0
+                back = fl.times(cares, self.maps["W"][:, self.C0 + C1:].transpose(1, 2)) * (h > 0)
+                s = squares(s)
+                lessons = [("F", back, fixed, [v[:, :, :C1] for v in s]), ("W", errs["W"], fixed, s)]
+                if self.making:
+                    lessons.append(("take", errs["take"], held, squares(says)))
+                if self.making and not t:
+                    lessons.append(("look", seek / T, held, None))  # the same in all rounds
+                for k, *lesson in lessons:
+                    new = self.lesson(*lesson, T if k != "look" else 1)
+                    told[k] = [a + b for a, b in zip(told[k], new)] if k in told else new
+            for k, (use, step) in told.items():
+                self.teach(k, use, step, rate, (held if k in ("look", "take") else fixed)[0].shape[2])
             for k, w in self.maps.items():
                 self.slow[k].lerp_(w, 1 - self.args.slow)
 
-    def teach(self, k, d, rate, fixed, *more):
-        """The learning rule. Map k should have said d more (G, T M, D), having read `fixed` (G, M, C), the same in all T rounds, and
-        `more` (G, T M, C'); each comes with its squares. Each example's step is divided by the size of its input, each input's by
-        its use ** even * mean use ** (1 - even): 1 lets rare inputs learn as fast as common ones, 0 treats all alike.
+    def lesson(self, d, fixed, more, T):
+        """What some of the T rounds teach a map that should have said d more (G, t M, D), having read `fixed` (G, M, C), the same in
+        all rounds, and `more` (G, t M, C'), both with their squares: how much each input was used, and its step. Each example's
+        share is divided by the size of its input."""
+        rounds = lambda v: v.view(self.G, -1, fixed[0].shape[1], v.shape[2])
+        size = (1 + fixed[1].sum(2, keepdim=True)[:, None] + (rounds(more[1].sum(2, keepdim=True)) if more else 0)).view(self.G, -1, 1)
+        learns = (T * d.abs() > 1e-5).any(2, keepdim=True) / size / T  # only examples with something to learn count, rounding aside
+        d = d / size
+        both = lambda i, v: torch.cat([fl.times(fixed[i].transpose(1, 2), rounds(v).sum(1))] + ([fl.times(more[i].transpose(1, 2), v)] if more else []), 1)
+        return both(1, learns), both(0, d)
+
+    def teach(self, k, use, d, rate, n):
+        """The learning rule: map k takes the step d (G, C, D), its first n inputs the fixed ones. Each input's step is divided by its
+        use ** even * mean use ** (1 - even): 1 lets rare inputs learn as fast as common ones, 0 treats all alike.
         Then inputs that were taught much hold back for new ones (--keep): the least taught of those in use move most, the
         others less, by how much more they were taught; the step as a whole keeps its size."""
-        T = d.shape[1] // fixed[0].shape[1]
-        rounds = lambda v: v.view(self.G, T, -1, v.shape[2])
-        size = 1 + (rounds(sum(v[1].sum(2, keepdim=True) for v in more)) if more else 0) + fixed[1].sum(2, keepdim=True)[:, None]
-        size = T * size.view(self.G, -1, 1)  # the mean over rounds
-        learns = (d.abs() > 1e-5).any(2, keepdim=True) / size  # only examples with something to learn count, rounding aside
-        d = d / size
-        both = lambda i, v: torch.cat([fl.times(a[i].transpose(1, 2), b) for a, b in [(fixed, rounds(v).sum(1))] + [(m, v) for m in more]], 1)
-        use, d = both(1, learns), both(0, d)
         mean = use.sum(1, keepdim=True) / self.maps[k].shape[1]  # over all inputs, also those not computed now: models don't notice each other
         d = d / (use ** self.args.even * mean ** (1 - self.args.even) + 1)
-        n = fixed[0].shape[2]
-        gap = len(self.maps[k][0]) - d.shape[1]  # inputs of copies nobody reads
+        gap = self.maps[k].shape[1] - d.shape[1]  # inputs of copies nobody reads
         part = lambda v: (v[:, :n], v[:, n + gap:])
         if self.args.keep:
             now = d.pow(2).sum(2, keepdim=True)
@@ -565,6 +581,7 @@ def parser():
     p.add_argument("--sure", type=float, default=0.03, help="a node stops, and says its leading answer, below this doubt")
     p.add_argument("--pace", type=int, default=1, help="the rate falls when errors stall (0 / 1)")
     p.add_argument("--look", type=int, default=100, help="how many lessons it looks back")
+    p.add_argument("--batch", type=int, default=2 * 10 ** 7, help="most numbers in an array of rounds taught at once")
     p.add_argument("--slow", type=float, default=0.998, help="share the averaged maps keep each lesson")
     return p
 
