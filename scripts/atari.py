@@ -8,16 +8,6 @@ from ale_py import ALEInterface, LoggerMode, roms
 from numba import njit
 
 LOOK = 600  # steps of random play
-GAMES = dict(  # points a game: random play, a person, the deep Q-learner DER and SPR after 100,000 steps (table 4 of arxiv.org/abs/2007.05929)
-    Alien=(227.8, 7127.7, 739.9, 801.5), Amidar=(5.8, 1719.5, 188.6, 176.3), Assault=(222.4, 742, 431.2, 571),
-    Asterix=(210, 8503.3, 470.8, 977.8), BankHeist=(14.2, 753.1, 51, 380.9), BattleZone=(2360, 37187.5, 10124.6, 16651),
-    Boxing=(0.1, 12.1, 0.2, 35.8), Breakout=(1.7, 30.5, 1.9, 17.1), ChopperCommand=(811, 7387.8, 861.8, 974.8),
-    CrazyClimber=(10780.5, 35829.4, 16185.3, 42923.6), DemonAttack=(152.1, 1971, 508, 545.2), Freeway=(0, 29.6, 27.9, 24.4),
-    Frostbite=(65.2, 4334.7, 866.8, 1821.5), Gopher=(257.6, 2412.5, 349.5, 715.2), Hero=(1027, 30826.4, 6857, 7019.2),
-    Jamesbond=(29, 302.8, 301.6, 365.4), Kangaroo=(52, 3035, 779.3, 3276.4), Krull=(1598, 2665.5, 2851.5, 3688.9),
-    KungFuMaster=(258.5, 22736.3, 14346.1, 13192.7), MsPacman=(307.3, 6951.6, 1204.1, 1313.2), Pong=(-20.7, 14.6, -19.3, -5.9),
-    PrivateEye=(24.9, 69571.3, 97.8, 124), Qbert=(163.9, 13455, 1152.9, 669.1), RoadRunner=(11.5, 7845, 9600, 14220.5),
-    Seaquest=(68.4, 42054.7, 354.1, 583.1), UpNDown=(533.4, 11693.2, 2877.4, 28138.5))
 
 
 @njit(cache=True)

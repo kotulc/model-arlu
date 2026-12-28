@@ -1,0 +1,107 @@
+"""The one model (scripts/life.py) and what tells it what is on (scripts/adapters.py)."""
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import adapters
+import life
+import live
+
+
+def seen(f, last, near=0):
+    K, N, _ = f.shape
+    slot, W = adapters.slots(N, near)
+    D = 1 + K * N * N + (K * (K + 1) // 2 + K * K) * W ** 2
+    idx = np.zeros(adapters.FEW, np.int64)
+    n = adapters.look(f, last, np.full(D, -1), 0, idx, slot, W)
+    assert idx[:n].max() < D and len(set(idx[:n])) == n
+    return set(idx[:n].tolist()), 1 + K * N * N
+
+
+def test_what_is_relative_to_what_is_the_same_anywhere():
+    f = np.zeros((2, 8, 8), bool)
+    f[0, 2, 2] = f[1, 3, 5] = f[1, 2, 4] = True
+    moved = np.roll(f, (3, 1), (1, 2))
+    (a, places), (b, _) = seen(f, f), seen(moved, moved)
+    assert {i for i in a if i >= places} == {i for i in b if i >= places}
+    assert {i for i in a if 0 < i < places}.isdisjoint(i for i in b if i < places and i)
+
+
+def test_far_distances_share_a_slot_and_near_ones_do_not():
+    slot, W = adapters.slots(21, 4)
+    assert len(set(slot[20 - 4:20 + 5])) == 9 and W < 41
+    assert (np.diff(slot) >= 0).all() and slot[0] == 0 and slot[-1] == W - 1
+
+
+def signals(*frames):
+    see = adapters.Signals(3)
+    return see, [set(see(np.array(f, float)).tolist()) for f in frames]
+
+
+def test_signals_say_what_is_on_and_how_long_ago_it_was():
+    see, on = signals([1, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0])
+    assert all(max(v) < see.D and 0 in v for v in on)
+    assert 1 in on[0] and 1 not in on[1]  # high now, then silent
+    ages = [v - {0} for v in on[1:]]
+    assert all(len(v) == 1 for v in ages) and ages[0] != ages[1] == ages[2] != ages[3]  # 1 step ago, 2 to 3, 4 to 7
+
+
+def test_every_two_signals_have_an_input_of_their_own():
+    see, on = signals([1, 1, 0], [1, -1, 0], [-1, 1, 0], [-1, -1, 0])
+    assert len(on[0]) == 4  # always on, two signals, both at once
+
+
+def make(steps=400, D=26, A=2, **traits):
+    args = live.parser().parse_args(["--steps", str(steps)])
+    vars(args).update(traits)
+    return life.Life(args, D, A, 0)
+
+
+def test_practice_carries_a_reward_back():
+    """Three places in a row, then a reward and a new start: the first place hears of it, less than the last, and by the right amount."""
+    m, place = make(3000, A=1, gamma=0.8, curious=0), [np.array([0, 1 + k], np.int32) for k in range(3)]
+    for t in range(3000):
+        m.step(place[t % 3], float(t % 3 == 0 and t > 0), t % 3 == 0 and t > 0)
+    said = []
+    for k in range(3):
+        m.read(place[k], m.W)
+        said.append(m.p[0, 1] * m.most)
+    assert np.allclose(said, [0.64, 0.8, 1], atol=0.1), said
+
+
+def test_recent_times_are_recalled_more_often():
+    m = make()
+    at = np.array([m.recall(10000) for _ in range(4000)])
+    assert at.min() >= 0 and at.max() < 10001
+    assert 0.4 < (at > 9900).mean() < 0.6  # half of 10,000 steps, counted by their logarithm
+
+
+def test_a_test_teaches_nothing():
+    m, rng = make(), np.random.default_rng(0)
+    some = lambda: np.unique(np.r_[0, rng.integers(1, 26, 3)]).astype(np.int32)
+    for t in range(200):
+        m.step(some(), float(t % 5 == 0))
+    W, use, t = m.W.copy(), m.use.copy(), m.t
+    for _ in range(20):
+        m.test(some())
+    assert np.array_equal(W, m.W) and np.array_equal(use, m.use) and t == m.t
+
+
+def test_the_same_model_learns_in_different_worlds():
+    args = live.parser().parse_args(["--steps", "4000", "--gamma", "0.9"])
+    assert live.run((args, "walk", 0))["score"][-1] > 0.85
+    assert live.run((args, "recall", 0))["score"][-1] > 0.6
+    assert live.run((args, "catch", 0))["score"][-1] > 0.4
+
+
+def test_things_are_seen_whole():
+    f = np.zeros((2, 12, 12), bool)
+    f[0, 1:4, 2:5] = f[0, 9, 9] = f[1, 6:8, 0] = True
+    out = np.zeros((9, 3), np.int64)
+    n = adapters.things(f, out)
+    assert sorted(map(tuple, out[:n].tolist())) == [(0, 2, 3), (0, 9, 9), (1, 6, 0)] and f.sum() == 12
+    see = adapters.Things(2, 12)
+    first, moved = see(f), see(np.roll(f, (0, 1, 1), (0, 1, 2)))
+    assert max(first.max(), moved.max()) < see.D and len(set(moved.tolist())) == len(moved)
