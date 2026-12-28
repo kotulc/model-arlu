@@ -151,16 +151,22 @@ def run(job):
     return dict(world=name, seconds=round(time.time() - start), quarters=rows)
 
 
-def main():
+def parser():
     p = unit.parser()
-    p.set_defaults(seeds=24, steps=10000, test=300, device="cpu", grow=0, copies=0, tally=0,
+    p.set_defaults(seeds=24, steps=10000, device="cpu", grow=0, copies=0, tally=0,
         rounds=1, slots=1, pace=0, floor=1e-4, slow=0.9995)
-    p.add_argument("--in", dest="names", nargs="*", default=["walk", "trap", "casino"])
-    p.add_argument("--table", type=int, default=0)
-    p.add_argument("--steady", type=int, default=1, help="1: the averaged maps answer, and say what comes next in the truths; 0: the newest ones")
     p.add_argument("--ripe", type=int, default=10, help="the averaged maps look back over 1 / RIPE of the life so far, up to --slow")
     p.add_argument("--forget", type=float, default=1e-4, help="how fast the largest amount met fades; when it moves, so do all forecasts")
+    p.add_argument("--steady", type=int, default=1, help="1: the averaged maps answer, and say what comes next in the truths; 0: the newest ones")
+    p.add_argument("--table", type=int, default=0, help="1: a table told the place, instead of the unit")
     p.add_argument("--save", default="")
+    return p
+
+
+def main():
+    p = parser()
+    p.set_defaults(test=300)
+    p.add_argument("--in", dest="names", nargs="*", default=["walk", "trap", "casino"])
     args, rows = p.parse_args(), []
     with ProcessPoolExecutor(3) as ex:
         for row in ex.map(run, [(args, w) for w in args.names]):
