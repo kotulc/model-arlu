@@ -1,4 +1,4 @@
-"""One model (life.py) in every world: the tiny worlds (worlds.py), small pixel games (games.py) and Atari (atari.py). Only the adapter
+"""One model (mind.py) in every world: the tiny worlds (worlds.py), small pixel games (games.py) and Atari (atari.py). Only the adapter
 that lists which inputs are on differs (adapters.py). Every life is a model of its own, learning from one stream.
 Usage: python live.py [--in tiny] [--in games] [--in Pong Boxing ...] [--in atari] [--seeds LIVES] [--steps N] [--<trait> v]"""
 import argparse
@@ -14,7 +14,7 @@ import torch
 from adapters import Grid, Signals, Things
 from atari_scores import SCORES as ATARI
 from games import GAMES, SCORES
-from life import Life
+from mind import Mind
 from worlds import ACTIONS, INPUTS, WORLDS, World
 
 
@@ -30,7 +30,7 @@ def run(job):
         world = World(name, 1, gen) if name in WORLDS else GAMES[name](1, gen)
     first = world.see()[0].numpy()
     sense = Signals(INPUTS) if name in WORLDS else (Things if atari and args.things else Grid)(len(first) + (atari and args.any), first.shape[1], args.near)
-    life = Life(args, sense.D, ACTIONS if name in WORLDS else world.actions, seed)
+    life = Mind(args, sense.D, ACTIONS if name in WORLDS else world.actions, seed)
     anything = lambda f: np.concatenate([f, f.any(0, keepdims=True)]) if atari and args.any else f  # one more kind: whatever its color
     adapt = lambda f: sense(f if name in WORLDS else anything(f > 0))
 

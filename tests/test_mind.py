@@ -1,4 +1,4 @@
-"""The one model (scripts/life.py) and what tells it what is on (scripts/adapters.py)."""
+"""The one model (scripts/mind.py) and what tells it what is on (scripts/adapters.py)."""
 import sys
 from pathlib import Path
 
@@ -6,8 +6,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import adapters
-import life
 import live
+import mind
 
 
 def seen(f, last, near=0):
@@ -56,7 +56,7 @@ def test_every_two_signals_have_an_input_of_their_own():
 def make(steps=400, D=26, A=2, **traits):
     args = live.parser().parse_args(["--steps", str(steps)])
     vars(args).update(traits)
-    return life.Life(args, D, A, 0)
+    return mind.Mind(args, D, A, 0)
 
 
 def test_practice_carries_a_reward_back():

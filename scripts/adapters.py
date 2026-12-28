@@ -1,4 +1,4 @@
-"""Adapters for life.py: each turns what a kind of world shows into the list of inputs that are on. The first input is always on."""
+"""Adapters for mind.py: each turns what a kind of world shows into the list of inputs that are on. The first input is always on."""
 import numpy as np
 from numba import njit
 
