@@ -122,6 +122,12 @@ class Graph:
         """(R, C, N) -> (R, B C, N): each channel's B moments over each node's edges."""
         R, C, N = v.shape
         B = self.weigh.shape[2]
+        if N <= 1000:  # small enough for one product with all pairs of nodes (N, N B), 0 where there is no edge
+            if not hasattr(self, "pairs"):
+                self.pairs = v.new_zeros(N, N, B)
+                self.pairs[self.dst, self.src] = self.read
+                self.pairs = self.pairs.flatten(1)
+            return times(v.reshape(1, R * C, N), self.pairs[None]).view(R, C, N, B).transpose(2, 3).flatten(1, 2)
         return times(v.reshape(R * C, N)[:, self.near].transpose(0, 1), self.weigh).reshape(N, R, C * B).permute(1, 2, 0)
 
     def softmax(self, score, extra=None):

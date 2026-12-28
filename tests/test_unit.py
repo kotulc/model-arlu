@@ -201,6 +201,13 @@ def test_link_sums_have_the_slope_autograd_gives():
         assert torch.allclose(*(torch.autograd.grad((out * v.detach()).sum(), u)[0] for out in (take(u), u[..., ends])))
 
 
+def test_hearing_the_neighborhood_is_the_same_both_ways():
+    g = fl.grid(5, "cpu")
+    v = torch.rand(2, 3, 25, generator=torch.Generator().manual_seed(1))
+    by_edges = torch.stack([g.over(v[:, :, g.dst] * w) for w in g.read.T], 2).flatten(1, 2)
+    assert torch.allclose(g.moments(v), by_edges, atol=1e-5)
+
+
 def test_new_inputs_take_the_steps_and_taught_ones_are_spared():
     layer = build("--keep", "1")[0].top
     now = torch.tensor([1.0, 0, 0]).view(1, 3, 1)  # only the first input is in use: however long it was taught, its steps stay full

@@ -20,8 +20,6 @@ OUT = HERE.parent / "results" / "unit"
 STATIC = ("reach", "majority", "asked", "far", "end", "logic", "rule", "match")
 TIMED = ("last", "delay", "vote", "recall", "toggle", "move")
 CPU = ["--device", "cpu"]
-SCENE = ["--even", "1", "--pace", "0"]  # the scene setting
-FREE = ["--grow", "0", "--copies", "0", "--make"]  # nothing on trial: values made from the start (1) or never (0)
 
 
 def plan(seed, quick=False):
@@ -33,8 +31,7 @@ def plan(seed, quick=False):
     if quick:
         runs += [puzzle("reach", 4, "1000", True)] + [puzzle(name, 3, "1000", True) for name in ("asked", "far")]
         return runs + [puzzle(name, 3, "1000", False) for name in ("recall", "move")] + [("streams", False, ["streams.py", "unit", "--task", "again", *few, "--steps", "900", *seed])]
-    runs += [("graphs", True, ["graphs.py", "unit", *steps, *seed]), ("video", True, ["video.py", "unit", *seed]), ("scene setting", True, ["unit.py", *steps, *SCENE, *seed])]
-    runs += [("video making", True, ["video.py", "unit", *SCENE, *FREE, m, *seed]) for m in "01"]
+    runs += [("graphs", True, ["graphs.py", "unit", *steps, *seed]), ("video", True, ["video.py", "unit", *seed])]
     runs += [puzzle(name, 12 if name == "reach" else 4, "3000", True) for name in STATIC]
     runs += [("streams", False, ["streams.py", "unit", "--task", task, *few, *steps, *seed]) for task in ("again", "hold", "delay5", "recall")]
     return runs + [puzzle(name, 4, "1500", False) for name in TIMED]
