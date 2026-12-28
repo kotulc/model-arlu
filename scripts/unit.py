@@ -289,6 +289,43 @@ class Layer(fl.Level):
             for k, w in self.maps.items():
                 self.slow[k].lerp_(w, 1 - self.args.slow)
 
+    # Learning from what comes later, as rewards do: the error is linear in the truth, so traces can carry it back in time
+    def mark(self, at, keep):
+        """Remember how the last forecast of node `at` (G,), in each color, depended on the maps; older traces fade to keep (G,)."""
+        (fixed, held, seek, notes), lives = self.notes, torch.arange(self.G)
+        kinds = list(notes[0][2])
+        leaves = [n[2][k] for n in notes for k in kinds] + [seek] * self.making
+        logs = sum((p[lives, :, at] + self.args.floor).log() for p, _ in self.tape) / len(self.tape)  # (G, Z)
+        if not hasattr(self, "traces"):
+            self.traces = {k: torch.zeros(self.G, self.Z, *w.shape[1:]) for k, w in self.maps.items()}
+            self.use, self.seen = torch.zeros(self.G, self.maps["W"].shape[1]), 0
+        for v in self.traces.values():
+            v *= keep[:, None, None, None]
+        reads = [torch.cat([fixed, s], 2) for s, _, _ in notes]
+        self.seen += 1
+        self.use += (sum(v.abs().mean(1) for v in reads) / len(reads) - self.use) / self.seen
+        for z in range(self.Z):
+            d = iter(torch.autograd.grad(logs[:, z].sum(), leaves, retain_graph=z < self.Z - 1))
+            for v, (_, says, _) in zip(reads, notes):
+                err = {k: next(d) for k in kinds}
+                n = self.C0 + self.C1
+                back = fl.times(err["W"], self.maps["W"][:, n:].transpose(1, 2)) * (v[:, :, n:] > 0)
+                self.traces["W"][:, z] += v.transpose(1, 2) @ err["W"]
+                self.traces["F"][:, z] += v[:, :, :n].transpose(1, 2) @ back
+                if self.making:
+                    self.traces["take"][:, z] += torch.cat([held, says], 2).transpose(1, 2) @ err["take"]
+            if self.making:
+                self.traces["look"][:, z] += held.transpose(1, 2) @ next(d)
+
+    @torch.no_grad()
+    def credit(self, d):
+        """The truth was d (G, Z) more than what was forecast. Inputs that are rarely on move further; the step as a whole has the
+        size of the error."""
+        e = self.traces["W"] / (self.use + 1 / self.seen)[:, None, :, None]
+        step = self.args.stride / (1e-6 + (e * self.traces["W"]).sum((1, 2, 3)) / self.Z)
+        for k, w in self.maps.items():
+            w += torch.einsum("g,gz,gzcd->gcd", step, d, e if k == "W" else self.traces[k])
+
     def lesson(self, d, fixed, more, T):
         """What some of the T rounds teach a map that should have said d more (G, t M, D), having read `fixed` (G, M, C), the same in
         all rounds, and `more` (G, t M, C'), both with their squares: how much each input was used, and its step. Each example's

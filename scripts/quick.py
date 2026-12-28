@@ -1,5 +1,6 @@
 """The rule of core.py for frames that are nearly empty, as in games: only what is on is read, remembered and taught, so a step takes
-microseconds. No hidden layer and no fading memory: what is where, and what is where relative to what, now and a step ago.
+microseconds. Inputs: what is where, and what is where relative to what, now and a step ago. No hidden layer.
+Practice: after every step, a few stretches of the past are lived through again, valued as things are seen now (--again).
 Usage: python quick.py [--in Pong catch ...] [--seeds LIVES] [--steps N] [--<trait> v]   small letters: games.py, a capital: Atari"""
 import argparse
 import json
@@ -12,7 +13,7 @@ import numpy as np
 import torch
 from numba import njit
 
-FEW = 1 << 16  # room for what is on, and for traces
+FEW = 1 << 16  # room for what is on
 
 
 @njit(cache=True)
@@ -45,73 +46,64 @@ def look(f, last, mark, t, idx, slot, W):
     return n
 
 
-@njit(cache=True)
-def shares(W, parts, idx, n, out):
-    """What each action is said to lead to: rest, good, bad, news (softmax); the sum of what its parts (A, parts) say."""
-    say = np.zeros((W.shape[0], 4))
-    for q in range(W.shape[0]):
-        for i in range(n):
-            for k in range(4):
-                say[q, k] += W[q, idx[i], k]
-    out[:] = 0
-    for a in range(len(parts)):
-        for q in parts[a]:
-            out[a] += say[q]
+@njit(cache=True, fastmath=True)
+def shares(W, idx, out):
+    """What each action is said to lead to, out (A, 4): nothing, good, bad, news. Shares of all (softmax)."""
+    A, say = len(out), np.zeros(W.shape[1], np.float32)
+    for i in idx:
+        for j in range(len(say)):
+            say[j] += W[i, j]
+    for a in range(A):
+        out[a] = say[4 * a:4 * a + 4]
         out[a] = np.exp(out[a] - out[a].max())
         out[a] /= out[a].sum()
 
 
 @njit(cache=True)
-def teach(W, U, E, on, m, use, seen, idx, n, act, told, then, r, s, rate, gamma, curious, bored, forget, even):
-    """One reward r and the best forecast after it, against what was told: to all inputs in the traces E (their places in on[:m])."""
-    s[0] = max(s[0] * (1 - forget), abs(r) / (1 - gamma) ** 0.5)
-    good, bad, news = max(r, 0) / s[0], max(-r, 0) / s[0], 0.0
-    if curious > 0:
-        miss = abs(good + gamma * then[1] - told[1]) + abs(bad + gamma * then[2] - told[2])
-        usual = 0.0
-        for i in range(n):
-            usual += U[act, idx[i]]
-        more = miss - usual
-        for i in range(n):
-            U[act, idx[i]] += bored * more / (1 + n)
-        news = max(more, 0) * (1 - gamma)
-    true = np.array([0.0, good, bad, news])
-    true[1:] += gamma * then[1:]
-    true /= max(true.sum(), 1)
-    true[0] = 1 - true[1:].sum()
-    D, size = W.shape[1], 1e-6
-    for i in range(m):
-        a, d = divmod(on[i], D)
-        size += E[a, d] ** 2 / ((use[d] + 1) / seen) ** even
-    for i in range(m):
-        a, d = divmod(on[i], D)
-        step = rate / size * E[a, d] / ((use[d] + 1) / seen) ** even
-        for k in range(4):
-            W[a, d, k] += step * (true[k] - told[k])
+def surprise(U, idx, act, miss, bored):
+    """How much more was wrong than usual here; what is usual (U) is learned."""
+    usual = 0.0
+    for i in idx:
+        usual += U[i, act]
+    for i in idx:
+        U[i, act] += bored * (miss - usual) / (1 + len(idx))
+    return max(miss - usual, 0)
 
 
 @njit(cache=True)
-def trace(E, on, m, keep, idx, n, parts, use, live):
-    """Traces fade by keep, the small ones are dropped, and what is on now for the parts of this action is added."""
-    D, left = E.shape[1], 0
-    for i in range(m):
-        a, d = divmod(on[i], D)
-        E[a, d] *= keep
-        if E[a, d] < 0.02:
-            E[a, d] = 0
-        else:
-            on[left] = on[i]
-            left += 1
-    for q in parts:
-        for i in range(n):
-            if E[q, idx[i]] == 0:
-                on[left] = q * D + idx[i]
-                left += 1
-            E[q, idx[i]] += 1
-    if live:
-        for i in range(n):
-            use[idx[i]] += 1
-    return left
+def blend(mean, W, part):
+    """The averaged weights, for tests: the newest ones flicker."""
+    mean += part * (W - mean)
+
+
+@njit(cache=True, fastmath=True)
+def practice(W, use, kept, ends, acts, rs, news, over, at, long, most, rate, gamma, lam, curious):
+    """Go through the steps from `at` once more. What each should have said is worked out backward from the last one, by what is known
+    now: the reward, then partly what the next step should have said (lam), partly the best forecast there. Each step then learns a
+    little; inputs that are rarely on move further."""
+    A = W.shape[1] // 4
+    P, true, then = np.zeros((long + 1, A, 4)), np.zeros(4), np.zeros(4)
+    for i in range(long + 1):
+        shares(W, kept[ends[at + i]:ends[at + i + 1]], P[i])
+    for i in range(long, -1, -1):
+        t, act = at + i, acts[at + i]
+        best = (P[i, :, 1] - P[i, :, 2] + curious * P[i, :, 3]).argmax()
+        if i < long:
+            true[:] = then
+            true /= max(true[1:].sum(), 1)
+            true[0] = 1 - true[1:].sum()
+            idx, size = kept[ends[t]:ends[t + 1]], 0.0
+            for d in idx:
+                size += 1 / (use[d] + 1)
+            for d in idx:
+                for k in range(4):
+                    W[d, 4 * act + k] += rate / size / (use[d] + 1) * (true[k] - P[i, act, k])
+        part = lam if i < long else 0.0
+        for k in range(1, 4):
+            then[k] = 0.0 if over[t] else gamma * (part * true[k] + (1 - part) * P[i, best, k])
+        then[1] += max(rs[t], 0) / most
+        then[2] += max(-rs[t], 0) / most
+        then[3] += news[t] * (1 - gamma)
 
 
 def slots(N, near):
@@ -125,109 +117,99 @@ def slots(N, near):
 
 
 class Quick:
-    """One life."""
+    """One life. It keeps all that ever happened to it, and after every step goes through some of it again."""
 
-    def __init__(self, args, K, N, A, seed, sticks=None):
+    def __init__(self, args, K, N, A, seed):
         self.a, self.A, self.rng = args, A, np.random.default_rng(seed)
-        # an action is a sum of parts: itself, what all have in common, and how it moves the stick and the button
-        every = [np.arange(A), np.full(A, A)][:1 + (args.parts > 0)] + (list(np.asarray(sticks).T + A + 1) if args.parts > 1 and sticks is not None else [])
-        self.parts = np.stack(every, 1)
-        R = int(self.parts.max()) + 1
-        self.slot, self.W2 = slots(N, args.near)
-        D = 1 + K * N * N + (K * (K + 1) // 2 + K * K) * self.W2 ** 2
-        self.W, self.U, self.E = np.zeros((R, D, 4), np.float32), np.zeros((A, D), np.float32), np.zeros((R, D), np.float32)
-        self.use, self.mark, self.idx, self.on = np.zeros(D), np.full(D, -1), np.zeros(FEW, np.int64), np.zeros(R * FEW, np.int64)
-        self.p, self.told, self.s = np.zeros((A, 4)), None, np.array([1e-6])
-        self.n, self.clock, self.after = 0, 0, np.array([1.0, 0, 0, 0])
-        self.t, self.m, self.last, self.whim, self.act = 0, 0, np.zeros((K, N, N), bool), False, 0
+        self.slot, self.wide = slots(N, args.near)
+        D, T = 1 + K * N * N + (K * (K + 1) // 2 + K * K) * self.wide ** 2, args.steps + 2
+        self.W, self.U, self.use = np.zeros((D, 4 * A), np.float32), np.zeros((D, A), np.float32), np.zeros(D)
+        self.mean, self.mark, self.idx, self.p = self.W.copy(), np.full(D, -1), np.zeros(FEW, np.int64), np.zeros((A, 4))
+        self.t, self.tests, self.last, self.whim, self.told = 0, -2, np.zeros((K, N, N), bool), False, None
+        self.sums, self.most = np.zeros(2), 1e-6  # recent good and bad, fading like what is to come; the most there was at once
+        # memory: what was on at each step (up to ends), what was done, and what came before: reward, news, a lost life
+        self.kept, self.ends, self.acts = np.zeros(1 << 20, np.int32), np.zeros(T, np.int64), np.zeros(T, np.int64)
+        self.rs, self.news, self.over = np.zeros(T), np.zeros(T), np.zeros(T, bool)
 
-    def step(self, f, r=0.0, live=True):
-        """Learn from the reward r of the last action, then act on the frame. live: not in the head."""
-        a, n0 = self.a, self.n
-        old = self.idx[:n0].copy()
-        self.n = n = look(f, self.last, self.mark, self.clock, self.idx, self.slot, self.W2)
-        shares(self.W, self.parts, self.idx, n, self.p)
-        worth = self.p[:, 1] - self.p[:, 2] + a.curious * self.p[:, 3]
-        best = int((worth + 1e-5 * self.rng.random(self.A)).argmax())
+    def read(self, f, W, time):
+        n = look(f, self.last, self.mark, time, self.idx, self.slot, self.wide)
+        self.last, idx = f, self.idx[:n].astype(np.int32)
+        shares(W, idx, self.p)
+        return idx, self.p[:, 1] - self.p[:, 2] + 1e-5 * self.rng.random(self.A)
+
+    def test(self, f):
+        """The best move by the averaged weights, without curiosity; nothing is learned or kept."""
+        self.tests -= 1
+        return int(self.read(f, self.mean, self.tests)[1].argmax())
+
+    def step(self, f, r=0.0, over=False):
+        """Keep what the last move led to, make one on the frame f, and practice. over: a life was lost."""
+        a, t = self.a, self.t
+        idx, worth = self.read(f, self.W, t)
+        best = int((worth + a.curious * self.p[:, 3]).argmax())
+        end = self.ends[t] + len(idx)
+        if end > len(self.kept):
+            self.kept = np.concatenate([self.kept, np.zeros_like(self.kept)])
+        self.kept[self.ends[t]:end], self.ends[t + 1], self.rs[t], self.over[t] = idx, end, r, over
+        good = np.array([max(r, 0), max(-r, 0)])
+        self.sums = a.gamma * self.sums + good
+        self.most = max(self.most * (1 - 1e-4), self.sums.max())
+        if t:
+            miss = np.abs(good / self.most + a.gamma * self.p[best, 1:3] - self.told).sum()
+            self.news[t] = surprise(self.U, self.kept[self.ends[t - 1]:self.ends[t]], self.acts[t - 1], miss, a.bored)
         if not self.whim and self.rng.random() < a.whim * (1 - a.hold):
             self.whim, self.move = True, int(self.rng.integers(self.A))
         act = self.move if self.whim else best
         self.whim = self.whim and self.rng.random() < a.hold
-        goes = act if a.own else best  # the move that the forecast is about: the one made, or the best one
-        if self.told is not None:
-            then = self.p[goes]
-            if r and live:
-                self.after += 0.05 * (then - self.after)
-            elif r:
-                then = self.after  # a run in the head ends at a reward: what comes after is worth what it is on average
-            teach(self.W, self.U, self.E, self.on, self.m, self.use, self.t, old, n0, self.act, self.told, then, r, self.s,
-                a.rate / (1 + self.t / a.calm) if a.calm else a.rate, a.gamma, a.curious, a.bored, a.forget, a.even)
-        self.m = trace(self.E, self.on, self.m, a.gamma * a.lam * (act == goes), self.idx, n, self.parts[act], self.use, live)
-        self.told, self.act, self.last = self.p[act].copy(), act, f
-        self.t, self.clock = self.t + live, self.clock + 1
+        self.use[idx] += 1
+        self.told, self.acts[t] = self.p[act, 1:3].copy(), act
+        self.t += 1
+        for _ in range(a.again * (t > a.long)):
+            practice(self.W, self.use, self.kept, self.ends, self.acts, self.rs, self.news, self.over, int(self.rng.integers(t - a.long)),
+                a.long, self.most, a.rate, a.gamma, a.lam, a.curious)
+        if t % 100 == 0:
+            blend(self.mean, self.W, 100 / (100 + min(t, a.slow)))
         return act
-
-    def practice(self, f, go, steps):
-        """Go on in the head from the frame f for a few steps, or up to a reward, and learn from them; go(act) tells what follows."""
-        kept = {k: getattr(self, k) for k in ("last", "whim", "act", "told", "n", "m")}
-        idx, on = self.idx[:self.n].copy(), self.on[:self.m].copy()
-        E = self.E.reshape(-1)
-        faded, E[on] = E[on], 0
-        self.told, self.m, r = None, 0, 0.0
-        for i in range(steps + 1):
-            act = self.step(f, r, False)
-            if r or i == steps:
-                break
-            f, r = go(act)
-        E[self.on[:self.m]] = 0
-        vars(self).update(kept)
-        self.idx[:self.n], self.on[:self.m], E[on] = idx, on, faded
 
 
 def run(job):
     args, name, seed = job
     torch.set_num_threads(1)
     from games import GAMES
-    gen, start = torch.Generator().manual_seed(seed), time.time()
-    if name in GAMES:
+    gen, start, small = torch.Generator().manual_seed(seed), time.time(), name in GAMES
+    if small:
         world = GAMES[name](1, gen)
     else:
         from atari import Atari
-        world = Atari(re.sub('(?<=.)([A-Z])', r'_\1', name).lower(), 1, gen, args.cells, args.colors, args.things)
+        world = Atari(re.sub("(?<=.)([A-Z])", r"_\1", name).lower(), 1, gen, args.cells, args.colors, args.sticky)
     f = world.see()[0].numpy() > 0
-    life, r, got = Quick(args, *f.shape[:2], world.actions, seed, getattr(world, 'sticks', None)), 0.0, np.zeros(args.steps, np.float32)
-    said = np.zeros(args.steps)
-    act = torch.zeros(1, dtype=torch.long)
+    life, r, over, got = Quick(args, *f.shape[:2], world.actions, seed), 0.0, False, np.zeros(args.steps, np.float32)
 
-    def go(a):
-        new, q = world.step(torch.tensor([a]))
-        return new[0].numpy() > 0, float(q[0])
+    def go(act):
+        new, q = world.step(torch.tensor([act]))
+        return new[0].numpy() > 0, float(q[0]), bool(args.over and not small and world.lost[0])
 
     for t in range(args.steps):
-        act[0] = life.step(f, r)
-        said[t] = (life.told[1] - life.told[2]) * life.s[0]
-        new, q = world.step(act)
-        f, r = new[0].numpy() > 0, float(q[0])
+        f, r, over = go(life.step(f, r, over))
         got[t] = r
-        if args.dream:
-            world.keep()
-            life.practice(f, go, args.dream)
-            world.back_to()
-        if args.life and name not in GAMES and world.lost[0]:
-            r = -1.0
-    after, true = 0.0, np.zeros(args.steps)  # the return that did follow, and how the forecast goes with it
-    for t in range(args.steps - 1, -1, -1):
-        true[t] = after = got[t] + args.gamma * after
-    fits = [round(float(np.corrcoef(*q)[0, 1]), 2) for q in np.array_split(np.stack([said, true]), 4, 1)]
-    return dict(world=name, seed=seed, fits=fits, rate=[round(float(q.mean()) * 1000, 1) for q in np.array_split(got, 8)],
-        games=[int(v) for v in world.games[0]] if name not in GAMES else [], seconds=round(time.time() - start, 1))
+    row = dict(world=name, seed=seed, rate=[round(float(q.mean()) * 1000, 1) for q in np.array_split(got, 8)], learned=round(time.time() - start, 1))
+    if not small:  # the test: whole games, no learning, 1 move in 1000 at random
+        row["games"], world.points[:] = [int(v) for v in world.games[0]], 0
+        world.restart()
+        for t in range(args.test):
+            act = life.test(f)
+            f, _, _ = go(act if life.rng.random() > 0.001 else int(life.rng.integers(world.actions)))
+            if len(world.games[0]) >= args.rounds:
+                break
+        row["test"] = [int(v) for v in world.games[0]] or [int(world.points[0])]
+    return dict(row, seconds=round(time.time() - start, 1))
 
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    for name, v in dict(seeds=2, steps=20000, seed=0, jobs=8, cells=21, colors=4, near=4, life=0, things=0, parts=0, own=0, dream=0).items():
+    for name, v in dict(seeds=2, steps=20000, seed=0, jobs=6, cells=21, colors=4, near=4, over=0, again=1, long=20, test=20000, rounds=10).items():
         p.add_argument("--" + name, type=int, default=v)
-    for name, v in dict(rate=2.0, lam=0.9, gamma=0.98, whim=0.05, hold=0.7, curious=1, bored=0.1, even=1, forget=1e-4, calm=50000).items():
+    for name, v in dict(rate=0.1, lam=0.9, gamma=0.98, whim=0.05, hold=0.7, curious=1, bored=0.1, sticky=0, slow=10000).items():
         p.add_argument("--" + name, type=float, default=v)
     p.add_argument("--in", dest="names", nargs="*", default=["Pong", "Breakout", "Freeway"])
     p.add_argument("--save", default="")
@@ -235,21 +217,22 @@ def parser():
 
 
 def main():
-    from atari import PEOPLE
-    args = parser().parse_args()
+    from atari import GAMES
+    args, marks, der = parser().parse_args(), [], []
     with ProcessPoolExecutor(args.jobs) as ex:
         rows = list(ex.map(run, [(args, w, args.seed + s) for w in args.names for s in range(args.seeds)]))
-    marks = []
     for name in args.names:
         mine = [r for r in rows if r["world"] == name]
-        last = [np.mean(r["games"][-max(len(r["games"]) // 4, 1):]) for r in mine if r["games"]]
-        if last and name in PEOPLE:
-            low, high = PEOPLE[name]
-            marks.append((np.mean(last) - low) / (high - low))
-        print(f"{name:9} fits", np.mean([r["fits"] for r in mine], 0).round(2).tolist(), "reward per 1000 steps by eighth", np.mean([r["rate"] for r in mine], 0).round(1).tolist(),
-            "  points a game, last quarter:", [round(float(v), 1) for v in last], f" {max(r['seconds'] for r in mine)}s", flush=True)
+        print(f"{name:13} per 1000 steps", np.mean([r["rate"] for r in mine], 0).round(1).tolist()[1::2], end="")
+        if name in GAMES:
+            low, high, other, _ = GAMES[name]
+            test = [float(np.mean(r["test"])) for r in mine]
+            marks.append((np.mean(test) - low) / (high - low))
+            der.append((other - low) / (high - low))
+            print("  test", [round(v, 1) for v in test], f" = {marks[-1]:.2f}, DER {der[-1]:.2f}", end="")
+        print(f"  {max(r['seconds'] for r in mine)}s", flush=True)
     if marks:
-        print(f"random 0, a person 1:  mean {np.mean(marks):.3f}  median {np.median(marks):.3f}", [round(float(v), 2) for v in marks], flush=True)
+        print(f"random 0, a person 1:  mean {np.mean(marks):.3f}  median {np.median(marks):.3f}   DER: mean {np.mean(der):.3f}  median {np.median(der):.3f}   better than DER in {sum(a > b for a, b in zip(marks, der))} of {len(der)}", flush=True)
     if args.save:
         with open(args.save, "w") as f:
             json.dump(dict(command=" ".join(sys.argv), rows=rows), f)

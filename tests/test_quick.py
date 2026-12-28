@@ -33,19 +33,36 @@ def test_far_distances_share_a_slot_and_near_ones_do_not():
     assert (np.diff(slot) >= 0).all() and slot[0] == 0 and slot[-1] == W - 1
 
 
+def life(steps=400, A=2, **traits):
+    args = quick.parser().parse_args(["--steps", str(steps)])
+    vars(args).update(traits)
+    return quick.Quick(args, 1, 5, A, 0)
+
+
+def test_practice_carries_a_reward_back():
+    """Three places in a row, then a reward and a new start: the first place hears of it, less than the last, and by the right amount."""
+    m, f = life(3000, A=1, gamma=0.8, curious=0), np.eye(25, dtype=bool).reshape(25, 1, 5, 5)
+    for t in range(3000):
+        m.step(f[t % 3], float(t % 3 == 0 and t > 0), t % 3 == 0 and t > 0)
+    said = []
+    for k in range(3):
+        m.read(f[k], m.W, 10 ** 6 + k)
+        said.append(m.p[0, 1] * m.most)
+    assert np.allclose(said, [0.64, 0.8, 1], atol=0.1), said
+
+
+def test_a_test_teaches_nothing():
+    m, rng = life(), np.random.default_rng(0)
+    frame = lambda: rng.random((1, 5, 5)) < 0.1
+    for t in range(200):
+        m.step(frame(), float(t % 5 == 0))
+    W, use, t = m.W.copy(), m.use.copy(), m.t
+    for _ in range(20):
+        m.test(frame())
+    assert np.array_equal(W, m.W) and np.array_equal(use, m.use) and t == m.t
+
+
 def test_it_learns_to_catch():
-    args = quick.parser().parse_args(["--steps", "5000", "--gamma", "0.9", "--lam", "0.8"])
+    args = quick.parser().parse_args(["--steps", "5000", "--gamma", "0.9"])
     rate = quick.run((args, "catch", 0))["rate"]
-    assert rate[-1] > rate[0] + 30
-
-
-def test_practice_leaves_the_real_stream_alone():
-    args = quick.parser().parse_args([])
-    m, rng = quick.Quick(args, 2, 6, 3, 0), np.random.default_rng(0)
-    for t in range(30):
-        m.step(rng.random((2, 6, 6)) < 0.1, float(t % 5 == 0))
-    before = m.E.copy(), m.use.copy(), m.idx[:m.n].copy(), m.told.copy(), m.t, m.m, m.last
-    W = m.W.copy()
-    m.practice(rng.random((2, 6, 6)) < 0.1, lambda a: (rng.random((2, 6, 6)) < 0.1, float(rng.random() < 0.3)), 3)
-    after = m.E, m.use, m.idx[:m.n], m.told, m.t, m.m, m.last
-    assert all(np.array_equal(a, b) for a, b in zip(before, after)) and not np.array_equal(W, m.W)
+    assert rate[-1] > rate[0] + 30, rate
