@@ -13,6 +13,7 @@ From the repository root. Runs use up to 10 workers at low priority. Circuits ne
 |---|---|
 | `python scripts/unit.py --steps 900` | The unit on moving shapes, about 2 minutes on a GPU |
 | `python scripts/riddles.py --puzzles majority` | The unit on puzzles (all 14 without the option) |
+| `python scripts/rewards.py` | Reward as a forecast in three tiny worlds, 1 to 2 minutes on a CPU ([study](/studies/cell/reward)) |
 | `python scripts/one_run.py` | Two ways growth can judge a part, with one run; seconds on a CPU, no packages needed |
 | `python scripts/baseline.py --quick` | What a change breaks, about 1.5 minutes |
 | `python scripts/baseline.py --name N` | Every score of the unit, 21 saved runs, about 13 minutes on an M4 laptop; `--list` shows what is left, `--against fast` compares with the last full check |
@@ -38,7 +39,7 @@ From the repository root. Runs use up to 10 workers at low priority. Circuits ne
 
 | Level | Code | Experiments |
 |---|---|---|
-| The unit (current) | `scripts/unit.py` | `riddles.py` (14 puzzles), `one_run.py` (growth) |
+| The unit (current) | `scripts/unit.py` | `riddles.py` (14 puzzles), `rewards.py` (values), `one_run.py` (growth) |
 | Earlier: scenes on any graph | `scripts/flow.py`, `codes.py`, `reader.py`, `match.py` | `scripts/suite.py`; one script per domain: `scenes.py`, `graphs.py`, `video.py`, `digits.py`, `cora.py`, `streams.py`, `sound.py`; `survey.py`, `spares.py`, `ask.py`, `foresee.py`, `depth.py`, `noisy.py` |
 | Earlier: ball worlds | `arlu/balls.py` | `scripts/medium.py` (ball, signal, paddle); earlier grid stages `grid.py`, `local.py`, `pair.py`, `push.py`, `memory.py` |
 | Cell | `arlu/circuit.py` | `scripts/rules.py` |

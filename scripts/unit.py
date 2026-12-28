@@ -259,7 +259,7 @@ class Layer(fl.Level):
         for out, doubt in self.tape:
             wrong = (out.argmax(1) != true.argmax(1)).float()[:, None]
             right = wrong * (doubt + 1e-6).log() + (1 - wrong) * (1 - doubt + 1e-6).log()
-            good = good + ((true * (out + 1e-2).log() - out) * known).sum((1, 2)) + (right * known.any(1, keepdim=True)).sum((1, 2))
+            good = good + ((true * (out + self.args.floor).log() - out) * known).sum((1, 2)) + (right * known.any(1, keepdim=True)).sum((1, 2))
         fixed, held, seek, notes = self.notes
         kinds = list(notes[0][2])
         d = iter(torch.autograd.grad(good.sum(), [n[2][k] for n in notes for k in kinds] + [seek] * self.making))
@@ -462,7 +462,7 @@ class Unit(fl.Medium):
     def error(self, true):
         """Each run's error at the last step (R,), the same the maps learn from; NaN where nothing was asked."""
         known, out, true = ~true.isnan(), self.top.tape[-1][0].detach(), true.nan_to_num(0.0)
-        err = ((out - true * (out + 1e-2).log()) * known).sum((1, 2))
+        err = ((out - true * (out + self.args.floor).log()) * known).sum((1, 2))
         return torch.where(known.flatten(1).any(1), err, torch.nan)
 
     def levels(self):
@@ -579,6 +579,7 @@ def parser():
     p.add_argument("--price", type=float, default=0.02, help="error each kept part must save per unit of value (--same 1)")
     p.add_argument("--rest", type=float, default=1.0, help="how long growth rests after a round of failed trials, next to the round")
     p.add_argument("--keep", type=float, default=0.5, help="how far inputs that were taught much hold back for new ones (0 to 1)")
+    p.add_argument("--floor", type=float, default=1e-2, help="added to a forecast in the error; amounts below it are hardly learned")
     p.add_argument("--sure", type=float, default=0.03, help="a node stops, and says its leading answer, below this doubt")
     p.add_argument("--pace", type=int, default=1, help="the rate falls when errors stall (0 / 1)")
     p.add_argument("--look", type=int, default=100, help="how many lessons it looks back")

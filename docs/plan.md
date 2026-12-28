@@ -14,7 +14,7 @@ description: "What comes next for the unit: reward as a forecast, then acting in
 | Done | Building the unit | [Finished plan](/archive/unit-plan) |
 | Done | A baseline that can be rerun, and quicker growth | [Results](/archive/growth-plan) |
 | Done | [Speed](#speed): a full check in minutes, not hours | Same scores within 0.02 |
-| 1 | **[Reward as a forecast](#reward).** Decide how a node holds a value | It forecasts the reward of a fixed policy in `walk`, `trap` and `casino` |
+| 1, mostly done | **[Reward as a forecast](#reward).** Decide how a node holds a value | It forecasts the reward of a fixed policy in `walk`, `trap` and `casino` |
 | 2 | **[Acting](#acting).** Four tiny worlds, one at a time | Within 0.05 of the circuit agent in each |
 
 ## Speed [#speed]
@@ -46,16 +46,17 @@ Part of the shorter full check is a smaller one: the separate scene setting is n
 
 ## 1. Reward as a forecast [#reward]
 
-Two things in the unit don't fit rewards yet.
+**Mostly done 2026-12-27:** [study](/studies/cell/reward). The unit needs no new part. A reward node starts with neutral ink and answers in three
+colors, good, bad and the rest; its shares are the mean good and bad to come.
 
-| Obstacle | Proposal |
-|---|---|
-| The error, truth × log(forecast) − forecast, needs amounts of 0 or more; `trap`, `goal` and `casino` punish | Two colors, "good" and "bad", scaled by their running range; the value is the difference |
-| Puzzle answers are cut down to the leading one | Values stay shares, never the leading answer |
+| World | Value explained, 24 new lives, 10,000 steps | Mark: 0.95, no life below 0.90 |
+|---|---|---|
+| `walk` | 0.982, worst 0.97 | Passed |
+| `trap` | 0.970, worst 0.94 | Passed |
+| `casino` | 0.932, worst 0.85; a table told the exact place: 0.963, worst 0.84 | **Missed**, mostly by luck; 0.952 after 20,000 steps |
 
-A reward node hears the action and answers "how much good and bad follows?": the reward plus 0.9 × its best forecast for the next
-frame, as in the [circuit agent](/studies/agent/act). First test: forecast rewards while a fixed policy acts, so that learning to
-forecast and learning to act don't fail together.
+`casino` is not one of the four worlds of step 2, so acting can start. The setting still differs from the common one: a constant learning rate,
+a smaller padding in the error, one round, one remembered change.
 
 ## 2. Acting [#acting]
 
@@ -71,6 +72,9 @@ One world at a time, each for one ability; the next only after the last has pass
 The scores are from `results/agent/act.json`, all parts, last quarter of 10,000 steps; 1 is a perfect policy, about 0.9 the ceiling with random moves. Use the same
 steps and number of agents, each with its own life.
 
+Two things change against step 1: the truth takes the *best* next action, which favors lucky errors, and the unit's own moves decide what it sees.
+Moves are random now and then, and kept up for a while, as in the circuit agent.
+
 **`swap` decides.** If the unit can't get close in these four, go back to separate models for scenes and puzzles instead of adding parts.
 
 ## Open [#later]
@@ -81,4 +85,5 @@ steps and number of agents, each with its own life.
 | One growth rule instead of two: today's needs many runs, `--same 1` also works with one | Acting with single lives needs it |
 | Longer rows of tasks, to test [forgetting](/archive/growth-plan#keep) | Before `swap` |
 | Digits, spoken digits, citations in the unit; its dashboard | Step 2 |
+| Whether scenes and puzzles would do with the smaller padding (`--floor`) that rewards need | A free quarter of an hour |
 | One learning rule for scenes and puzzles | `swap` shows what acting needs |

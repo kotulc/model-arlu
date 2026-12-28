@@ -14,7 +14,8 @@ The question behind it: how far does local, one-step learning get, and what must
 | Does it size itself? | Mostly: a part stays if it pays twice. It can come late |
 | Act? | Not yet |
 | How long does a full check take? | 13 minutes on a laptop, 1.5 for a quick one |
-| Next | Reward as a forecast, then acting ([plan](docs/plan.md)) |
+| Value of an action? | Forecast from one life: 0.98, 0.97 and 0.93 of it explained in three tiny worlds |
+| Next | Acting ([plan](docs/plan.md)) |
 
 Start with the [overview](docs/overview.md), then [the unit](docs/models/unit.md).
 
