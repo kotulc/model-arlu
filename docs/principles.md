@@ -78,8 +78,8 @@ its populations. What differs is how parts are **taught**, not how they are **co
 | 7 | **Measure against the truth, not yourself** | Signal scales; tolerance | Rewards × 0.01 change nothing ([act](/studies/agent/act)); one tolerance for on/off and graded answers ([tolerance](/studies/circuit/tolerance)) | Scales fixed by hand; learning gated by one's own surprise |
 | 8 | **Surprise says where to look, not whether to learn** | Agent | `recall` 0 → 0.70, and luck gets boring ([curiosity](/studies/agent/curiosity)) | Rewarding surprise forever; rewarding progress |
 
-Two rules of method sit under all of them: **learn from the present only** (no replay), and **ties go to the simpler
-option**.
+Two rules of method sit under all of them: **ties go to the simpler option**, and, until
+2026-12-28, **learn from the present only**. The second was dropped: [practice from memory](/models/mind#difference) made acting many times quicker to learn.
 
 ## Signals that decide [#signals]
 

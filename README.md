@@ -1,5 +1,9 @@
 # model-arlu
 
+The search for the simplest, most general model that learns quickly in many domains. Two models today: **[the mind](docs/models/mind.md)** learns to act, and **the unit** does scenes and puzzles.
+
+## The unit
+
 One kind of node, **the unit**, repeated at every place of a graph. It sees only its neighbors and its own memory, forecasts
 what comes next, and learns from its own error: no replay, and no backprop between nodes, rounds or steps.
 
@@ -12,10 +16,10 @@ The question behind it: how far does local, one-step learning get, and what must
 | Puzzles and memory? | 12 of 14 puzzles at 1.00, mazes 0.96, majority 0.99; three memory streams at 0.99 to 1.00 |
 | Moving scenes? | Shapes, graphs and video with the same setting; shapes lose 0.02 to 0.05 against the earlier scene model |
 | Does it size itself? | Mostly: a part stays if it pays twice. It can come late |
-| Act? | Not yet |
+| Act? | The unit: four of four planned tiny worlds. [The mind](docs/models/mind.md): all 14, small games, and Atari 100k at a median of 0.22 (deep Q-learner DER 0.16, SPR 0.42) |
 | How long does a full check take? | 13 minutes on a laptop, 1.5 for a quick one |
 | Value of an action? | Forecast from one life: 0.98, 0.97 and 0.93 of it explained in three tiny worlds |
-| Next | Acting ([plan](docs/plan.md)) |
+| Next | More of Atari; one model for all ([plan](docs/plan.md)) |
 
 Start with the [overview](docs/overview.md), then [the unit](docs/models/unit.md).
 
@@ -24,6 +28,7 @@ Start with the [overview](docs/overview.md), then [the unit](docs/models/unit.md
 Run with the GPU environment's Python; `one_run.py` needs no packages:
 
 ```bash
+python scripts/live.py                           # the mind in tiny worlds and small games
 python scripts/unit.py --steps 900               # moving shapes
 python scripts/riddles.py --puzzles majority     # puzzles (all 14 without the option)
 python scripts/one_run.py                        # two ways growth can judge a part, seconds

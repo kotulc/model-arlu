@@ -5,7 +5,7 @@ description: "The model as it is today: what it is, its four components, what ea
 
 # Overview
 
-The state of the model on 2026-12-27. One kind of node, `scripts/unit.py`, runs moving scenes, puzzles and memory with one setting.
+Two models today: **[the mind](/models/mind)** learns to act, from tiny worlds to Atari; the unit, on this page, does the rest. The state of the unit on 2026-12-27: one kind of node, `scripts/unit.py`, runs moving scenes, puzzles and memory with one setting.
 How each part works and was tested: [the unit](/models/unit).
 
 ## In short [#short]
@@ -77,12 +77,13 @@ these seeds were also used to choose the settings. The table of parts above is o
 | **Long video forecasts** | Making values helps or hurts by domain, and only long forecasts show the harm. Growth judges one step ahead |
 | Forgetting | [Rare](/archive/growth-plan#keep), about 1 model in 100, for one pair of tasks. Longer rows of tasks are not run |
 | Weights are not shared across domains | One recipe, trained anew for each |
-| Not run in it yet | Digits, spoken digits, citations, acting |
+| Not run in it yet | Digits, spoken digits, citations |
 
 ## Next steps [#next]
 
 In this order; details and pass marks are in the [plan](/plan).
 
-1. **Acting** in four [tiny worlds](/studies/agent/act#worlds): the unit passes two, a [minimal core](/studies/agent/core) learns all four. The unit can already [forecast what an action is worth](/studies/cell/reward).
+1. **One model for scenes, puzzles and acting.** With the learning rule of the [core](/studies/agent/core), the unit now acts in all four [tiny worlds](/studies/agent/act#worlds) of the plan; the [mind](/models/mind) is simpler and better at it.
+2. **More of Atari**, above all the games that hardly start.
 
 Open: making values on graphs, which growth finds too late. Waiting: digits, spoken digits, citations, the dashboard (it shows an [earlier model](/dashboards/flow)), more tuning of the learning rate.

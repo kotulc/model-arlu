@@ -53,7 +53,8 @@ The circuit direction, as of 2026-12-14.
 |---|---|
 | Capability over fidelity | A mechanism is judged by accuracy, generalization, scaling, and adaptation |
 | Size is grown, not set | A part stays only if it pays; the node itself is designed |
-| Learn from the present | No stored experience, no replay |
+| Practice from memory | Stored experience is allowed since 2026-12-28; the earlier rule against it cost [most of the speed](/models/mind#difference) |
+| Adapters are free | What is general is the model. How a problem becomes inputs may differ per problem |
 | Any units | Every signal is scaled automatically, rewards included |
 | Local rules at every scale | Cells, circuits, and populations are corrected and selected by their own errors |
 | Few rules | When two options tie, the simpler one wins |
@@ -61,7 +62,7 @@ The circuit direction, as of 2026-12-14.
 
 ## What comes next [#next]
 
-Acting. The unit can already forecast what an action is worth ([plan](/plan)).
+[The mind](/models/mind) learns to act, from tiny worlds to Atari. Next: more of Atari, and one model for scenes, puzzles and acting ([plan](/plan)).
 
 ## Find your way [#map]
 

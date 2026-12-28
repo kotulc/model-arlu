@@ -8,6 +8,8 @@ tags: [reward, traces, curiosity, world model, evolution, atari]
 
 # A minimal core
 
+> **Overtaken the same day** by [the mind](/models/mind), which practices from memory. The script `quick.py` named below is now `mind.py` with `adapters.py`; its old form is in the git history (`104366f`).
+
 Step 2 of the [plan](/plan#acting): the unit acts. And how little is needed for it, from tiny worlds to Atari?
 Code: `scripts/play.py` (the full unit), `scripts/core.py` (the core), `scripts/games.py`, `scripts/quick.py` and `scripts/atari.py`.
 

@@ -164,7 +164,7 @@ taught. Shrinking the step instead, input by input, also protects the old, but t
 | One rule for all rounds | A little: 0.96 against 1.00 on the ring | Keep: it is why short chains teach long ones. A tally tells the round too |
 | No levels on graphs without positions | Yes, for far answers: puzzles always have one level | Clusters from links instead of positions |
 | A match only looks at linked nodes | Yes, on long chains | Let nodes pass on where they looked |
-| Learn from the present only, no replay | Not shown to | Keep |
+| Learn from the present only, no replay | **Yes, for acting** ([evidence](/models/mind#difference)) | Dropped 2026-12-28 |
 | The same weights everywhere | Not shown to | Keep |
 
 ## What to try in the unit [#next]

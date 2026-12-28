@@ -15,8 +15,9 @@ description: "What comes next for the unit: reward as a forecast, then acting in
 | Done | A baseline that can be rerun, and quicker growth | [Results](/archive/growth-plan) |
 | Done | [Speed](#speed): a full check in minutes, not hours | Same scores within 0.02 |
 | 1, mostly done | **[Reward as a forecast](#reward).** Decide how a node holds a value | It forecasts the reward of a fixed policy in `walk`, `trap` and `casino` |
-| 2, half done | **[Acting](#acting).** Four tiny worlds, one at a time | Within 0.05 of the circuit agent in each |
-| 3, explored | **[Atari](#atari).** A few games, one life each | Clearly above random play in games that were held back |
+| Done | **[Acting](#acting).** Four tiny worlds, one at a time | Within 0.05 of the circuit agent in each |
+| 3, first target met | **[Atari](#atari).** 100,000 steps per game | Above DER, then SPR |
+| 4 | **[One model](#one)** for scenes, puzzles and acting | Within 0.02 of today's scores |
 
 ## Speed [#speed]
 
@@ -70,16 +71,17 @@ One world at a time, each for one ability; the next only after the last has pass
 | `cue` | Memory, so growth | 0.83 |
 | `swap` | Change without notice: forgetting, and a learning rate that has fallen | 0.89 |
 
-**State 2026-12-28** ([study](/studies/agent/core)):
+**Done 2026-12-28.** Last quarter of 10,000 steps:
 
-| World | Unit | Minimal core |
-|---|---|---|
-| `walk` | 0.93, passed | 0.96 |
-| `trap` | 0.86, passed | 0.92 |
-| `cue` | Not tested | 0.91 |
-| `swap` | **0.34, failed** | 0.95 |
+| World | Unit, old rule | **Unit, rule of the core** | [Mind](/models/mind) | Circuit agent |
+|---|---|---|---|---|
+| `walk` | 0.93 | **0.96** | 0.95 | 0.92 |
+| `trap` | 0.86 | **0.91** | 0.89 | 0.86 |
+| `cue` | Not tested | **0.88** | 0.86 | 0.83 |
+| `swap` | 0.34, failed | **0.93** | 0.89 | 0.89 |
 
-So the learning rule is fit for acting, and the unit's averaged weights are not. Next: the core's traces and its step for rare inputs in the unit.
+The old rule averaged its weights, too slow for `swap`. The [core's rule](/studies/agent/core#core) lets traces carry credit back, and rare inputs move further (`scripts/unit_acts.py`).
+Over all 14 worlds the unit gets 0.78; it fails `xgoal` (0.05) and `recall` (0.18), which the mind learns. The unit and the mind make 5% random moves, the circuit agent 10%.
 
 The scores are from `results/agent/act.json`, all parts, last quarter of 10,000 steps; 1 is a perfect policy, about 0.9 the ceiling with random moves. Use the same
 steps and number of agents, each with its own life.
@@ -91,10 +93,20 @@ Moves are random now and then, and kept up for a while, as in the circuit agent.
 
 ## 3. Atari [#atari]
 
-**State 2026-12-28:** above random play in 7 of 8 held-back games after 100,000 steps, but about half the score of a simple deep Q-learner
-([results](/studies/agent/core#atari)). A perfect world model would add only a moderate gain, so features come first: they should be learned, not given.
+**Target met 2026-12-28:** [the mind](/models/mind#atari) is ahead of the deep Q-learner DER on Atari 100k, median 0.22 against 0.16. The lead is modest.
+
+| Next | Why |
+|---|---|
+| Games that hardly start: DemonAttack, Seaquest, Qbert, PrivateEye | They hold the median down |
+| Steadier lives | Pong ends anywhere from -17 to 5 |
+| Inputs that are grown when needed | The adapters offer all twos now; the model should pick |
+| The next mark: SPR, median 0.42 | The strongest of the simple published methods |
 
 **Load:** the laptop has no fan. Long runs with all cores only with the lid open.
+
+## 4. One model [#one]
+
+The mind acts, the unit does scenes and puzzles. Test whether practice from memory and the adapters serve puzzles and scenes too; if so, the unit can shrink.
 
 ## Open [#later]
 
