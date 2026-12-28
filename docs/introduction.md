@@ -61,7 +61,7 @@ The circuit direction, as of 2026-12-14.
 
 ## What comes next [#next]
 
-Quicker growth, then acting, with reward as one more forecast ([plan](/plan)).
+Acting. The unit can already forecast what an action is worth ([plan](/plan)).
 
 ## Find your way [#map]
 
