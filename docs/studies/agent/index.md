@@ -10,6 +10,7 @@ How populations work together to act for reward. The level itself: [agent](/mode
 
 | Study | Main result |
 |---|---|
+| **[A minimal core](/studies/agent/core)** | One node learns 13 of 14 tiny worlds and small pixel games; first tries on Atari |
 | **[Curiosity](/studies/agent/curiosity)** | Surprise that wears off opens `recall`: all 14 tiny worlds |
 | **[Acting](/studies/agent/act)** | 13 of 14 tiny worlds; scaling matters most |
 | [General](/studies/agent/general) | One agent, four games |

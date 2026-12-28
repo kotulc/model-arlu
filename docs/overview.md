@@ -83,6 +83,6 @@ these seeds were also used to choose the settings. The table of parts above is o
 
 In this order; details and pass marks are in the [plan](/plan).
 
-1. **Acting** in four [tiny worlds](/studies/agent/act#worlds). The unit can already [forecast what an action is worth](/studies/cell/reward).
+1. **Acting** in four [tiny worlds](/studies/agent/act#worlds): the unit passes two, a [minimal core](/studies/agent/core) learns all four. The unit can already [forecast what an action is worth](/studies/cell/reward).
 
 Open: making values on graphs, which growth finds too late. Waiting: digits, spoken digits, citations, the dashboard (it shows an [earlier model](/dashboards/flow)), more tuning of the learning rate.

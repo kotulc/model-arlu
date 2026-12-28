@@ -15,7 +15,8 @@ description: "What comes next for the unit: reward as a forecast, then acting in
 | Done | A baseline that can be rerun, and quicker growth | [Results](/archive/growth-plan) |
 | Done | [Speed](#speed): a full check in minutes, not hours | Same scores within 0.02 |
 | 1, mostly done | **[Reward as a forecast](#reward).** Decide how a node holds a value | It forecasts the reward of a fixed policy in `walk`, `trap` and `casino` |
-| 2 | **[Acting](#acting).** Four tiny worlds, one at a time | Within 0.05 of the circuit agent in each |
+| 2, half done | **[Acting](#acting).** Four tiny worlds, one at a time | Within 0.05 of the circuit agent in each |
+| 3, explored | **[Atari](#atari).** A few games, one life each | Clearly above random play in games that were held back |
 
 ## Speed [#speed]
 
@@ -69,6 +70,17 @@ One world at a time, each for one ability; the next only after the last has pass
 | `cue` | Memory, so growth | 0.83 |
 | `swap` | Change without notice: forgetting, and a learning rate that has fallen | 0.89 |
 
+**State 2026-12-28** ([study](/studies/agent/core)):
+
+| World | Unit | Minimal core |
+|---|---|---|
+| `walk` | 0.93, passed | 0.96 |
+| `trap` | 0.86, passed | 0.92 |
+| `cue` | Not tested | 0.91 |
+| `swap` | **0.34, failed** | 0.95 |
+
+So the learning rule is fit for acting, and the unit's averaged weights are not. Next: the core's traces and its step for rare inputs in the unit.
+
 The scores are from `results/agent/act.json`, all parts, last quarter of 10,000 steps; 1 is a perfect policy, about 0.9 the ceiling with random moves. Use the same
 steps and number of agents, each with its own life.
 
@@ -76,6 +88,13 @@ Two things change against step 1: the truth takes the *best* next action, which 
 Moves are random now and then, and kept up for a while, as in the circuit agent.
 
 **`swap` decides.** If the unit can't get close in these four, go back to separate models for scenes and puzzles instead of adding parts.
+
+## 3. Atari [#atari]
+
+First tries: Freeway is learned, Pong and Breakout slowly ([results](/studies/agent/core#atari)). In order: better forecasts, the world model, then a final score
+on games that were not used for choosing anything.
+
+**Load:** the laptop has no fan. Long runs with all cores only with the lid open.
 
 ## Open [#later]
 

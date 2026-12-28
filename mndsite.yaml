@@ -17,7 +17,7 @@ nav_order:
   studies/circuit: [tolerance, rules, forming, memory, grow, depth]
   studies/population: [diversity, council, module, skills, questions, prune, library, pools]
   studies/population/pools: [holding, recruiting, local, template, competition, traits]
-  studies/agent: [curiosity, act, general, catch, ablation]
+  studies/agent: [core, curiosity, act, general, catch, ablation]
   archive: [unit-plan, growth-plan, models, studies, dashboards, ideas, background, framework]
   archive/models: [v3, v2, v1, v0, competitive, scratch, candidates]
   archive/models/v3: [approach, design-log, biology]

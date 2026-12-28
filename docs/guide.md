@@ -13,6 +13,8 @@ From the repository root. Runs use up to 10 workers at low priority. Circuits ne
 |---|---|
 | `python scripts/unit.py --steps 900` | The unit on moving shapes, about 2 minutes on a GPU |
 | `python scripts/riddles.py --puzzles majority` | The unit on puzzles (all 14 without the option) |
+| `python scripts/core.py` | The minimal core in all 14 tiny worlds, about 15 seconds ([study](/studies/agent/core)); `--in catch chase` for pixel games |
+| `python scripts/quick.py --in Pong` | The same on Atari, about 3 seconds per 10,000 steps; needs `pip install ale-py` |
 | `python scripts/rewards.py` | Reward as a forecast in three tiny worlds, 1 to 2 minutes on a CPU ([study](/studies/cell/reward)) |
 | `python scripts/one_run.py` | Two ways growth can judge a part, with one run; seconds on a CPU, no packages needed |
 | `python scripts/baseline.py --quick` | What a change breaks, about 1.5 minutes |
