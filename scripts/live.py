@@ -37,8 +37,8 @@ def run(job):
         sense = Signals(INPUTS, args.twos)
     elif not args.cell:
         sense = (Things if atari and args.things else Grid)(kinds, size, args.near)
-    elif atari or args.deep:
-        sense = CellThings(kinds, size, args.near, args.cell, args.deep, whole=atari)
+    elif atari:
+        sense = CellThings(kinds, size, args.near, args.cell, args.deep, args.place)
     else:
         sense = Cells(kinds, size, args.near, args.talk)
     life = Mind(args, sense.D, ACTIONS if name in TINY else world.actions, seed)
@@ -71,7 +71,7 @@ def run(job):
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    for name, v in dict(seeds=2, steps=10000, seed=0, jobs=6, cells=42, colors=8, things=1, any=1, near=4, over=0, again=1, long=20, test=20000, rounds=10, twos=0, cell=1, deep=0, talk=9, grow=300, depth=8, watch=20, every=100, few=30).items():
+    for name, v in dict(seeds=2, steps=10000, seed=0, jobs=6, cells=42, colors=8, things=1, any=1, near=4, over=0, again=1, long=20, test=20000, rounds=10, twos=0, cell=1, deep=1, place=1, talk=9, grow=300, depth=8, watch=20, every=100, few=30).items():
         p.add_argument("--" + name, type=int, default=v)
     for name, v in dict(rate=0.1, whim=0.05, curious=1, bored=0.1, sticky=0, slow=10000, clear=6, worth=0.01, new=0.1, stretch=100).items():
         p.add_argument("--" + name, type=float, default=v)

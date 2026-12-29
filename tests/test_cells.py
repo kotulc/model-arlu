@@ -56,3 +56,10 @@ def test_with_deep_the_others_hear_which_way_a_thing_moves():
 def test_talking_is_what_makes_them_play():
     score = [live.run((live.parser().parse_args(["--steps", "4000", "--talk", k]), "avoid", 0))["score"][-1] for k in ("0", "9")]
     assert score[0] < 0.4 and score[1] > 0.7
+
+
+def test_with_place_a_thing_alone_knows_where_it_is():
+    def heard(place, x):
+        return set(cells.CellThings(2, 42, place=place)(frame((0, 20, x), N=42)).tolist())
+
+    assert heard(0, 20) == heard(0, 19) and heard(1, 20) != heard(1, 19)  # the walls alone are far, so only roughly known

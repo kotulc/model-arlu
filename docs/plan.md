@@ -93,11 +93,12 @@ Moves are random now and then, and kept up for a while, as in the circuit agent.
 
 ## 3. Atari [#atari]
 
-**Target met 2026-12-28:** [the mind](/models/mind#atari) is ahead of the deep Q-learner DER on Atari 100k, median 0.25 against 0.16, with [horizons](/models/mind#horizons) and better [exploring](/models/mind#exploring). The lead is modest.
+**Target met 2026-12-28:** [the mind](/models/mind#atari) is ahead of the deep Q-learner DER on Atari 100k, median 0.26 against 0.16, with [horizons](/models/mind#horizons) and better [exploring](/models/mind#exploring). The lead is modest.
 
 | Next | Why |
 |---|---|
 | Games that hardly start: DemonAttack, Seaquest, Frostbite, PrivateEye | They hold the median down |
+| Learning more from each experience | [Three times the experience](/models/mind#limits) helps, three times the practice doesn't |
 | Steadier lives | Pong ends anywhere from -17 to 5 |
 | What the inputs leave out | On recorded games [neither depth nor the step rule](/models/mind#atari-growth) was the limit |
 | The next mark: SPR, median 0.42 | The strongest of the simple published methods |
@@ -113,7 +114,7 @@ The unit has the form of a [cellular automaton](/vision), the mind has the quick
 | Step | State, 2026-12-29 |
 |---|---|
 | Small games from places alone | **Done** with [cells that talk](/models/mind#cells): 0.80, against 0.77 with hand-made distances |
-| Atari from places alone | Level with hand-made distances; SPR is still ahead in 17 of 26 games |
+| Atari from places alone | Level with hand-made distances, and ahead with a [landmark](/models/mind#cells): mean 0.52 against 0.44. SPR is still ahead in 16 of 26 games |
 | Scenes and puzzles, within 0.02 of today's scores | Open |
 
 ## Open [#later]

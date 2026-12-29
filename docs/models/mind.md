@@ -13,7 +13,7 @@ description: "One small model that learns to act and grows the inputs it misses:
 |---|---|
 | What is it? | A layer of weights that grows deeper inputs where it keeps failing, one local error, and a memory it practices from |
 | Is it general? | The same code and setting learn tiny worlds, small games and Atari. Only the [adapter](#adapters) in front differs |
-| Does it learn fast? | [Atari 100k](#atari): ahead of the deep Q-learner DER, median 0.25 against 0.16. Newer methods are well ahead: SPR 0.42 |
+| Does it learn fast? | [Atari 100k](#atari): ahead of the deep Q-learner DER, median 0.26 against 0.16. Newer methods are well ahead: SPR 0.42 |
 | What does it cost? | 1 to 8 minutes per game on one CPU core, no GPU |
 | How new is it? | Not very. It is **Q-learning with replay**. Growing inputs from errors and forecasting at several horizons are known ideas too ([below](#growth)). Its own parts are how these are joined, the forecast in shares, curiosity, and how it picks memories |
 
@@ -94,15 +94,20 @@ Small games, 8 lives each:
 
 `breakout` is shaky: on 14 × 14 the same lives get only 0.09, where lives that learned there get 0.44. `chase` is hardly learned at all on 20 × 20.
 
-On Atari, neighboring cells of one color act as one, and what they hear is worked out directly instead of in rounds. They also pass on which way they move (`--deep 1`). All 26 games, same seeds:
+On Atari, neighboring cells of one color act as one, and what they hear is worked out directly instead of in rounds. They also pass on which way they move. All 26 games, same seeds:
 
 | | Mean | Median | Better than SPR in |
 |---|---|---|---|
 | Hand-made distances | 0.44 (0.40 to 0.48) | 0.25 (0.21 to 0.34) | 9 of 26 |
-| **Talking cells** | 0.43 (0.36 to 0.52) | 0.21 (0.18 to 0.26) | 9 of 26 |
+| Talking cells | 0.43 (0.36 to 0.52) | 0.21 (0.18 to 0.26) | 9 of 26 |
+| **Talking cells and a landmark** | **0.52** (0.48 to 0.55) | **0.26** (0.18 to 0.31) | **10 of 26** |
+
+**The landmark:** every cell also hears exactly where it is from one corner of the field (`--place 1`). It belongs to Atari's adapter, not to the cell: what is learned from it doesn't carry over to other sizes.
+
+Without the landmark, against hand-made distances:
 
 - **Better where things meet things:** Breakout 0.24 → 0.76, Boxing 0.45 → 0.89, DemonAttack 0.02 → 0.18, Krull 2.35 → 3.21.
-- **Worse where place matters:** RoadRunner 2.07 → 0.82, BankHeist 0.41 → 0.22, MsPacman 0.34 → 0.19. A cell knows only roughly how far the walls are. Pong fell too, 0.58 → 0.19; its lives differ a lot.
+- **Worse where place matters:** RoadRunner 2.07 → 0.82, BankHeist 0.41 → 0.22, MsPacman 0.34 → 0.19. A cell knows only roughly how far the walls are. The landmark brought RoadRunner (2.37), BankHeist (0.39) and MsPacman (0.31) back. Pong fell too, 0.58 → 0.19; its lives differ a lot.
 - With 3 lives, a single game's difference can be luck.
 
 **Tried on top, nothing kept.** Twelve games, 50,000 steps, 3 lives. Krull alone moves the mean by up to 0.09, so the gain while learning says more:
@@ -177,52 +182,52 @@ Before growth and horizons, 2026-12-28; the [newer scores](#growth) are higher.
 100,000 steps per game, then ten games with nothing learned. 3 lives per game, new seeds. 0 is random play, 1 a person.
 Other scores are published ones ([SPR paper, table 4](https://arxiv.org/abs/2007.05929)).
 
-| Games | | **Mind** | Mind, 12-28 | DER | SPR |
+| Games | | **Mind** | Hand-made distances | DER | SPR |
 |---|---|---|---|---|---|
-| All 26 | Median | **0.25** (0.21 to 0.34) | 0.22 | 0.16 | 0.42 |
-| | Mean | **0.44** (0.40 to 0.48) | 0.41 | 0.29 | 0.70 |
-| | Better than DER in | **16 of 26** | 16 | | |
-| 13 never tuned on | Median | **0.31** | 0.35 | 0.22 | |
-| | Mean | **0.45** | 0.30 | 0.33 | |
-| | Better than DER in | **8 of 13** | 6 | | |
-| All but Krull | Mean | 0.36 | 0.27 | 0.25 | |
+| All 26 | Median | **0.26** (0.18 to 0.31) | 0.25 | 0.16 | 0.42 |
+| | Mean | **0.52** (0.48 to 0.55) | 0.44 | 0.29 | 0.70 |
+| | Better than DER in | **15 of 26** | 16 | | |
+| | Better than SPR in | **10 of 26** | 9 | | |
+| 13 not tuned on before the cells | Median | **0.31** | 0.31 | 0.22 | |
+| | Mean | **0.50** | 0.45 | 0.33 | |
+| All but Krull | Mean | 0.40 | 0.36 | 0.25 | |
 
-- 2026-12-29, with horizons, [exploring](#exploring) and hand-made distances, without growth (`--cell 0 --grow 0`). [Talking cells](#cells) come out level. The version of 12-28 had neither; same seeds for both.
-- In brackets: 95% range from drawing the lives anew. Each of the three runs alone has a median of 0.23 to 0.31 (12-28: 0.19 to 0.22).
-- **Still a modest lead**, and the two ranges overlap. RoadRunner (0.55 → 2.07) carries most of the gain in the mean; BattleZone, BankHeist and Boxing rose too, Krull, Jamesbond and Frostbite fell.
-- The 13 games had been run once before, with the earlier version; no setting was chosen on them.
+- 2026-12-29: [talking cells](#cells) with a landmark, without growth (`--grow 0`). "Hand-made distances" is the version just before (`--cell 0`); same seeds for both.
+- In brackets: 95% range from drawing the lives anew. Each of the three runs alone has a median of 0.22 to 0.27.
+- **The mean rose, the median didn't.** Krull, KungFuMaster, Breakout, RoadRunner and Gopher rose most; Pong and Kangaroo fell.
+- The 13 games were never used to choose a setting up to the cells. **The landmark was chosen on twelve games, five of them from the 13** (RoadRunner, MsPacman, KungFuMaster, Kangaroo, Jamesbond), with other seeds.
 
 <details>
-<summary>All 26 games (* never tuned on)</summary>
+<summary>All 26 games (* not tuned on before the cells)</summary>
 
-| Game | Random | **Mind** | DER | SPR | Person | Mind, 0 to 1 | Mind, 12-28 | DER, 0 to 1 |
-|---|---|---|---|---|---|---|---|---|
-| Krull | 1,598 | **4,103** | 2,852 | 3,689 | 2,666 | 2.35 | 3.91 | 1.17 |
-| RoadRunner * | 11.5 | **16,207** | 9,600 | 14,220 | 7,845 | 2.07 | 0.55 | 1.22 |
-| Freeway | 0.0 | **28.2** | 27.9 | 24.4 | 29.6 | 0.95 | 1.00 | 0.94 |
-| Gopher * | 258 | **1,713** | 350 | 715 | 2,412 | 0.68 | 0.58 | 0.04 |
-| Pong | -20.7 | **-0.2** | -19.3 | -5.9 | 14.6 | 0.58 | 0.37 | 0.04 |
-| CrazyClimber * | 10,780 | **24,531** | 16,185 | 42,924 | 35,829 | 0.55 | 0.39 | 0.22 |
-| KungFuMaster * | 258 | **12,054** | 14,346 | 13,193 | 22,736 | 0.52 | 0.62 | 0.63 |
-| Kangaroo * | 52.0 | **1,507** | 779 | 3,276 | 3,035 | 0.49 | 0.43 | 0.24 |
-| Boxing | 0.1 | **5.5** | 0.2 | 35.8 | 12.1 | 0.45 | 0.14 | 0.01 |
-| BankHeist | 14.2 | **320** | 51.0 | 381 | 753 | 0.41 | 0.19 | 0.05 |
-| MsPacman * | 307 | **2,583** | 1,204 | 1,313 | 6,952 | 0.34 | 0.24 | 0.13 |
-| Assault * | 222 | **383** | 431 | 571 | 742 | 0.31 | 0.34 | 0.40 |
-| Jamesbond * | 29.0 | **100** | 302 | 365 | 303 | 0.26 | 0.53 | 1.00 |
-| Breakout | 1.7 | **8.7** | 1.9 | 17.1 | 30.5 | 0.24 | 0.31 | 0.01 |
-| UpNDown | 533 | **3,075** | 2,877 | 28,138 | 11,693 | 0.23 | 0.25 | 0.21 |
-| BattleZone * | 2,360 | **10,096** | 10,125 | 16,651 | 37,188 | 0.22 | 0.05 | 0.22 |
-| ChopperCommand * | 811 | **2,017** | 862 | 975 | 7,388 | 0.18 | 0.09 | 0.01 |
-| Qbert * | 164 | **1,727** | 1,153 | 669 | 13,455 | 0.12 | 0.04 | 0.07 |
-| Hero | 1,027 | **4,435** | 6,857 | 7,019 | 30,826 | 0.11 | 0.07 | 0.20 |
-| Alien * | 228 | **999** | 740 | 802 | 7,128 | 0.11 | 0.08 | 0.07 |
-| Amidar | 5.8 | **152** | 189 | 176 | 1,720 | 0.09 | 0.05 | 0.11 |
-| Asterix | 210 | **843** | 471 | 978 | 8,503 | 0.08 | 0.08 | 0.03 |
-| Frostbite | 65.2 | **260** | 867 | 1,822 | 4,335 | 0.05 | 0.20 | 0.19 |
-| DemonAttack | 152 | **191** | 508 | 545 | 1,971 | 0.02 | 0.02 | 0.20 |
-| Seaquest | 68.4 | **181** | 354 | 583 | 42,055 | 0.00 | 0.01 | 0.01 |
-| PrivateEye * | 24.9 | **38.1** | 97.8 | 124 | 69,571 | 0.00 | 0.00 | 0.00 |
+| Game | Random | **Mind** | DER | SPR | Person | Mind, 0 to 1 | Hand-made distances | DER, 0 to 1 | SPR, 0 to 1 |
+|---|---|---|---|---|---|---|---|---|---|
+| Krull | 1,598 | **5,332** | 2,852 | 3,689 | 2,666 | 3.50 | 2.35 | 1.17 | 1.96 |
+| RoadRunner * | 11.5 | **18,600** | 9,600 | 14,220 | 7,845 | 2.37 | 2.07 | 1.22 | 1.81 |
+| Gopher * | 258 | **2,295** | 350 | 715 | 2,412 | 0.95 | 0.68 | 0.04 | 0.21 |
+| Freeway | 0.0 | **25.1** | 27.9 | 24.4 | 29.6 | 0.85 | 0.95 | 0.94 | 0.82 |
+| KungFuMaster * | 258 | **18,107** | 14,346 | 13,193 | 22,736 | 0.79 | 0.52 | 0.63 | 0.58 |
+| CrazyClimber * | 10,780 | **29,593** | 16,185 | 42,924 | 35,829 | 0.75 | 0.55 | 0.22 | 1.28 |
+| Boxing | 0.1 | **8.3** | 0.2 | 35.8 | 12.1 | 0.68 | 0.45 | 0.01 | 2.97 |
+| Breakout | 1.7 | **20.7** | 1.9 | 17.1 | 30.5 | 0.66 | 0.24 | 0.01 | 0.53 |
+| BankHeist | 14.2 | **302** | 51.0 | 381 | 753 | 0.39 | 0.41 | 0.05 | 0.50 |
+| Assault * | 222 | **403** | 431 | 571 | 742 | 0.35 | 0.31 | 0.40 | 0.67 |
+| Kangaroo * | 52.0 | **987** | 779 | 3,276 | 3,035 | 0.31 | 0.49 | 0.24 | 1.08 |
+| MsPacman * | 307 | **2,367** | 1,204 | 1,313 | 6,952 | 0.31 | 0.34 | 0.13 | 0.15 |
+| Pong | -20.7 | **-10.5** | -19.3 | -5.9 | 14.6 | 0.29 | 0.58 | 0.04 | 0.42 |
+| Jamesbond * | 29.0 | **90.0** | 302 | 365 | 303 | 0.22 | 0.26 | 1.00 | 1.23 |
+| UpNDown | 533 | **2,751** | 2,877 | 28,138 | 11,693 | 0.20 | 0.23 | 0.21 | 2.47 |
+| BattleZone * | 2,360 | **7,500** | 10,125 | 16,651 | 37,188 | 0.15 | 0.22 | 0.22 | 0.41 |
+| Alien * | 228 | **1,065** | 740 | 802 | 7,128 | 0.12 | 0.11 | 0.07 | 0.08 |
+| Qbert * | 164 | **1,650** | 1,153 | 669 | 13,455 | 0.11 | 0.12 | 0.07 | 0.04 |
+| DemonAttack | 152 | **302** | 508 | 545 | 1,971 | 0.08 | 0.02 | 0.20 | 0.22 |
+| Asterix | 210 | **868** | 471 | 978 | 8,503 | 0.08 | 0.08 | 0.03 | 0.09 |
+| ChopperCommand * | 811 | **1,313** | 862 | 975 | 7,388 | 0.08 | 0.18 | 0.01 | 0.02 |
+| Amidar | 5.8 | **124** | 189 | 176 | 1,720 | 0.07 | 0.09 | 0.11 | 0.10 |
+| Hero | 1,027 | **3,037** | 6,857 | 7,019 | 30,826 | 0.07 | 0.11 | 0.20 | 0.20 |
+| Frostbite | 65.2 | **249** | 867 | 1,822 | 4,335 | 0.04 | 0.05 | 0.19 | 0.41 |
+| Seaquest | 68.4 | **174** | 354 | 583 | 42,055 | 0.00 | 0.00 | 0.01 | 0.01 |
+| PrivateEye * | 24.9 | **-0.2** | 97.8 | 124 | 69,571 | 0.00 | 0.00 | 0.00 | 0.00 |
 
 </details>
 
@@ -262,6 +267,21 @@ Can growth replace the hand-made distances? **No, not as it works today.** Ten t
 - Freeway, Boxing and Pong need the distances most; BankHeist does as well without.
 - Waking kinds of distances looked clearly better on three lives, and worse on three new ones. It gains nothing, so it was dropped.
 
+### What limits the weak games [#limits]
+
+Six games far behind SPR, 3 lives each, talking cells without the landmark:
+
+| | 100,000 steps | Practice three times as much | **Three times the experience** | SPR, 100,000 steps |
+|---|---|---|---|---|
+| CrazyClimber | 0.76 | 0.82 | **2.06** | 1.28 |
+| Boxing | 0.56 | 0.44 | **1.82** | 2.97 |
+| Kangaroo | 0.50 | 0.51 | 0.49 | 1.08 |
+| UpNDown | 0.34 | 0.31 | 0.45 | 2.47 |
+| Jamesbond | 0.07 | 0.13 | **0.28** | 1.23 |
+| Frostbite | 0.05 | 0.05 | 0.22, one life of three | 0.41 |
+
+**It learns too little from each experience.** Going over the same memories more often doesn't make up for it, and looking further ahead (to 0.98) doesn't help either. In UpNDown and Kangaroo more experience hardly helps: something else is missing.
+
 ## What made the difference [#difference]
 
 | Change | Effect |
@@ -280,10 +300,10 @@ Can growth replace the hand-made distances? **No, not as it works today.** Ten t
 
 | Weakness | Detail |
 |---|---|
-| Games that hardly start | DemonAttack 0.02, Seaquest 0.00, PrivateEye 0.00, Frostbite 0.05 |
-| Lives differ a lot | Pong: 4.4, -5.0, 0.0 points |
+| Games that hardly start | DemonAttack 0.08, Seaquest 0.00, PrivateEye 0.00, Frostbite 0.04 |
+| Lives differ a lot | Pong: -17.4, -9.4, -4.8 points |
 | Growth needs a hint | Three inputs of which no two say anything are found only by luck (`odd`) |
 | Memory grows | It keeps every step |
 
-Run it: `python scripts/live.py` (tiny worlds and games, about a minute), `--in deep`, `--in Pong Boxing --steps 99400`, `--in atari --steps 99400`. On Atari, `--grow 0` takes less than half the time; `--deep 1` lets cells pass on how they move, `--cell 0` brings back hand-made distances.
+Run it: `python scripts/live.py` (tiny worlds and games, about a minute), `--in deep`, `--in Pong Boxing --steps 99400`, `--in atari --steps 99400`. On Atari, `--grow 0` takes less than half the time; `--place 0` takes the landmark away, `--cell 0` brings back hand-made distances.
 Records: `results/mind/`.

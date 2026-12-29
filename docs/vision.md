@@ -76,7 +76,7 @@ Neither model is there yet. With [talking cells](/models/mind#cells) in front, t
 | 1. Small games, given only what is where, no distances | As good as the mind with hand-made distances | **Yes**: 0.80 against 0.77 over five games |
 | 2. The same with cells that don't talk | Clearly worse; otherwise talking did nothing | **Yes**: 0.10 |
 | 3. A larger field, without new learning | Most of the score stays | **Mostly**: no worse than lives that learned there in three of four games, though one of them is hardly learned at all; `breakout` 0.33 against 0.46 |
-| 4. Atari from places alone | As good as with hand-made distances | **Level**, not better: mean 0.43 against 0.44, median 0.21 against 0.25 |
+| 4. Atari from places alone | As good as with hand-made distances | **Level**, not better: mean 0.43 against 0.44, median 0.21 against 0.25. With a landmark to tell places apart, 0.52 and 0.26 |
 
 **Not emergent yet, strictly:** the message a cell passes on (the nearest thing of each kind, and how far) was designed by hand. A first try at cells that pass on [what they learned](/models/mind#cells) brought nothing.
 
