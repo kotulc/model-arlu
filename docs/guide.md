@@ -14,7 +14,7 @@ From the repository root. Runs use up to 10 workers at low priority. Circuits ne
 | `python scripts/unit.py --steps 900` | The unit on moving shapes, about 2 minutes on a GPU |
 | `python scripts/riddles.py --puzzles majority` | The unit on puzzles (all 14 without the option) |
 | `python scripts/core.py` | The minimal core in all 14 tiny worlds, about 15 seconds ([study](/studies/agent/core)); `--in catch chase` for pixel games |
-| `python scripts/live.py` | [The mind](/models/mind) in 14 tiny worlds and 5 small games, under a minute |
+| `python scripts/live.py` | [The mind](/models/mind) in 14 tiny worlds and 5 small games, about a minute; `--in deep` for three that need depth |
 | `python scripts/live.py --in Pong --steps 99400` | The mind on Atari, 1 to 8 minutes a game; `--in atari` for all 26. Needs `pip install ale-py` |
 | `python scripts/unit_acts.py` | The unit acting in four tiny worlds, about 3 minutes |
 | `python scripts/rewards.py` | Reward as a forecast in three tiny worlds, 1 to 2 minutes on a CPU ([study](/studies/cell/reward)) |

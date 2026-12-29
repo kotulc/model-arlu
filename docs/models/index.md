@@ -9,7 +9,7 @@ description: "The unit, the current model, and the earlier ones: cell, circuit, 
 
 | Level | What it is | Adds | Status |
 |---|---|---|---|
-| [The mind](/models/mind) | One layer of weights that practices from memory, behind small adapters | Acting, from tiny worlds to Atari | **Current** |
+| [The mind](/models/mind) | A layer of weights that practices from memory and grows deeper inputs where it keeps failing, behind small adapters | Acting, from tiny worlds to Atari | **Current** |
 | [The unit](/models/unit) | One kind of node: it moves values, makes its own, looks others up and doubts itself | Scenes, puzzles and memory with one recipe | **Current** |
 | [Flow medium](/models/flow) | The space-time medium on any graph, with levels and memory added where they pay, and readers that answer questions | One configuration for twelve domains, from shapes to spoken digits | Earlier; now in the unit, except readers |
 | [Space-time medium](/models/spacetime) | A grid of cells sharing two weight maps; values move by learned shares, after cells hear each other | Moving whole objects from recent change alone | Earlier |

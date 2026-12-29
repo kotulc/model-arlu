@@ -1,21 +1,21 @@
 ---
 title: The mind
-description: "One small model that learns to act: told which inputs are on, it learns the 14 tiny worlds, small pixel games and Atari with one setting. On Atari 100k it is ahead of the deep Q-learner DER, and behind newer methods."
+description: "One small model that learns to act and grows the inputs it misses: it learns tiny worlds, small pixel games and Atari with one setting. On Atari 100k it is ahead of the deep Q-learner DER, and behind newer methods."
 ---
 
 # The mind
 
-**The current model for acting**, `scripts/mind.py`, about 120 lines. The [unit](/models/unit) is still the model for scenes and puzzles.
+**The current model for acting**, `scripts/mind.py`, about 270 lines. The [unit](/models/unit) is still the model for scenes and puzzles.
 
 ## In short [#short]
 
 | Question | Answer, 2026-12-28 |
 |---|---|
-| What is it? | One layer of weights, one local error, and a memory it practices from |
+| What is it? | A layer of weights that grows deeper inputs where it keeps failing, one local error, and a memory it practices from |
 | Is it general? | The same code and setting learn tiny worlds, small games and Atari. Only the [adapter](#adapters) in front differs |
 | Does it learn fast? | [Atari 100k](#atari): ahead of the deep Q-learner DER, median 0.22 against 0.16. Newer methods are well ahead: SPR 0.42 |
 | What does it cost? | 1 to 8 minutes per game on one CPU core, no GPU |
-| How new is it? | Not very. It is **Q-learning with one layer, replay and well-chosen inputs**. Its own parts are the forecast in shares, curiosity, and how it picks memories |
+| How new is it? | Not very. It is **Q-learning with replay**. Growing inputs from errors and forecasting at several horizons are known ideas too ([below](#growth)). Its own parts are how these are joined, the forecast in shares, curiosity, and how it picks memories |
 
 ## How it works [#how]
 
@@ -23,6 +23,8 @@ description: "One small model that learns to act: told which inputs are on, it l
 |---|---|
 | **Input** | A list of which inputs are on. Nothing else reaches it, apart from the reward |
 | **Forecast** | For each action, which share of the most it ever met will follow: good, bad, news, or nothing. It does what promises most |
+| **Horizons** | It forecasts at three: what comes at once, what looking about 5 steps ahead adds, and what looking about 20 ahead adds. [Why](#horizons) |
+| **Growth** | Where two inputs keep being wrong together, it grows a new one. [How](#growth) |
 | **News** | Surprise beyond the usual at this place counts as good. That makes it curious, and luck gets boring |
 | **Memory** | It keeps every step: what was on, what it did, what came of it |
 | **Practice** | After every step it goes through one stretch of 20 remembered steps, last one first. What each should have said: the reward, plus what the next one should have. The last one takes the best forecast of today |
@@ -35,17 +37,58 @@ An adapter turns what a world shows into inputs that are on or off (`scripts/ada
 
 | World | Inputs |
 |---|---|
-| Tiny worlds | Each signal is high, low or silent. What is on now, how long ago it was last on, and all twos of these |
+| Tiny worlds | Each signal is high, low or silent. What is on now, and how long ago it was last on |
 | Games on a grid | What is where, and what is where relative to what, now and a step ago |
 | Atari | The same for whole things (neighboring cells of a color) in 8 colors, plus "anything, whatever its color" |
 
 **Far is coarser:** in space and in time, distances share an input the further away they are.
 
-The adapters do real work: twos of inputs solve `xor`, "how long ago" solves `recall`. The model learns no inputs of its own.
+The adapters still do real work: "how long ago" solves `recall`, and in games they offer what is where relative to what.
+
+## Growth [#growth]
+
+**Added 2026-12-29.** The model starts with one layer on simple inputs and grows deeper only where it keeps failing.
+
+| Step | |
+|---|---|
+| **Collect** | For every two inputs on together, it adds up what was wrong. Chance errors cancel out; if they keep pointing the same way, the two need an input of their own |
+| **Compete** | Every 100 steps, only the pair that explains most of the error grows, if it is clearly no accident (6 standard errors) and worth it (1% of the error) |
+| **Start over** | A new input changes the errors, so the count starts from zero |
+| **Stack** | Grown inputs can be combined again. Depth comes from that |
+
+New inputs also apply to everything remembered, because the memory keeps only the given ones. With hundreds of inputs on, only the 30 with the largest weights compete.
+The idea of growing where errors add up is that of [iFDD](https://dblp.org/rec/conf/icml/GeramifardDRRH11.html) (Geramifard and others, 2011).
+
+**Three new worlds need more than two inputs together** (`--in deep`): `pick`, one bit says which of two others to believe; `pick4`, two bits point to one of four; `odd`, whether three bits are odd.
+
+| Last quarter of 10,000 steps | Before: hand-made pairs, one horizon | Horizons, no pairs | **Horizons and growth** |
+|---|---|---|---|
+| 14 tiny worlds | 0.87 | 0.83 | **0.93** |
+| `xgoal` | 0.68 | 0.03 | **0.88** |
+| `pick` | 0.82 | 0.44 | **0.95** |
+| `pick4` | 0.49 | 0.28 | **0.95** |
+| `odd` | 0.02 | -0.01 | **0.56** |
+| 5 small games | 0.71 | 0.76 | **0.78** |
+
+8 new lives each, one setting for all; about 0.95 is the ceiling. It grows 40 to 85 inputs per life.
+
+- **Where it grows matters, not how much.** Inputs grown at random leave `xgoal` at 0.01 (4 lives, one horizon).
+- **Depth is used.** Limited to pairs, `pick4` falls from 0.92 to 0.75, `xgoal` from 0.91 to 0.62 and `odd` from 0.69 to 0 (4 lives).
+- **Weak spot: `odd`.** No two of its bits give any hint, so growing step by step finds it only by luck; some lives never do.
+
+## Horizons [#horizons]
+
+**One long view hides what comes at once.** Looking 50 steps ahead, a reward right now is 2% of the scale, and later luck drowns it: `pick4` got 0.33 that way and 0.88 looking 2 steps ahead.
+But no one view suits all worlds: a short one fails `far`.
+
+So the forecast is split. The first horizon says what comes at once, each further one only **what looking further adds**, each on its own scale. The move follows the sum.
+The split is that of [TD(Δ)](https://arxiv.org/abs/1902.01883) (Romoff and others, 2019).
 
 ## Results [#results]
 
 ### Tiny worlds and small games [#small]
+
+Before growth and horizons, 2026-12-28; the [newer scores](#growth) are higher.
 
 8 new lives, 10,000 steps, last quarter; 1 is perfect, about 0.95 the ceiling with 5% random moves.
 
@@ -57,6 +100,8 @@ The adapters do real work: twos of inputs solve `xor`, "how long ago" solves `re
 | 5 small games | 0.73 | **0.77** | 0.60 after 5,000 steps |
 
 ### Atari 100k [#atari]
+
+All 26 games were run **before** growth and horizons; what these change on Atari is [below](#atari-growth).
 
 100,000 steps per game, then ten games with nothing learned. 3 lives per game, new seeds. 0 is random play, 1 a person.
 Other scores are published ones ([SPR paper, table 4](https://arxiv.org/abs/2007.05929)).
@@ -109,6 +154,27 @@ Other scores are published ones ([SPR paper, table 4](https://arxiv.org/abs/2007
 
 </details>
 
+### Growth and horizons on Atari [#atari-growth]
+
+**No gain so far.** Ten tuning games, 3 lives each, same seeds; differences this small are noise.
+
+| | Mean | Median | Time |
+|---|---|---|---|
+| Before (the version of the 26 games, commit `faf6a5a`) | 0.25 | 0.17 | |
+| Horizons 0, 0.8, 0.98 | 0.28 | 0.14 | |
+| **Today's setting:** horizons 0, 0.8, 0.95 and growth | 0.20 | 0.15 | About 17 min |
+| The same without growth | 0.24 | 0.16 | About 7 min |
+| Actions share parts (direction, fire), horizons to 0.98 | 0.26 | 0.16 | Dropped |
+
+**Why growth doesn't help here:** the adapter already offers the useful combinations. Readers fitted to five recorded lives forecast the coming reward as well with one layer as with a hidden one:
+
+| Correlation with the reward of the next 10 steps or so | Pong | DemonAttack | Seaquest | Breakout | Hero |
+|---|---|---|---|---|---|
+| One layer | 0.87 | 0.38 | 0.47 | 0.90 | 0.99 |
+| With a hidden layer | 0.88 | 0.38 | 0.48 | 0.91 | 1.00 |
+
+Another step rule doesn't help either: of 14 tried on the recordings, today's is among the best. So what limits the weak games is neither depth nor the step rule. Open: what the inputs leave out, and exploring.
+
 ## What made the difference [#difference]
 
 | Change | Effect |
@@ -129,8 +195,9 @@ Other scores are published ones ([SPR paper, table 4](https://arxiv.org/abs/2007
 |---|---|
 | Games that hardly start | DemonAttack 0.02, Seaquest 0.01, Qbert 0.04, PrivateEye 0.00 |
 | Lives differ a lot | Pong: -10.8, 4.6 and -17.0 points |
-| It learns no inputs | What the adapter doesn't offer can't be learned |
+| Growth needs a hint | Three inputs of which no two say anything are found only by luck (`odd`) |
+| A life may never start | In some settings one of three Freeway lives never met a reward |
 | Memory grows | It keeps every step |
 
-Run it: `python scripts/live.py` (tiny worlds and games, under a minute), `--in Pong Boxing --steps 99400`, `--in atari --steps 99400` (about 40 minutes).
+Run it: `python scripts/live.py` (tiny worlds and games, about a minute), `--in deep`, `--in Pong Boxing --steps 99400`, `--in atari --steps 99400`. On Atari, `--grow 0` takes less than half the time.
 Records: `results/mind/`.

@@ -99,12 +99,15 @@ Moves are random now and then, and kept up for a while, as in the circuit agent.
 |---|---|
 | Games that hardly start: DemonAttack, Seaquest, Qbert, PrivateEye | They hold the median down |
 | Steadier lives | Pong ends anywhere from -17 to 5 |
-| Inputs that are grown when needed | The adapters offer all twos now; the model should pick |
+| Exploring | Some lives never meet a first reward (Freeway) |
+| What the inputs leave out | On recorded games [neither depth nor the step rule](/models/mind#atari-growth) was the limit |
 | The next mark: SPR, median 0.42 | The strongest of the simple published methods |
 
 **Load:** the laptop has no fan. Long runs with all cores only with the lid open.
 
 ## 4. One model [#one]
+
+**Growth moved into the mind on 2026-12-29:** it [grows its own inputs](/models/mind#growth) and no longer needs hand-made pairs in the tiny worlds.
 
 The mind acts, the unit does scenes and puzzles. Test whether practice from memory and the adapters serve puzzles and scenes too; if so, the unit can shrink.
 
