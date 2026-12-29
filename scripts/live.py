@@ -1,5 +1,5 @@
 """One model (mind.py) in every world: the tiny worlds (worlds.py), small pixel games (games.py) and Atari (atari.py). Only the adapter
-that lists which inputs are on differs (adapters.py). Every life is a model of its own, learning from one stream.
+that lists which inputs are on differs (adapters.py, cells.py). Every life is a model of its own, learning from one stream.
 Usage: python live.py [--in tiny] [--in games] [--in Pong Boxing ...] [--in atari] [--seeds LIVES] [--steps N] [--<trait> v]"""
 import argparse
 import json
@@ -13,6 +13,7 @@ import torch
 
 from adapters import Grid, Signals, Things
 from atari_scores import SCORES as ATARI
+from cells import Cells, CellThings
 from games import GAMES, SCORES
 from mind import Mind
 from worlds import ACTIONS, DEEP, INPUTS, WORLDS, World
@@ -31,7 +32,15 @@ def run(job):
     else:
         world = World(name, 1, gen) if name in TINY else GAMES[name](1, gen)
     first = world.see()[0].numpy()
-    sense = Signals(INPUTS, args.twos) if name in TINY else (Things if atari and args.things else Grid)(len(first) + (atari and args.any), first.shape[1], args.near)
+    kinds, size = len(first) + (atari and args.any), first.shape[-1]
+    if name in TINY:
+        sense = Signals(INPUTS, args.twos)
+    elif not args.cell:
+        sense = (Things if atari and args.things else Grid)(kinds, size, args.near)
+    elif atari or args.deep:
+        sense = CellThings(kinds, size, args.near, args.cell, args.deep, whole=atari)
+    else:
+        sense = Cells(kinds, size, args.near, args.talk)
     life = Mind(args, sense.D, ACTIONS if name in TINY else world.actions, seed)
     anything = lambda f: np.concatenate([f, f.any(0, keepdims=True)]) if atari and args.any else f  # one more kind: whatever its color
     adapt = lambda f: sense(f if name in TINY else anything(f > 0))
@@ -62,7 +71,7 @@ def run(job):
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    for name, v in dict(seeds=2, steps=10000, seed=0, jobs=6, cells=42, colors=8, things=1, any=1, near=4, over=0, again=1, long=20, test=20000, rounds=10, twos=0, grow=300, depth=8, watch=20, every=100, few=30).items():
+    for name, v in dict(seeds=2, steps=10000, seed=0, jobs=6, cells=42, colors=8, things=1, any=1, near=4, over=0, again=1, long=20, test=20000, rounds=10, twos=0, cell=1, deep=0, talk=9, grow=300, depth=8, watch=20, every=100, few=30).items():
         p.add_argument("--" + name, type=int, default=v)
     for name, v in dict(rate=0.1, whim=0.05, curious=1, bored=0.1, sticky=0, slow=10000, clear=6, worth=0.01, new=0.1, stretch=100).items():
         p.add_argument("--" + name, type=float, default=v)

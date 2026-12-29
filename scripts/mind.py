@@ -53,29 +53,48 @@ def blend(mean, W, n, part):
 
 
 @njit(cache=True)
-def expand(idx, tree, on, out):
-    """The inputs that are on, and the grown ones that follow from them: a grown one is on when both it was grown from are."""
+def joined(idx, i, tree, on, out, n):
+    """The inputs of one cell, from place i of idx up to a -1, and the grown ones that follow from them: a grown one is on when both it was
+    grown from are. Written to out from place n on; returns where the next cell starts and where out ends."""
     first, after, child, other = tree
     on[-1] += 1  # the last place counts the calls
-    n, i = len(idx), 0
-    out[:n] = idx
-    while i < n:
-        d = out[i]
-        on[d], e, i = on[-1], first[d], i + 1
+    j = n
+    while i < len(idx) and idx[i] >= 0:
+        out[n] = idx[i]
+        n, i = n + 1, i + 1
+    while j < n:
+        d = out[j]
+        on[d], e, j = on[-1], first[d], j + 1
         while e >= 0:
             if on[other[e]] == on[-1]:
                 out[n] = child[e]
                 n += 1
             e = after[e]
+    return i + 1, n
+
+
+@njit(cache=True)
+def expand(idx, tree, on, said, out):
+    """All inputs that are on in some cell, each once."""
+    i, n = 0, 0
+    said[-1] += 1
+    while i < len(idx):
+        i, m = joined(idx, i, tree, on, out, n)
+        for j in range(n, m):
+            if said[out[j]] != said[-1]:
+                said[out[j]], out[n] = said[-1], out[j]
+                n += 1
     return out[:n]
 
 
 @njit(cache=True)
-def suspect(idx, act, miss, keys, sums):
+def suspect(idx, act, miss, keys, sums, now):
     """Adds up what was wrong for every two inputs that are on: if it keeps pointing the same way, they miss an input of their own."""
     n = len(miss)
-    for i in range(1, len(idx)):
-        for j in range(1, i):
+    for i in range(len(idx)):
+        for j in range(i):
+            if not idx[i] or not idx[j]:
+                continue  # row 0 is always on
             a, b = max(idx[i], idx[j]), min(idx[i], idx[j])
             key = (np.int64(a) << 32) + (np.int64(b) << 8) + act
             h = ((key * 0x9E3779B97F4A7C1) >> 20) & (len(keys) - 1)
@@ -84,6 +103,9 @@ def suspect(idx, act, miss, keys, sums):
                     sums[h, 2 * n] -= 1  # taken: the more often seen stays
                     continue
                 keys[h], sums[h] = key, 0
+            if sums[h, 2 * n + 1] == now:
+                continue  # another cell saw the same at this step
+            sums[h, 2 * n + 1] = now
             for k in range(n):
                 sums[h, k] += miss[k]
                 sums[h, n + k] += miss[k] ** 2
@@ -105,7 +127,7 @@ def loudest(W, idx, first, wide, few):
 @njit(cache=True)
 def clearest(keys, sums, clear, known):
     """The two inputs that explain most of what was wrong, if it is no accident; -1 if there are none."""
-    most, out, n = 0.0, -1, sums.shape[1] // 2
+    most, out, n = 0.0, -1, (sums.shape[1] - 2) // 2
     for h in range(len(keys)):
         if keys[h] >= 0 and sums[h, 2 * n] > 9 and (keys[h] >> 8) not in known:
             gain = 0.0
@@ -118,16 +140,17 @@ def clearest(keys, sums, clear, known):
 
 
 @njit(cache=True, fastmath=True)
-def practice(W, use, kept, ends, acts, rs, news, over, at, long, most, rate, gammas, curious, A, tree, on, room, keys, sums, watch, few, wrong):
+def practice(W, use, kept, ends, acts, rs, news, over, at, long, most, rate, gammas, curious, A, tree, on, said, room, keys, sums, watch, few, wrong):
     """Go through the steps from `at` once more, the last one first. What it should have said is what is best there by what is known now;
     from there backward, each step should have said the reward after it plus what the next one should have, a little less (gamma).
     The first horizon says what comes soon, each further one what looking further adds, in shares of the most it ever added.
     Each step learns a little; inputs that are rarely on move further."""
     H = len(gammas)
+    cell = np.zeros(4096, np.int32)
     P, all, come, miss = np.zeros((A, H, 4)), np.zeros(A), np.zeros((H, 3)), np.zeros(4 * H)
     far = 1 / (1 - gammas)  # the most news there can be
     end = at + long
-    shares(W, expand(kept[ends[end]:ends[end + 1]], tree, on, room), P)
+    shares(W, expand(kept[ends[end]:ends[end + 1]], tree, on, said, room), P)
     worth(P, most, curious, all)
     best = all.argmax()
     for h in range(H):
@@ -136,7 +159,7 @@ def practice(W, use, kept, ends, acts, rs, news, over, at, long, most, rate, gam
         if h:
             come[h] += come[h - 1]
     for t in range(end - 1, at - 1, -1):
-        idx, first, size = expand(kept[ends[t]:ends[t + 1]], tree, on, room), 4 * H * acts[t], 0.0
+        idx, first, size = expand(kept[ends[t]:ends[t + 1]], tree, on, said, room), 4 * H * acts[t], 0.0
         miss[:] = 0
         for d in idx:
             size += 1 / (use[d] + 1)
@@ -156,7 +179,12 @@ def practice(W, use, kept, ends, acts, rs, news, over, at, long, most, rate, gam
             say[:] = np.exp(say - say.max())
             say[:] = true - say / say.sum()
         if t % long < watch:
-            suspect(loudest(W, idx, first, 4 * H, few), acts[t], miss, keys, sums)
+            i, raw = 0, kept[ends[t]:ends[t + 1]]
+            on[-1] += 1
+            now = on[-1] % 10 ** 7
+            while i < len(raw):  # cell by cell
+                i, n = joined(raw, i, tree, on, cell, 0)
+                suspect(loudest(W, cell[:n], first, 4 * H, few), acts[t], miss, keys, sums, now)
             wrong += (miss ** 2).sum()
         for d in idx:
             step = rate / size / (use[d] + 1)
@@ -174,8 +202,8 @@ class Mind:
         self.grown, self.made = [], {}  # which two each was grown from, and which given ones it stands for
         D, G = D + args.grow, args.grow
         self.tree = np.full(D, -1), np.zeros(2 * G, np.int64), np.zeros(2 * G, np.int64), np.zeros(2 * G, np.int64)
-        self.on, self.room = np.zeros(D + 1, np.int64), np.zeros(1 << 16, np.int32)
-        self.keys, self.proof = np.full(1 << 16 if G else 1, -1), np.zeros((1 << 16 if G else 1, 8 * len(args.gammas) + 1), np.float32)
+        self.on, self.said, self.room = np.zeros(D + 1, np.int64), np.zeros(D + 1, np.int64), np.zeros(1 << 16, np.int32)
+        self.keys, self.proof = np.full(1 << 16 if G else 1, -1), np.zeros((1 << 16 if G else 1, 8 * len(args.gammas) + 2), np.float32)
         self.known, self.wrong = numba.typed.Dict.empty(numba.int64, numba.int64), 0.0
         self.gammas = np.array(args.gammas)
         H = len(self.gammas)
@@ -217,8 +245,8 @@ class Mind:
 
     def test(self, idx):
         """The best move by the averaged weights, without curiosity; nothing is learned or kept."""
-        idx = self.row[idx]
-        return self.read(expand(idx[idx >= 0], self.tree, self.on, self.room), self.mean)
+        rows = self.row[idx]
+        return self.read(expand(np.where(idx < 0, -1, rows)[(rows >= 0) | (idx < 0)], self.tree, self.on, self.said, self.room), self.mean)
 
     def recall(self, t):
         """Where in the past to practice: as often from the last 100 steps as from the 1,000 before, or the 10,000 before those."""
@@ -227,11 +255,14 @@ class Mind:
     def step(self, idx, r=0.0, over=False):
         """Keep what the last move led to, make one with the inputs idx (int32) on, and practice. over: a life was lost."""
         a, t = self.a, self.t
-        new = idx[self.row[idx] < 0]
+        if not a.grow and (idx < 0).any():  # which cell it came from only matters for growing
+            idx = np.unique(idx[idx >= 0])
+        new = np.unique(idx[idx >= 0]) if (idx < 0).any() else idx
+        new = new[self.row[new] < 0]
         self.row[new] = np.arange(self.n, self.n + len(new))
         self.n += len(new)
-        base = self.row[idx]
-        idx = expand(base, self.tree, self.on, self.room).copy()
+        base = np.where(idx < 0, -1, self.row[idx]).astype(np.int32)
+        idx = expand(base, self.tree, self.on, self.said, self.room).copy()
         best = self.read(idx, self.W, a.curious)
         end = self.ends[t] + len(base)
         if end > len(self.kept):
@@ -257,7 +288,7 @@ class Mind:
         for _ in range(a.again * (t > a.long)):
             self.wrong = practice(self.W, self.use, self.kept, self.ends, self.acts, self.rs, self.news, self.over, self.recall(t - a.long),
                 a.long, self.most, a.rate, self.gammas, a.curious, self.A,
-                self.tree, self.on, self.room, self.keys, self.proof, a.watch if a.grow else 0, a.few, self.wrong)
+                self.tree, self.on, self.said, self.room, self.keys, self.proof, a.watch if a.grow else 0, a.few, self.wrong)
         if a.grow and t % a.every == a.every - 1 and len(self.grown) < a.grow:
             h, gain = clearest(self.keys, self.proof, a.clear, self.known)
             if h >= 0 and gain > a.worth * self.wrong:

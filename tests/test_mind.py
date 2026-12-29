@@ -113,7 +113,7 @@ def test_a_grown_input_is_on_when_all_it_stands_for_are():
     m.n = 5
     assert m.grow(1, 2) and m.grow(5, 3)  # rows 5 (1 and 2) and 6 (1, 2 and 3)
     assert not m.grow(2, 1) and not m.grow(1, 1) and len(m.grown) == 2
-    on = lambda *idx: set(mind.expand(np.array(idx, np.int32), m.tree, m.on, m.room).tolist())
+    on = lambda *idx: set(mind.expand(np.array(idx, np.int32), m.tree, m.on, m.said, m.room).tolist())
     assert on(0, 1, 2) == {0, 1, 2, 5} and on(3, 2, 1) == {1, 2, 3, 5, 6} and on(1, 3) == {1, 3}
 
 

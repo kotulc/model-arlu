@@ -108,7 +108,13 @@ Moves are random now and then, and kept up for a while, as in the circuit agent.
 
 **Growth moved into the mind on 2026-12-29:** it [grows its own inputs](/models/mind#growth) and no longer needs hand-made pairs in the tiny worlds.
 
-The unit has the form of a [cellular automaton](/vision), the mind has the quick learning. Join them: one cell per place, one shared rule, practice from memory. First small games from places alone, then Atari, then scenes and puzzles, within 0.02 of today's scores.
+The unit has the form of a [cellular automaton](/vision), the mind has the quick learning. Join them: one cell per place, one shared rule, practice from memory.
+
+| Step | State, 2026-12-29 |
+|---|---|
+| Small games from places alone | **Done** with [cells that talk](/models/mind#cells): 0.80, against 0.77 with hand-made distances |
+| Atari from places alone | Level with hand-made distances; SPR is still ahead in 17 of 26 games |
+| Scenes and puzzles, within 0.02 of today's scores | Open |
 
 ## Open [#later]
 

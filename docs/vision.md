@@ -49,12 +49,12 @@ The word is easy to claim, so it has to pass all three:
 
 ## Where we stand [#today]
 
-Neither current model is there yet. Each has the half that the other lacks.
+Neither model is there yet. With [talking cells](/models/mind#cells) in front, the mind now has one rule at every place too, but one learner still adds up what they say.
 
 | | [Unit](/models/unit) | [Mind](/models/mind) |
 |---|---|---|
-| One rule at every place | **Yes** | No: one learner reads everything |
-| Local contact, many rounds | **Yes** | No |
+| One rule at every place | **Yes** | **Yes**, since the cells; their votes are added up |
+| Local contact, many rounds | **Yes** | **Yes** on small fields; on Atari worked out directly |
 | Learns from its own error | **Yes** | **Yes** |
 | Learns fast from one life | No | **Yes**, by practicing from memory |
 | Grows where errors persist | By trial, slowly | **Yes**, a new input from two |
@@ -62,20 +62,22 @@ Neither current model is there yet. Each has the half that the other lacks.
 
 **What already speaks for it:** in the unit, one rule learned on short chains answers [longer ones than any it saw](/principles#unit), with 1.00.
 
-**What shows the need:** on Atari the mind's grown inputs [did not replace hand-made distances](/models/mind#atari-inputs). Each was tied to one spot of the screen, so
+**What showed the need:** on Atari the mind's grown inputs [did not replace hand-made distances](/models/mind#atari-inputs). Each was tied to one spot of the screen, so
 "ball just left of the paddle" had to be learned anew at every place. A rule shared by all places would learn it once.
 
 ## The next test [#next]
 
 **Put the mind's learning into cells that share one rule.** One cell per place, seeing only what is there and what its neighbors said, practicing from memory.
 
-| Step | Passes if |
-|---|---|
-| 1. Small games, given only what is where, no distances | As good as the mind with hand-made distances (0.78 over five games) |
-| 2. The same with cells that don't talk | Clearly worse; otherwise talking did nothing |
-| 3. A larger field, without new learning | Most of the score stays |
-| 4. Atari from places alone | As good as with hand-made distances |
+**Done 2026-12-29**, with [cells that talk](/models/mind#cells):
 
-**If step 1 fails** with a few rounds and a small state, the question is what the cell lacks. That is the way to find the smallest one.
+| Step | Passes if | Result |
+|---|---|---|
+| 1. Small games, given only what is where, no distances | As good as the mind with hand-made distances | **Yes**: 0.80 against 0.77 over five games |
+| 2. The same with cells that don't talk | Clearly worse; otherwise talking did nothing | **Yes**: 0.10 |
+| 3. A larger field, without new learning | Most of the score stays | **Mostly**: no worse than lives that learned there in three of four games, though one of them is hardly learned at all; `breakout` 0.33 against 0.46 |
+| 4. Atari from places alone | As good as with hand-made distances | **Level**, not better: mean 0.43 against 0.44, median 0.21 against 0.25 |
+
+**Not emergent yet, strictly:** the message a cell passes on (the nearest thing of each kind, and how far) was designed by hand. A first try at cells that pass on [what they learned](/models/mind#cells) brought nothing.
 
 **The hard part is known:** acting needs one decision from many cells, and reward tells none of them who earned it.

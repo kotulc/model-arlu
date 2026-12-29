@@ -55,12 +55,68 @@ An adapter turns what a world shows into inputs that are on or off (`scripts/ada
 | World | Inputs |
 |---|---|
 | Tiny worlds | Each signal is high, low or silent. What is on now, and how long ago it was last on |
-| Games on a grid | What is where, and what is where relative to what, now and a step ago |
+| Games on a grid | What is where, now and a step ago. The rest comes from [cells that talk](#cells) |
 | Atari | The same for whole things (neighboring cells of a color) in 8 colors, plus "anything, whatever its color" |
 
 **Far is coarser:** in space and in time, distances share an input the further away they are.
 
-The adapters still do real work: "how long ago" solves `recall`, and in games they offer what is where relative to what.
+The adapters still do real work: "how long ago" solves `recall`, and on Atari they cut the screen into things.
+
+## Cells that talk [#cells]
+
+**Added 2026-12-29** (`scripts/cells.py`). A cell at every place, all with the same rule and the same weights. No distances are given and no cell knows where it is.
+
+| Step | |
+|---|---|
+| **See** | What is on it now, and what was a step ago |
+| **Talk** | Each round it takes from its neighbors: of every kind of thing, the nearest anyone heard of, and how far. Walls are heard of like things |
+| **Say** | Every cell with something on it votes for the moves by what it heard. The votes are added up |
+
+Small games, 8 lives each:
+
+| Rounds of talk | Mean of 5 games | `chase` |
+|---|---|---|
+| Hand-made distances | 0.77 | 0.60 |
+| **9** | **0.80** | 0.72 |
+| 6 | 0.77 | 0.68 |
+| 3 | 0.71 | 0.35 |
+| 1 | 0.57 | 0.07 |
+| 0, silent | 0.10 | -0.01 |
+
+**What it learns mostly carries over to a larger field.** Played on 20 × 20 without new learning (`scripts/larger.py`, 6 lives):
+
+| | Learned on 10 × 10 | Learned on 20 × 20 |
+|---|---|---|
+| `catch` | 0.38 | 0.33 |
+| `avoid` | 0.97 | 0.94 |
+| `chase` | 0.10 | 0.03 |
+| `breakout` | 0.33 | 0.46 |
+
+`breakout` is shaky: on 14 × 14 the same lives get only 0.09, where lives that learned there get 0.44. `chase` is hardly learned at all on 20 × 20.
+
+On Atari, neighboring cells of one color act as one, and what they hear is worked out directly instead of in rounds. They also pass on which way they move (`--deep 1`). All 26 games, same seeds:
+
+| | Mean | Median | Better than SPR in |
+|---|---|---|---|
+| Hand-made distances | 0.44 (0.40 to 0.48) | 0.25 (0.21 to 0.34) | 9 of 26 |
+| **Talking cells** | 0.43 (0.36 to 0.52) | 0.21 (0.18 to 0.26) | 9 of 26 |
+
+- **Better where things meet things:** Breakout 0.24 → 0.76, Boxing 0.45 → 0.89, DemonAttack 0.02 → 0.18, Krull 2.35 → 3.21.
+- **Worse where place matters:** RoadRunner 2.07 → 0.82, BankHeist 0.41 → 0.22, MsPacman 0.34 → 0.19. A cell knows only roughly how far the walls are. Pong fell too, 0.58 → 0.19; its lives differ a lot.
+- With 3 lives, a single game's difference can be luck.
+
+**Tried on top, nothing kept.** Twelve games, 50,000 steps, 3 lives. Krull alone moves the mean by up to 0.09, so the gain while learning says more:
+
+| | Mean | Median | Gain while learning, in standard deviations |
+|---|---|---|---|
+| Talking cells | 0.34 | 0.18 | 0 |
+| Also how far the edges of things are apart | 0.45 | 0.24 | 0.04 |
+| Wide stretches of one color are ground, not things | 0.38 | 0.19 | -0.14 |
+| 12 colors instead of 8 | 0.44 | 0.24 | 0.22 |
+| Cells pass on whether they expect good or bad | 0.41 | 0.21 | -0.03 |
+| Cells pass on which move they want | 0.30 | 0.17 | -0.47 |
+
+The last two are the first try at depth by talking about what was learned.
 
 ## Growth [#growth]
 
@@ -131,7 +187,7 @@ Other scores are published ones ([SPR paper, table 4](https://arxiv.org/abs/2007
 | | Better than DER in | **8 of 13** | 6 | | |
 | All but Krull | Mean | 0.36 | 0.27 | 0.25 | |
 
-- 2026-12-29, with horizons and [exploring](#exploring), without growth (`--grow 0`). The version of 12-28 had neither; same seeds for both.
+- 2026-12-29, with horizons, [exploring](#exploring) and hand-made distances, without growth (`--cell 0 --grow 0`). [Talking cells](#cells) come out level. The version of 12-28 had neither; same seeds for both.
 - In brackets: 95% range from drawing the lives anew. Each of the three runs alone has a median of 0.23 to 0.31 (12-28: 0.19 to 0.22).
 - **Still a modest lead**, and the two ranges overlap. RoadRunner (0.55 → 2.07) carries most of the gain in the mean; BattleZone, BankHeist and Boxing rose too, Krull, Jamesbond and Frostbite fell.
 - The 13 games had been run once before, with the earlier version; no setting was chosen on them.
@@ -229,5 +285,5 @@ Can growth replace the hand-made distances? **No, not as it works today.** Ten t
 | Growth needs a hint | Three inputs of which no two say anything are found only by luck (`odd`) |
 | Memory grows | It keeps every step |
 
-Run it: `python scripts/live.py` (tiny worlds and games, about a minute), `--in deep`, `--in Pong Boxing --steps 99400`, `--in atari --steps 99400`. On Atari, `--grow 0` takes less than half the time.
+Run it: `python scripts/live.py` (tiny worlds and games, about a minute), `--in deep`, `--in Pong Boxing --steps 99400`, `--in atari --steps 99400`. On Atari, `--grow 0` takes less than half the time; `--deep 1` lets cells pass on how they move, `--cell 0` brings back hand-made distances.
 Records: `results/mind/`.
