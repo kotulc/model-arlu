@@ -17,7 +17,7 @@ description: "What comes next for the unit: reward as a forecast, then acting in
 | 1, mostly done | **[Reward as a forecast](#reward).** Decide how a node holds a value | It forecasts the reward of a fixed policy in `walk`, `trap` and `casino` |
 | Done | **[Acting](#acting).** Four tiny worlds, one at a time | Within 0.05 of the circuit agent in each |
 | 3, first target met | **[Atari](#atari).** 100,000 steps per game | Above DER, then SPR |
-| 4 | **[One model](#one)** for scenes, puzzles and acting | Within 0.02 of today's scores |
+| 4, next | **[One model](#one):** the mind's learning in cells that share one rule | The four steps of the [vision](/vision#next) |
 
 ## Speed [#speed]
 
@@ -109,7 +109,7 @@ Moves are random now and then, and kept up for a while, as in the circuit agent.
 
 **Growth moved into the mind on 2026-12-29:** it [grows its own inputs](/models/mind#growth) and no longer needs hand-made pairs in the tiny worlds.
 
-The mind acts, the unit does scenes and puzzles. Test whether practice from memory and the adapters serve puzzles and scenes too; if so, the unit can shrink.
+The unit has the form of a [cellular automaton](/vision), the mind has the quick learning. Join them: one cell per place, one shared rule, practice from memory. First small games from places alone, then Atari, then scenes and puzzles, within 0.02 of today's scores.
 
 ## Open [#later]
 

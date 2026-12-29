@@ -5,6 +5,8 @@ description: "The findings so far, distilled: the unit and the models it came fr
 
 # Principles
 
+What they serve: [the vision](/vision) of a cellular automaton that learns.
+
 Distilled from the [studies](/studies). The first section is from 2026-12-20 to 24, the levels below from 2026-12-14.
 
 ## The unit [#unit]

@@ -5,10 +5,12 @@ description: "The goal of model-arlu, how the model is built, where it stands, a
 
 # Introduction
 
-**Goal:** find out how far one kind of node gets when it learns only from its own error, one step at a time, and what it
-must remember to do without backprop through rounds and time.
+**Vision: a cellular automaton that learns.** Many copies of one minimal cell, each seeing only its neighbors and its own past, each learning
+from its own error. What one cell can't do should come from how they interact ([vision](/vision)).
 
-The node is designed by hand; how many levels, copies and rounds it uses is not: it adds parts that pay. What it computes
+**Goal:** the smallest such cell that learns quickly in many domains.
+
+The cell is designed by hand; how many there are and how they connect is not: structure grows where errors persist. What it computes
 matters; matching biology does not.
 
 ## Current direction: the unit [#direction]
@@ -57,17 +59,19 @@ The circuit direction, as of 2026-12-14.
 | Adapters are free | What is general is the model. How a problem becomes inputs may differ per problem |
 | Any units | Every signal is scaled automatically, rewards included |
 | Local rules at every scale | Cells, circuits, and populations are corrected and selected by their own errors |
+| The cell stays minimal | It gets only what cells together can't produce without it |
 | Few rules | When two options tie, the simpler one wins |
 | Failures are results | They are recorded, not tuned away |
 
 ## What comes next [#next]
 
-[The mind](/models/mind) learns to act, from tiny worlds to Atari. Next: more of Atari, and one model for scenes, puzzles and acting ([plan](/plan)).
+[The mind](/models/mind) learns to act, from tiny worlds to Atari. Next: put that learning into [cells that share one rule](/vision#next), as in the unit ([plan](/plan)).
 
 ## Find your way [#map]
 
 | Page | Contents |
 |---|---|
+| [Vision](/vision) | The learning cellular automaton, what a cell may do, and how we tell emergence |
 | [Overview](/overview) | The model today: components, scores, weaknesses, next steps |
 | [Plan](/plan) | What comes next, step by step |
 | [Theory](/theory) | What nodes must remember and say, and which of our rules limit them |

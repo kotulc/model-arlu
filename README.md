@@ -1,6 +1,8 @@
 # model-arlu
 
-The search for the simplest, most general model that learns quickly in many domains. Two models today: **[the mind](docs/models/mind.md)** learns to act, and **the unit** does scenes and puzzles.
+**A cellular automaton that learns:** many copies of one minimal cell, each seeing only its neighbors and its own past, each learning from its own error. The search is for the smallest such cell that learns quickly in many domains ([vision](docs/vision.md)).
+
+Two models today: **[the mind](docs/models/mind.md)** learns to act, and **the unit** does scenes and puzzles.
 
 ## The unit
 
@@ -42,6 +44,7 @@ GPU setup (ROCm, CUDA or DirectML): [guide](docs/guide.md#gpu). The site is buil
 
 | Page | Contents |
 |---|---|
+| [Vision](docs/vision.md) | What we are building towards: the cell, and what counts as emergent |
 | [Overview](docs/overview.md) | The model today: parts, scores, weaknesses |
 | [The unit](docs/models/unit.md) | How a node reads, decides, learns and grows |
 | [Plan](docs/plan.md) | What comes next, and how each step is judged |

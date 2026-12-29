@@ -143,9 +143,12 @@ def test_whims_last_any_time_and_take_their_share():
 
 
 def test_a_life_without_reward_seeks_what_is_new():
-    m, rng, seen = make(3000, D=60, A=2, grow=0), np.random.default_rng(0), []
-    at = 0
-    for t in range(3000):  # a long corridor: the second move leads on, the first back
-        at = min(max(at + (1 if m.step(np.array([0, 1 + at], np.int32)) else -1), 0), 50)
-        seen.append(at)
-    assert max(seen) == 50
+    """A long corridor, and nothing in it: the second move leads on, the first back. How many of 300 places does it get to see?"""
+    def seen(new):
+        m, at, places = make(3000, D=302, A=2, grow=0, new=new), 0, set()
+        for t in range(3000):
+            at = min(max(at + (1 if m.step(np.array([0, 1 + at], np.int32)) else -1), 0), 300)
+            places.add(at)
+        return len(places)
+
+    assert seen(0.3) == 301 and seen(0) < 150
