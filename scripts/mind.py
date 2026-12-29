@@ -1,5 +1,5 @@
 """The model: one life that learns to act, whatever it lives in. An adapter tells it which of its D inputs are on; it knows nothing else.
-For each action it forecasts what will follow: good, bad, news (surprise beyond the usual), or nothing, as shares of the most it ever met.
+For each action it forecasts what will follow: good, bad, news (surprise beyond the usual, and what is new), or nothing, as shares of the most it ever met.
 It does so at several horizons: the first says what comes at once, each further one what looking further adds. It does what promises most.
 It keeps all that ever happened to it, and after every step goes through some of it again: what each step should have said is worked out
 backward from what followed. Where two inputs keep being wrong together, it grows a new one that is on when both are; new ones can be
@@ -180,7 +180,7 @@ class Mind:
         self.gammas = np.array(args.gammas)
         H = len(self.gammas)
         self.W, self.U, self.use = np.zeros((D, 4 * A * H), np.float32), np.zeros((D, A), np.float32), np.zeros(D)
-        self.mean, self.p, self.t, self.whim, self.told = np.zeros_like(self.W), np.zeros((A, H, 4)), 0, False, None
+        self.mean, self.p, self.t, self.whim, self.told = np.zeros_like(self.W), np.zeros((A, H, 4)), 0, 0, None
         self.all = np.zeros(A)
         # recent good and bad, fading like what is to come; the most there was at once, at each horizon and in all
         self.sums, self.most, self.top = np.zeros((H, 2)), np.full(H, 1e-6), 1e-6
@@ -244,10 +244,12 @@ class Mind:
         if t:
             miss = np.abs(good + self.gammas[-1] * self.says(best) - self.told).sum() / self.top
             self.news[t] = surprise(self.U, self.was, self.acts[t - 1], miss, a.bored)
-        if not self.whim and self.rng.random() < a.whim * (1 - a.hold):
-            self.whim, self.move = True, int(self.rng.integers(self.A))
+            self.news[t] += a.new * (1 / np.sqrt(self.use[idx] + 1)).mean()  # what was rarely on is news too, reward or not
+        if not self.whim and self.rng.random() < a.whim * np.log(a.stretch) / (a.stretch - 1):
+            # any move, kept up for a while: as often for 1 to 10 steps as for 10 to 100
+            self.whim, self.move = int(a.stretch ** self.rng.random()), int(self.rng.integers(self.A))
         act = self.move if self.whim else best
-        self.whim = self.whim and self.rng.random() < a.hold
+        self.whim = max(self.whim - 1, 0)
         self.use[idx] += 1
         self.told, self.acts[t] = self.says(act), act
         self.t += 1

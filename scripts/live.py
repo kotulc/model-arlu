@@ -45,6 +45,7 @@ def run(job):
         now = go(life.step(*now))
         got[t] = now[1]
     row = dict(world=name, seed=seed, grown=len(life.grown), deepest=max(map(len, life.made.values()), default=1), rate=[float(q.mean()) for q in np.array_split(got, 4)])
+    row['first'] = int(np.flatnonzero(got > 0)[0]) if (got > 0).any() else args.steps
     if atari:  # the test: whole games, nothing learned, 1 move in 1000 at random
         idx, row["games"] = now[0], [int(v) for v in world.games[0]]
         world.restart()
@@ -63,7 +64,7 @@ def parser():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     for name, v in dict(seeds=2, steps=10000, seed=0, jobs=6, cells=42, colors=8, things=1, any=1, near=4, over=0, again=1, long=20, test=20000, rounds=10, twos=0, grow=300, depth=8, watch=20, every=100, few=30).items():
         p.add_argument("--" + name, type=int, default=v)
-    for name, v in dict(rate=0.1, whim=0.05, hold=0.7, curious=1, bored=0.1, sticky=0, slow=10000, clear=6, worth=0.01).items():
+    for name, v in dict(rate=0.1, whim=0.05, curious=1, bored=0.1, sticky=0, slow=10000, clear=6, worth=0.01, new=0.1, stretch=100).items():
         p.add_argument("--" + name, type=float, default=v)
     p.add_argument("--in", dest="names", nargs="*", default=["tiny", "games"])
     p.add_argument("--gammas", type=float, nargs="*", default=[0, 0.8, 0.95])

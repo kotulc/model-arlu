@@ -128,3 +128,24 @@ def test_inputs_are_grown_where_they_are_needed():
     where = {int(i): d for d, i in enumerate(m.row)}
     first = {(where[i] - 1) // 2 for i in m.stands(m.made and min(m.made))}
     assert np.mean(got[-1000:]) > 0.9 and first == {0, 1}
+
+
+def test_whims_last_any_time_and_take_their_share():
+    m, on = make(40000, grow=0), np.array([0], np.int32)
+    m.read = lambda idx, W, curious=0: 0  # it always wants the first move, so any other one is a whim
+    m.move, whims = 0, []
+    for t in range(40000):
+        m.step(on)
+        whims.append(m.whim > 0)
+    ends = np.flatnonzero(np.diff(np.r_[0, whims, 0]))
+    lasted = ends[1::2] - ends[::2]
+    assert 0.02 < np.mean(whims) < 0.08 and lasted.max() > 30 and (lasted < 10).mean() > 0.3
+
+
+def test_a_life_without_reward_seeks_what_is_new():
+    m, rng, seen = make(3000, D=60, A=2, grow=0), np.random.default_rng(0), []
+    at = 0
+    for t in range(3000):  # a long corridor: the second move leads on, the first back
+        at = min(max(at + (1 if m.step(np.array([0, 1 + at], np.int32)) else -1), 0), 50)
+        seen.append(at)
+    assert max(seen) == 50
