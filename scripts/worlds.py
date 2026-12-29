@@ -22,6 +22,10 @@ WORLDS = dict(  # corridor length, start, reward per step of a perfect policy
     xgoal=(7, 3, 1 / 3),  # goal, but the right end is the XOR of two bits
     noisy=(7, 3, 1 / 3),  # goal, with six random inputs
     casino=(7, 3, 1 / 6))  # left: plus or minus 1 by luck; right: a sure 0.5
+DEEP = dict(  # worlds where no two inputs together are enough
+    pick=(3, 1, 1.0),  # six random bits say which way is right, at once: the first says whether to believe the second or the third
+    pick4=(3, 1, 1.0),  # the first two say which of the other four to believe
+    odd=(3, 1, 1.0))  # whether the first three are odd
 
 
 class World:
@@ -29,8 +33,9 @@ class World:
 
     def __init__(self, name, B, gen):
         self.name, self.B, self.gen, self.time = name, B, gen, 0
-        self.L, self.start, self.best = WORLDS[name]
+        self.L, self.start, self.best = (WORLDS | DEEP)[name]
         self.pos, self.bit, self.two = (torch.zeros(B, dtype=torch.long) for _ in range(3))
+        self.bits = torch.zeros(B, 6, dtype=torch.long)
         self.reset(torch.ones(B, dtype=torch.bool))
 
     def coin(self):
@@ -44,6 +49,10 @@ class World:
         self.pos = torch.where(end, start, self.pos)
         self.bit = torch.where(end, bit, self.bit)
         self.two, self.fresh = torch.where(end, self.coin(), self.two), end
+        if self.name in DEEP:
+            b = self.bits = torch.where(end[:, None], torch.randint(0, 2, (self.B, 6), generator=self.gen), self.bits)
+            which = dict(pick=2 - b[:, 0], pick4=2 + 2 * b[:, 0] + b[:, 1]).get(self.name)
+            self.bit = b[:, :3].sum(1) % 2 if which is None else b.gather(1, which[:, None])[:, 0]
 
     def see(self):
         """Frames (B, INPUTS)."""
@@ -55,6 +64,8 @@ class World:
             x[:, 12] = bit
         if self.name == "xgoal":
             x[:, 13] = 2.0 * self.two - 1
+        if self.name in DEEP:
+            x[:, 6:12] = 2.0 * self.bits - 1
         if self.name == "noisy":
             x[:, [7, 8, 9, 10, 11, 13]] = 2.0 * torch.randint(0, 2, (self.B, 6),
                 generator=self.gen) - 1

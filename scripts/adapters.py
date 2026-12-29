@@ -133,11 +133,11 @@ class Things:
 
 class Signals:
     """A few signals from -1 to 1: for the tiny worlds. A signal is high, low or silent. Inputs: which are high or low now, how long ago
-    each was so last (the longer ago, the coarser), and all twos of these."""
+    each was so last (the longer ago, the coarser), and with twos=1 all twos of these."""
     AGES = np.array([1, 2, 4, 8, 16])  # steps ago, up to the next one
 
-    def __init__(self, C):
-        self.S = 2 * C * (1 + len(self.AGES))
+    def __init__(self, C, twos=0):
+        self.twos, self.S = twos, 2 * C * (1 + len(self.AGES))
         self.D, self.ago = 1 + self.S + self.S * (self.S - 1) // 2, np.full(2 * C, 10 ** 6)
 
     def __call__(self, x):
@@ -145,6 +145,8 @@ class Signals:
         age = np.searchsorted(self.AGES, self.ago, side="right")  # 1 for the last step
         on = np.concatenate([now.nonzero()[0], (np.arange(len(now)) + age * len(now))[self.ago < 32]])
         self.ago = np.where(now, 1, self.ago + 1)
+        if not self.twos:
+            return np.concatenate([[0], 1 + on]).astype(np.int32)
         i, j = np.triu_indices(len(on), 1)
         a, b = np.maximum(on[i], on[j]), np.minimum(on[i], on[j])
         return np.concatenate([[0], 1 + on, 1 + self.S + a * (a - 1) // 2 + b]).astype(np.int32)

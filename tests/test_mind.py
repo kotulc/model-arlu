@@ -36,7 +36,7 @@ def test_far_distances_share_a_slot_and_near_ones_do_not():
 
 
 def signals(*frames):
-    see = adapters.Signals(3)
+    see = adapters.Signals(3, twos=1)
     return see, [set(see(np.array(f, float)).tolist()) for f in frames]
 
 
@@ -61,13 +61,14 @@ def make(steps=400, D=26, A=2, **traits):
 
 def test_practice_carries_a_reward_back():
     """Three places in a row, then a reward and a new start: the first place hears of it, less than the last, and by the right amount."""
-    m, place = make(3000, A=1, gamma=0.8, curious=0), [np.array([0, 1 + k], np.int32) for k in range(3)]
+    m, place = make(3000, A=1, gammas=[0, 0.8], curious=0, grow=0), [np.array([0, 1 + k], np.int32) for k in range(3)]
     for t in range(3000):
         m.step(place[t % 3], float(t % 3 == 0 and t > 0), t % 3 == 0 and t > 0)
     said = []
     for k in range(3):
-        m.read(place[k], m.W)
-        said.append(m.p[0, 1] * m.most)
+        m.read(m.row[place[k]], m.W)
+        said.append(m.says(0)[0])
+        assert abs(m.p[0, 0, 1] - (k == 2)) < 0.1  # the first horizon hears only of what comes next
     assert np.allclose(said, [0.64, 0.8, 1], atol=0.1), said
 
 
@@ -90,7 +91,7 @@ def test_a_test_teaches_nothing():
 
 
 def test_the_same_model_learns_in_different_worlds():
-    args = live.parser().parse_args(["--steps", "4000", "--gamma", "0.9"])
+    args = live.parser().parse_args(["--steps", "4000"])
     assert live.run((args, "walk", 0))["score"][-1] > 0.85
     assert live.run((args, "recall", 0))["score"][-1] > 0.6
     assert live.run((args, "catch", 0))["score"][-1] > 0.4
@@ -105,3 +106,25 @@ def test_things_are_seen_whole():
     see = adapters.Things(2, 12)
     first, moved = see(f), see(np.roll(f, (0, 1, 1), (0, 1, 2)))
     assert max(first.max(), moved.max()) < see.D and len(set(moved.tolist())) == len(moved)
+
+
+def test_a_grown_input_is_on_when_all_it_stands_for_are():
+    m = make(grow=10)
+    m.n = 5
+    assert m.grow(1, 2) and m.grow(5, 3)  # rows 5 (1 and 2) and 6 (1, 2 and 3)
+    assert not m.grow(2, 1) and not m.grow(1, 1) and len(m.grown) == 2
+    on = lambda *idx: set(mind.expand(np.array(idx, np.int32), m.tree, m.on, m.room).tolist())
+    assert on(0, 1, 2) == {0, 1, 2, 5} and on(3, 2, 1) == {1, 2, 3, 5, 6} and on(1, 3) == {1, 3}
+
+
+def test_inputs_are_grown_where_they_are_needed():
+    """What is right is the XOR of two inputs; two more say nothing. No input alone tells anything."""
+    m, rng = make(4000, D=9, grow=50), np.random.default_rng(0)
+    bits, r, got = rng.integers(0, 2, 4), 0.0, []
+    for t in range(4000):
+        act = m.step(np.r_[0, 1 + 2 * np.arange(4) + bits].astype(np.int32), r)
+        r, bits = float(act == bits[0] ^ bits[1]), rng.integers(0, 2, 4)
+        got.append(r)
+    where = {int(i): d for d, i in enumerate(m.row)}
+    first = {(where[i] - 1) // 2 for i in m.stands(m.made and min(m.made))}
+    assert np.mean(got[-1000:]) > 0.9 and first == {0, 1}

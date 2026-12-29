@@ -15,7 +15,9 @@ from adapters import Grid, Signals, Things
 from atari_scores import SCORES as ATARI
 from games import GAMES, SCORES
 from mind import Mind
-from worlds import ACTIONS, INPUTS, WORLDS, World
+from worlds import ACTIONS, DEEP, INPUTS, WORLDS, World
+
+TINY = WORLDS | DEEP
 
 
 def run(job):
@@ -27,12 +29,12 @@ def run(job):
         from atari import Atari
         world = Atari(re.sub("(?<=.)([A-Z])", r"_\1", name).lower(), 1, gen, args.cells, args.colors, args.sticky)
     else:
-        world = World(name, 1, gen) if name in WORLDS else GAMES[name](1, gen)
+        world = World(name, 1, gen) if name in TINY else GAMES[name](1, gen)
     first = world.see()[0].numpy()
-    sense = Signals(INPUTS) if name in WORLDS else (Things if atari and args.things else Grid)(len(first) + (atari and args.any), first.shape[1], args.near)
-    life = Mind(args, sense.D, ACTIONS if name in WORLDS else world.actions, seed)
+    sense = Signals(INPUTS, args.twos) if name in TINY else (Things if atari and args.things else Grid)(len(first) + (atari and args.any), first.shape[1], args.near)
+    life = Mind(args, sense.D, ACTIONS if name in TINY else world.actions, seed)
     anything = lambda f: np.concatenate([f, f.any(0, keepdims=True)]) if atari and args.any else f  # one more kind: whatever its color
-    adapt = lambda f: sense(f if name in WORLDS else anything(f > 0))
+    adapt = lambda f: sense(f if name in TINY else anything(f > 0))
 
     def go(act):
         new, r = world.step(torch.tensor([act]))
@@ -42,7 +44,7 @@ def run(job):
     for t in range(args.steps):
         now = go(life.step(*now))
         got[t] = now[1]
-    row = dict(world=name, seed=seed, rate=[float(q.mean()) for q in np.array_split(got, 4)])
+    row = dict(world=name, seed=seed, grown=len(life.grown), deepest=max(map(len, life.made.values()), default=1), rate=[float(q.mean()) for q in np.array_split(got, 4)])
     if atari:  # the test: whole games, nothing learned, 1 move in 1000 at random
         idx, row["games"] = now[0], [int(v) for v in world.games[0]]
         world.restart()
@@ -52,25 +54,26 @@ def run(job):
             if len(world.games[0]) >= args.rounds:
                 break
         row["test"] = [int(v) for v in world.games[0]] or [int(world.points[0])]
-    low, high = ATARI[name][:2] if atari else (0, world.best) if name in WORLDS else SCORES[name]
+    low, high = ATARI[name][:2] if atari else (0, world.best) if name in TINY else SCORES[name]
     row["score"] = [((np.mean(row["test"]) if atari else q) - low) / (high - low) for q in row["rate"]]
     return dict(row, seconds=round(time.time() - start, 1))
 
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    for name, v in dict(seeds=2, steps=10000, seed=0, jobs=6, cells=42, colors=8, things=1, any=1, near=4, over=0, again=1, long=20, test=20000, rounds=10).items():
+    for name, v in dict(seeds=2, steps=10000, seed=0, jobs=6, cells=42, colors=8, things=1, any=1, near=4, over=0, again=1, long=20, test=20000, rounds=10, twos=0, grow=300, depth=8, watch=20, every=100, few=30).items():
         p.add_argument("--" + name, type=int, default=v)
-    for name, v in dict(rate=0.1, gamma=0.98, whim=0.05, hold=0.7, curious=1, bored=0.1, sticky=0, slow=10000).items():
+    for name, v in dict(rate=0.1, whim=0.05, hold=0.7, curious=1, bored=0.1, sticky=0, slow=10000, clear=6, worth=0.01).items():
         p.add_argument("--" + name, type=float, default=v)
     p.add_argument("--in", dest="names", nargs="*", default=["tiny", "games"])
+    p.add_argument("--gammas", type=float, nargs="*", default=[0, 0.8, 0.95])
     p.add_argument("--save", default="")
     return p
 
 
 def main():
     args = parser().parse_args()
-    sets = dict(tiny=list(WORLDS), games=list(GAMES), atari=list(ATARI))
+    sets = dict(tiny=list(WORLDS), deep=list(DEEP), games=list(GAMES), atari=list(ATARI))
     names = [n for word in args.names for n in sets.get(word, [word])]
     with ProcessPoolExecutor(args.jobs) as ex:
         rows = list(ex.map(run, [(args, w, args.seed + s) for w in names for s in range(args.seeds)]))
@@ -81,10 +84,10 @@ def main():
         marks[name] = score[:, 3].mean()
         if name in ATARI:
             low, high, der, spr = ATARI[name]
-            print(f"{name:14} {marks[name]:5.2f}  DER {(der - low) / (high - low):5.2f}  points", [round(float(np.mean(r["test"])), 1) for r in mine],
+            print(f"{name:14} {marks[name]:5.2f}  DER {(der - low) / (high - low):5.2f}  points", [round(float(np.mean(r["test"])), 1) for r in mine], f" grown {np.mean([r['grown'] for r in mine]):.0f}",
                 "  learning, per 1000 steps", (1000 * np.mean([r["rate"] for r in mine], 0)).round(1).tolist(), end="")
         else:
-            print(f"{name:14}", " ".join(f"{q:5.2f}" for q in score.mean(0)), f"  worst {score[:, 3].min():5.2f}", end="")
+            print(f"{name:14}", " ".join(f"{q:5.2f}" for q in score.mean(0)), f"  worst {score[:, 3].min():5.2f}  grown {np.mean([r['grown'] for r in mine]):.0f}, of up to {max(r['deepest'] for r in mine)}", end="")
         print(f"  {max(r['seconds'] for r in mine)}s", flush=True)
     print(f"mean {np.mean(list(marks.values())):.3f}  median {np.median(list(marks.values())):.3f}")
     if set(names) <= set(ATARI):
