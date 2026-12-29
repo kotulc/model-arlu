@@ -13,7 +13,7 @@ description: "One small model that learns to act and grows the inputs it misses:
 |---|---|
 | What is it? | A layer of weights that grows deeper inputs where it keeps failing, one local error, and a memory it practices from |
 | Is it general? | The same code and setting learn tiny worlds, small games and Atari. Only the [adapter](#adapters) in front differs |
-| Does it learn fast? | [Atari 100k](#atari): ahead of the deep Q-learner DER, median 0.22 against 0.16. Newer methods are well ahead: SPR 0.42 |
+| Does it learn fast? | [Atari 100k](#atari): ahead of the deep Q-learner DER, median 0.25 against 0.16. Newer methods are well ahead: SPR 0.42 |
 | What does it cost? | 1 to 8 minutes per game on one CPU core, no GPU |
 | How new is it? | Not very. It is **Q-learning with replay**. Growing inputs from errors and forecasting at several horizons are known ideas too ([below](#growth)). Its own parts are how these are joined, the forecast in shares, curiosity, and how it picks memories |
 
@@ -30,6 +30,23 @@ description: "One small model that learns to act and grows the inputs it misses:
 | **Practice** | After every step it goes through one stretch of 20 remembered steps, last one first. What each should have said: the reward, plus what the next one should have. The last one takes the best forecast of today |
 | **Which memories** | As often from the last 100 steps as from the 1,000 before. So it gets over a world that changes |
 | **Step size** | A tenth of the error, shared among the inputs that are on; rare ones move further |
+
+## Exploring [#exploring]
+
+**Added 2026-12-29.** Some Freeway lives never met a first reward. News came only from surprises about *reward*, so without any there was nothing to be curious about.
+
+| Change | |
+|---|---|
+| **Whims of any length** | A random move lasts 1 to 10 steps as often as 10 to 100. The share of random steps stays at about 5% |
+| **Newness is news** | Inputs that were rarely on count as news, reward or not; it fades as they become common |
+
+| | Before | Now |
+|---|---|---|
+| Freeway lives that end above 0, of 3 per run | 2 | **3**, in each of three settings tried |
+| Places seen in an empty corridor of 300, in 3,000 steps | 87, without newness | **194** |
+| 14 tiny worlds (6 lives) | 0.92 | **0.96** |
+
+The gain in the tiny worlds is partly a smaller cost: a long wrong move against a wall costs less than many short ones.
 
 ## Adapters [#adapters]
 
@@ -101,56 +118,54 @@ Before growth and horizons, 2026-12-28; the [newer scores](#growth) are higher.
 
 ### Atari 100k [#atari]
 
-All 26 games were run **before** growth and horizons; what these change on Atari is [below](#atari-growth).
-
 100,000 steps per game, then ten games with nothing learned. 3 lives per game, new seeds. 0 is random play, 1 a person.
 Other scores are published ones ([SPR paper, table 4](https://arxiv.org/abs/2007.05929)).
 
-| Games | | **Mind** | DER | SPR |
-|---|---|---|---|---|
-| All 26 | Median | **0.22** (0.17 to 0.28) | 0.16 | 0.42 |
-| | Mean | **0.41** (0.36 to 0.46) | 0.29 | 0.70 |
-| | Better than DER in | **16 of 26** | | |
-| 13 never tuned on | Median | **0.35** | 0.22 | |
-| | Mean | 0.30 | **0.33** | |
-| | Better than DER in | 6 of 13 | | |
-| All but Krull | Mean | 0.27 | 0.25 | |
+| Games | | **Mind** | Mind, 12-28 | DER | SPR |
+|---|---|---|---|---|---|
+| All 26 | Median | **0.25** (0.21 to 0.34) | 0.22 | 0.16 | 0.42 |
+| | Mean | **0.44** (0.40 to 0.48) | 0.41 | 0.29 | 0.70 |
+| | Better than DER in | **16 of 26** | 16 | | |
+| 13 never tuned on | Median | **0.31** | 0.35 | 0.22 | |
+| | Mean | **0.45** | 0.30 | 0.33 | |
+| | Better than DER in | **8 of 13** | 6 | | |
+| All but Krull | Mean | 0.36 | 0.27 | 0.25 | |
 
-- In brackets: 95% range from drawing the lives anew. Each of the three runs alone has a median of 0.19 to 0.22.
-- **A modest lead.** Krull carries much of the mean. On the games never tuned on, the median is better and the mean slightly worse.
-- All 26 games end above random play; Krull and Freeway reach a person's score.
-- The games never tuned on had been run once before, with an earlier version.
+- 2026-12-29, with horizons and [exploring](#exploring), without growth (`--grow 0`). The version of 12-28 had neither; same seeds for both.
+- In brackets: 95% range from drawing the lives anew. Each of the three runs alone has a median of 0.23 to 0.31 (12-28: 0.19 to 0.22).
+- **Still a modest lead**, and the two ranges overlap. RoadRunner (0.55 → 2.07) carries most of the gain in the mean; BattleZone, BankHeist and Boxing rose too, Krull, Jamesbond and Frostbite fell.
+- The 13 games had been run once before, with the earlier version; no setting was chosen on them.
 
 <details><summary>All 26 games (* never tuned on)</summary>
 
-| Game | Random | **Mind** | DER | SPR | Person | Mind, 0 to 1 | DER, 0 to 1 |
-|---|---|---|---|---|---|---|---|
-| Krull | 1,598 | **5,777** | 2,852 | 3,689 | 2,666 | 3.91 | 1.17 |
-| Freeway | 0.0 | **29.5** | 27.9 | 24.4 | 29.6 | 1.00 | 0.94 |
-| KungFuMaster * | 258 | **14,260** | 14,346 | 13,193 | 22,736 | 0.62 | 0.63 |
-| Gopher * | 258 | **1,503** | 350 | 715 | 2,412 | 0.58 | 0.04 |
-| RoadRunner * | 11.5 | **4,357** | 9,600 | 14,220 | 7,845 | 0.55 | 1.22 |
-| Jamesbond * | 29.0 | **173** | 302 | 365 | 303 | 0.53 | 1.00 |
-| Kangaroo * | 52.0 | **1,320** | 779 | 3,276 | 3,035 | 0.43 | 0.24 |
-| CrazyClimber * | 10,780 | **20,427** | 16,185 | 42,924 | 35,829 | 0.39 | 0.22 |
-| Pong | -20.7 | **-7.7** | -19.3 | -5.9 | 14.6 | 0.37 | 0.04 |
-| Assault * | 222 | **401** | 431 | 571 | 742 | 0.34 | 0.40 |
-| Breakout | 1.7 | **10.7** | 1.9 | 17.1 | 30.5 | 0.31 | 0.01 |
-| UpNDown | 533 | **3,283** | 2,877 | 28,138 | 11,693 | 0.25 | 0.21 |
-| MsPacman * | 307 | **1,917** | 1,204 | 1,313 | 6,952 | 0.24 | 0.13 |
-| Frostbite | 65.2 | **921** | 867 | 1,822 | 4,335 | 0.20 | 0.19 |
-| BankHeist | 14.2 | **155** | 51.0 | 381 | 753 | 0.19 | 0.05 |
-| Boxing | 0.1 | **1.8** | 0.2 | 35.8 | 12.1 | 0.14 | 0.01 |
-| ChopperCommand * | 811 | **1,430** | 862 | 975 | 7,388 | 0.09 | 0.01 |
-| Alien * | 228 | **812** | 740 | 802 | 7,128 | 0.08 | 0.07 |
-| Asterix | 210 | **845** | 471 | 978 | 8,503 | 0.08 | 0.03 |
-| Hero | 1,027 | **3,119** | 6,857 | 7,019 | 30,826 | 0.07 | 0.20 |
-| Amidar | 5.8 | **98.8** | 189 | 176 | 1,720 | 0.05 | 0.11 |
-| BattleZone * | 2,360 | **4,167** | 10,125 | 16,651 | 37,188 | 0.05 | 0.22 |
-| Qbert * | 164 | **683** | 1,153 | 669 | 13,455 | 0.04 | 0.07 |
-| DemonAttack | 152 | **195** | 508 | 545 | 1,971 | 0.02 | 0.20 |
-| Seaquest | 68.4 | **391** | 354 | 583 | 42,055 | 0.01 | 0.01 |
-| PrivateEye * | 24.9 | **90.5** | 97.8 | 124 | 69,571 | 0.00 | 0.00 |
+| Game | Random | **Mind** | DER | SPR | Person | Mind, 0 to 1 | Mind, 12-28 | DER, 0 to 1 |
+|---|---|---|---|---|---|---|---|---|
+| Krull | 1,598 | **4,103** | 2,852 | 3,689 | 2,666 | 2.35 | 3.91 | 1.17 |
+| RoadRunner * | 11.5 | **16,207** | 9,600 | 14,220 | 7,845 | 2.07 | 0.55 | 1.22 |
+| Freeway | 0.0 | **28.2** | 27.9 | 24.4 | 29.6 | 0.95 | 1.00 | 0.94 |
+| Gopher * | 258 | **1,713** | 350 | 715 | 2,412 | 0.68 | 0.58 | 0.04 |
+| Pong | -20.7 | **-0.2** | -19.3 | -5.9 | 14.6 | 0.58 | 0.37 | 0.04 |
+| CrazyClimber * | 10,780 | **24,531** | 16,185 | 42,924 | 35,829 | 0.55 | 0.39 | 0.22 |
+| KungFuMaster * | 258 | **12,054** | 14,346 | 13,193 | 22,736 | 0.52 | 0.62 | 0.63 |
+| Kangaroo * | 52.0 | **1,507** | 779 | 3,276 | 3,035 | 0.49 | 0.43 | 0.24 |
+| Boxing | 0.1 | **5.5** | 0.2 | 35.8 | 12.1 | 0.45 | 0.14 | 0.01 |
+| BankHeist | 14.2 | **320** | 51.0 | 381 | 753 | 0.41 | 0.19 | 0.05 |
+| MsPacman * | 307 | **2,583** | 1,204 | 1,313 | 6,952 | 0.34 | 0.24 | 0.13 |
+| Assault * | 222 | **383** | 431 | 571 | 742 | 0.31 | 0.34 | 0.40 |
+| Jamesbond * | 29.0 | **100** | 302 | 365 | 303 | 0.26 | 0.53 | 1.00 |
+| Breakout | 1.7 | **8.7** | 1.9 | 17.1 | 30.5 | 0.24 | 0.31 | 0.01 |
+| UpNDown | 533 | **3,075** | 2,877 | 28,138 | 11,693 | 0.23 | 0.25 | 0.21 |
+| BattleZone * | 2,360 | **10,096** | 10,125 | 16,651 | 37,188 | 0.22 | 0.05 | 0.22 |
+| ChopperCommand * | 811 | **2,017** | 862 | 975 | 7,388 | 0.18 | 0.09 | 0.01 |
+| Qbert * | 164 | **1,727** | 1,153 | 669 | 13,455 | 0.12 | 0.04 | 0.07 |
+| Hero | 1,027 | **4,435** | 6,857 | 7,019 | 30,826 | 0.11 | 0.07 | 0.20 |
+| Alien * | 228 | **999** | 740 | 802 | 7,128 | 0.11 | 0.08 | 0.07 |
+| Amidar | 5.8 | **152** | 189 | 176 | 1,720 | 0.09 | 0.05 | 0.11 |
+| Asterix | 210 | **843** | 471 | 978 | 8,503 | 0.08 | 0.08 | 0.03 |
+| Frostbite | 65.2 | **260** | 867 | 1,822 | 4,335 | 0.05 | 0.20 | 0.19 |
+| DemonAttack | 152 | **191** | 508 | 545 | 1,971 | 0.02 | 0.02 | 0.20 |
+| Seaquest | 68.4 | **181** | 354 | 583 | 42,055 | 0.00 | 0.01 | 0.01 |
+| PrivateEye * | 24.9 | **38.1** | 97.8 | 124 | 69,571 | 0.00 | 0.00 | 0.00 |
 
 </details>
 
@@ -175,6 +190,21 @@ Other scores are published ones ([SPR paper, table 4](https://arxiv.org/abs/2007
 
 Another step rule doesn't help either: of 14 tried on the recordings, today's is among the best. So what limits the weak games is neither depth nor the step rule. Open: what the inputs leave out, and exploring.
 
+### Simpler inputs on Atari [#atari-inputs]
+
+Can growth replace the hand-made distances? **No, not as it works today.** Ten tuning games, 3 lives each, all with exploring:
+
+| Inputs | Mean | Median | Time |
+|---|---|---|---|
+| **Places and all distances** (kept) | 0.29 | 0.23 | 1 |
+| Places only | 0.21 | 0.08 | About half |
+| Places only, and growth from pairs | 0.21 | 0.07 | |
+| Places, and kinds of distances ("red relative to blue") woken where errors persist | 0.30 | 0.22 | About 1 |
+
+- **A grown pair is tied to one spot.** "Ball just left of the paddle" has to be learned anew at every place. That needs a [rule shared by all places](/vision#today).
+- Freeway, Boxing and Pong need the distances most; BankHeist does as well without.
+- Waking kinds of distances looked clearly better on three lives, and worse on three new ones. It gains nothing, so it was dropped.
+
 ## What made the difference [#difference]
 
 | Change | Effect |
@@ -193,10 +223,9 @@ Another step rule doesn't help either: of 14 tried on the recordings, today's is
 
 | Weakness | Detail |
 |---|---|
-| Games that hardly start | DemonAttack 0.02, Seaquest 0.01, Qbert 0.04, PrivateEye 0.00 |
-| Lives differ a lot | Pong: -10.8, 4.6 and -17.0 points |
+| Games that hardly start | DemonAttack 0.02, Seaquest 0.00, PrivateEye 0.00, Frostbite 0.05 |
+| Lives differ a lot | Pong: 4.4, -5.0, 0.0 points |
 | Growth needs a hint | Three inputs of which no two say anything are found only by luck (`odd`) |
-| A life may never start | In some settings one of three Freeway lives never met a reward |
 | Memory grows | It keeps every step |
 
 Run it: `python scripts/live.py` (tiny worlds and games, about a minute), `--in deep`, `--in Pong Boxing --steps 99400`, `--in atari --steps 99400`. On Atari, `--grow 0` takes less than half the time.

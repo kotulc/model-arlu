@@ -93,13 +93,12 @@ Moves are random now and then, and kept up for a while, as in the circuit agent.
 
 ## 3. Atari [#atari]
 
-**Target met 2026-12-28:** [the mind](/models/mind#atari) is ahead of the deep Q-learner DER on Atari 100k, median 0.22 against 0.16. The lead is modest.
+**Target met 2026-12-28:** [the mind](/models/mind#atari) is ahead of the deep Q-learner DER on Atari 100k, median 0.25 against 0.16, with [horizons](/models/mind#horizons) and better [exploring](/models/mind#exploring). The lead is modest.
 
 | Next | Why |
 |---|---|
-| Games that hardly start: DemonAttack, Seaquest, Qbert, PrivateEye | They hold the median down |
+| Games that hardly start: DemonAttack, Seaquest, Frostbite, PrivateEye | They hold the median down |
 | Steadier lives | Pong ends anywhere from -17 to 5 |
-| Exploring | Some lives never meet a first reward (Freeway) |
 | What the inputs leave out | On recorded games [neither depth nor the step rule](/models/mind#atari-growth) was the limit |
 | The next mark: SPR, median 0.42 | The strongest of the simple published methods |
 
