@@ -107,6 +107,7 @@ Plain `pip install torch` is enough. Start long runs with `caffeinate -s -i`, so
 |---|---|
 | `python scripts/dashboard.py --build` | Forces a rebuild |
 | `npx github:kotulc/mndsite#v0.5.0 dev` | Live server that rebuilds on edits |
+| `npx github:kotulc/mndsite#v0.5.0 build --output /tmp/site` | The same build GitHub runs on every push, in seconds. Run it before pushing docs: one bad tag stops the whole site |
 
 | Folder | Holds |
 |---|---|

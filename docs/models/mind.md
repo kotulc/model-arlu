@@ -136,7 +136,8 @@ Other scores are published ones ([SPR paper, table 4](https://arxiv.org/abs/2007
 - **Still a modest lead**, and the two ranges overlap. RoadRunner (0.55 → 2.07) carries most of the gain in the mean; BattleZone, BankHeist and Boxing rose too, Krull, Jamesbond and Frostbite fell.
 - The 13 games had been run once before, with the earlier version; no setting was chosen on them.
 
-<details><summary>All 26 games (* never tuned on)</summary>
+<details>
+<summary>All 26 games (* never tuned on)</summary>
 
 | Game | Random | **Mind** | DER | SPR | Person | Mind, 0 to 1 | Mind, 12-28 | DER, 0 to 1 |
 |---|---|---|---|---|---|---|---|---|
