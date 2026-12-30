@@ -314,6 +314,19 @@ Two more versions, without rough distances, were also worse than the model of th
 
 **How to compare from now on:** with 3 lives per game a difference below 0.4 can be luck. Three lives of the model itself came out 0.48 ± 0.19 better than six others of the same model.
 
+### A deep network on the same inputs [#network]
+
+**Is adding up votes too simple a learner?** Not compared with the network tested here. A standard deep Q-network got the same inputs, steps and 14 games; gain in reward while learning, in standard deviations against 9 lives of today's model:
+
+| Network, 3 lives per game | Reward while learning | Test at the end | Better in |
+|---|---|---|---|
+| One update per step, looking about 33 steps ahead | -1.18 ± 0.18 | -0.63 ± 0.18 | 3 of 14 |
+| Two updates per step, about 100 steps ahead | -1.99 ± 0.18 | -1.07 ± 0.18 | 2 of 14 |
+
+- **Only these two settings were tried**, and the cells have had far more tuning. So this doesn't show that no network could do better, only that a hidden layer isn't an easy gain.
+- It did better while learning in Jamesbond, Hero and, with one update, Frostbite. With 3 lives, that may be luck.
+- The network: 64 numbers per input, added up; one hidden layer of 256; dueling, double, 10-step returns; 32 memories per update.
+
 ## What made the difference [#difference]
 
 | Change | Effect |
