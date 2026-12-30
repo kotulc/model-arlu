@@ -329,16 +329,31 @@ Two more versions, without rough distances, were also worse than the model of th
 
 ### Several learners in one life [#crowd]
 
-**None helps, none kept.** 14 games, 50,000 steps, 6 lives per game, in standard deviations against 9 lives of today's model:
+**None helps, none kept.** 14 games, 50,000 steps, 6 lives per game, in standard deviations against 15 lives of today's model:
 
 | | Reward while learning | Test at the end |
 |---|---|---|
-| Three learners share the memory, each practices stretches of its own choice; they vote on every move | -0.10 ± 0.14 | -0.19 ± 0.14 |
-| The same three take turns: one leads for 1 to 1,000 steps | -0.28 ± 0.14 | -0.10 ± 0.14 |
-| One learner that acts on an average of its recent weights | -0.72 ± 0.14 | -0.29 ± 0.14 |
+| Three learners share the memory, each practices stretches of its own choice; they vote on every move | -0.08 ± 0.13 | -0.16 ± 0.13 |
+| The same three take turns: one leads for 1 to 1,000 steps | -0.25 ± 0.13 | -0.04 ± 0.13 |
+| One learner that acts on an average of its recent weights | -0.70 ± 0.13 | -0.22 ± 0.13 |
 
 - **Noise from the choice of memories isn't the limit:** voting should even it out, and gains nothing for twice the time.
-- **Acting on late lessons costs a lot.** The averaged weights lag a few hundred steps behind, and 13 of 14 games got worse while learning.
+- **Acting on late lessons costs a lot.** The averaged weights lag a few hundred steps behind, and 12 of 14 games got worse while learning.
+
+### Learning sooner, and more curiosity [#sooner]
+
+**None helps, none kept.** 14 games, 50,000 steps, 6 lives per game, against the same 15 lives of today's model:
+
+| | Reward while learning | Test at the end |
+|---|---|---|
+| Of three memories, practice the one it was most wrong about | 0.10 ± 0.13 | 0.01 ± 0.13 |
+| Every 5 steps, also practice the 20 steps that just happened | -0.13 ± 0.13 | -0.18 ± 0.13 |
+| Learning steps twice as big | -0.22 ± 0.13 | -0.14 ± 0.13 |
+| The newest input counts in full, not the average over all | -0.26 ± 0.13 | -0.14 ± 0.13 |
+| The same, three times as strong | -1.07 ± 0.13 | -0.50 ± 0.13 |
+
+- **More curiosity costs more.** At three times the strength all 14 games got worse while learning, Kangaroo among them, which it was meant to help.
+- **Alien shows about 217 things per frame, and the cells take 100.** Room for 300 gains nothing clear (0.088 ± 0.015 against 0.081 ± 0.011 in the test, 6 lives each) and takes 60% more time, so the limit stays.
 
 ## What made the difference [#difference]
 
