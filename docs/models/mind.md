@@ -327,6 +327,19 @@ Two more versions, without rough distances, were also worse than the model of th
 - It did better while learning in Jamesbond, Hero and, with one update, Frostbite. With 3 lives, that may be luck.
 - The network: 64 numbers per input, added up; one hidden layer of 256; dueling, double, 10-step returns; 32 memories per update.
 
+### Several learners in one life [#crowd]
+
+**None helps, none kept.** 14 games, 50,000 steps, 6 lives per game, in standard deviations against 9 lives of today's model:
+
+| | Reward while learning | Test at the end |
+|---|---|---|
+| Three learners share the memory, each practices stretches of its own choice; they vote on every move | -0.10 ± 0.14 | -0.19 ± 0.14 |
+| The same three take turns: one leads for 1 to 1,000 steps | -0.28 ± 0.14 | -0.10 ± 0.14 |
+| One learner that acts on an average of its recent weights | -0.72 ± 0.14 | -0.29 ± 0.14 |
+
+- **Noise from the choice of memories isn't the limit:** voting should even it out, and gains nothing for twice the time.
+- **Acting on late lessons costs a lot.** The averaged weights lag a few hundred steps behind, and 13 of 14 games got worse while learning.
+
 ## What made the difference [#difference]
 
 | Change | Effect |
