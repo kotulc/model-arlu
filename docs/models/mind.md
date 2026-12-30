@@ -371,7 +371,20 @@ Two more versions, without rough distances, were also worse than the model of th
 | Only "me" tells about distances, in half the time | -0.97 ± 0.13 | -0.70 ± 0.13 |
 
 - **What the other things hear matters too.** Without their distances, 12 of 14 games got worse.
-- Not kept as an input. It could still serve to imagine what another move would have done.
+- Not kept as an input. Using it to [imagine other moves](#imagined) didn't help either.
+
+### Imagined practice [#imagined]
+
+**What if I had made another move? Imagining it didn't help, not kept.** From a remembered step, everything else stays as it really happened, but ["me"](#me) goes where another move took it at some other time. The mind then learns what that move would have been worth. Steps with a reward or a lost life are skipped. Five imagined steps per real one, 14 games, 50,000 steps, 6 lives per game, against 15 lives of today's model:
+
+| | Reward while learning | Test at the end |
+|---|---|---|
+| Imagined steps count as much as real ones | -0.80 ± 0.13 | -0.46 ± 0.13 |
+| They count a third | -0.13 ± 0.13 | -0.14 ± 0.13 |
+| A third, with a better forecast of where "me" goes | -0.46 ± 0.13 | -0.11 ± 0.13 |
+
+- **Better forecasts didn't rescue it.** Counting in how "me" was just moving puts it exactly right in 57% of cases in Pong (43% before) and 70% in Breakout (49%), and play got no better.
+- **Why it hurts is open.** Not tested: whether imagining misses what a move changes besides the place of "me", or whether values learned from values, without a real outcome, drift.
 
 ## What made the difference [#difference]
 
