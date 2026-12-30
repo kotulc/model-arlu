@@ -285,6 +285,22 @@ Six games far behind SPR, 3 lives each, talking cells without the landmark:
 
 **It learns too little from each experience.** Going over the same memories more often doesn't make up for it, and looking further ahead (to 0.98) doesn't help either. In UpNDown and Kangaroo more experience hardly helps: something else is missing.
 
+### A second layer that learns what comes next [#second]
+
+**Five versions tested, none kept.** Every input learned what tends to be on later, reward or not. A layer on top read those expectations and helped to choose the move, with no error sent back. 14 games, 50,000 steps, 3 lives; gain in reward while learning, in standard deviations:
+
+| | Compared with | Gain |
+|---|---|---|
+| 64 units | Landmark only | -0.56 |
+| 128 units, looking further ahead | Landmark only | -0.75 |
+| 64 units | Rough distances too | -0.73 |
+| 512 units that compete, 16 speak at a time | Rough distances too | -1.23 |
+| The same with a smaller share of the learning | Rough distances too | -0.50 |
+
+- **It predicted well and played worse.** In three games it explained about 80% of what came later, measured on memories it had practiced on.
+- **Why is open.** The guess that shared units overwrite each other's lessons didn't hold: competing units, which share less, did worse.
+- A sixth version, without looking ahead, was stopped before it finished.
+
 ## What made the difference [#difference]
 
 | Change | Effect |
