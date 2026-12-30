@@ -83,7 +83,15 @@ class Cells:
 
 
 @njit(cache=True)
-def hear(now, then, K, N, slot, W, reach, idx, near, deep, place):
+def about(d):
+    """Roughly how far: 0, up to 2, up to 6, up to 14, or more, either way (0 to 8)."""
+    s = abs(d)
+    c = 0 if s == 0 else 1 if s < 3 else 2 if s < 7 else 3 if s < 15 else 4
+    return 4 + (c if d > 0 else -c)
+
+
+@njit(cache=True)
+def hear(now, then, K, N, slot, W, reach, idx, near, deep, place, rough):
     """The same for a few things on a large field, without passing the news on cell by cell: of every kind each thing hears of the `near` nearest."""
     n, idx[0], kinds = 1, 0, 2 * K + 2
     size, down, right = np.zeros((kinds, near)), np.zeros((kinds, near), np.int64), np.zeros((kinds, near), np.int64)
@@ -130,24 +138,29 @@ def hear(now, then, K, N, slot, W, reach, idx, near, deep, place):
         for b in range(kinds):
             for m in range(near):
                 if size[b, m] < 1e9:
+                    if rough:
+                        idx[n], n = rough + ((a * kinds + b) * 9 + about(down[b, m])) * 9 + about(right[b, m]), n + 1
                     idx[n], n = 1 + K + ((a * kinds + b) * W + slot[down[b, m] + reach]) * W + slot[right[b, m] + reach], n + 1
     return n
 
 
 class CellThings:
     """Cells for finer frames: neighboring cells of one color act as one, at their middle. With deep, a cell also passes on what it found
-    out by itself: which way it is moving. With place, it hears exactly where it is."""
+    out by itself: which way it is moving. With place, it hears exactly where it is.
+    With rough, it hears every distance roughly too, so that one experience teaches something about many like it."""
 
-    def __init__(self, K, N, near=4, nearest=1, deep=0, place=0, most=100):
+    def __init__(self, K, N, near=4, nearest=1, deep=0, place=0, rough=0, most=100):
         self.deep = deep
         self.K, self.N, self.reach, (self.slot, self.wide), self.nearest = K, N, N, slots(N + 1, near), nearest
         self.D = 1 + K + K * (2 * K + 2) * self.wide ** 2 + (10 * K + 10 * K * K * self.wide ** 2 if deep else 0)
         self.place = self.D if place else 0
         self.D += 2 * K * N * N if place else 0
+        self.rough = self.D if rough else 0
+        self.D += K * (2 * K + 2) * 81 if rough else 0
         self.idx, self.now, self.last = np.zeros(1 << 16, np.int64), np.zeros((most, 3), np.int64), np.zeros((0, 3), np.int64)
 
     def __call__(self, f):
         now = self.now[:things(f, self.now)].copy()
-        n = hear(now, self.last, self.K, self.N, self.slot, self.wide, self.reach, self.idx, self.nearest, self.deep, self.place)
+        n = hear(now, self.last, self.K, self.N, self.slot, self.wide, self.reach, self.idx, self.nearest, self.deep, self.place, self.rough)
         self.last = now
         return self.idx[:n].astype(np.int32)

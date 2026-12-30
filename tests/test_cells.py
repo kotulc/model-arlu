@@ -63,3 +63,10 @@ def test_with_place_a_thing_alone_knows_where_it_is():
         return set(cells.CellThings(2, 42, place=place)(frame((0, 20, x), N=42)).tolist())
 
     assert heard(0, 20) == heard(0, 19) and heard(1, 20) != heard(1, 19)  # the walls alone are far, so only roughly known
+
+
+def test_with_rough_what_is_far_and_a_little_further_have_something_in_common():
+    def heard(rough, y):
+        return set(cells.CellThings(1, 42, near=20, rough=rough)(np.concatenate([frame((0, 5, 5), (0, y, 5), N=42)[:1]])).tolist())
+
+    assert len(heard(1, 15) & heard(1, 16)) > len(heard(0, 15) & heard(0, 16))
