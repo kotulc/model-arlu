@@ -359,6 +359,20 @@ Two more versions, without rough distances, were also worse than the model of th
 - **More curiosity costs more.** At three times the strength all 14 games got worse while learning, Kangaroo among them, which it was meant to help.
 - **Alien shows about 217 things per frame, and the cells take 100.** Room for 300 gains nothing clear (0.088 ± 0.015 against 0.081 ± 0.011 in the test, 6 lives each) and takes 60% more time, so the limit stays.
 
+### Which thing am I? [#me]
+
+**A cell can find out that it is the one the moves steer, but listening to it more made play worse.** Each thing collects evidence: how much better the move just made explains where it went than no move does. It takes the evidence along as it moves. While moving at random, it had an answer in at least 80% of the steps in 9 of 15 games, and hardly ever in UpNDown.
+
+14 games, 50,000 steps, 6 lives per game, against 15 lives of today's model:
+
+| | Reward while learning | Test at the end |
+|---|---|---|
+| "Me" is one more kind of thing, which all others hear of | -0.36 ± 0.13 | -0.29 ± 0.13 |
+| Only "me" tells about distances, in half the time | -0.97 ± 0.13 | -0.70 ± 0.13 |
+
+- **What the other things hear matters too.** Without their distances, 12 of 14 games got worse.
+- Not kept as an input. It could still serve to imagine what another move would have done.
+
 ## What made the difference [#difference]
 
 | Change | Effect |
