@@ -105,7 +105,7 @@ On Atari, neighboring cells of one color act as one, and what they hear is worke
 
 **The landmark:** every cell also hears exactly where it is from one corner of the field (`--place 1`). It belongs to Atari's adapter, not to the cell: what is learned from it doesn't carry over to other sizes. **It raises the mean through a few games with high scores; game by game it is a coin toss**, better in 14 and worse in 12.
 
-**Rough distances:** a cell hears each distance twice, exactly and roughly ("near, to the left"), so that one experience teaches something about many like it (`--rough 1`). While learning, the reward per step is better in 17 games and worse in 9, by 0.48 standard deviations on average with an error of 0.22. On 14 games with other seeds it was 0.46.
+**Rough distances:** a cell hears each distance twice, exactly and roughly ("near, to the left"), so that one experience teaches something about many like it (`--rough 1`). While learning, the reward per step is better in 17 games and worse in 9, by 0.48 standard deviations on average with an error of 0.22. On 14 games with other seeds it is 0.18 ± 0.18; a first estimate of 0.46 there came from three lucky lives.
 
 Without the landmark, against hand-made distances:
 
@@ -289,17 +289,30 @@ Six games far behind SPR, 3 lives each, talking cells without the landmark:
 
 **Five versions tested, none kept.** Every input learned what tends to be on later, reward or not. A layer on top read those expectations and helped to choose the move, with no error sent back. 14 games, 50,000 steps, 3 lives; gain in reward while learning, in standard deviations:
 
-| | Compared with | Gain |
-|---|---|---|
-| 64 units | Landmark only | -0.56 |
-| 128 units, looking further ahead | Landmark only | -0.75 |
-| 64 units | Rough distances too | -0.73 |
-| 512 units that compete, 16 speak at a time | Rough distances too | -1.23 |
-| The same with a smaller share of the learning | Rough distances too | -0.50 |
+| Against the model without it, 9 lives | Gain, with its error |
+|---|---|
+| 64 units | -0.37 ± 0.18 |
+| 512 units that compete, 16 speak at a time | -0.88 ± 0.18 |
+| The same with a smaller share of the learning | -0.26 ± 0.18 |
+
+Two more versions, without rough distances, were also worse than the model of that time.
 
 - **It predicted well and played worse.** In three games it explained about 80% of what came later, measured on memories it had practiced on.
 - **Why is open.** The guess that shared units overwrite each other's lessons didn't hold: competing units, which share less, did worse.
 - A sixth version, without looking ahead, was stopped before it finished.
+
+### Moves made of parts, and lost lives [#parts]
+
+**No clear gain, not kept.** 14 games, 50,000 steps, reward while learning against 9 lives of today's model:
+
+| | Lives | Gain, with its error |
+|---|---|---|
+| A move also shares what its direction and its fire button learned | 9 | 0.11 ± 0.13 |
+| A move is only its direction and its fire button | 3 | 0.13 ± 0.18 |
+| As the first, plus one part common to all moves | 3 | 0.23 ± 0.18 |
+| A lost life counts as an end | 3 | -0.30 ± 0.18 |
+
+**How to compare from now on:** with 3 lives per game a difference below 0.4 can be luck. Three lives of the model itself came out 0.48 ± 0.19 better than six others of the same model.
 
 ## What made the difference [#difference]
 
