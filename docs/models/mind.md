@@ -303,14 +303,15 @@ Two more versions, without rough distances, were also worse than the model of th
 
 ### Moves made of parts, and lost lives [#parts]
 
-**No clear gain, not kept.** 14 games, 50,000 steps, reward while learning against 9 lives of today's model:
+**No clear gain, not kept.** 14 games, 50,000 steps, reward while learning against 15 lives of today's model:
 
 | | Lives | Gain, with its error |
 |---|---|---|
-| A move also shares what its direction and its fire button learned | 9 | 0.11 ± 0.13 |
-| A move is only its direction and its fire button | 3 | 0.13 ± 0.18 |
-| As the first, plus one part common to all moves | 3 | 0.23 ± 0.18 |
-| A lost life counts as an end | 3 | -0.30 ± 0.18 |
+| A move also shares what its direction and its fire button learned | 9 | 0.14 ± 0.11 |
+| A move is only its direction and its fire button | 3 | 0.15 ± 0.17 |
+| As the first, plus one part common to all moves | 3 | 0.28 ± 0.17 |
+| The same again, new lives | 6 | 0.05 ± 0.13 |
+| A lost life counts as an end | 3 | -0.26 ± 0.17 |
 
 **How to compare from now on:** with 3 lives per game a difference below 0.4 can be luck. Three lives of the model itself came out 0.48 ± 0.19 better than six others of the same model.
 
@@ -351,7 +352,10 @@ Two more versions, without rough distances, were also worse than the model of th
 | Learning steps twice as big | -0.22 ± 0.13 | -0.14 ± 0.13 |
 | The newest input counts in full, not the average over all | -0.26 ± 0.13 | -0.14 ± 0.13 |
 | The same, three times as strong | -1.07 ± 0.13 | -0.50 ± 0.13 |
+| About a third of today's newness | -0.22 ± 0.13 | -0.14 ± 0.13 |
+| 2% random moves instead of 5% | -0.01 ± 0.13 | -0.08 ± 0.13 |
 
+- **Today's amount of exploring is about right:** more newness and less newness both came out lower.
 - **More curiosity costs more.** At three times the strength all 14 games got worse while learning, Kangaroo among them, which it was meant to help.
 - **Alien shows about 217 things per frame, and the cells take 100.** Room for 300 gains nothing clear (0.088 ± 0.015 against 0.081 ± 0.011 in the test, 6 lives each) and takes 60% more time, so the limit stays.
 
