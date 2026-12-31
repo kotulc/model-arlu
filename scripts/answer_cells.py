@@ -80,7 +80,7 @@ def main():
     p.add_argument("--side", type=int, default=5)
     p.add_argument("--cost", type=float, default=10)
     p.add_argument("--bigger", type=int, nargs="*", default=[])
-    p.set_defaults(names=["reach"], rounds=8, steps=30000, seeds=6, gammas=[0], curious=0, whim=0, slow=1000, grow=0)
+    p.set_defaults(names=["reach"], rounds=8, steps=30000, seeds=6, gammas=[0], curious=0, whim=0, slow=1000, guess=0, clear=20)
     args = p.parse_args()
     with ProcessPoolExecutor(args.jobs) as ex:
         rows = list(ex.map(run, [(args, n, args.seed + s) for n in args.names for s in range(args.seeds)]))

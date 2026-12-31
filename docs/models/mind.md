@@ -226,10 +226,25 @@ Run it: `python scripts/answer.py`.
 - **The rule carries over.** Taught on 5 x 5 only, it works in mazes almost six times as large: a small rule repeated everywhere, and an answer that no cell can see.
 - **"Don't know yet" is what makes it work.** Cells that must say yes or no pass on guesses, and guesses turn into rumors: with growth, 0.66 against 0.87.
 - **Random moves do harm with growth**, 0.80 against 0.87: a random answer is a lie that others pass on.
-- **Growth helps rule 110 and hurts mazes.** It keeps changing what a cell means while others are learning to listen to it; that is a guess. One setting for both is missing.
+- **Growth helps rule 110 and hurts mazes,** unless it asks for strong evidence ([below](#bar)).
 - **Majority fails.** Three words are too few to pass on a count. Telling how sure one is, in five words, didn't help (0.71).
 
-Run it: `python scripts/answer_cells.py --bigger 8 12`; `--in rule --grow 1000`. Records: `results/mind/cells-*.json`.
+#### Growing only on strong evidence [#bar]
+
+A pair of inputs grows if its errors are clearly no accident. The mind asks for 6 standard errors, and guesses where there is no evidence. Cells that talk do better with **20 standard errors and no guesses**; that is the default of `answer_cells.py` since 2026-12-31.
+
+| | Mazes, 5 x 5 | Rule 110 | Grown, in mazes / rule 110 |
+|---|---|---|---|
+| No growth | 0.98 | 0.77 | 0 |
+| 6 standard errors and guesses | 0.93 | 1.00 | About 750 / 930 |
+| 20 standard errors and guesses | 0.96 | 1.00 | |
+| **20 standard errors, no guesses**, 32 new lives | **0.974** | **1.00** | 6 / 77 |
+
+- Taught on 5 x 5, the same lives reach 0.918 on 8 x 8 and 0.895 on 12 x 12 (12 lives): 9 of 12 stay at 0.97 or more, three don't. Without growth 11 of 12 did.
+- **Waiting doesn't help.** Growing only in the second half trades one for the other (0.967 and 0.819).
+- **It isn't one setting for everything.** Without guesses `xor` and `parity 4` fall to 0.76 and 0.50, and `odd` to 0. The high bar *with* guesses does it all, but costs the tiny worlds 0.016 ± 0.008.
+
+Run it: `python scripts/answer_cells.py --bigger 8 12`, `--in rule majority`, `--grow 0`. Records: `results/mind/cells-*.json`, `small-bar.json`.
 
 ### Atari 100k [#atari]
 
@@ -436,6 +451,31 @@ Two more versions, without rough distances, were also worse than the model of th
 
 - **Better forecasts didn't rescue it.** Counting in how "me" was just moving puts it exactly right in 57% of cases in Pong (43% before) and 70% in Breakout (49%), and play got no better.
 - **Why it hurts is open.** Not tested: whether imagining misses what a move changes besides the place of "me", or whether values learned from values, without a real outcome, drift.
+
+### Dreaming from memory [#dreams]
+
+**Memories as the world model: realistic, but no gain, not kept.** Here nothing is made up. A practiced stretch of 20 steps goes on with what really followed a similar situation at another time. Similar means sharing many of the inputs that are rarely on.
+
+**Memory foretells reward about as well as the mind does.** One life per game, 15,000 steps; correlation with the reward of the next 60 steps, nearer ones counting more:
+
+| | Pong | Breakout | MsPacman | Krull | RoadRunner | Boxing |
+|---|---|---|---|---|---|---|
+| The mind's forecast | 0.68 | 0.90 | 0.87 | 0.84 | 0.17 | -0.05 |
+| The ten most similar memories | 0.74 | 0.89 | 0.85 | 0.71 | 0.20 | 0.04 |
+
+Dreaming didn't make it play better. 14 games, 50,000 steps, against 15 lives of today's model:
+
+| | Lives | Reward while learning | Test at the end |
+|---|---|---|---|
+| Go on from the most similar memory | 12 | 0.02 ± 0.10 | 0.03 ± 0.10 |
+| Of a few similar ones, from the one that went best | 6 | -0.03 ± 0.13 | -0.08 ± 0.13 |
+| All practice may dream, looser matches | 6 | -0.34 ± 0.13 | -0.17 ± 0.13 |
+| Unfamiliar situations count as news | 6 | -0.26 ± 0.13 | -0.15 ± 0.13 |
+
+- The first six lives of the first row looked promising (0.17), the next six didn't (-0.12).
+- **A likely reason:** what similar memories know, the mind has mostly learned already. Both together foretell hardly better than the mind alone, except in Pong.
+- With a stricter bar for "similar", dreams were rare (0.1 to 11% of practice) and changed nothing.
+- **Unfamiliar situations are where forecasts tend to be wrong** (correlation up to 0.54, in MsPacman). That may still be of use for how far to trust a forecast.
 
 ## What made the difference [#difference]
 
