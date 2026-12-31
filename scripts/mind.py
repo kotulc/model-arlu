@@ -296,6 +296,13 @@ class Mind:
                 self.known[two] = 1
                 if self.grow(int(two >> 24), int(two & 0xFFFFFF)):
                     self.keys[:], self.wrong = -1, 0.0
+            elif self.rng.random() < a.guess:  # nothing clear, but still wrong: guess
+                place = {d: k for k, d in enumerate(base.tolist())}  # what the adapter tells first counts as nearest; a grown one is as far as its farthest part
+                near = sorted((int(d) for d in idx if d), key=lambda d: max(place.get(q, 0) for q in self.stands(d)))
+                for _ in range(20):
+                    i, j = (near[int(len(near) ** self.rng.random()) - 1] for _ in range(2))
+                    if i and j and self.grow(i, j):
+                        break
         if t % 100 == 0:
             blend(self.mean, self.W, self.n, 100 / (100 + min(t, a.slow)))
         return act

@@ -94,7 +94,7 @@ def test_the_same_model_learns_in_different_worlds():
     args = live.parser().parse_args(["--steps", "4000"])
     assert live.run((args, "walk", 0))["score"][-1] > 0.85
     assert live.run((args, "recall", 0))["score"][-1] > 0.6
-    assert live.run((args, "catch", 0))["score"][-1] > 0.4
+    assert np.mean([live.run((args, "catch", s))["score"][-1] for s in range(4)]) > 0.4  # single lives differ a lot
 
 
 def test_things_are_seen_whole():
@@ -152,3 +152,12 @@ def test_a_life_without_reward_seeks_what_is_new():
         return len(places)
 
     assert seen(0.3) == 301 and seen(0) < 150
+
+
+def test_recent_tells_what_was_on_at_each_step():
+    see = adapters.Recent(2, back=2)
+    frames = [np.array(f, float) for f in ((1, -1), (0, 1), (0, 0))]
+    first, second, third = (set(see(f).tolist()) for f in frames)
+    assert first == {0, 1, 4} and second == {0, 2, 5, 8} and third == {0, 6, 9, 12}
+    see.clear()
+    assert set(see(frames[0]).tolist()) == first

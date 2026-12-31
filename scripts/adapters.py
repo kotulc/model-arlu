@@ -150,3 +150,17 @@ class Signals:
         i, j = np.triu_indices(len(on), 1)
         a, b = np.maximum(on[i], on[j]), np.minimum(on[i], on[j])
         return np.concatenate([[0], 1 + on, 1 + self.S + a * (a - 1) // 2 + b]).astype(np.int32)
+
+
+class Recent:
+    """A few signals, and what each was at every one of the last steps: for puzzles. Inputs: which are high or low now, and which were 1 to `back` steps ago."""
+
+    def __init__(self, C, back=6):
+        self.C, self.back, self.D, self.past = C, back, 1 + 2 * C * (back + 1), []
+
+    def clear(self):
+        self.past = []
+
+    def __call__(self, x):
+        self.past = [np.concatenate([x > 0.5, x < -0.5]).nonzero()[0]] + self.past[:self.back]
+        return np.concatenate([[0]] + [1 + on + 2 * self.C * k for k, on in enumerate(self.past)]).astype(np.int32)

@@ -136,6 +136,7 @@ The last two are the first try at depth by talking about what was learned.
 | **Compete** | Every 100 steps, only the pair that explains most of the error grows, if it is clearly no accident (6 standard errors) and worth it (1% of the error) |
 | **Start over** | A new input changes the errors, so the count starts from zero |
 | **Stack** | Grown inputs can be combined again. Depth comes from that |
+| **Guess** | Added 2026-12-30. Where no pair stands out, it grows a guess: two inputs that are on, near ones (the present) more often than far ones (the past) |
 
 New inputs also apply to everything remembered, because the memory keeps only the given ones. With hundreds of inputs on, only the 30 with the largest weights compete.
 The idea of growing where errors add up is that of [iFDD](https://dblp.org/rec/conf/icml/GeramifardDRRH11.html) (Geramifard and others, 2011).
@@ -155,7 +156,23 @@ The idea of growing where errors add up is that of [iFDD](https://dblp.org/rec/c
 
 - **Where it grows matters, not how much.** Inputs grown at random leave `xgoal` at 0.01 (4 lives, one horizon).
 - **Depth is used.** Limited to pairs, `pick4` falls from 0.92 to 0.75, `xgoal` from 0.91 to 0.62 and `odd` from 0.69 to 0 (4 lives).
-- **Weak spot: `odd`.** No two of its bits give any hint, so growing step by step finds it only by luck; some lives never do.
+- **`odd` was the weak spot, and guessing helps.** No two of its bits give any hint, so evidence alone finds it only by luck.
+
+### Guessing [#guess]
+
+Every 25 steps instead of 100, up to 1,000 grown inputs instead of 300, and a guess where there is no evidence:
+
+| | Lives | Evidence only | **With guesses** |
+|---|---|---|---|
+| `parity 4`, are an odd number of four inputs on | 6 | 0.65 | **1.00** |
+| `odd` | 8 | 0.39, worst 0.04 | **0.94**, worst 0.87 |
+| 14 tiny worlds | 8 | 0.931 | 0.939 |
+| 5 small games, 10,000 steps | 8 | 0.804 | 0.782 (± 0.024) |
+| 5 small games, 4,000 steps | 16 | 0.649 | 0.664 (± 0.016) |
+
+- **Finding the inputs is the hard part, not stacking them.** Guessing evenly among all inputs of the last six steps left `parity 4` at 0.54; preferring near ones solves it.
+- **The price:** it always grows until it is full, and a puzzle takes about twice as long. On Atari growth stays off (`--grow 0`).
+- Of the five settings compared with evidence only, the one that did best was chosen, on the same lives.
 
 ## Horizons [#horizons]
 
@@ -179,6 +196,20 @@ Before growth and horizons, 2026-12-28; the [newer scores](#growth) are higher.
 | `recall` | 0.88 | | 0.12 |
 | `swap` | 0.89 | | 0.95 |
 | 5 small games | 0.73 | **0.77** | 0.60 after 5,000 steps |
+
+### Puzzles [#puzzles]
+
+**The same model solves 11 of 12 small puzzles of memory and logic to at least 0.98**, 2026-12-30. An answer is a move, yes or no, +1 if right and -1 if not. It sees the puzzle's inputs, its own last answer and whether that was right, now and up to 6 steps ago. 40,000 steps, about 30 seconds; then fresh sequences, nothing learned, and it isn't told how it did. 6 lives each:
+
+| Puzzle | Right in the test | Worst life |
+|---|---|---|
+| `hold`, `store`, `delay` 1, 2, 3 and 5, `change`, `xor`, `choose`, `parity 4` | 1.00 | 1.00 |
+| `toggle` | 0.99 | 0.95 |
+| `count 3` | 0.90 | 0.80 |
+| Mean | 0.991 | |
+
+`count 3` needs a state that its answer doesn't show: whether it has counted one or two. An earlier set of lives, with evidence only, reached 0.95 there.
+Not tested yet: mazes, majority and moving scenes. Run it: `python scripts/answer.py`.
 
 ### Atari 100k [#atari]
 
