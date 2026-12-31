@@ -6,6 +6,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import adapters
+import answer_cells
 import live
 import mind
 
@@ -161,3 +162,16 @@ def test_recent_tells_what_was_on_at_each_step():
     assert first == {0, 1, 4} and second == {0, 2, 5, 8} and third == {0, 6, 9, 12}
     see.clear()
     assert set(see(frames[0]).tolist()) == first
+
+
+def test_cells_solve_a_maze_together():
+    A = np.zeros((1, 4, 4), int)  # a row of four; the first is the start, the third a wall
+    A[0, [0, 1, 1, 2, 2, 3], [1, 0, 2, 1, 3, 2]] = 1
+    x = np.array([[1, 0, 1], [1, 0, 0], [0, 1, 0], [1, 0, 0]], bool)
+    own = lambda idx: set(idx[idx < 2 + x.shape[1] + 3].tolist())
+    first = answer_cells.hear(A, x, np.full(4, answer_cells.WAIT), False)
+    assert own(first[0]) == {0, 1, 3, 6} and own(first[2]) == {0, 2, 6}
+    heard = answer_cells.hear(A, x, np.array([answer_cells.YES] + [answer_cells.WAIT] * 3), True)
+    assert set(heard[1]) != set(first[1]) and own(heard[3]) == own(first[3]) | {7}
+    say = lambda n, idx, last: answer_cells.YES if n == 0 else answer_cells.NO if last else answer_cells.WAIT
+    assert answer_cells.solve(A, x, [0, 1, 3], 3, say).tolist() == [0, 1, 2, 1]

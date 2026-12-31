@@ -209,7 +209,27 @@ Before growth and horizons, 2026-12-28; the [newer scores](#growth) are higher.
 | Mean | 0.991 | |
 
 `count 3` needs a state that its answer doesn't show: whether it has counted one or two. An earlier set of lives, with evidence only, reached 0.95 there.
-Not tested yet: mazes, majority and moving scenes. Run it: `python scripts/answer.py`.
+Run it: `python scripts/answer.py`.
+
+### Cells that find an answer together [#together]
+
+**Mazes solved by cells that see only their neighbors, 2026-12-30.** Which places can be reached from the start? All cells share one mind. In every round each says yes, no or "don't know yet", from what it shows, what it said last, and how many neighbors show and said each thing. Right is +1, wrong -10, "don't know yet" 0 until the last round. 30,000 steps of a single cell, about 240 examples; 12 new lives each:
+
+| Share right, yes and no counting the same | Without growth | With growth | [Unit](/models/unit#settings) |
+|---|---|---|---|
+| Mazes of 5 x 5, 8 rounds | **0.980**, 11 of 12 lives at 0.99 or more | 0.862 | 0.96 |
+| The same lives in mazes of 8 x 8, 12 rounds | 0.963 | Not tested | Not tested |
+| The same lives in mazes of 12 x 12, 19 rounds | **0.952** | Not tested | Not tested |
+| Rule 110, a cellular automaton | 0.767 | **1.000** | 1.00 |
+| Majority on a ring of 15 | 0.699 | 0.694 | 0.99 |
+
+- **The rule carries over.** Taught on 5 x 5 only, it works in mazes almost six times as large: a small rule repeated everywhere, and an answer that no cell can see.
+- **"Don't know yet" is what makes it work.** Cells that must say yes or no pass on guesses, and guesses turn into rumors: with growth, 0.66 against 0.87.
+- **Random moves do harm with growth**, 0.80 against 0.87: a random answer is a lie that others pass on.
+- **Growth helps rule 110 and hurts mazes.** It keeps changing what a cell means while others are learning to listen to it; that is a guess. One setting for both is missing.
+- **Majority fails.** Three words are too few to pass on a count. Telling how sure one is, in five words, didn't help (0.71).
+
+Run it: `python scripts/answer_cells.py --bigger 8 12`; `--in rule --grow 1000`. Records: `results/mind/cells-*.json`.
 
 ### Atari 100k [#atari]
 

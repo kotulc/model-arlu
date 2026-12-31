@@ -18,6 +18,7 @@ The question behind it: how far does local, one-step learning get, and what must
 | Puzzles and memory? | 12 of 14 puzzles at 1.00, mazes 0.96, majority 0.99; three memory streams at 0.99 to 1.00 |
 | Moving scenes? | Shapes, graphs and video with the same setting; shapes lose 0.02 to 0.05 against the earlier scene model |
 | Does it size itself? | Mostly: a part stays if it pays twice. It can come late |
+| One small rule for many cells? | [Mazes](docs/models/mind.md) at 0.98 from cells that hear only their neighbors; taught on 5 x 5, 0.95 on 12 x 12 |
 | Act? | The unit: four of four planned tiny worlds. [The mind](docs/models/mind.md): all 14, small games, and Atari 100k at a median of 0.31 (deep Q-learner DER 0.16, SPR 0.42) |
 | How long does a full check take? | 13 minutes on a laptop, 1.5 for a quick one |
 | Value of an action? | Forecast from one life: 0.98, 0.97 and 0.93 of it explained in three tiny worlds |

@@ -116,7 +116,9 @@ The unit has the form of a [cellular automaton](/vision), the mind has the quick
 | Small games from places alone | **Done** with [cells that talk](/models/mind#cells): 0.80, against 0.77 with hand-made distances |
 | Atari from places alone | Level with hand-made distances, and slightly ahead with a landmark and [rough distances](/models/mind#cells): median 0.31 against 0.25. SPR is still ahead in 16 of 26 games |
 | Puzzles of memory and logic | **Mostly done** 2026-12-30: [mean 0.991](/models/mind#puzzles) on twelve, `count 3` at 0.90 |
-| Mazes, majority and scenes, within 0.02 of today's scores | Open |
+| Mazes | **Done** 2026-12-30: [0.98](/models/mind#together), and the rule carries over to larger ones |
+| One setting for growth: rule 110 needs it, mazes are better without | Open |
+| Majority and scenes, within 0.02 of today's scores | Open |
 
 ## Open [#later]
 

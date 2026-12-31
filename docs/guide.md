@@ -16,6 +16,7 @@ From the repository root. Runs use up to 10 workers at low priority. Circuits ne
 | `python scripts/core.py` | The minimal core in all 14 tiny worlds, about 15 seconds ([study](/studies/agent/core)); `--in catch chase` for pixel games |
 | `python scripts/live.py` | [The mind](/models/mind) in 14 tiny worlds and 5 small games, about a minute; `--in deep` for three that need depth |
 | `python scripts/answer.py` | The mind on twelve puzzles, about 5 minutes for `--seeds 6` |
+| `python scripts/answer_cells.py --bigger 8 12` | Cells that solve mazes together, sharing one mind, about a minute |
 | `python scripts/live.py --in Pong --steps 99400` | The mind on Atari, 1 to 8 minutes a game; `--in atari` for all 26. Needs `pip install ale-py` |
 | `python scripts/unit_acts.py` | The unit acting in four tiny worlds, about 3 minutes |
 | `python scripts/rewards.py` | Reward as a forecast in three tiny worlds, 1 to 2 minutes on a CPU ([study](/studies/cell/reward)) |
@@ -44,7 +45,7 @@ From the repository root. Runs use up to 10 workers at low priority. Circuits ne
 
 | Level | Code | Experiments |
 |---|---|---|
-| The mind (current, acting) | `scripts/mind.py`, `adapters.py` | `live.py`, `answer.py` (puzzles); worlds: `worlds.py`, `games.py`, `atari.py` |
+| The mind (current, acting) | `scripts/mind.py`, `adapters.py` | `live.py`, `answer.py` (puzzles), `answer_cells.py` (mazes); worlds: `worlds.py`, `games.py`, `atari.py` |
 | The unit (current) | `scripts/unit.py` | `riddles.py` (14 puzzles), `rewards.py` (values), `one_run.py` (growth) |
 | Earlier: scenes on any graph | `scripts/flow.py`, `codes.py`, `reader.py`, `match.py` | `scripts/suite.py`; one script per domain: `scenes.py`, `graphs.py`, `video.py`, `digits.py`, `cora.py`, `streams.py`, `sound.py`; `survey.py`, `spares.py`, `ask.py`, `foresee.py`, `depth.py`, `noisy.py` |
 | Earlier: ball worlds | `arlu/balls.py` | `scripts/medium.py` (ball, signal, paddle); earlier grid stages `grid.py`, `local.py`, `pair.py`, `push.py`, `memory.py` |
